@@ -1,0 +1,69 @@
+What one side minus the other uncovers: marks, written 23 December 2026 before any remainder was computed here.
+
+Seen before writing this: the wiki pages on BRINE, DEPTH and the soundtracks (with the table of how alike left and right are, and analysis/series-table/sound.tsv),
+analysis/depth-elsewhere/ (its method, and where DEPTH's voice sits in BRINE 0, 2, 3, 7, 8, 9). No remainder of any other soundtrack had been looked at or listened to.
+
+WHAT. Every two-sided soundtrack in depth-elsewhere/list.tsv (195, 90.9 h; every two-sided row of sound-files/items.tsv is among them), plus the joined DEPTH files if they are two-sided. Whole length.
+FIT. 44.1 kHz, spectra of 4,096 samples every 1,024. In each stretch (30 s, and again 5 s; a shorter file is one stretch) and at each single frequency, the mix of left and right with the least power
+ (smallest eigenvector of the 2 x 2 covariance, so a level or a delay between the sides is allowed). Fitted three times over, leaving out the 30% of moments that fit worst, so that a short hidden event is not
+ fitted away. The remainder S is that mix, and the common part C the other one. Stretches where both sides are under -80 dBFS are "silent". Remainder under -100 dBFS in a band counts as "nothing".
+ Bands: 60-150, 150-300, 300-600, 600-1200, 1200-2400, 2400-4800, 4800-9600, 9600-16000 Hz.
+MEASURES per stretch and band
+ K  cancelled: power of S against the quieter side, dB (over the moments kept). Under 3 dB = the sides are unrelated there or one is empty: nothing to uncover, S is just that side.
+ U  loudness of its own: S's loudness in dB, moment by moment, is predicted (least squares) from the loudness of L, R and C in the same band and the bands next to it. What is left over is smoothed over
+    5 moments (0.12 s). U = 95th percentile minus median. Compression noise follows the plain sound, so its U should be small.
+ H  lines of its own (100 to 4,000 Hz, one per stretch): how far each frequency stands above the median of the 31 around it, averaged over 5 moments, in S less the larger of L and R.
+    H = 95th percentile over moments of the largest value.
+LEVEL TO BEAT. The largest U (per band) and H over all stretches of soundtracks whose sides are plainly the same recording: HULL, UPRIGHT, DELOCK, DUAL 0, DUAL 5, DUAL 9 (two copies).
+ Each of them is also held against the others, to say how often the level is passed by chance. If the level lets most of them through, it is no level.
+KNOWN CASES. BRINE 0, 2, 3, 7, 8, 9: K of 10 dB or more in 300-1200 Hz, and U above the level in a stretch that holds a known sound of DEPTH (brine_find.txt). All six must pass, or nothing is claimed.
+LEAD = K of 3 dB or more and U or H above the level, in the same stretch. A soundtrack counts as "something underneath" if a lead also
+ (a) shows in the picture (spectrogram of L, R, S side by side) as something S has and L and R don't, or barely, and
+ (b) stands out better in S: at the 5% of moments where S's own loudness is highest, the rise over the stretch's median is at least 3 dB more in S than in L, in R and in L+R.
+ (b) is the number given as "uncovered by".
+ "Hard to hear" = it rises by less than 3 dB in L, R and L+R. "Only clearer" = by 3 dB or more in one of them.
+VOICE-LIKE, for S in the lead's stretch, 100 to 3,000 Hz, must have all three: (1) events of 0.1 to 1.5 s that stand 6 dB or more over the median, 0.2 to 6 a second, somewhere in 10 s;
+ (2) in at least half of the events' moments a pitch between 60 and 400 Hz: autocorrelation over 46 ms of 0.5 or more; (3) that pitch moves by 1 to 12 semitones within events (median event), without jumps in most steps.
+ The known cases must pass and the plain sound of DUAL must not; if not, "voice-like" is not used and only the numbers are given. It would not tell a voice from a melody on one instrument.
+DATA-LIKE remainders (pulses, coding tones, text or files as sound): the place is noted, nothing more.
+BRINE 1, 4, 5, 6, 10, 11, 12, 13, 15: the same, all stretches, and a picture of each whole remainder.
+----
+CHANGED 23 December, after trying it on HULL, UPRIGHT, DELOCK and BRINE 1, 2, 11, 12, 13, 15, and seeing one picture each of BRINE 11 and BRINE 2. Nothing else had been looked at.
+ A mistake in the formula for the mix (wrong when the right side is the louder one) was mended first; HULL and UPRIGHT showed it.
+ FAILED: the level to beat. Where the sides are the same recording, YouTube's compression switches the difference on and off, so U is up to 40 dB and H up to 46 dB in HULL, UPRIGHT and DELOCK, for a remainder
+ that is 24 to 130 dB down. BRINE 2's voice has U of 3 (it fills only 6 s of 30 s). As written, the known cases fail and no level can be set that way. Replaced by:
+ D  dust level: the most that S reaches in the same-recording soundtracks, per band, against the louder side at that moment (the larger of the band and its neighbours, over 3 steps of 0.12 s). D = the 99.9th percentile
+    over all of them. S counts only where it is above this. (The files can then hardly beat it themselves, so each is also tested with D taken from the other names, to see how often dust passes.)
+ X  event of its own: S, with everything under the dust level raised to it, is predicted from L, R and L+R as in U. An event is 0.35 s (3 steps) in a row that lies 6 dB or more above the prediction
+    (less its median over the stretch) and above the dust level. Counted per stretch and band.
+ Q  steady line of its own (events can't show those): in the average spectrum of 30 s, 60 to 8,000 Hz, a line of S that stands 10 dB or more above the medians of the 15 frequencies on BOTH sides of it
+    (so the edge of a low-pass doesn't count), and 10 dB or more further above them than in L and in R, with the line itself above dust. Level: must also beat the largest in the same-recording files.
+ LEAD = K of 3 dB or more, with X or Q. The rest, (a), (b) and the known cases, stands, with X in place of U. (b) as written favours S, because S picks the moments; so the moments are now those of the X events.
+ A sheet with pictures of every soundtrack's remainder is also looked at, against misses by the numbers.
+----
+SECOND CHANGE 23 December, after leads.py had been run on 183 of 197 soundtracks and pictures of BERING, LIMIT, CLEAN, GEN, CREM, DUAL and three Stabilitory Newing files had been seen.
+ FAILED again: once DUAL was in, the known BRINEs gave no events. Two reasons, both in the marks and not in the sound:
+ 1. D took single steps of 0.12 s, but an event must last three. DUAL's webm has single steps of dust in the bass (where the plain sound dips), its mp4 of the same sound has none. D is now the 99.9th percentile of the
+    lowest of three steps in a row, the same length as an event.
+ 2. X let the plain sides predict S with any gain. With a steady hiss, the voice's faint trace in the plain sides was enough to "predict" it. X is now simply (b): how much S (raised to the dust level) stands over its
+    median in the stretch, less how much the band stands over its median in L, in R or in L+R (the largest, and never under 0). An event = 0.35 s in a row with X of 6 dB or more, and above dust.
+    A side that is empty apart from one sound then never counts, because that side alone plays it.
+ These marks were chosen knowing that BRINE must pass; that BRINE passes is therefore not evidence for them. The same-recording files and the nine other BRINEs are the test of false alarms.
+ A steady line (Q) also shows up falsely where one 30 s fit spans two passages (BERING at 353 s: its sides are identical before). So a Q lead is refitted on the steady passage alone before it counts.
+ VOICE-LIKE FAILED its own condition: DUAL's plain machine sound passes all three marks, and two of BRINE 0's three places don't. As written above, it is not used. No remainder is called voice-like or not on numbers.
+----
+THIRD CHANGE, after the first lists of events (leads.py, hard.py) from 186 soundtracks. BERING 354 s, CLEAN 0 at 354 s, LIMIT 904 s and LOCK 1451 s are all where the sound changes to another passage, inside one 5 s fit.
+ The mix then fits neither passage, which looks like an event. So each event is refitted in three windows: from 2.5 s before to 2.5 s after, 4 before to 1 after, 1 before to 4 after.
+ "Holds" = X, worked out inside the window, is 6 dB or more, and S is above dust, in at least two of the three. Up to 60 events a soundtrack, the strongest first. Known cases must still hold.
+ Then "something underneath" = holds, and hard to hear (L, R, L+R each rise by under 3 dB) or only clearer (one of them rises by 3 dB or more). (a), the picture, is looked at for the strongest of every soundtrack with events that hold.
+----
+ADDED after seeing pictures of the Stabilitory Newing and GEN events that hold: there S looks like the plain sound at that moment, only placed further to one side. moved.py puts a number on it, for description only (it decides no lead):
+ the share of S's power during the event that can be predicted from the louder side (one gain for each 5 neighbouring frequencies, corrected for the few moments). A sound that is only placed off-centre gives a high share.
+ BRINE's voice under the hiss should give a low one. Half or more = "the plain sound, moved".
+FINAL, 23 December 2026. All 197 two-sided soundtracks scanned whole (95.6 h, of which 21.6 h have sound; 20 are silent). run.sh was run from "after" to the end in one go (steady.py and classes.py were added to it later and run by hand); the scan itself was run in pieces.
+ Known cases: all six pass, with events only where DEPTH's voice was already known. BRINE 1, 4, 5, 6, 10, 11, 12, 13, 15: no event at all.
+ Something of its own under the plain sound: BRINE 0, 2, 3, 7, 8, 9 only. In the Stabilitory Newing files, GEN and BRILL 49999 the remainder makes single samples clearer that are already in the plain sound.
+ False alarms that hold: DUAL's webm (4 events of coding dust in 66 minutes, not in the mp4 of the same sound) and four copies by other people (LOVE, LAN 46, SECOND 2054 and 2055).
+ Undecided: NEO at 221.7 to 223.0 s, noise that swells, with no lines of its own.
+ Steady lines: none holds when each 10 s is fitted alone, except 517 Hz in the joined DEPTH twice, and that is the plain sound's own line.
+ Not data-like: nothing of that kind turned up in a remainder that isn't plain to hear in one side (CLEAN's right side is known text).

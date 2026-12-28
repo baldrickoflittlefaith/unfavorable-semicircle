@@ -1,0 +1,2 @@
+Work folder: export B49999=(an empty folder). First: ffmpeg -i "one-offs/second-channel/♐BRILL 49999-D9X9r2QYFlc.webm" -map 0:a:0 -f f32le $B49999/a.f32
+Order: hold, rep (hold.txt, repeats.txt), src, rows, est, chain, pairs (the proof), seq, names, cut, cutk, f1, vocab (names, failed), comb, vox, modem, left, others, figure. W=10 must be set for all that use sym.py. vocab.py needs analysis/season15/ue4/vocab.pkl copied into the work folder.

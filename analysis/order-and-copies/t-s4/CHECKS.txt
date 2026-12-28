@@ -1,0 +1,33 @@
+WHY DOES SEASON 4 (92 TO A ROW) PASS season_gaps.py AND FAIL straighten4? A CROSS-OVER.   Written 26 December 2026, before any run here.
+
+SEEN BEFORE WRITING: both programs, all recorded results of straighten4 and of t-order.
+  Public program P, better order (t-order/new-4/out.txt): true 0.449; its 20 turned copies up to 0.337, its 20 in pieces up to 0.242. Row lead +0.112. It leaves at most 1,199 places empty (743 used for the true order).
+  Strict program N (runs.tsv): true 0.494 on the named fifth (0.457 to 0.587 on the five); its 20 turned up to 0.541, 10 pieces up to 0.473, 6 moved up to 0.051. Row lead -0.047. Its copies hold 811 to 3,045 empty places.
+
+MATERIAL: the middle 1,800 videos of season 4 in the better order; checked to be the same table in both.
+  Copies CP: the 40 of the public program (one generator, seed 1, turned then pieces). Copies CN: the 36 of the strict test (made by its own make_copy, compared with the saved ones).
+FOUR COMBINATIONS, each program with its own search, hidden fifth, seeds and score:
+  P on CP   run again, must repeat t-order (0.449; 0.337; 0.242).        N on CN   recorded; the true order and turned 3 (0.541) are run again to see whether the network repeats itself.
+  P on CN   NEW. hidden: index % 5 == 2, as P always does.                N on CP   NEW. copy k of 40 gets choice 200+k, fold 0, seed 10*choice+1 (the rule of the strict test, numbers not used there).
+ROW LEAD of a combination = true order's score with that program (P 0.449, N the recorded 0.494) less the highest score of ALL copies in it.  NARROW: between -0.02 and +0.02.
+
+VERDICT, on row leads only
+  THE COPIES EXPLAIN IT:   lead(P on CN) <= -0.02  AND  lead(N on CP) >= +0.02.   (whichever program is used, CN beat the season and CP do not)
+  THE PROGRAM EXPLAINS IT: lead(P on CN) >= +0.02  AND  lead(N on CP) <= -0.02.   (whichever copies are used, P passes and N fails)
+  UNDECIDED: everything else. It is then said which leads were narrow, or that both programs pass / both fail when crossed.
+"Program" here means all that belongs to it: search, hidden fifth, seeds, score.
+
+DESCRIBED ONLY, changes no verdict
+  a. Shape leads (true less highest turned) for each new combination.  Highest, mean and number as high for each kind.
+  b. Search or score? Every layout made or saved is also scored by the OTHER program's score (P's score() and N's pairs()), same layout and same hidden fifth.
+  c. P on the true order with each of the five fifths (index % 5 == 0..4), beside N's five recorded.
+  d. The cap: how many copies end with 1,150 to 1,199 empty places under P. If a quarter or more of CN do, P is run on CN and the true order with a cap of 3,600.
+  e. Rank correlation of the scores of P and N over the 36 CN and the 40 CP.
+
+LIMITS KNOWN BEFOREHAND: one season; the highest of 36 and of 40 copies are extremes and move by chance; the true order has one named fifth, and N's lead changes sign with the fifth.
+
+RESULTS AND CHANGES
+criteria finished 2026-12-26 22:33:02
+- 26 December 2026: all runs ended, exit 0, none left out. Saved CN copies agree with make_copy (0 differ); P on CP repeats t-order; N repeats 0.4940 and 0.5408 exactly. No criterion changed.
+  P on CN: row lead +0.167. N on CP: row lead -0.078. VERDICT: THE PROGRAM EXPLAINS IT. Figures in report.txt.
+  d. No copy in CN comes near the cap (most 1,020), so the run with a cap of 3,600 was not made.

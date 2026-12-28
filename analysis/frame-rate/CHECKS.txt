@@ -1,0 +1,64 @@
+CHECKS for: in which videos is a regular repeat a change of frame rate, and in which is it something else?
+Written 24 December 2026, before any script of this folder was run. Later changes are at the end, dated.
+
+ALREADY SEEN, so not blind
+ analysis/file-habits/beat.tsv and skips.txt (which of six places moves least, for 1 to 6 videos a work; MOTH 0, 1, 2, 12, 30 and 45 at places 3, 5, 1, 4, 4, 3);
+ analysis/3d-page/return_test.txt; the pages of STEM, LOCUS, CULLET, MOTH, true sizes, third channel. The dots on repeated frames, exact equality of whole frames, and
+ the six places of MOTH laid on its chart had not been looked at.
+
+MEASURING (frames.py). Every frame of a file is decoded (50 x 50 or as stored, yuv420p). Frame 0 is the first. For each frame k from 1:
+ E  the whole frame, all bytes of Y, U and V, equals frame k-1.
+ bg the background: mean of the pixels within 6 levels of the median, for Y, U, V. step = sum of the three absolute changes. HELD = step under 0.25.
+ dots: pixels more than 10 levels from the median of Y and over 0.3 of the strongest pixel in the 5 x 5 round them (the rule of the dot survey). STRONG = more than 30.
+ J  overlap of the strong dots of k and k-1: places in both / places in either. Only where both frames have one or more.
+ "Place" = k mod 6 of the later frame of the pair.
+
+1. RHYTHM (all videos of 300 frames or more). The list HELD (0 or 1) is turned into a spectrum. A rhythm counts if one frequency has over 50 times the mean power.
+   A change from F to f frames a second must give a peak at 1 - F/f repeats a frame (25 in 30: 1/6; 24: 0.2; 23.976: 0.2008; 23: 0.2333; 14 in 15: 1/15).
+   PHASE is constant if in every block of 6,000 frames the same place has the largest share of E (or, where E is rare, the smallest mean step). Blocks in which nothing moves are left out.
+   A true change must slip if the ratio is not exactly 5 to 6 (for example 29.97 saved, or a file with lost frames), and must not slip if it is.
+2. RETURN. With the repeat as the fourth of six: Q = d(1,6) / mean of d(1,3), d(1,4), d(2,5), d(3,6), d(4,6), d = mean distance of the backgrounds.
+   Two triangles: Q under 0.75 (exactly 0 without errors). Picture, text or drift with one repeat: Q 0.95 or more. Between: undecided.
+3. DOTS. At the repeat place, against the other five places. Where fewer than 200 pairs at the repeat place have dots: this witness is silent.
+   Whole frame repeated after the dots were drawn (conversion):  E in 90% or more of the repeats, median J 0.8 or more.
+   Colour sent twice, dots drawn afterwards:  E under 5%, median J at the repeat no more than 0.1 above the other places.
+   The second also follows from a conversion made BEFORE the dots were drawn. So new dots rule out a conversion of the finished video, and same dots rule out triangles.
+   In a video without dots E alone is used, and says less: two equal plain frames can be stored equal however they arose.
+4. SIZE (pictures). Best row length W (highest excess of the correlation over its neighbours at +-1 to 3) with and without the repeats. For a conversion the score without repeats is
+   higher at a whole number W, and the pixels left fill whole rows where the video is complete.
+5. MOTH. Chart cell and pass speed from analysis/ramps/model.py. In the fastest pass a cell lasts six frames. Mean colour at each of the six places, less the cell's mean, in units of
+   one column step and one row step of the chart.  Triangles: the six are the corners of a square one cell wide, 1 2 3 3 4 1.  Conversion of a held colour: all six equal within 0.1 step.
+   Conversion of a moving list: five even steps and one zero.  Each file converted on its own: the same place in every file.  One list cut into files of 1,000,000 frames: the place moves by
+   -(1,000,000 mod 6) = -4, that is +2, from file to file.
+6. CONTROLS. (a) GOLDEN, BROAD, LOYAL, FORM: no rhythm. (b) phases shuffled (each group of six turned by a random amount): no place wins. (c) videos made here ("ours"), through VP8 and H.264:
+   dots then 25 to 30; 25 to 30 then dots; two triangles with dots; 24, 23.976, 23 to 30; 14 to 15. The rules above must name each correctly.
+READING OF A VIDEO
+ Conversion, proven: rhythm of 1 - F/f, Q 0.95 or more, and dots "same" or (where there are no dots) size or text comes out right only without the repeats.
+ Corner sent twice, proven: Q under 0.75 and dots new, and a second reason. Very likely: one of these missing. Anything else: undecided, with what is missing.
+
+CHANGES
+24 December 2026, after the controls and before any real video was measured:
+ - Part 3 asked for equal whole frames in 90% of the repeats of a conversion. Our own conversions give 3% to 84% when the frames have dots, because the video format rounds each frame anew.
+   Their dots, however, overlap by 1.00, and by 0.00 in every other case. The dots therefore decide alone (median overlap 0.8 or more; no more than 0.1 above the other places). Equal frames are only reported.
+ - In a list without dots our conversions give 96%. There the mark is 90%.
+ - Squares one level wide in a small VP8 file give Q 0.80, which is "undecided" by part 2. A video with such small squares can therefore not be judged by Q alone. The mark is left as it is.
+ - The strongest frequency can be a multiple of the one expected (14 to 15: 0.4 = 6/15). Multiples are accepted if they are named.
+24 December 2026, after judge.py had been run on 148 of the files (all single videos, not yet LOCUS, DUAL, FOND, MOTH):
+ - Part 1 counts rhythms that are the rows of a picture (GOLDEN 1/769, BROAD 1/1000, HARVEST 1/750). A rhythm of the held frames alone is therefore no sign of repeats. rates.py was added: for every speed F
+   from 1 to the saved speed in steps of 0.5, and 14.88, 23.976 and 24.975, the frames that would be repeats are listed (best of 60 starts), and
+   LIFT = (share held among them - share held among the rest) / (1 - share held among the rest). 1: every one is held. 0: no more than the rest. The speed with the highest lift counts if it is 0.5 or more;
+   among speeds within 0.03 of the highest, the lowest is taken. The dots are then compared at those frames. The mark was chosen before rates.py was run, but after six.tsv had been seen.
+ - Q of 0.95 or more is missed by AZO 1 and 3 (0.944, 0.948) and by three clips of SECOND (0.76 to 0.90). There Q is as low at the other five starts, so nothing returns. The mark is counted as failed for these;
+   the reading rests on the dots (SECOND) and the text (AZO).
+ - ROOT is judged through LOCUS 12, whose stored picture it holds. In the VP9 copy held, equal frames are common at every place and the rule picked a place by them.
+24 December 2026, after the first run of rates.py (295 files): its rule for choosing the speed was wrong. A higher speed predicts only some of the true repeats, and those are all held too, so its lift
+ is as high (BROTHER came out at 23, 26.5, 29 or 29.5). The speed is now the LOWEST with a lift of 0.85 or more; a video with none has no speed by this rule. Videos in which over 90% of the frames are held
+ (stills and slow patterns) are not judged. The controls are put through the same rule. The dots were as clear at every choice: overlap 1.00 or 0.00.
+24 December 2026: to save time only 17 of MOTH's 54 videos are decoded in full (0, 1, 2, 5, every fifth to 50, 47, 48, 54, 55). They were chosen by number, before any of them was measured here.
+ The place of the repeat in the other 37 is read from viewer/composites/series/moth-*.rgb, one mean colour a frame. second_check.py, a test without any rule for dots, was added; no mark was set for it.
+ (The times in this section were first written from memory and were wrong by up to two hours. They were corrected at [time] from the dates of the files.)
+24 December 2026, after moth.txt had been read: part 5 failed as planned. In the fastest pass each new colour arrives slowly, over about six frames, which hides any square; no square one cell wide is there.
+ In the slower passes a faint wave of six frames remains (0.01 to 0.03 of a step). Added test, moth_square.py, not blind: only frames at least 24 after a change of cell, in passes of 54 frames a cell or more;
+ mean colour at each of the six places (a cell begins at place 1), for each direction of reading. A corner list 1 2 3 3 4 1 predicts that of the 15 pairs of places the two closest are 3-4 and 1-6 (chance 1 in 105)
+ and that corners 1 + 3 = 2 + 4 to within half a side. One colour held, with or without a change of speed, predicts no difference beyond twice the standard error.
+ Outcome: forwards both marks passed; backwards the square closes (corners 1 + 3 = 2 + 4) but the pair 1-6 is sixth nearest and not among the first two, so that mark failed. A held colour is ruled out in both.

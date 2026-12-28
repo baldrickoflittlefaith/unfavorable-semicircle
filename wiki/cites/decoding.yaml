@@ -1,0 +1,30 @@
+inputs:
+  "read_one.py": {file: "analysis/poem-page/read_one.py", note: "Helper program", sha256: 350b6ab293bbf0ab3f033fea7688a0bd582aab16678744bb7b0b97eb1a541cb8}
+  "LOCK": {file: "♐LOCK.mkv", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90LOCK.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "FEND 12": {file: "FEND 12-aHdHjDQxbOo.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FEND%2012-aHdHjDQxbOo.webm", sha256: 85f5744dcf2bbd443dcfbfaad89ea69e624ed448085aac1ca0182fb8d4e4f2e7}
+  "FEND 2": {file: "FEND 2-YUMaPwNLWSg.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FEND%202-YUMaPwNLWSg.webm", sha256: 9f052705b6a17844191d90c07612a40086e70e5fc43c52c670dc4d2bab404f03}
+  "characters.tsv": {file: "analysis/poem-page/characters.tsv", sha256: d74486aaef5f4a211d489d5269e826a88860eda7bffcc867c38cc326593f7226}
+  "poem.md": {file: "wiki/pages/creator/poem.md", sha256: ae904d304718e60f7e297b0a5d0c20ae0b1b6f4b65ad33521faa8515d1706adf}
+  "uncorrected.txt": {file: "analysis/poem-page/uncorrected.txt", sha256: d867a2edf3417209e46e6f7abe3bdfaac070eeee5772eeeb488746bac5a1162a}
+  "123 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/decoding-icon.tsv", sha256: df953c80c24121da777ecbb612e71c34be40d5b32ac009f85a56aeed2681a19d}
+  "wiki/pages/creator/poem.md": {file: "wiki/pages/creator/poem.md", sha256: ae904d304718e60f7e297b0a5d0c20ae0b1b6f4b65ad33521faa8515d1706adf}
+runs:
+  scale:
+    program: analysis/decoding-view/make_data.py
+    program_sha256: 9ec1b895cfd401829535cd7c63c2c0a656ff8b8b9fb572de1364fc4ef1c7dae7
+    command: "python3 -B analysis/decoding-view/make_data.py"
+    inputs: ["read_one.py", "LOCK", "FEND 12", "FEND 2", "characters.tsv", "poem.md", "uncorrected.txt", "wiki/pages/creator/poem.md"]
+    output: analysis/decoding-view/make_data.txt
+    date: 2026-12-26
+  icon:
+    program: analysis/lock-page/icon.py
+    program_sha256: 78c5cd5a653b58f6eec56cad1a1541440ade8cb6b674c303b3b5ebaef6dc5d52
+    command: "python3 -I analysis/lock-page/icon.py LOCK.f32"
+    inputs: ["123 files"]
+    inputs_said: "this project's copy of LOCK, which is in Opus at 48,000 samples a second, the Hearthstone icon of April 2015, and 121 other pictures from the community's wiki."
+    output: analysis/lock-page/icon.txt
+    date: 2026-12-26
+    log: test-log-sound#what-is-in-locks-two-channels
+cites:
+  1: {run: scale, says: "At a scale of 0.995, 32 of the 35 characters of the alphabet page are right, and at 1.000 28; its characters are 236 places apart", place: "the lines \"FEND 2\" and \"scale\""}
+  2: {run: icon, says: "The icon fits the clearest part at 0.61; the best wrong place gives 0.22 and the best of 121 other pictures 0.20", place: "\"Result, icon\""}

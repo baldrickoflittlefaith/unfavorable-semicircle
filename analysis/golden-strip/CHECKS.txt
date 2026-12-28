@@ -1,0 +1,66 @@
+What are the streaks in GOLDEN's bottom strip made from, and why do even and odd rows differ?
+Written 24 December 2026, before anything was measured in this folder. Seen before writing: the earlier results in analysis/moved-rows/
+(strip.txt, coordinator_check.txt, strip-even-odd.png) and three enlargements of GOLDEN (the strip by even and odd rows, the top right panel, the whole).
+Looking at the whole suggested a candidate that was not in the task, (e) below.
+
+WORDS
+ lit place: a place of GOLDEN with its highest colour at 200 or more. DUAL's dots in the strip are 128 at most, so they do not count.
+ even set, odd set: the lit places in columns 0 to 383 of the strip (rows 676 to 768), even or odd rows. The odd set includes the "second picture".
+ density: lit places smoothed by a Gaussian, sd 4 columns and 1.2 rows of the same set.
+ likeness: correlation of two densities. The ceiling is the likeness of alternate rows of one set, 0.90 (even) and 0.82 (odd), measured earlier.
+ Input: the frame colours of GOLDEN and DUAL. The 2022 copy is used for pictures and one repeat only.
+
+CANDIDATES AND MARKS
+ Every search is made on one part and judged on the part not used: columns 0-191 against 192-383, and upper against lower rows, each way round.
+ (a) DUAL. Whole set at one offset: all 1,537 row offsets, flipped or not, columns -8, 0, 8; the lit places are foretold by a quadratic fit in
+     DUAL's red, green, blue (so any colour order is covered). And row by row: each strip row against all 769 rows of DUAL, both ways, three colours.
+     Control: DUAL with its rows shuffled in blocks of 16 (rowwise: rows shuffled).
+     FOUND if held-out likeness is 0.5 or more, above every control, and falls by 0.1 or more when moved by 10 rows.
+ (b) GOLDEN's panels and (c) the other pictures of set.npz. The source's density (brightness, and lit places at 200) is laid under each set with
+     13 scales of width and of height from 1/4 to 4, slants -1, -.5, 0, .5, 1, two flips and a quarter turn, at every shift.
+     FOUND if the place chosen on one part gives 0.6 or more on the other, in both directions, with the same place (within 8 pixels, one step of scale),
+     and beats the best held-out score of all sources that are not GOLDEN by 0.1. Sensitivity: planted copies at the strip's own density of lit places.
+ (d) One picture, rows laid out by a rule. The rules: odd rows = even rows moved (rows, columns, or both); even rows then odd rows (two halves, one
+     above the other); even rows left and odd rows right (2 x 769 to a row); either set at another height scale (1/2 to 2) or width scale.
+     FOUND if one rule fitted on one part gives, on the other, at least 0.9 of the ceiling (0.77), both ways round, and the two parts choose the same
+     rule within 2 rows and 4 columns.
+ (e) The strip is the lower end of the two panels above it, with DUAL laid under. Tests: (e1) do the lit places end or change at column 384-385, where
+     the panels meet; (e2) is the density in rows 676-691 foretold by the panel's rows 658-673 at the same columns, better than at all other column
+     shifts (99% of shifts beaten), for each set apart; (e3) the same for the right half; (e4) do even and odd rows of the panel ABOVE the strip differ in
+     the same manner, and from which row on.
+     FOUND for a set if e2 holds for it. The edge between panel and strip (rows 674-675) is an empty line and is left out.
+ Failures and all later changes are dated below.
+
+CHANGES
+1. 24 December 2026, after (e) and before (a) to (d) were run. (e2) used one window at rows 658-673 against 676-691; both ends are given as they came out.
+   (a) Row by row, a shuffled DUAL is no control, because every row is searched. The control is the same strip rows reversed left for right.
+   (b, c) Slants -2 to 2 in steps of .5 in place of -1 to 1, because the streaks themselves move about 1.5 columns to a row. Placed in cells of 4 x 4 pixels;
+   a border of 12 black cells is added to each source; the template must be at least 6 cells high and 32 wide. Scales in 13 equal steps from 1/4 to 4.
+   Parts for (b, c): columns only (0-191 against 192-383), as the strip has too few rows to be cut in two and searched. The strip itself is blanked in GOLDEN.
+   (d) Added: the seam tests for "one half above the other" and "side by side" (last rows of one set against the first of the other; right edge against left edge).
+2. 24 December 2026, after (a), (d) and (e) and before (b, c). Results so far: (a) no; (d) no rule reaches 0.77 both ways; (e) see panel.txt.
+   Added to (d), after looking, so it can only be reported as such: fine stripes close to two rows apart, sampled by the rows, would make bands that lie
+   exactly half a band's spacing (or not at all) apart on even and odd rows. Test (period.py): the spacing of the bands and the shift between the sets,
+   for each third of the rows. The idea holds if the shift is within 0.4 to 0.6 of the spacing in every third.
+   Added to (b, c): DUAL as a picture; planted copies cut from random places of random sources at scales and slants between the steps.
+3. 24 December 2026, after (e) was read and while (b, c) ran. (e2) lets slanted lines drift between its two windows, which lie 18 rows apart. seam.py repeats
+   it with windows of 6, 8, 10 and 12 rows that touch the empty line. Control: the same windows across every other row of the bottom panels (no edge there).
+   Added after looking. The mark stays 99% of shifts beaten, now for all rows together and in at least three of the four window heights.
+4. 24 December 2026, after the first run of (b, c) (files ending in -first.tsv; its planted run was stopped part way). Nothing met the marks, but it found
+   only one of the first seven planted copies, because the steps of scale are too coarse. Added, for real and planted alike: the 24 best different
+   placings of each half are refined on that half alone (place, two scales, slant), and only the best of them is judged on the other half. "Same place"
+   is now measured at the middle of the strip: within 2 cells (8 pixels), and one step of scale. The marks of 0.6 and 0.1 are unchanged.
+5. 24 December 2026, after the pictures of the two sets were drawn; exploratory, so no marks beyond a control. fixed.py asks whether everything in the odd
+   rows is moved, or the bands only: the share of coloured among lit places (columns 280-383), and the density in columns 0-79, compared in place and moved.
+   It also gives the strongest regular pattern of the lit places (Fourier), and the four kinds of place (even or odd row, even or odd column) in pairs.
+   In period.py the shift is a third of the spacing in every third of the rows, not a half: the idea in change 2 fails its mark.
+
+RESULTS, 24 December 2026
+ (a) not found. Held-out likeness 0.05 at most (whole sets) and 0.05 (row by row); controls 0.03 and 0.04.
+ (b, c) not found. No placing reaches 0.6 both ways; best lower score 0.41 in GOLDEN and 0.35 elsewhere for the even set, 0.30 and 0.26 for the odd set.
+     Planted copies found: 19 of 24. Two "unrelated" sources passed, but both are BROTHER set against BROTHER cut 511 wide, the same picture: not false alarms.
+ (d) not found. The two sets are not one picture moved: moved in rows and columns they reach 0.60 to 0.83 on the other part (with height, width or slant added 0.42 to 0.83), never 0.77 both ways, and the parts choose
+     different rules. Planted moved copies give 0.96 to 0.98 and the true rule.
+ (e) left half: fails, the bottom left panel stops at the strip (0.03 or less). Right half: the strict mark (99% of shifts) is missed at 92 to 96%.
+     That mark is met inside the panel itself at only 18 to 33% of places, so it was too strict; the likeness, 0.57 to 0.70, is that of the inside of the panel.
+ Added after looking: the bands lie 70 to 72 columns apart and those of the odd rows 21 to 23 columns, a third of it, further left, in every third of the rows.

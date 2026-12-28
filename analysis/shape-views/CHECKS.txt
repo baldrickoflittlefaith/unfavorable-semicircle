@@ -1,0 +1,38 @@
+SHAPES FROM SIX SIDES, AND DUAL IN PIECES.  23 December 2026.  Written before anything here was measured.
+Seen first: the wiki pages, DUAL's results in analysis/dual-layers, the flat pictures of GOLDEN and HARVEST, 50 frames of HULL, an old drawing of LOCUS's piece.
+
+PART 1. IS A SHAPE LAYERED?  (layered.py; the method of dual-layers/walls.py)
+ Points: every different colour, without the black ones (all channels 6 or under). Red, green, blue = across, up, depth.
+ Each shape is stretched equally in all directions until its longest side is 256 levels, so a patch is the same share of every shape.
+ Patches of 7, 9 and 12 levels round 30,000 points. A patch counts as clear surface as in walls.py: 25 points or more, thinnest direction under 1/4 of the next (variance).
+ For each axis: facing (within 15 degrees of the axis) = a sheet. Side-on (within 15 degrees of square to it) = a wall. A random smooth shape: 0.03 and 0.26, together 0.29.
+ YES, layered along an axis: facing + side-on is 0.50 or more on that axis, at two of the three patch sizes or more,
+     AND at least 0.20 above both other axes at those sizes, AND both kinds are there: facing 0.01 or more, side-on 0.40 or more.
+     (DUAL along blue, already known: 0.78, 0.66, 0.55.)
+ NO: enough clear patches, and the mark is missed.
+ CAN'T TELL: under 2,000 different points, or under 500 clear patches at two of the three sizes.
+ If clear surface is under 10% of places the points are mostly not a surface (a cloud, lines, rings). That is said next to the answer.
+ A shape could be layered but turned. So the best direction out of about 2,000 is also looked for, with the same 0.50. It is reported apart and does not change the answer.
+ HULL is a video, not a list of points: its solid is the bright part of each frame (Otsu's threshold on all frames together), frames stacked. All three sides stretched to 256.
+     Walls along time there only mean that the picture holds still, so a yes for HULL along time is weak.
+ GOLDEN: four panels, split at 384 across and 384 down, the lower ones without the striped band (row 673 on), and the band by itself.
+ HARVEST: top left (0-399, 1-320), top right (401-749, 1-320), middle (rows 325-627), bottom band (rows 629-699). The flag is left out of top left and done by itself.
+ No test says what a shape looks like. That is done by eye and is only an opinion.
+
+PART 2. DUAL IN PIECES  (pieces.py)
+ Solid = as in dual-layers/depths.py, in cubes of 4 levels, filled.
+ For every place (red, green): where the solid starts and stops, front to back.
+ "One picture turned into height" needs: one solid stretch at 99% of places or more, AND a back that is flat (spread under 10 levels) or a mirror of the front
+     (front + back the same everywhere, spread under 10). It is given DUAL's real front, so it can only fail at the back.
+ "Separate shapes, each pushed out by its own amount": a few outlines, each with one front and one back.
+ Both are scored the same way: the share of DUAL's points that lie within 6 levels of the model's surface. The better score wins if it is 0.10 or more ahead. Closer than that = can't tell.
+ The separate-shapes model has pieces fitted to DUAL, so a good score is partly built in. The number of pieces is given with it.
+ Already known before writing this: 89% of places have one stretch, 10% have two (depths.txt).
+ Backs of pieces that are buried inside another piece can't be seen, and will be given as "hidden", not guessed.
+
+ADDED AFTER THE FIRST RUN (after.py). None of this changes the answers above.
+ - FEND was drawn upside down (its green runs downwards), and ROOT still had a speck of near-black frames. Both put right in shapes.py; the measurements were run again.
+ - LOCUS's piece and ROOT gave "can't tell" although they have plenty of points: their skin is too rough at 7 to 12 levels. Looked at again with patches of 18, 25 and 35.
+ - DIAGONAL and BREADTH: the best direction out of 2,000 is over 0.50 at small patches. DIAGONAL is drawn from that direction.
+ - BREADTH: is the line through it a rod or discs seen edge-on? Count the points beyond the outer ball by distance from the black-to-white line.
+ - FEND and DUAL: how much of each, seen from the front, has more than one depth.

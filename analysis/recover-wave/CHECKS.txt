@@ -1,0 +1,88 @@
+CHECKS for RECOVER's short wave: its exact shape, and whether any other soundtrack holds it. 25 December 2026.
+Written before anything was calculated in this folder. Known beforehand, from analysis/recover-page: periods of 110 and 54 samples, likeness of the two tones 0.924 (0.952 with 18 overtones), and the drawing
+one-turn.png, in which slopes that all rise are parted by sudden jumps. Test R2 was suggested by that drawing.
+WEBM = one-offs/second-channel, MP4 = 2023 archive (two separate compressions). Overtone 1 = the rate of the repeat.
+
+PART 1, THE WAVE
+R1. RESTORED. Each tone in each copy is averaged over all whole turns (first and last 20 ms left out) and taken apart into overtones. The copies are laid on each other by the shift that fits best. Error of an overtone
+    = difference of the copies / root 2. Restored wave = mean of the copies of tone 1; tone 2, whose period is not a multiple, is a third witness for overtones 1 to 18. Also: does the left channel hold the tone
+    (average at the same period, against averages at 20 other periods)? No mark, except: "exact enough to read values" = error of the 110 heights under 0.5 of 256 steps.
+R2. JUMPS AND ONE SLOPE. Model: J sudden jumps, and between them one constant slope (the slope follows from the jumps, since the wave closes). Overtones 1 to 48 of tone 1; jumps found one after another, all heights and
+    places adjusted together. "So built" = 98% of the power explained with J of 16 or fewer, in both copies, and more than for each of 200 waves with the same strengths and random phases at the same J.
+    Second control: 30 turns of held voiced speech through the same fit. Rival: flat steps with a drift; it predicts the same. A free second slope is not fitted.
+R3. STANDARD WAVES. Largest plain likeness over all shifts, both polarities and both directions, overtones 1 to 48: sine, triangle, saw, pulses of 1 to 50%, half and whole rectified sine, the eight waves of the OPL3 chip,
+    saw hard-synchronised at ratios 1 to 12, two-operator FM (ratios 1 to 8 with both wave starts, index 0 to 12), sum of two or three saws at overtones 1 to 8 with free starts and equal heights.
+    "Is it" = 0.95 or more. The best of the 200 random-phase waves under the same search shows what freedom alone gives.
+R4. NUMBERS. If the jumps of R2 stand on whole samples (distance to the nearest whole sample, common shift free, against 10,000 sets of random places; mark 1%), the wave was made as a list at this rate. A list of 110
+    freely chosen numbers can give any wave: the test can only find order in it, never exclude it.
+R5. THE STRIPES. The wave against the light across the stripes of each part of the picture (rows of frames 0-16; diagonals of the later parts), at sizes of one half to two turns over the picture, all shifts, both directions, both
+    signs. "The picture is the sound" = 0.90 or more in both copies of the video, and more than 99.9% of 1,000 random-phase waves.
+
+PART 2, THE SEARCH
+List: analysis/side-difference/list.tsv, 581 different soundtracks. Left, right and their difference (one channel: that one). Windows of 4,096, 32,768 and 262,144 samples (0.093, 0.74, 5.9 s), Hann, no overlap.
+In each window the 8 strongest peaks (16 in the two longer) are each taken as overtone 1, 2 and 3 of a possible wave. Rate of repeat from 4 bins of the window (43, 5.4, 0.7 Hz) to 2,200 Hz. Overtones 1 to 18, those under 18,000 Hz;
+fewer than 10: not tested. A candidate is TONAL if at least 8 of overtones 1 to 18 stand 6 dB or more over the middle of their neighbourhood.
+ W = likeness of strengths and phases together: overtones weighted by the root of their strength, best shift. Forwards with either sign, and backwards with either sign, are kept apart.
+ S = correlation of the strengths in dB (floor -45 dB under the strongest). The weaker measure.
+Best W per window counts. BACKGROUND (sources known to be something else): DEPTH, DELOCK and its reupload, RETIO, CREM, LOVE and the voice clips of the first channel. w* = the W reached by 1 in 10,000 of its tonal windows, for each window
+length and each of forwards and backwards; s* likewise for S.
+SETTLING MARK (given with the task): W of w* or more AND S at or above the 99th hundredth of the background, in at least three windows of one soundtrack at one rate of repeat (within 0.5%).
+ Weakness known beforehand: some ten million windows are searched, so about a thousand pass 1 in 10,000 by chance, and a steady tone passes in many windows at once. So a hit is only a CANDIDATE, and is confirmed only if
+ the average over its stretch agrees with the restored wave, plain likeness over overtones 1 to 18, at 0.95 or more, and more than 20,000 waves of its own strengths with random phases.
+CONTROLS. C1: template from tone 1 must find tone 2 and tone 1 itself in at least three windows, in both copies; template from tone 2 must find tone 1. C2: the wave laid for 3 s under 12 soundtracks at repeat rates 60, 150, 401, 900, 1,500
+ and strengths 0 to -40 dB of the soundtrack's own, coded as Vorbis at 96 kbit/s: the limit = strength at which 80% are found. C3: how far known copies change W: the same planted waves after AAC, MP3 and Opus, after a
+ high-pass of 100 Hz and a low-pass of 5,000 Hz. "Phases usable" = W stays above w* .
+PARTICULAR PLACES: HARVEST, BRING, STEM, LONE, CRIMP, WINGSET, always listed, with best W, S and rate, hit or not.
+A wave with few overtones (sine, clipped sine) is expected to be refused by the rule of 8 overtones; where it is not, W says little and the report says so.
+
+OUTCOME of restore.py (R1). Overtones 1 to 37 of tone 1 are the same in both copies to 0.3% or better (-46 dB and less against the strongest; phases to 1 degree). Above 37 the MP4 has been cut off, above 45 also the WebM.
+   MARK MISSED for values: the lost top leaves an error of 5.1 of 256 steps in a height. The difference between tone 1 and tone 2 (likeness 0.9525) is NOT made by the compression: tone 2 agrees between the copies to -47 dB.
+Written before shape.py was run: overtones present are used (1 to 45 in the WebM, 1 to 37 in the MP4) in place of the announced 1 to 48. ADDED, from this outcome:
+R6. Why do the tones differ? If one finer wave was sampled at 110 and at 54 points without smoothing, overtone k of tone 2 is c(k) + conj c(54-k) + c(54+k) + ... of the finer wave, and that of tone 1 c(k) + conj c(110-k) + ...
+    With the jumps found in R2 from tone 1 ALONE, tone 2 is predicted once smooth (overtones of tone 1) and once sampled at 54 points, shift of the grid free (one number). "Sampled" = likeness with tone 2 over overtones
+    1 to 18 at least 0.98, and higher than the smooth one's. Control: the same with the jumps of random-phase waves cannot apply; instead 1,000 wrong grids of 50 to 58 points, 54 left out.
+
+OUTCOME of shape.py. R2: PASSED in both copies: 12 jumps and one slope explain 99.2% and 99.5% of the power, 14 jumps 99.75% and 99.97% (random phases at most 91.8% and 94.1%). The slope is 1.98 to 2.19 of full scale in a turn; an
+   ordinary saw over the full range has 2.00. The voice control was not in this run. R3: MISSED by all 13,761 standard waves (best 0.791; random phases under the same search reach 0.799 in the middle). R4: 0.3% in the WebM, but
+   47% in the MP4: MARK MISSED, not in both copies. The fit puts pairs of huge opposite jumps at one place, which make a spike; places are then badly fixed. R6: MARK MISSED: sampled at 54 points 0.985, 0.964, 0.978, 0.984 for the four
+   fits; but wrong grids of 50 to 58 points reach 0.95 to 0.98 also. "Sampled without smoothing" fits better than smooth (0.9525), the number 54 is not shown by it.
+A second look, written before list.py was run:
+R7. THE WAVE AS A LIST OF 110. Model: 110 values = one slope times the number of the value + J jumps, each at a whole value; places by adding one at a time, then exchanging until nothing improves; overtones 1 to 37 from both copies (38 to 45
+    WebM alone, left out). "A list with few jumps" = the misfit falls to under -40 dB (the copies differ by -46) at a J at which none of 100 waves with the same strengths and random phases, and none of 100 waves made of as many jumps at FREE
+    places, falls under -30 dB. Then the 110 values are given with the error of the fit. Voice control for R2: 30 turns of held voiced speech, 12 jumps, continuous places.
+Search changed from the plan before its full run: "neighbourhood" of an overtone = the two points halfway to its neighbours, and "6 dB" = more than the sum of the two.
+
+OUTCOME of list.py. R7: the misfit is -36.0 dB with 16 jumps, -40.6 with 20 and -44.1 with 24 (random phases at best -13.5, -15.1, -16.6), and only at one start of the grid (all other starts -34 to -19). MARK MISSED: waves with jumps at free
+   places reach -37.5 dB in the best of 100 (middle -25.9 and -27.5), where none was to fall under -30. At 18, 20 and 24 jumps none of the 100 is as low as RECOVER's, but that was not the mark. So: suggested, not shown.
+   VOICE CONTROL OF R2: 30 turns of voice reach 98.3% in the middle and 99.4% at most with 12 jumps. The share by itself therefore does not tell RECOVER's wave from a voice: a smooth wave has little power to miss. What tells them
+   apart is the strength of the high overtones (RECOVER's 25th is 14 dB under the strongest). R2 separates RECOVER only from waves with ITS strengths.
+R5 was not in shape.py; it is run by stripes.py with the marks above unchanged.
+
+OUTCOME of stripes.py. R5: MARK MISSED everywhere: best likeness 0.878 (frames 140-153, columns), random phases reach as high there in 24.5%; the lowest share anywhere is 6.0%. The picture's stripes are not this wave.
+
+CHANGE, written after a trial of judge.py on 542 of the 581 soundtracks (which had shown two candidates, both in COEF, neither confirmed): the background proves too small. It has about 7,600 tonal windows of 0.093 s, 1,600 of 0.74 s and
+160 of 5.9 s, so 1 in 10,000 cannot be measured in it; its w* is in fact its highest value. The bound is therefore the HIGHER of two: that one, and the W reached by 1 in 10,000 tonal windows of all other soundtracks together
+(over a million at 0.093 s, some 290,000 at 0.74 s, 43,000 at 5.9 s), the soundtrack under test left out. s99 likewise. This can only raise the mark.
+
+CONTROL C1, seen in the trial (549 of 581 soundtracks done). Tone 1 finds itself (W 1.000, S 0.999). Tone 2 is found by W (0.891 against a bound of 0.78) but NOT by the settling mark, because its strengths alone agree at only S 0.62, under s99:
+the weak overtones 6, 14, 15, 17 and 18 differ between the tones by 6 to 21 dB. MARK MISSED: the settling mark as set would miss RECOVER's own second tone. ADDED therefore, before the last 32 soundtracks and before any list by this rule was seen:
+RULE B: W at or over the same bound in three windows at one rate, whatever S. The confirmation is unchanged (0.95, and none of 20,000 random phases). Results by rule B are named as such.
+
+OUTCOME of judge.py, all 581 soundtracks. RECOVER's two tones are the only candidates that are confirmed: tone 1 by rule A, tone 2 by rule B alone (likeness of the average 0.953; none of 20,000 random phases, highest 0.939). Rule A lists two others
+(COEF 0.866, BELT 0 0.685), rule B 19 further rows in 9 other soundtracks with 0.66 to 0.87; none reaches 0.95. HARVEST, BRING, LONE, CRIMP and WINGSET are in neither list.
+Strengths alone (the weaker measure) stand out in HOLDOUT and RESET STRANGE YD, which play the same sound: 3,153 of 30,175 tonal windows over s*. Not foreseen. Look, written before it was made (holdout.py): rate of those windows, and W
+and likeness there. "The wave" = 0.95 as above. Expected if chance: W under the bound at that rate, likeness no higher than that of random phases with the same strengths.
+Controls C2 and C3 are counted by rule A and by rule B.
+
+OUTCOME of holdout.py: 3,150 of the 3,153 windows are one tone at 1,250 repeats a second, a piece that returns; likeness to the wave 0.64 to 0.70, which 5 to 22% of random phases with its strengths reach. Not the wave.
+Look, no mark set beforehand (single.py): the single windows with the highest W outside RECOVER, whose stretch is too short for three windows. Listed with likeness and random phases, as in the confirmation.
+
+OUTCOME of single.py: outside RECOVER the highest W of 1.74 million short tonal windows is 0.875 (COEF, a smooth tone with 92 to 100% of its power in the first three overtones); RECOVER's tone 2 has 0.902, tone 1 1.000. No single window has a
+   likeness over 0.875. Several have fewer than 0.1% of random phases as high, so that figure alone, without the 0.95, would have given false finds.
+OUTCOME of controls.py. C2: found in 10 or more of 12 soundtracks down to -6 dB at 60 repeats a second, -12 dB at 150 (rule A: -6) and 401, -18 dB at 900 and 1,500. Two of the 12 are silent at the place drawn, and find it at every strength.
+   No false find without the wave. C3: Vorbis, AAC, MP3 (96 kbit/s) and Opus (64) leave W at 0.97 or more: codecs do not disturb the phases. A high-pass at 100 Hz lowers W at 401 repeats to 0.98, one at 400 Hz to 0.79 to 0.81. The wave is
+   LOST when a filter cuts within its lower overtones: high-pass of 100 Hz at 60 repeats (0.67), low-pass of 1,500 Hz at 900 and 1,500 repeats (0.65 and 0.61). MARK MISSED there.
+OUTCOME of slow.py (added, since C2 began at 60 repeats a second): 1 to 30 repeats a second are found alone and 12 dB under noise, in 30 s of sound. At 1 to 5 repeats three windows need 18 s.
+Not run: STEM's soundtrack is digital silence and has no window to test.
+FILES: restore.py was called wave.py when the outcomes above were written (renamed, results identical). Order: restore.py, shape.py, list.py, stripes.py, search.py OUT analysis/side-difference/list.tsv (40 minutes), judge.py, controls.py, holdout.py,
+single.py, slow.py, figure.py, each with OUT; OUT is a scratch folder.

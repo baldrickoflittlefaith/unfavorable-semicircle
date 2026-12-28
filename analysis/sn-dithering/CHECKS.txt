@@ -1,0 +1,38 @@
+DITHERING IN STABILITORY NEWING'S HIDDEN PICTURES: checks. Written 23 December 2026, before any measurement here and before I opened the pictures.
+Known before writing (from analysis/sn-bars): sizes RATE 128, BELT 365, BROTHER 100 (squares). Bar 3 takes 39 heights in RATE and BELT and 3 in BROTHER (128, 192, 255). BELT is mostly near white. The wiki and the task call BELT and BROTHER "dotted".
+
+WHAT IS CERTAIN (all from the bar heights, viewer/composites/columns/*.col, and the rule in sn-bars/window.py; no estimate is used in any test)
+ red: every pixel, as a height 0 to 38 (one step = 6.7 of 255).
+ "green is 0" and "blue is 0", yes or no: every pixel. A filler is never 0, so all the bars that hold the number are 0 only if the number is 0.
+ exact green and blue: only where a bar settles them. Low values are settled far more often than high ones, so these pixels are NOT a fair sample: they show which values exist, not how common they are.
+
+1. LEVELS. Counts of red's 39 heights. "Few levels": 8 or fewer hold 95% of the pixels. Exact green and blue listed the same way (existence only). Colours with all three exact: within one height of the 48 Windows colour box / 8 pure / 27 / 64 / 216 (dithering/palette.py). Fits: 90% or more; and the same share for a random colour must be under 30%, or the test says nothing.
+2. DITHERED?
+ First mark (needs no model): value minus smooth estimate (Gaussian 2.5), correlation between neighbours, across and down. Drawn or photographed pictures: clearly above 0. Independent dots: about -0.03. "Grain": under 0.10 both ways. "Dithered" needs few levels AND grain. Few levels without grain: "flat colours, not dithered". Many levels: "not dithered to few colours" (a dither to 39 or more levels could not be seen).
+ Second (names the family): methods.py on one channel. Dots = red at or under the midpoint of the two commonest of the levels that are 5 or more heights apart (the darker ones are the dots, or the lighter ones if they are the minority). 84 distances; fit and test squares (32 pixels in BELT, 16 in the small ones); smooth widths 2.5 and 4; level sets: the two main levels, 0/38, 0/19/38, four even levels, the picture's own 8 commonest.
+   Families: random; ordered/halftone/mask; error diffusion; sharpening; and "plain" (smooth estimate of width 1 cut to the levels, no dithering).
+   Marks as before: "fits" = gap to test half no more than twice the gap between the picture's own halves; "clearly best" = no more than half the best gap of any other family. Both needed to name one.
+   Does it work here? Made pictures from each real smooth estimate, each method: right family 80% or more for that picture's size, or the second part is dropped for it ("can't tell, too small").
+ Ordered, directly: share of dots by place for periods 2 to 64 (BELT) or 2 to 24 (others), halves must agree better than 200 random slides of the squares (period.py). About 1 in 200 passes by luck, so with 2 x 63 tries a lone small pass means nothing: needs a swing of 0.03 or more too.
+3. WEAVE. Correlation of red (and of "green 0", "blue 0") with itself 1 to 16 pixels away, across and down. A weave of two pictures at period p makes distance p correlate better than distance 1. Mark: above distance 1 by 0.02 or more in both halves of the picture (top and bottom).
+   Also the four places of the 2 x 2 grid: means against 200 random slides of squares, as above.
+   COPIES. A column (row) is a copy if it differs from the one before in 1% or less of the places where either is not the picture's commonest height, with 30 or more such places. HARVEST-like: copies evenly spaced.
+   SMOOTH RESIZING. Mean size of (column - column before), and of (column - average of its two neighbours): spectrum peak above the highest of 200 shuffles, and the same period in both halves of the picture. A peak at period 8 would point to JPEG blocks.
+4. Smooth pictures and pulled-apart pictures: a description, no mark.
+
+ADDED after levels.txt and a first look at red (before methods.py and grid.py were run):
+ By eye: BROTHER is a maze of single dark pixels with checkerboards and stripes; RATE and BELT look like photos with thin black dashes along edges, as after strong sharpening. So these are not predictions either.
+ The first mark turned out weak: shuffled pictures give about -0.04, and RATE and BELT are near 0 because their black dashes are one pixel wide, not because they are random. It is kept, but the second part decides.
+ Sharpening in methods.py counts, as in dithering/, only when 80% of its pixels end near black or white (within 4 heights of the ends; the real RATE has 81%, BELT 95%).
+ A "photo" given to sharpening here is our blurred estimate, so sharpening can only do worse than it should. If it wins all the same, that counts.
+
+ADDED after grid.txt and explore.txt (a description, no mark): in BROTHER the dots across are as independent as random dots, but going down they are linked (1 down 0.08, 2 down 0.16, 3 down -0.07; 200 random pictures stay within 0.04).
+ rows.py asks where that link sits: in a few rows (copied or moved rows), a few columns, or everywhere.
+
+ADDED after fig-brother-kinds.png (found by eye, so a description, not a prediction): BROTHER's dotted parts look like two kinds of area. In one, "red is 128" and "blue is 0" go together; in the other they exclude each other.
+ regions.py counts it from certain facts only: agreement of the two in every 7 x 7 window, against the same with the blue map slid by 200 random amounts; then exceptions, share of dots and what is certain about green in each area.
+ Also for RATE and BELT: are red 0, green 0 and blue 0 at the same pixels more often than their smooth shares give?
+
+RUN NOTES. family.py made was stopped by its time limit after RATE (31 made pictures) and 25 of BELT's 31; BROTHER's 31 were run separately (family-made-brother.txt). Right family: RATE 29 of 31, BELT 25 of 25, BROTHER 30 of 31.
+ The marks passed even if BELT's missing 6 were all wrong (25 of 31 = 81%). But in both small pictures the made RANDOM picture was named "blue-noise mask": sizes 100 and 128 can't separate those two by this score.
+ Check 3's correlation mark was too loose: it passes for "blue 0" in BROTHER (2 across, 0.05 against 0.00) and for "green 0" and "blue 0" in RATE (2 and 3 down, 0.05 to 0.06 against 0.02 to 0.03). A real weave stays high at 2, 4, 6, 8 (GOLDEN top right: 0.75, 0.73) and shows in the 2 x 2 places; these do neither.

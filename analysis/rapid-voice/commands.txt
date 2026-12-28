@@ -1,0 +1,10 @@
+RUNNING THE TEST (from the project folder; PY = python with numpy, scipy, sklearn, praat-parselmouth, matplotlib; PYTORCH = python with torch, transformers, scipy; OMP_NUM_THREADS=1, nice)
+RAR = folder with the MP4 copies of the archive of 2023; WORK = an empty folder; SCRATCH = folder with crem-control/{audio,clean} (made by analysis/crem-control/run.sh), mnat-sounds/ (20 records of archive.org, named in pieces.txt, and
+four soundtracks as WAV), unstretched/*.npy (see analysis/unstretched) and tablerows/noises/ (clips of the short videos, sorted by ear). Also needed: espeak-ng, ffmpeg with libmp3lame and libvorbis.
+bash analysis/rapid-voice/decode.sh WORK RAR
+PY -B analysis/rapid-voice/measure.py WORK > measure.txt ; PY -B .../pieces.py SCRATCH WORK > pieces.txt ; PY -B .../make.py WORK fit > fit.txt ; PY -B .../make.py WORK all > make.txt
+PY -B .../features.py WORK d 0 f0 ; PY -B .../rule.py WORK f0 cv > rule-cv.txt ; PY -B .../rule.py WORK f0 fix 0.3 > rule-fix.txt ; PY -B .../rule.py WORK f0 held > held.txt
+PY -B .../controls.py WORK controls > controls.txt ; the same with harsh, rapid
+PY -B .../round2.py WORK make > make2.txt ; PY -B .../features.py WORK e 0 f2 ; rule.py WORK f2 fix 0.3 and held > held2.txt (rule.json is then renamed rule2.json) ; round2.py WORK controls > controls2.txt ; round2.py WORK rapid > rapid2.txt
+PY -B .../gains.py WORK > gains.txt ; PY -B .../undo.py WORK 12 > undo.txt ; PY -B .../clips.py WORK > clips.txt ; PY -B .../figure.py
+HF_HUB_OFFLINE=1 PYTORCH -B .../listen.py WORK SILERO.jit > listen.txt

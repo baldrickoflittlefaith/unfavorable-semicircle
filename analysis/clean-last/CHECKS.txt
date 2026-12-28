@@ -1,0 +1,74 @@
+THE LAST LETTER OF CLEAN'S OPENING WORD, AND THE DIGITS BESIDE "HOURS".   25 December 2026
+Marks are written before each run. Failures stay. Later changes are dated and say what was known at that moment.
+
+SEEN BEFORE THE MARKS: analysis/mnat-repo/words/greet.txt (MP4 71.06 82.06 69.10 69.09 84.00; WebM 70.61 81.72 68.74 68.64 83.47), hours.txt there, and read7.txt, right7.txt, bed7.txt, real7.txt of analysis/mnat-round7.
+A thought from them, before any run: the five WebM values are all low, by 0.26 to 0.53, and greet.py fits neither a constant nor a volume. The values it prints before the WebM list end in 13.8 9.1 46.3 10.2 8.0, so it may have placed the list one line too late.
+Checksums of the first seconds: CLEAN 0, 5, 7 are one soundtrack, 2, 3, 4, 6 another, 1 a third, bit for bit, in WebM (Vorbis) and in MP4 (AAC). So the sixteen files are 3 x 2 = 6 encodings at most.
+
+METHOD. Wave = sum of value(k) x pulse(t - kT) + constant, as in round 7. Pulse: that of round 7, measured on the 100-a-second stretch of the left channel (odd7.py is run again for it), in units of one value.
+
+PART 1, THE LAST LETTER (word.py). Right channel, 500 values a second.
+ 1a COPIES. What the model leaves over (list 0 to Z; and 1,000 values of the main text) is compared between the six encodings. Correlation under 0.3: independent. Over 0.7: the same error, counts as one. Between: partly.
+ 1b PLACE OF THE LIST. The list is laid on the wave at every line from 5 before to 5 after, with start, volume and constant free. The best place must have half the misfit of the next, or less.
+ 1c EDGE. Pulse of round 7, or ideal pulses cut at 0.88 to 1.00 of half the rate in steps of 0.01: the one with the least misfit on list values left out (blocks of 5) is used for everything. Chosen on the list only.
+ 1d ERROR. The 43 characters 0 to Z are solved in blocks of 5 neighbouring values, all other values given; start, volume and constant are fitted without the block. E = root mean square error of the 43. MARK: E under 0.35 in each encoding.
+ 1e WORD. Five free values, the same in all 38 repeats, solved together with the silence before and the list after given; start, volume and constant from the list alone. No letter is given.
+   MARK: the fifth value within 0.35 of 84 and at least 0.65 from 83 in every one of the six encodings, with E under 0.35. If WebM and MP4 disagree: not settled. The other four values are reported by the same rule for 71, 82, 69, 69.
+ 1f ALSO REPORTED, no mark: the 38 repeats one by one (scatter); the change of the five values when a sixth of the list is left out of the calibration; the misfit with the fifth value held at each capital from A to Z, the other four free.
+
+PART 2, THE DIGITS (digits.py). Left channel, 200 values a second, 5:58, only in CLEAN 0 (5 and 7 are the same sound), so two encodings, WebM and MP4.
+ 2a COPIES. As 1a. Round 7 found the same errors in WebM and MP4; if so they count as one, and only the repeats of the passage give independent readings.
+ 2b SOLUTION. The whole passage at once (silence before and after given, line ends given where the pattern of round 7 has them), every other value free in every repeat. The digits' value = mean over the repeats; its spread from the repeats.
+ 2c CONTROL, known digits at the same rate: the lines 0 to 9, colon and semicolon in the block of CLEAN 2 (3 x 25 rounds), solved the same way, every value free in every round, line ends given; means over groups of as many rounds as the passage has repeats.
+   And the digits and marks (33 to 64) of the list in CLEAN 2, three plays, one by one and averaged.
+   E2 = root mean square error of these group means. MARK: E2 under 0.35 AND, of the known digits whose mean lies within 0.35 of a whole number, 95 % round to the right one.
+ 2d DIGITS. A digit is settled if its mean lies within 0.35 of a whole number (the next is then at least 0.65 away) in both encodings, the same number in both, AND 2c is passed. If 2c is missed, no digit is settled, and the digits are given with their error only.
+ 2e "hours": the five letters by the same rule, mean over the five words and the repeats. No other word is proposed.
+
+FOUND before any mark was measured (only the known list had been looked at): the MP4 files used in round 7 (viewer/mp4/series/clean-N.mp4) are no copies from YouTube. viewer/build.py makes them from the WebM files (picture by libx264, sound by an AAC encoder at 128 kbit/s), so they repeat the errors of the WebM copies.
+ CHANGED: "MP4" in the marks above now means the eight MP4 files of the 2023 archive (made by YouTube, creation times 26 November to 1 December 2016, sound AAC 96 kbit/s), taken out of the RAR file. They too fall into the same three soundtracks (first 1.5 seconds of the right channel compared). Kind "rar" in the programs; folder in the setting CLEAN_RAR.
+ No limit is changed. The viewer copies are used only to show 1a on a pair that is known to be dependent.
+SEEN on the known list, WebM: a tone at 333 Hz, the mirror image of the list's main tone of 166.7 Hz about half the rate (500 - 166.7), 5 % as high. The pulse at 500 a second therefore is not exactly that of 100 a second. The round 7 pulse leaves a misfit of 2.6 there.
+CORRECTION to the line above, still on the known list: the tone at 333 Hz comes with others at 500, 667 and 833 Hz, and the loop of the word has nothing at 300 and 400 Hz. So the pulse is sound; the wave is cut off at height 0 between the line ends (as in the left channel), and look.py had left that out.
+ In all fits from here on the model is cut off at 0 as well (heights under the floor of lib7 count only if the model rises over it).
+RESULT look.py (look.txt). MARK 1b MISSED: with volume and constant free the list fits nearly as well one or two lines earlier or later (WebM 1.00 against 1.02, archive MP4 0.46 against 0.43): one line more is the same as 1.6 % more volume and a small constant. In its right place the volume is 0.996 and 0.993, near the 0.995 to 0.996 of the main text (right7.txt).
+ greet.py (round before) had indeed laid the WebM list one line too late (sample 18799 for 18534), which its fixed volume and constant allowed.
+ CHANGED, before the word is solved: the volume is measured on the main text (300 values a second, 0:14.6 to 0:16, plain loop, known), and the place of the list is then judged with that volume held, constant and start free. New mark 1b2: the right line at the least misfit, the next at least 1.25 times worse.
+ A line more or less moves every value of the word by about 1, so without 1b2 the last letter cannot be settled.
+ 1c: the least misfit is at the end of the range I had set (ideal pulse cut at 0.88: 1.016 and 0.406; round 7 pulse: 1.037 and 0.450). By the rule 0.88 is used; the word is solved with the round 7 pulse as well, and both are given. The word's own tones, 100 and 200 Hz, lie under 220 Hz, the lowest cut.
+ (The first run of volume.py took 0:14 to 0:17, which holds a "testing": misfit 12, no use. Moved to 0:14.6, plain loop.)
+RESULT volume.py (volume.txt). Mark 1b2 MISSED by a little: the right line is first in all six encodings, but the next is 1.22 times (archive MP4) and 1.08 times (WebM) worse; 1.25 was asked.
+ ADDED before the word is solved: the main text gives a volume and a constant for each encoding with no use of the list (0.9958 +0.33 WebM, 0.9923 +0.80 archive MP4). The word is therefore solved twice:
+ A volume and constant from the list, as first planned; B volume and constant from the main text, and from the list only the start, which a move by whole lines does not change. B cannot suffer from a wrong line.
+ The mark 1e must hold with A and with B. The error E is given for both.
+RESULT word.py (word.txt).
+ 1a. CLEAN 0, 1 and 2 have the same errors within one kind of file (0.92 to 1.00): they count as one. WebM and archive MP4: 0.43 on the list, 0.27 to 0.30 on the main text: partly independent on the list (mark 0.3). Viewer MP4 against WebM: 0.99 and 0.76 to 0.84. So there are two encodings, not six.
+ 1d. MARK MISSED. E = 1.30 to 1.44 (archive MP4) and 1.75 to 1.81 (WebM), round 7 pulse; more with the pulse cut at 0.88. 0.35 was asked.
+ 1e. The fifth value lies within 0.35 of 84 and 0.65 or more from 83 in all 24 solutions (six encodings, two pulses, A and B): 83.66 to 84.30. Since E is missed, the mark as a whole is MISSED.
+ The first four letters: within 0.35 everywhere with the round 7 pulse; with the pulse cut at 0.88 in WebM 0.38 to 0.57 off in calibration A (71.45 82.38 69.55 69.50).
+ CAUSE of 1d, seen in the errors line by line (archive MP4, calibration A): 0 to V are within 0.53, then W +0.7, X -1.7, Y +3.4, Z -8.6, with the line ends beside them up to 14 off by turns. The last lines stand directly at the cut to the main text; there no wave follows that could fix them.
+ ADDED AFTER SEEING THIS, so weaker than a mark set before (list_error.py): E without the last six lines, that is 0 to T, 37 characters. Same limit, 0.35.
+  Also, for an average like that of the word: the mean signed error of these 37 with calibration B, which knows nothing of the list. Limit 0.35. If the list lay one line wrong it would be about 1: so this also tests 1b.
+RESULT list_error.py (list_error.txt). 0 to T, 37 known characters: archive MP4 E = 0.17 (A) and 0.23 (B), 97 % rounded right: under 0.35. WebM E = 1.04 to 1.09: MISSED there too, a single reading in WebM is not good enough. Mean error with B: +0.17 (archive MP4), -0.44 to -0.46 (WebM, over 0.35).
+ With volume and constant both from the main text the list fits best in its right place in both (0.36, next 0.60; WebM 0.94, next 1.01). The errors of WebM and archive MP4 on these characters are independent (correlation -0.05).
+ So: T, on the archive MP4 (83.83 and 84.03); WebM agrees (83.96 and 83.84) but does not prove it alone.
+
+PART 2, settings fixed before the passage is solved (only known texts looked at so far in the archive MP4; hours.txt and read7.txt had been read):
+ MP4 = archive MP4, as in part 1. Volume, constant and start: from known text only. Volume and constant for each encoding from the 100-a-second list (725 s) of the same file; start of the passage from the least misfit (line ends given), as in round 7.
+ Floor: heights under 1.2, 3, 5 or 7 count as cut off; chosen for each encoding on play 1 of the list in CLEAN 2, used unchanged on everything else.
+ Repeats: the passage has five whole rounds of 143 values and the first 100 of a sixth. Control groups: 5 neighbouring rounds.
+ The block of CLEAN 2 has only 12 different digits and signs, always in the same places, so the list (33 to 64) is given beside it, three plays.
+RESULT 2c (digits_control.txt), before the passage is solved. A first run had the block of CLEAN 2 at the wrong place in the archive MP4 (the two kinds of file are shifted by a distance I had guessed); the place is now taken from the list that follows the block.
+ Archive MP4: E2 = 0.25 for means of 5 rounds, of those within 0.35 of a whole number 99.1 % right: PASSED. The mean over 69 rounds still misses by up to 0.39 in some lines: part of the error belongs to the place and does not average out.
+ WebM: E2 = 0.36 and 89.7 %: MISSED.
+ DECISION, before the passage is solved: a digit counts as READ if the archive MP4 alone passes 2d (its control is passed). It counts as SETTLED BY THE ORIGINAL MARK only if WebM gives the same number within 0.35 too. Both are reported.
+FIRST RUN OF THE PASSAGE: misfit 12.4, so the solution is wrong as a whole. Cause: I had assumed five equal rounds from the first value on. The heights show another order: 143 values of a shorter first part, then the round of 143 values four times (values 143 to 714), then its first lines once more and other lines.
+ The mistake is in the line ends given for the first and the last part. The four rounds between were already seen in this run (digits close to those below), so what follows is no longer blind to the digits. No limit is changed.
+ CHANGED: line ends are given where the heights at the grid lie under 22 (runs of them must be even in length), over the whole passage up to the silence. Repeats of a place = the four rounds, and the last part as far as its lines fall on the same pattern.
+RESULT digits.py (digits.txt). Archive MP4, misfit 0.42 (WebM 0.63); what is left over correlates by 0.28 between the two, so they are mostly independent. Of 41 digits 39 lie within 0.35 in the archive MP4 (READ), 29 of them in WebM too (settled by the original mark). Open: 53.53 (second digit of the last pair before the words) and 50.57 (third digit of 593).
+ Weak: place 49 reads 55.16 in the archive MP4 (7), 55.97 in WebM (8), and 56.0 in the first part.
+ 2e: h 103.98, o 110.77, r 113.77, s 114.70 within 0.35; u 116.62: MISSED by 0.03 (WebM 116.77). The small letters of the known list read 0.20 too low in the same sound. All five words together round to "hours" in both encodings.
+ADDED, no new mark: right7.py of round 7 used the viewer MP4 as a third copy. It is run again, unchanged, on the archive MP4 (right_rar.py).
+RESULT right_rar.py (right_rar.txt). Archive MP4, CLEAN 0 and 1: n of "no_results" 110.08 to 110.30, h of "hold" 104.45, s of "stabilitory" 114.83 and 114.84, r 113.93 and 113.99: the same letters. Known characters rounded right 91 to 98 % (95 % asked in round 7: missed with 26 unknown characters, and once with 13).
+SLIPS: one stretch with "testing" taken as plain loop (volume.py, first run); the block of CLEAN 2 looked for at a guessed place (digits.py, first run); the passage taken as equal rounds (digits.py, second run). Each is noted above where it happened.
+RUNS (from this folder): the eight MP4 files of the CLEAN series are taken out of the archive's RAR file into a folder, CLEAN_RAR=that folder; pulse.npz is p100-2webm.npz of analysis/mnat-round7/odd7.py. Then look.py, volume.py, word.py, list_error.py, digits.py (CONTROL_ONLY=1 for digits_control.txt), right_rar.py (needs ROUND7_TMP).

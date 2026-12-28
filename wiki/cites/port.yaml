@@ -1,0 +1,35 @@
+inputs:
+  "PORT": {file: "archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive/Third YouTube/♐PORT.mp4", sha256: d766f6f8ad9901b8cfcf87bb6e7e80dcc77432f2c6e6ff695990cb2609207952}
+runs:
+  read:
+    program: analysis/disputed-pages/read_text.py
+    program_sha256: 3f1dd96b16f60ca2cac5236f735cb5e63bfbe4e56c116e2289a0272866be1602
+    command: "python3 read_text.py marks ♐PORT.mp4 332"
+    inputs: ["PORT"]
+    output: analysis/disputed-pages/cited/port_marks.txt
+    date: 2026-12-25
+  strip:
+    program: analysis/port-bottom/read_bits.py
+    program_sha256: cc28d2436bd82c57895c2916672752d1de1ebd36a9b6d24d58c96ef52522b397
+    command: "cd analysis/port-bottom; python3 read_bits.py PORT.npy set.npz en_US.dic"
+    inputs_said: "the video PORT, 110,224 frames without the repeats, 332 to a row. `analysis/shared-sources/set.npz` for the other pictures. 212 console fonts of the package kbd."
+    output: analysis/port-bottom/bits.txt
+    date: 2026-12-24
+    log: test-log-letters#do-the-marks-in-ports-bottom-rows-say-something
+  loops:
+    program: analysis/loops/layout.py
+    program_sha256: 7df9467fcaa64c21b0c883a1c1a97c518ff60b88f448fb0325c6541554c2aaf3
+    command: "LOOPS=WORK python3 -B analysis/loops/layout.py 34b564a3:LB:600 c3b6a5e1:MC 8f75574e:MC:30 4ed4891b:MC 7e50c94f:MA:600 c11d30de:LA:30"
+    inputs_said: "180 soundtracks of 20 seconds or more, 236.9 hours. FOND's passage was compared as a wave with 164 of them, and with 396 of the 401 shorter ones."
+    output: analysis/loops/layout.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#which-soundtracks-play-a-passage-again-and-is-fonds-passage-in-any-of-them
+  end:
+    inputs_said: "the third channel's videos from archive.org, AZO 0 also from the channel, and the restored sounds of [[form|FORM]] from `analysis/unstretched/`."
+    date: 2026-12-25
+    log: test-log-soundtracks#do-mnats-results-on-the-third-channel-hold
+cites:
+  1: {run: read, says: "The first row says \"help me\", from pixel 18 on, counted from 0"}
+  2: {run: strip, says: "The rule of the first row gives text in no other row"}
+  3: {run: loops, says: "PORT repeats 715.354 seconds"}
+  4: {run: end, says: "PORT agrees with itself at 0.98 until 13.6 seconds before the end, then at 0.00", why: "No single output was found that holds these figures. The test log names the six programs in `analysis/mnat-repo/third/`."}

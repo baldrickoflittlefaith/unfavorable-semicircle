@@ -1,0 +1,37 @@
+inputs:
+  "sound.py": {file: "analysis/families/lock-links/sound.py", note: "Helper program", sha256: 53e2e46a658ec54ce9aab0ce5b712a91c309f385e0ffacef173cb4f1fb12e18d}
+  "DELOCK": {file: "♐DELOCK.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+  "REDLOC": {file: "REDLOC-xYmtkMeqjxk.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/REDLOC-xYmtkMeqjxk.webm", sha256: 50780dd466fa0702311f109a3b9872ccc5719ddb1f1645d6e50746b3e6d66554}
+  "upright.npz": {file: "analysis/families/lock-links/work/upright.npz", sha256: 8de19f646dab52b5360c1911d5630db932822730c35cdc31ab6b58bab54924f9}
+  "others100.npz": {file: "analysis/families/lock-links/work/others100.npz", sha256: 9a09a0af4f36403fbe66b8b99fb13fe487ab61e53ad18bd7c7a4b189173afe94}
+  "HARVEST": {file: "♐HARVEST-Zi0Xvn2AeFc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90HARVEST-Zi0Xvn2AeFc.webm", sha256: c8247b7fcda9c0fd550d04321f78be3c8a02ab6fd3663355ab822007537263cc}
+runs:
+  speed:
+    program: analysis/families/lock-links/sound_fine.py
+    program_sha256: 7cea147fef563d6f214c97ac6730ceb0140b49ba85a5298fe6ebd7f8bc603257
+    command: "python3 -B analysis/families/lock-links/sound_fine.py"
+    inputs: ["sound.py", "DELOCK", "REDLOC"]
+    output: analysis/families/lock-links/sound_fine.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-redloc-and-delock-use-the-same-recording
+  harvest:
+    program: analysis/harvest-elsewhere/second_check.py
+    program_sha256: 2fcb29bfb76fd0e10b6ad88ac3815ae57501e2d016112c2b22e064057ae05712
+    command: "python3 -B analysis/harvest-elsewhere/second_check.py HARVEST.webm REDLOC.webm DELOCK.mp4"
+    inputs: ["HARVEST", "REDLOC", "DELOCK"]
+    inputs_said: "the three averaged recordings from `analysis/harvest-map/`, against 585 soundtracks, 238.2 hours, of which 21 are silent."
+    output: analysis/harvest-elsewhere/second_check.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#are-harvests-three-recordings-used-anywhere-else
+  grid:
+    program: analysis/families/lock-links/upright3.py
+    program_sha256: 902eb124c4d382ddf98afdaf3549b3eb75bb33a46c04c304c176a4f4092ee54c
+    command: "python3 -B analysis/families/lock-links/upright3.py"
+    inputs: ["upright.npz", "others100.npz", "DELOCK"]
+    output: analysis/families/lock-links/upright3.txt
+    date: 2026-12-26
+    log: test-log-pictures#is-delock-in-upright
+cites:
+  1: {run: speed, says: "Eight pieces of 15 seconds from DELOCK are found in REDLOC in order, within 0.04 seconds of a straight line", place: "the last lines"}
+  2: {run: harvest, says: "26 of 27 pieces of HARVEST's recording agree on one place in REDLOC in the separate check, and all 27 in the first one"}
+  3: {run: grid, says: "DELOCK mirrored gives 0.474 at most, and the best of 70 other pictures 0.301"}

@@ -1,0 +1,117 @@
+Written 23 December 2026, before any match was scored. Looked at first: the test log, a spectrogram of CLEAN 0 and 1, and the times at which
+CLEAN's left channel starts and stops making sound (0.67-1.34, 2.65-5.31, 10.57-21.15, 42.23-84.47 s in all three; then 168.8-338.0 and 667.8-997.6 s in
+CLEAN 1, 285.5-320.1 and 720.6-1050.5 s in CLEAN 2, 357.9-362.2 and 725.4-1055.2 s in CLEAN 0). No match had been measured.
+
+"Speed ratio" q: B plays q times as long as A. A score is ordinary correlation, 1 = identical, 0 = nothing.
+
+CLEAN (left channel only. The right one is a loop of text, a steady repeat that would match anything.)
+ "Burst" = one of the stretches above. For every pair of neighbouring bursts in each of the three soundtracks:
+ 1. Free search: burst A as pitch by time, speeds 1/8 to 8 in 1% steps, pitch free, over the whole left channel. Reported.
+ 2. Waveform: the ratio in steps of 0.0002 within 2% of that found by 1. A is slowed by the ratio and cut into 8 pieces. Each piece looks for its own best place in the whole of B.
+ Marks: A. at least 6 of 8 pieces score 0.7 or more.  B. they fall on one line, within 1% of B's length.
+        C. the whole burst slowed by the found ratio beats the same burst at every ratio more than 1% away.
+        D. controls score below 0.5: A against the text channel over B's time, and A reversed in time against B.
+ True: A to D. If the pieces also score within 0.02 of their best at places one repeat away, the burst is a loop, and only its shape, length and edges are proven, not
+ which turn of the loop is which. That is said outright. Fragments (B shorter than A slowed) are tested the other way round: pieces of B, sped up, in A.
+
+ALL SOUNDTRACKS
+ Which: every row of analysis/sound-files/items.tsv (one per group of identical sounds), apart from single letters of the known voice (their source is known), the
+ community's own re-uploads (sources/web-finds), and second downloads of a video already in the list. Silent stretches hold nothing to compare.
+ Not repeated: shared sounds at normal speed. A match whose ratio is within 2% of 1 AND whose pitch is within half a semitone is listed as "normal speed" and not claimed.
+ Stage 1, a cheap fingerprint that only makes leads: loud points of the spectrogram on a log-pitch axis, taken three at a time, and described by pitch differences and
+  time ratios, so pitch drops out. Each query piece is played at 37 speeds from 1/8 to 8 (steps of 2^(1/6)). Nothing is claimed from stage 1. It is tuned on REDLOC and DELOCK only.
+  The leads are the best 60 pairs by stage-1 score.
+ Stage 2, the proof. The method of families/lock-links/sound.py, features unchanged: eight 15-second pieces of A spread over at most the stretch where the lead is
+  (sounds under 60 s: pieces of an eighth of the length, at least 1 s, and then this is only reported as "possible"), each finding its own best place
+  in B at any speed from 1/8 to 8, any pitch, forwards and backwards.
+  Left out: pieces with sound in under half their length, with under 1 dB of change over time in the middle pitch, or that match their own soundtrack at 0.5 or more at some
+  other place at least 1 s away (loops and hum). Their number is given.
+  A. At least 3 pieces agree: same direction, speed within 2%, pitch within half a semitone, within 0.5 s (times the ratio if over 1) of one line.
+  B. No control pair has as many agreeing.
+  C. With the speed fixed, the agreeing pieces lie within 0.1 s x ratio of the line (standard deviation), or 1% of the stretch if that is less than 0.1 s.
+  D. The whole stretch scores above every control pair.
+ Proven: A to D. Not found: A fails. Anything else: can't tell.
+ Known positive: REDLOC and DELOCK, both stages. If stage 1 does not put them among its leads, "no other pairs" may not be claimed.
+ Luck: the same number of random pairs from the same list, drawn with seed 1, not among the leads.
+ Added after seeing results: anything below this line, with the reason.
+----
+Stage 1 changed, before anything but REDLOC, DELOCK and a dozen others had been through it. The three-point fingerprint did not find REDLOC and DELOCK at all
+ (best 2 to 3 points in common, as many as with unrelated sounds), because the copies are too distorted to share enough loud points. It was dropped.
+ New fingerprint: loudness per semitone, 40 semitones from 250 to 2,500 Hz, 4 times a second, less its own 3-second average, each pitch scaled alike. A piece of A is
+ slowed 1 to 8 times in 2.5% steps, like a tape, so that it lasts 60 s, and is laid over all of B at every start and up to 24 semitones up or down. Tried on REDLOC and
+ DELOCK it scores 0.35 to 0.36 in the right place, against 0.15 to 0.22 for the best wrong place in BROTHER, BELT and RETIO. Both sounds of a pair take a turn as A, so speeds from 1/8 to 8 are covered.
+ Four pieces from each sound (left and right apart where they differ), spread evenly over the parts with sound. B: all of it up to 20 minutes of sound, otherwise the first,
+ middle and last 5 minutes of its sound. Forwards only. The rule for leaving pieces out is applied here already, to the piece at its own speed.
+ Order of the leads: a piece's best score in B, less the middle score of that piece over all sounds, divided by the spread of those scores.
+ Sounds under 15 s: the whole clip is one piece, 20 times a second, laid over the other short clips only. No line can be drawn through one piece, so these can only be "possible".
+CLEAN: the ratio is now searched on the slow outline first and then finer; the first try stepped over it. The eight pieces are also tried reversed. Marks unchanged.
+Second change to stage 1, after 87 short clips and 2 long sounds had been through: clicks and sounds starting out of silence matched each other at 0.98, because every pitch
+ rises together. Now each moment also loses its average over all pitches, and silent moments count as nothing. REDLOC and DELOCK then score 0.23 to 0.33 in the right place,
+ against 0.09 to 0.14 for the best wrong place. All results from before this change were thrown away. Speed steps are 2.5%.
+Added after 335 of the 800 pieces had been searched, before stage 2 was run on any lead: many of the best leads were nearly empty (a few clicks a minute, or a steady loop) and
+ fitted other nearly empty sounds at 0.5 to 0.95. "Too little change" therefore gets a number that also works on slowed pieces, for A's piece and for the minute of B it fell on alike:
+ with e = the strength of the features at each moment, (sum of e)^2 / (sum of e^2) must be at least a quarter of the moments (the changes are spread over the piece, not in a few clicks), and the
+ minute of B must not match B itself at 0.5 or more anywhere else. Leads that fail are left out and counted. REDLOC and DELOCK must pass it. Leads: one per pair of videos, its best.
+ Stage 2 now uses the same features as stage 1, 8 times a second, in 2% speed steps, because clicks fooled the old ones. The old ones had 80 quarter tones, 10 times a second.
+ A place is ranked by score x root of its length. Two spacings: eight 15-second pieces around the lead ("wide"), and the lead's own piece cut in eight ("near"). The better counts, for controls too.
+ The control for the search as a whole: the same number of random pairs, with places and speeds drawn at random.
+CLEAN, changed while it ran: the fifth stretch was expected to lead to the last at 4 times, and doesn't. So every pair of neighbours, and the fourth stretch against the last, first get a free search over
+ all speeds from 1/8 to 8, and only a speed that stands out (1.5 times the next best) goes on to the eight pieces. The two end pieces are looked for near the edges, because in a loop they
+ fit equally well one turn on. The reversed control was set at under 0.5 and reaches 0.80, so that mark fails as written: the loop's wave is made of near-symmetrical pulses.
+Added while stage 2 ran: a sound laid over itself, or over one it shares at normal speed, always finds that first. Pairs whose pieces agree at speed 1 are run a second time with speeds
+ within 4% of 1 left out ("not1"). A mended bug: pieces sped up until almost nothing was left stopped the program; it went on from where it stopped.
+How it ended: of 60 leads, REDLOC and DELOCK pass (8 of 8). 5 agree only at normal speed, 4 of them a sound with itself; with speeds near 1 left out they fall back on their own shadow at 1.04 to 1.06, or on nothing.
+ 41 have no two pieces in agreement. 13 had fewer than three usable pieces and can't be judged. Of the 60 random pairs none has two pieces in agreement, and 17 had too few usable pieces.
+
+======== SECOND TEST: EVERY PART OF EVERY SOUNDTRACK, SPEEDS 1 TO 20 ========
+Written 23 December 2026 (evening), before anything was measured for it. Scripts all_*.py. Known before: REDLOC = DELOCK slowed 1.5224; REDLOC in HARVEST 2.0503; CLEAN's loop 4.00 and 7.81; samples of BROTHER in BELT and of BELT in BELT, 0.15 to 0.3 s long;
+ HARVEST's tones 70.56 times slower (outside 1 to 20, so not asked for here); JALVINSACH holds the handshake 51.4 times slower (also outside). JALVINSACH is searched IN, but not laid over others: that is another test.
+SET. The 588 rows of analysis/side-difference/list.tsv plus the project's restored NEO, FORM 0 to 2, the two averaged tone recordings of HARVEST and the voice's full reading. Left, right and left minus right each by itself where the sides differ. 8,000 points a second, so nothing above 4,000 Hz. Silent ones drop out.
+SLOW AND FAST. Of two copies at different speed one is the slower. The SLOW one is sped up q = 1 to 20 times in 2% steps (pitch rises with it) and laid over the other. Every soundtrack takes both parts, so 1/20 to 20 is covered. Direct and played backwards.
+PASS L (long). Loudness by pitch, 4 rows a second, 40 pitches 250 to 2,500 Hz and again 40 pitches 16 to 256 Hz (of the FAST copy), less the 3-second average, as in harvest-elsewhere. The slow one is cut without gaps into pieces that last 60 s after speeding up (last piece 20 s or more), all of it. Every place in every soundtrack of 15 s or more.
+PASS S (short). The same with 20 rows a second, 250 to 2,500 Hz, pieces of 5 s (last 2 s or more). Soundtracks under 20 minutes against each other; the long ones only if the measured time allows, and it will be said.
+PASS H (single hits). For samples of 0.15 to 0.5 s as in BELT: every start of a sound, a picture of pitch by time from that start, at each speed, against every start. Soundtracks under 20 minutes.
+ Left out in all: pieces whose change is in a few clicks (participation under 1/4, as before), silence, sounds shared at the same speed (q within 1.5% of 1: counted, listed as known, not claimed). Loops are NOT left out; they are marked (below).
+LINE. Neighbouring pieces at speeds within 3% whose places follow each other as the speed asks, within 1.5 s + 2% of the distance (S: 0.25 s + 2%). Strength = sum of the scores over the best 8 neighbours. n = how many of the 8 are in line.
+LUCK. The same with pieces played backwards. A backwards copy is itself possible, so a backwards line far above the rest is checked like a lead; its own luck is the pitches turned upside down.
+LEAD. A pair whose line is stronger than the strongest backwards line of its pass (backwards lines that turn out to be true copies are taken out by name). The 40 strongest pairs go on to the check in any case, and the 40 strongest backwards ones as well, as the false rate.
+CHECK of each lead. The stretch in common is followed outwards, then cut into 24 pieces (2 s or more each). Each looks by itself through the whole other soundtrack (or 10 minutes round the place, if longer), 16 rows a second, 80 pitches; speed fitted to 0.05%.
+ a. IN LINE: at least 60% of usable pieces within 0.25 s of one line.  b. backwards, and at speeds 3% off either way: at most 20%.
+ c. NOT A LOOP OR DRONE: on the line a piece scores at least 1.1 times its best place elsewhere (more than 1 s off), for half of the pieces. If c fails and a, b hold: "a repeating sound in both; which turn is which cannot be said", and only if the wave agrees is it called the same loop.
+ d. WAVE: evened waves (40 to 950 and 950 to 3,800 Hz) at the fitted speed, +-0.3% in fine steps: at least half of the pieces within 5 ms x speed of one line; backwards at most 1 in 10. 
+ SAME RECORDING, CERTAIN: a, b, c, d.  VERY LIKELY: a, b, c without d (a heavy effect breaks the wave).  LEAD ONLY: a in part.  NOTHING: otherwise.
+ For each: is it mains hum (lines at 50 or 60 Hz x whole numbers in either), a telephone tone, speech of one program (then words agree but the wave does not), a loop. And: is it only known at the same speed through a third soundtrack (REDLOC-DELOCK and HARVEST make a triangle).
+MUST BE FOUND, without a hint: REDLOC-DELOCK, REDLOC in HARVEST, CLEAN in itself (4 and 7.81), BELT in BELT and BROTHER in BELT. If one is missed: repair, say so, run again.
+CONTROLS (ours). Six stretches of 5 minutes (or all) from known soundtracks slowed 2, 3.3, 5, 8, 13, 20 times, alone; the same laid under another soundtrack at 1/2 and 1/4 of its loudness (6 and 12 dB below, by average power). They stand in the list as soundtracks named ctl. The share found is the reach of the test.
+NOT FOUND may be said only for shared stretches of the length and loudness that the controls show to be found.
+CHANGED 23 December 2026, with pass L (250 to 2,500 Hz) done for all but the ten longest slow ones and its list of leads seen; no lead had been checked:
+ The order of the leads by bare strength fails. Repetitive sounds and the longest soundtracks reach 0.87 backwards by luck, and REDLOC-DELOCK (0.33) is far below. So a known pair was missed, and the method is repaired:
+ each line is now measured against the luck of its own two soundtracks (all_rank.py): z = (log strength - level of the slow side - level of the target side) / spread, levels and spread taken only from lines backwards and upside down. REDLOC-DELOCK then stands about 11th, the best backwards line at 6.3 (a sound with itself).
+ The 60 best pairs forwards and the 40 best backwards of each pass go to the check, whatever their z. All other marks stay. The third direction (pitches upside down) was in the search from the start.
+ HARVEST had not been searched as the slow one yet when this was settled, so REDLOC in HARVEST is an open test of the repair.
+CHANGED 23 December 2026, after the first run of L (250 to 2,500 Hz) and S and two checks of our own controls, before any real lead was checked:
+ (i) A sound laid over itself, or over its copy at normal speed, still fits at 1.06 times and fills the list of leads. Speeds are now kept in three classes: 1.00; 1.02 to 1.09; 1.10 and more. The third is the search. The second counts only for pairs without a stronger line at 1.00. L and S are run again in full with this.
+ (ii) Mark b, "speeds 3% off": the check let the line itself lean by 3%, so our own controls passed at a wrong speed too. The line is now held at the speed tried. The mark (20%) stays.
+ (iii) Three of the six controls were badly chosen: RUN at 50:00 has no usable piece, nor RAPID, laid over RETIO; NODE's pieces from 10:00 have hardly any sound above 250 Hz. They stay in the count as misses, and three more are added: LOVE x3.3 under HOLDOUT, BROTHER 0 x5 under HARVEST, LOYAL from 10:00 x13 under AZO 0.
+ (iv) Our controls no longer take places among the leads; they are listed apart. 60 leads of class three, 20 of class two, 40 backwards.
+CHANGED 23 December 2026. The sounds were read from another test's copy, which was removed while the second run had just begun. Own copy now (all_prep.py): soundtracks over 20 minutes at 5,333 points a second (enough for 2,500 Hz), so as to stay under 10 GB. The check of a lead reads the video's own file at 8,000.
+ MOTH 10, 47 and 55 are left out (same sound as MOTH 0; in the first run all four gave the same numbers). Two of the host sounds for our controls, BREADTH 0 and AZO 0, turned out to be silent, so those mixtures were worthless. Hosts now: N BRILL for RUN, FOND 0 for LOYAL from 10:00, and CULLET for RETIO (RAPID is silent at the place used).
+CHANGED 23 December 2026, after pass S and its checks (pass L running):
+ (i) FOUND by S: RATE in BROTHER 16. Looked at by wave straight away (all_wave.py, all_rate.py; an added test: pieces of 0.15 to 0.4 s, free speed, over the whole soundtrack, luck = pieces backwards, a piece counts at 1.5 times the highest backwards score).
+   The line test gave 20 of 24 pieces and failed its own marks b, c and d: both sounds loop, and the place moves back by about a hundredth of a second every 1.1 s, so no wave line of 5 ms can last. The free wave test is therefore used for all sounds that are built from samples or loops, and counts as mark d for them.
+ (ii) 1.10 still lets the shadows of copies at normal speed in. A lead under 1.16 is now skipped if the pair has a stronger line at 1.00 to 1.09. (iii) Clips under 15 s have one to three pieces and cannot make a line: they are taken out of the leads of S and left to pass H, which must therefore be run on them too.
+ The leads of S are drawn again from the same search with (ii) and (iii), and checked again.
+ADDED 24 December 2026, after 6 of 656 sides of pass H had run (no row of real pairs read): each pair of starts now goes to the wave once and not at five neighbouring speeds, and a side with few starts sends at most 4 and twice their number. Started again.
+ MARKS of pass H, set now, before any result: HIT = wave score at least 0.5 and under half of it at 0.9 to 1.2% off that speed (marks A and C of analysis/sn-samples), speed more than 1.5% from 1. Luck = how many of the pairs with backwards soundtracks pass the same. A pair of soundtracks counts as sharing sounds at another speed if it has 3 hits or more and no backwards pair of soundtracks reaches that number.
+ Found while checking the controls: NODE from 10:00 and RUN from 50:00 are silent (-106 dB and nothing), so those six controls are void. 21 are left.
+CUT SHORT for time, 24 December 2026: the free wave test was made on all 120 leads of S (two stopped for lack of memory) and is made on the 80 forward leads of L (250 to 2,500 Hz), not on its backwards ones and not on the leads of 16 to 256 Hz, whose best are the same pairs. Every lead of every pass has had the line test.
+CHANGED 24 December 2026, after the result of pass H was read. BELT in BELT, CLEAN in itself and BROTHER in BROTHER were found; BROTHER 32 in BELT (0.18 s, scores 0.58 to 0.65) was NOT. Repair, for this group only (the 25 different files of the second BROTHER series, BELT, RATE): sounds of 0.15 s instead of 0.2, and up to 1,500 pairs of starts a side instead of 400. Same marks, same luck, its own count.
+ADDED 24 December 2026, AFTER the results of pass H were read, so it only confirms or weakens single hits and finds nothing by itself: all_second.py lays 8 to 12 overlapping pieces round ten hits over the whole other soundtrack at free speed (second.txt).
+ A piece counts at 1.5 times the highest backwards score, as in the free wave test. all_samples.py then compares the plain wave of three of them.
+HOW IT ENDED, 24 December 2026.
+ MUST BE FOUND: REDLOC in HARVEST yes (a to d pass). REDLOC-DELOCK found, but by the marks not even a pass: in line 15 of 24 (62%; 58% in another pass), 3% off 5 of 24 (21%, asked 20%), no wave. CLEAN 4 and 7.81 yes. BELT in BELT yes. BROTHER 32 in BELT NO, not even after the repair; told where to look, 3 of 10 pieces at 6.28 semitones (0.60, backwards 0.31).
+ CONTROLS: 21 of 21 usable ones found by at least one pass. Six were void (silent source).
+ NEW, passes: RATE and BROTHER 16, 1.132 (d by the free wave test added at [time]; b, c and d of the line test fail).
+ NEW, below the marks of pass H (2 hits, where 3 were asked and luck reaches 2), confirmed only by the later look: RATE and BELT 12, 1.0595 (6 of 10 pieces, 0.89, backwards 0.40; plain wave 0.94). BELT 12 and BROTHER 16, 1.076 (3 of 10, 0.73, backwards 0.35; plain wave 0.80).
+ BELT among itself: 19 and 12 hold in the later look (8 of 8). The example of BELT 15 in 14 does not (0 of 8: other speeds do as well), nor does that of BELT 1 in 10 (the same speed is as good). Those two pairs rest on the count of hits alone.
+ Rows that pass the wave marks of pass H are in hits.tsv and hits_group.tsv. BROTHER 12 in 48, and BROTHER 19 in 18: the later look finds them at the SAME speed, so they are not claimed at another.

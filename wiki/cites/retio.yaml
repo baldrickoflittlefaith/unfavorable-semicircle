@@ -1,0 +1,50 @@
+inputs:
+runs:
+  grids:
+    program: analysis/flash-timing/pictures.py
+    command: "python3 -I analysis/flash-timing/pictures.py WORK OUT"
+    output: analysis/flash-timing/pictures.txt
+  sync:
+    program: analysis/flash-timing/sync.py
+    program_sha256: 195fa83e24832489a0d2eea319251af8741283aaa236fcbb602297846199c09e
+    command: "python3 -B -I analysis/flash-timing/sync.py WORK OUT"
+    inputs_said: "the WebM copies of [[wingset|WINGSET]], [[retio|RETIO]] and [[limit|LIMIT]] in `one-offs/second-channel/`, and the 2016 lists by symstym and tomasfra. `WORK` holds the soundtracks of the first two, which `analysis/flash-timing/run.sh` takes out with ffmpeg, and `OUT` its lists of the changes of the picture."
+    output: analysis/flash-timing/sync.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#do-wingset-and-retio-change-in-time-with-their-sound-and-what-is-in-limit
+  record:
+    program: analysis/retio-page/check.py
+    command: "python3 -B analysis/retio-page/check.py RECORD OTHER"
+    output: analysis/retio-page/check.txt
+    log: test-log-soundtracks#what-is-left-of-retios-sound-without-the-record-of-1922
+  rest:
+    program: analysis/retio-rest/copies.py
+    program_sha256: 973fadcdc309959947d5e740eb30cca34daebf3ab487465d3dc31c6fe9b58bba
+    command: "python3 -B analysis/retio-rest/copies.py SOUND RECORD START OUT.npz"
+    inputs_said: "RETIO (WebM), the public video of the record, two other bands' records of the tune, ten other soundtracks. Controls: mixes made by this project from the record."
+    output: analysis/retio-rest/copies.txt
+    date: 2026-12-24
+    log: test-log-soundtracks#what-is-left-of-retios-sound-without-the-record-of-1922
+  fall:
+    program: analysis/retio-fall/course.py
+    program_sha256: 038e4d3f97d2e35e924580f4fed6cf9bcba47dbef1129fa303097a4c23ec606d
+    inputs_said: "RETIO (WebM) and the public video of the record of 1922. As a control, a person reading aloud, made to fall by this project."
+    output: analysis/retio-fall/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-soundtracks#what-is-retios-falling-layer-when-its-fall-is-undone
+  joins:
+    program: analysis/hidden-pieces/lead_check2.py
+    program_sha256: 8d57b543587652322a869b12032f242560135ba2aa0e25579bc32064ff8470e3
+    command: "python3 -B analysis/hidden-pieces/lead_check2.py FILE..."
+    inputs_said: "150 sound files, 252 sides. For RETIO, the public video of the record of 1922 and three other bands' records from archive.org."
+    output: analysis/hidden-pieces/lead_check2.txt
+    date: 2026-12-24
+    log: test-log-soundtracks#which-soundtracks-were-changed-in-pitch-or-tempo-by-laying-short-pieces
+cites:
+  1: {says: "The song in RETIO is \"Away Down East in Maine\"", author: "KomischerKauz", published: 2017-07-25, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/6pffi9/ive_found_the_name_of_the_song_in_retio/", copy: "https://web.archive.org/web/20230607081153/https://old.reddit.com/r/UnfavorableSemicircle/comments/6pffi9/ive_found_the_name_of_the_song_in_retio/"}
+  2: {run: grids, says: "The grid changes 49 times, at frames that are all in tomasfra's list of 56"}
+  3: {run: sync, says: "16.5% of the wrong positions of the row of changes fit the starts of sounds as well or better"}
+  4: {run: record, says: "343 of 396 pieces of one second match the public video of the record at one constant distance, and the record explains 11% of the power at 100 to 700 Hz"}
+  5: {run: rest, says: "A copy of the record at 0.80 of its pitch lies under it, at 20.3 spreads"}
+  6: {run: fall, says: "The notes fall by 33.8 semitones from 0:14 to 3:22 in one smooth curve"}
+  7: {run: joins, says: "The sound has breaks every 1,853 samples, the best of 2,623 lengths"}

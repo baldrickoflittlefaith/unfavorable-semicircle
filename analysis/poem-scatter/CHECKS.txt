@@ -1,0 +1,92 @@
+WHAT ARE THE CHARACTERS SCATTERED AROUND THE POEM?          written 24 December 2026, before any measurement of this study
+
+Known beforehand from the published figures (analysis/poem-page/facts.txt): 1,759 filled places, 610 on the poem's path, 1,149 scattered; of these 479
+single bytes (195 small letters, 75 digits, ONE capital, 208 others) and 670 symbols (605 two-byte and 70 three-byte symbols on the whole page). 26 : 10 : 0
+is close to 195 : 75 : 1, so the idea "every allowed character equally often, no capitals" was formed from these figures and is not a prediction. What is
+tested below is what those totals do not show.
+
+General rules. Shuffle = the scattered characters keep their places and are dealt out again among them (S1), or the marks get random places on the page (S2).
+1,000 shuffles unless stated. p = (1 + shuffles as extreme) / (1 + shuffles). Every p of sections 2 to 4 and 6 goes in one list; significant = p x (number
+of tests in the list) < 0.05. A result between is called "not established". Anything chosen after seeing a result is marked AFTER.
+
+1 TABLE. FEND 12, FOND 0 right, MAX TEND, each with its own mark finding, own smear, own scale fitted on the poem's 566 known letters. The page layout is made
+  from each copy by itself. Agreement = share of filled places (union) that are filled in all three, and share of single-byte marks that round to the same
+  character. Certainty of a single byte: SURE = average within 0.30 of a whole number and at least two copies round to it; LIKELY = average rounds there, else
+  not sure; UNCERTAIN = average within 0.10 of a border. Alphabet page: FEND 2 and the three pages of FOND and MAX TEND, same measures.
+1b SYMBOLS. The scale is off for high bytes. Correct it with ONE smooth correction: zero over 32-126, and through one anchor, the mean first byte of three-byte
+  symbols = 226 (0xE2), linear in between in (byte-126). Check, not used in the fit: (i) first bytes of two-byte symbols fall on whole numbers 194-203 with
+  194 and 195 commonest; (ii) every following byte lies in 128-191 (mark: 99% within 1); Rivals 225 and 227 for the anchor are given the same checks.
+  A symbol is named only if all its bytes are within 0.35 of a whole number on the average of three copies and at least two copies round alike.
+  If (i) or (ii) fails, the symbols stay unnamed.
+1c If symbols can be named: which character SET? Candidates fixed now: Windows-1252 (27 characters in 128-159, 17 of them three bytes in UTF-8), Latin-1
+  (no three-byte symbols), Mac Roman, code page 437 (box characters, all three bytes), symbols typed with Alt/Option on a Mac US keyboard. Score: share of the
+  named symbols that are in the set (mark 98%), and share of the set that occurs.
+
+2 WHERE. Counts by row and column in 8 equal bands (chi-square), spread of the number per row against S2 (variance / mean), share of marks within 5 places of
+  the path against the share of page places there. Is the number the same in every line? (variance 0 would say so.)
+
+3 RANDOM? Families of tests:
+  a letters a-z: chi-square against even use, against English (Pride and Prejudice, analysis/widths-and-delock/public/1342-0.txt), against the poem's letters.
+  b all characters found: even use over the set of characters that occur (chi-square, by simulation).
+  c neighbours: number of pairs of marks that touch to the right, below, and on both diagonals, against S2; number of touching pairs with the same character, S1.
+  d straight runs of 4 or more touching marks in the four directions, S2.
+  e the row-order string: longest repeated string, and equal characters next to each other, S1.
+  f WORDS. List: analysis/ramps/data/english-words.txt, words of 3 letters or more. Path rule: from letter to letter one place down, or one place right, and
+    after the first step right only right. Total = letters in all words found (each path once, longest word). Also reported: how many such paths of 3 letters
+    exist at all. Second rule, fixed now because the first may have nothing to work on: the same but up to 2 empty places may be skipped in the direction of a
+    step. Named only if the total beats all 1,000 S1 shuffles. Control: the poem itself must be found by the same program.
+
+4 RELATION TO THE POEM.
+  a For every shift from -121,040 to 121,040 places: number of scattered marks equal to the poem character standing at that shift. Largest count over all
+    shifts against 200 S1 shuffles. Control: 195 poem letters copied by a fixed shift must stand out.
+  b Same letters in another order? chi-square of 3a against the poem; 195 letters cannot hold all 559.
+  c Continuation of the alphabet: Spearman correlation of character number with row order and column order; number of neighbours in order that rise by exactly 1.
+  d "bureaucracybelated" and "atacostand": the longest piece of either (forwards or backwards) that stands consecutively among the scattered LETTERS in row
+    order and in column order, S1. And within the area where they would have stood: rows of lines 15 and 16 +/- 25 rows.
+  e Steps of the path after "the" (line 15) and "comes" (line 16): an unused blank place there = step longer than the normal gap.
+
+5 HOW MADE. What each way predicts, written now:
+  word-search generator (grid filled completely with single letters of one case, words straight in up to 8 directions): no blanks, no symbols, no bends.
+  text on a path + noise put on a fixed share of places, each place by itself: number per row binomial, distances between marks geometric, characters even over
+    a fixed set, a poem letter sometimes overwritten at the same rate, no relation to the path.
+  a table or document saved as text: line ends or tabs at fixed width, marks in columns.
+  text art / fixed-width log: marks in columns, words along rows.
+  characters inserted into or deleted from the finished stream: shifts of the column by one place at each insertion.  Test: compare the number of places
+    between consecutive poem letters with multiples of 236; any insertion or deletion shows as +1 or -1.
+  a person typing at random: letters uneven, home-row and touching keys favoured, neighbouring marks related. Test: share of home-row letters asdfghjkl against
+    9/26, and pairs in row order that are the same or neighbouring keys, S1.
+
+6 FIXED READINGS. Letters only, blanks and other characters left out. Orders: rows, columns, two diagonals, two spirals (from the corner inward, clockwise and
+  anticlockwise), and every nth letter of the row order for n = 2..40 (starting at 1, then 2, ... until all are used): 45 orders, each forwards and backwards = 90.
+  Score: mean log probability of letter pairs, from Pride and Prejudice, letters only. Maximum of 90 against the maximum of the same 90 for 1,000 S1 shuffles.
+  Control: 195 letters of the poem put on the same places in each order in turn must beat every shuffle.
+
+STOP: no key searches. If the letters are uneven in a way that no plain reading explains, the figures are given and the study ends.
+
+CHANGES, in order of time
+A (after read_page.py and symbols.py, before any test of sections 2 to 6). 1b FAILED as written: with the anchor 226 the first bytes fall on 193-203 as asked, but only
+  85.5% of the following bytes lie in 128-191 (99% asked). By the rule the symbols stay unnamed. They are told apart by their measured pair or triple of numbers.
+B The marks were only looked for above 6 bytes over a blank, so ! " # $ % and most & could not be seen. AFTER: faint.py looks for them in the average of three copies.
+C The first alphabet program took a wrong starting row in 5 of 7 pages (edge of the sound). AFTER: the start is the one of the possible rows that gives the smallest error.
+D 1b, seen AFTER, for the report only: the third bytes, uncorrected, are compared with the 17 three-byte characters of Windows-1252.
+E AFTER faint.py: between 1.3 and 2.7 bytes above a blank nothing is left, so 23 more characters of 34.7 to 38 are real ("faint" in the table, about # to &). What lies at 33 (!) cannot be
+  told from noise (39 places above against 116 below). The tests planned for the 1,149 marks stay on these; the faint ones are added only where said.
+F AFTER, seen in the published list of steps while section 5 was being written, not planned: the six places where the column moves left are steps of 471, 706, 941 and 942
+  characters = 1 or 2 + 235 x (2, 3, 4). Rule to be tested (steps.py): the page is the poem's own string, spaces and line ends included, with blocks of exactly 235 blanks put
+  between characters; so step mod 235 = number of characters of the text moved on (1 = next character, 2 = one space passed). Test: the text rebuilt from step mod 235 alone against
+  HOLDOUT's text, which has the spaces, for all steps. Rival "rows of 236 with free gaps": the remainder of the six odd steps could be anything; chance of a remainder of 1 or 2
+  that also equals the right number of spaces = 1/235 each.
+G BEFORE tests.py was run: the marks at places 0 and 1 (37.1 and 28.8, absent in FEND 12) are the edge of the sound and are marked "edge" and left out: 1,147 scattered marks remain.
+  The faint characters are 24, not 23. Line ends measured as 9.5 to 9.7 are written <LF>.
+
+RESULTS (files: read_page.txt, symbols.txt, faint.txt, page.txt, steps.txt, tests.txt; table.tsv is the page; page.png the picture)
+1  Passed. 1,755 of 1,761 places filled in all three copies (99.7%). One-byte characters round alike in all three in 84.0% (path) and 77.3% (scattered), in two of three in 99.7 and 99.6%.
+1b Failed as written; symbols not named by the rule. See D in symbols.txt for what was seen afterwards.
+1c Not done as planned, since no symbol was named by the rule.
+2  Nothing departs from marks put down independently.
+3  Letters: not English, not the poem's; even use not excluded (p 0.064). All one-byte characters together are NOT evenly used (p 0.001). No neighbour or repeat effect. No path of three letters.
+4  No shift, no sequence, no trace of the two passages. Spaces after "the" (line 15) and "penmanship," (line 18): found by steps.py, not planned.
+5  Fits: single characters of a finished text, poem and blanks alike, replaced at about 1 in 105. 8 of the poem's 722 characters (570 + 116 spaces + 36 for line ends) are replaced, 6.9 expected.
+6  Best of 90 readings p 0.051 before the correction for 33 tests: not significant. Control found in all 45 orders.
+In all 33 tests; three pass the corrected mark, all three about how often characters are used.
+Not planned and not tested again by a second program: steps.py, faint.py, D.

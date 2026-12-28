@@ -1,0 +1,63 @@
+HOW WERE THE BLOCKS OF 235 BLANKS PUT BETWEEN THE CHARACTERS OF THE POEM? DOES AN ORDINARY WAY OF EDITING GIVE THE LAYOUT?
+Written 25 December 2026, before any program of this folder was run.
+
+SEEN BEFOREHAND. The layout itself is not new: analysis/poem-blocks/pieces.txt had printed it with a rule found after looking (one block after a single character or after a run to the
+next space; 10 of 609 steps against it). It had also shown runs that take a comma or full stop with them ("es.", "t,_"), and that a rule without runs beginning on a space needs 68 runs, not 56,
+for the same 10 steps. So every score below explains known data and predicts nothing. What is new: the exact rules of editors, taken from their documents, and rivals of the same size.
+
+WORDS. Slot = border between two neighbouring characters of the text (722 characters, CR and LF counted, 721 slots). Step = from one readable mark to the next (609). A step over a space shows
+two slots together: 2 blocks = both, 0 = none, 1 = one of the two, side NOT READABLE. Piece = characters without a block between them. Jump = one move of the cursor over more than one character.
+
+1 TABLE slots.tsv: every character, blocks after it, how sure the reading is, how many copies agree. Unreadable sides are marked. HOLDOUT and RESET STRANGE YD have one noise for a character
+  and no blanks: they can say nothing on blocks. Count what precedes the first character and follows the last one.
+
+2 MECHANISMS. "Put a block, move, put a block, move ...": a move is the plain arrow (one character, CR LF in one) or the jump named here. A jump over one character only looks like the arrow and is
+  not counted. Sources: [M] Microsoft, EditWordBreakProc ("A carriage return followed by a line feed must be treated as a single word"), keyboard shortcuts in Windows ("beginning of the next
+  word"), Word's Words collection ("includes punctuation and paragraph marks"); [W] Wine 1.8, dlls/user32/edit.c, EDIT_MoveWordForward, a published rebuilding of the Windows edit control, NOT the
+  code of Notepad; [S] Scintilla documentation and source (Notepad++ 6.9), Document::NextWordStart; [V] Vim help, motion.txt; [C] VS Code, issue 3577 (Ctrl+Right goes to the end of the word).
+   E  edit control [M,W]: to the first character after the next space; only spaces part words; stops at the line end; from there one move past CR LF.
+   P  Scintilla, and Word if its jumps follow its Words collection (assumed) [S,M]: as E, but punctuation is a word of its own.
+   N  end of word [C], also usual outside Windows: over spaces, then to the end of the word; stops before the space.
+   VW Vim W [V]: as E, but goes from the last word of a line to the first of the next without a stop.      Vw Vim w: the same with punctuation as a word of its own.
+   EL, PL  E and P towards the left (Ctrl+Left, text worked from the end): to the first character of the word.
+   L  End key: to the end of the line.
+   K  jump of k characters, k = 2..12 (one free number).
+  Without a choice at any place:
+   A1 block after every character (macro "insert, move one character"; find and replace of "any character").   A2 block after every word only (macro with the word jump; replace of "space").
+   A3 replacement in passes: a block after each letter of a chosen set (best set: 1 yes/no for each kind of character, the most favourable count possible).   A4 the same before the letter.
+   A5 block after every k-th character, k = 2..30, any start.
+   T  tabs, justified text, padding to a fixed width: the number of blanks after a run must be smaller by the length of the run. Counted separately on the block lengths after runs.
+  Programs at random:
+   R0 a block or none drawn at every slot, any chance: fits everything, 1 choice at every slot.
+   R1 a program, or a person who types and pastes, that uses "one character" or "rest of the word with its space" as it likes: the SAME layouts as E. Cannot be told from E by the layout.
+
+3 SCORE. V = least number of steps (of 609) whose blocks (extra blocks counted as one) differ from the mechanism, over all choices of arrow or jump; R = jumps used, least for that V; F = places
+  where a jump of more than one character was possible. BITS = log2 C(F,R) + log2 C(609,V) + log2(number of settings). This charges free choices and errors in one currency. Lowest is best.
+  RANDOM LAYOUTS: 1,000, each with the same number of pieces and the same run lengths as the real layout (from the cut that E's program gives), in random order, CR LF kept in one, same reading rule.
+  FITS: V <= 18 (3%), V below all 1,000 random layouts, and BITS less than R0's. DOES NOT FIT: V > 18, or not below the random ones.
+  Between two that fit: the places where they differ are listed; one is contradicted against the other if BITS is 10 or more higher AND at least 3 steps more are against it. Else: cannot be told.
+  MADE TEXTS: the poem worked by E, P, N, VW, Vw, EL, PL, L, K = 4, R0: jump chance 0.12, block forgotten 1%, one more block 1%, read with the same blind spot at spaces. 50 each.
+  Passed if the lowest BITS names the maker in 90%. Pairs that are mixed up are named, and no claim is made between them.
+
+4 a COPIES: do the places of all marks agree in FEND 12, FOND and MAX TEND, and do the scattered marks agree as well? Same blocks and same scattered marks = one finished page copied.
+  b WHERE JUMPS START, with the best mechanism, among its F places, 10,000 permutations each: letter; place in the word; letters left in the word; fifth of the line; line; number of the free place
+  mod 2..30 (best); number of the character mod 2..30 (best); neighbours alike; longest row of jumps. Mark p < 0.05/9 = 0.0056.
+  A key held too long predicts jumps in rows; a free or random choice does not. A macro with a fixed count predicts a modulus.
+  c The errors (blocks missing, blocks too many): listed with their places. Any pattern in them is an observation, not a test.
+No meaning is guessed and no hidden text is searched for.
+
+ADDED LATER, 25 December 2026, after compare.py and starts.py had been run once (their first output is unchanged by it except for the new rows)
+ 1 S, the rule of the earlier study, had been left out as a rival: as E, but a run that starts on a space takes the next word with its space as well. No cursor jump in the documents read does
+   this; a person who types and pastes, or a program with a pattern such as "one character, the rest of the word, one space", does. It is scored like the others and gets its own made texts.
+ 2 Two marks of 4b were passed with E (letters left in the word; neighbours alike; line as well). Two follow-ups: is a jump commoner at a word's first letter if the move before was a jump (place
+   held equal)? Is it commoner on a word's last letter if the move before was no jump? And: the same nine tests with S in place of E.
+ 3 Blocks missing against E: how many stand directly before the first letter of a word, against the share of such places among all stops. Observation only, the pattern was seen first.
+ 4 (after the run with S) S scored 20 bits better than E, with the same steps against it, so the mark of section 3 says "cannot be told". e_or_s.py asks how often texts made by E give S such a lead:
+   E with an even chance of a jump, and E with the chances measured in starts.txt (more jumps directly after a jump).
+
+RESULTS
+ 1 Done. 610 marks in three copies; 56 spaces with one block whose side is not readable. 235 blanks before the first character, 235 after the last.
+ 2/3 Fit by the mark: E (10 steps, 336 bits), P (15, 357), VW (16, 370), S (10, 316; added later). P and VW are contradicted against E (21 and 34 bits, 5 and 6 steps). E and S: cannot be told by the
+   mark; the score favors S, and none of 3,000 texts made by E gives S such a lead. All others do not fit. R0 fits anything (606 bits). R1 cannot be told from E or S.
+   Made texts: passed for 9 of 11 makers; not passed: EL (43 of 50, mixed with PL), R0 (4 of 50, named L).
+ 4 a One finished page copied. b With E three of nine tests pass the mark, with S none. c Nine steps lack a block, eight of them before the first letter of a word: unexplained.

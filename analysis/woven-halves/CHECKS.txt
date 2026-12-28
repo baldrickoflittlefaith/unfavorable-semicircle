@@ -1,0 +1,42 @@
+THE HALVES OF FOND AND JALVINSACH, ONE AT A TIME. Marks. Written 23 December 2026, before any measurement here.
+Known before writing: analysis/weaves (its numbers and both figures), the wiki pages, and that JALVINSACH as a whole follows a cube's edges and the black-white diagonal.
+PICTURES: FOND 200 x 228 and JALVINSACH 500 x 500, raw frame colours, from analysis/speckle/build.py. JALVINSACH from row 4 down. FOND rows 30-219 (the top is disturbed), and whole as a second look.
+LIT = brightest channel over 40. NEAR AN END = a channel within 12 of 0 or 255. These two numbers are repeated at 6 and 24.
+
+1. JALVINSACH
+ KINDS of lit pixel, first that fits: corner (all three channels near an end), edge (exactly two near an end), diagonal (largest minus smallest channel at most 12, not a corner), face (one near an end), inside (the rest).
+ 1a. Share of each half's lit pixels of each kind. Luck: red, green and blue shuffled between that half's lit pixels, 1000 times.
+ 1b. Of all edge pixels (then all diagonal pixels), the share on even rows. MARK: one half's work if 80% or more are in it; "both equally" if 45-55%; otherwise "more from" that one.
+     Luck for the split: in each pair of rows, swap which is called even, 1000 times.
+ 1c. ORDER. For each of the 12 edges and the diagonal, in each half, at least 30 points: place along the edge against order in the video, against row, against column (rank correlation), and the mean step
+     between one point and the next on that edge against the same points shuffled 1000 times. MARK: in order if a rank correlation is 0.5 or more either way, or the step is under half the shuffled one.
+     Up to 13 x 2 x 4 = 104 looks, so a single one at 1 in 1000 is not much; counted over all.
+2. FOND, by the column split of analysis/weaves (A = bands, b = lines), repeated on the clean halves if question 3 gives them.
+ 2a. CLOSENESS: median distance to the 5th nearest point, over the same with the channels shuffled (100 times). MARK: under 0.5 "structure", 0.5 to 0.8 "weak", over 0.8 "a cloud".
+ 2b. SURFACE OR CURVES: how the number of neighbours grows with distance (slope of log count, distances 6 to 24): 1 is a curve, 2 a surface, 3 a filled cloud. Next to its shuffle and to known shapes (BREADTH, LOCUS, DIAGONAL, LOCK).
+     MARK: curves under 1.5, surface 1.5 to 2.3, cloud above, and at least 0.5 below its own shuffle.
+ 2c. NEIGHBOURS IN THE PICTURE: median 3D distance of pixels side by side in the half, and one above the other, over that of random pairs in the half. MARK: close if under 0.5.
+ 2d. HEIGHT MAP: how much of each channel's spread is foretold, for pixels left out, (i) by the other two channels (average of the 10 nearest), (ii) by place (average of the pixels around it, 3 x 3 without itself),
+     (iii) by its row alone. Luck: that channel shuffled. MARK: a height map if (i) or (ii) is 0.8 or more for a channel, AND (ii) beats (iii) by 0.05 or more (else it is one colour a row, not a relief).
+ If one half passes 2a and 2b and the other doesn't: "one is a shape, the other is not". The words of the 2022 answers are not used in any mark.
+3. FOND PULLED APART CLEANLY
+ MODEL: the two pictures take turns along a row. A slip is a place where two pixels in a row are of the same picture. Between slips the turn-taking is strict, so whole stretches are assigned, never single pixels by colour.
+ First with slips at the same column for all rows, then allowing each row its own slips (cheapest path along the row, a fixed price per slip).
+ 3a. AGREEMENT: mean difference of neighbouring columns in each half, against columns two apart now, far from slips (6 or more columns away). MARK: within 10%, for stretches near slips as well as far. Columns that are a drawn line are listed apart.
+ 3b. LEFT-OUT ROWS: slips learnt on odd rows, agreement measured on even rows. Must pass too, when slips are shared by rows.
+ 3c. INDEPENDENT: neither half is told how wide it should be. If the pictures are whole, each half has the same number of pixels in every row, and the upright lines stay straight.
+ PNGs are saved as "clean" only if 3a holds for both halves. Otherwise saved as "best effort" or not at all, and said so.
+
+ADDED after jal.txt (so not blind): the edge points bunch at about 100 on the free channel, and shuffled colours fall on edges just as often. levels.py counts how far the points spread along the edges, in tenths of the edge, in each half. A description, no mark.
+
+ADDED while building question 3, after looking (not blind): dividing each pixel by its brightest channel (its HUE, brightness taken off) makes both pictures far clearer. By eye the lines picture has one hue per column, and the slips fall in the same columns in every row.
+ About one pixel in ten in the lines' columns holds the bands' hue instead ("gaps"). They don't come from slips: the lines' hue is not in the pixel next door. So pull.py
+ - finds slips by the marks above, on hue, with the price per slip varied; 3a is given in raw colour and in hue;
+ - counts the gaps and asks if they are scattered: share of gaps with another gap d columns or rows away, against the gaps shuffled inside each column (200 times). MARK for scattered: no distance 1-24 outside all 200 by more than a fifth of the plain rate.
+ - 3a can pass with the gaps left in, as they are the same near and far. "Clean" therefore also needs gaps under 2% of the lines' half. Set after seeing them.
+ E  RAYS: if a pixel is a hue times a random brightness, each half in 3D is a set of straight rays from the black corner. rays.py: spread left inside a row (bands) or column (lines) after its own hue is allowed any brightness,
+    over the spread before; against channels shuffled inside the row or column (which keeps each channel's own spread). MARK: rays if under a quarter of the shuffled value. Seen by eye first.
+
+OUTCOME: 1b edges 78% on even rows ("more from", just under the 80% mark), diagonal 96%; 1c nothing in order (0 of 23). 2: lines pass closeness (0.28) and are nearly curves by 2b, but fail 2b's second clause because the shuffle is thinner still; bands are weak (0.78) and a cloud.
+ No height map in either. 3 failed: bands 1.11 near over far (mark 1.10), left-out rows 1.18, 9% gaps in the lines. PNGs are therefore "best effort". Rays: lines pass (0.02), bands don't (0.36, mark 0.25).
+ The bands' failure in 3a comes from original columns 51, 52, 54 and 84, inside drawn lines, where strict turn-taking puts line columns with the bands. Not moved by hand.

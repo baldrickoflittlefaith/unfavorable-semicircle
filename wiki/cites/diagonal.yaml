@@ -1,0 +1,46 @@
+inputs:
+  "DIAGONAL": {file: "one-offs/second-channel/♐DIAGONAL-9m3XuGbURi4.webm", sha256: 2a925d5e10aec5c46a109e70a58b820788f88db670bd461be21d7d344a4f4ce9}
+runs:
+  threes:
+    program: analysis/second-pages/diagonal.py
+    program_sha256: a68aa8aebe0a92cded7955d88b1cc3baa89cc440edae66ffcb58136def622f25
+    command: "python3 -B analysis/second-pages/diagonal.py"
+    inputs_said: "the video of DIAGONAL, decoded again. Seven lists of faces made by this project, sent through the same video compression."
+    output: analysis/second-pages/diagonal.txt
+    date: 2026-12-25
+    log: test-log-sizes#do-diagonals-colors-come-in-groups-of-three
+  passes:
+    program: checks/diagonal/two_passes.py
+    program_sha256: 6356b65557dfee3aa5886dab7ce69c66c37bd37ff4c29d69cfe98e2e63355824
+    command: "python3 -B checks/diagonal/two_passes.py '♐DIAGONAL-9m3XuGbURi4.webm'"
+    inputs: ["DIAGONAL"]
+    output: analysis/diagonal-page/cites/two_passes.txt
+    date: 2026-12-25
+    log: test-log-colours#do-diagonals-triangles-join-or-are-they-corners-of-squares-as-in-slim
+  sides:
+    program: checks/3d-composites/shared_sides.py
+    program_sha256: 1bf896f10c56f212d045c917df13ee31e60508117a4fd2552598504dda975cb6
+    command: "python3 -B checks/3d-composites/shared_sides.py '♐DIAGONAL-9m3XuGbURi4.webm'"
+    inputs: ["DIAGONAL"]
+    output: analysis/diagonal-page/cites/shared_sides.txt
+    date: 2026-12-25
+    log: test-log-colours#do-diagonals-triangles-join-or-are-they-corners-of-squares-as-in-slim
+  clock:
+    program: analysis/mnat-repo/solids/diagonal_clock.py
+    program_sha256: 7b9c698c0f51faad3d0159bd004d2fabc435ac5834cb75b9b969bb30673a3230
+    command: "python3 -B analysis/mnat-repo/solids/diagonal_clock.py '♐DIAGONAL-9m3XuGbURi4.webm'"
+    inputs: ["DIAGONAL"]
+    output: analysis/mnat-repo/solids/diagonal_clock.txt
+    date: 2026-12-25
+  flattened:
+    program: analysis/piecat-list/tests.py
+    command: "python3 -B analysis/piecat-list/tests.py"
+    output: analysis/piecat-list/tests.txt
+cites:
+  1: {run: threes, says: "74% of the 2,028 clear changes of color fall on every third frame", place: "the line \"changes over 6\""}
+  2: {run: sides, says: "Neighboring triangles pass their shared side in opposite directions in 81% of 58 cases, and in 44% and 47% if the groups begin one or two frames late"}
+  3: {run: passes, says: "With the list cut after 2,700 triangles, 76% of the neighbors in the second part stand at the same place as in the first"}
+  4: {run: clock, says: "The changes of the sound follow a clock of 802.1087 ticks a second in both halves"}
+  5: {says: "The sound changes in step with a clock of about 802.11 ticks a second (entry diagonal_sound_may_be_stretched)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  6: {says: "The first known 3D version of DIAGONAL was on the community wiki by 01:32 on this day", author: "vantjac", published: 2017-03-01, address: "http://vanjac.github.io/sketches/ufsc3d/", copy: "https://web.archive.org/web/20170329152759/http://vanjac.github.io:80/sketches/ufsc3d/"}
+  7: {run: flattened, says: "MOTH 0 fills 0.997 and MOTH 1 0.989 of the smallest parallelogram around it, and DIAGONAL at most 0.908 from 2,000 directions. The control written beforehand failed, and a second one, added afterward, supports the result (analysis/piecat-list/control.txt)", place: "block 3"}

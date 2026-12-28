@@ -1,0 +1,61 @@
+SPECKLE: checks. Written 23 December 2026, before any measurement here.
+Already known when this was written: GOLDEN holds some of DUAL's points at the same numbers (345 pixels, 218 rows, 232 colours;
+best of 3,000 slides 31 rows and 48 colours); LOCK as posted in 2022 agrees with the video to within rounding; GOLDEN 2022 differs from
+the video in 994 pixels; DEPTH = top 172 rows of HARVEST less every 15th column, within 12 levels.
+
+QUESTION 1. DOES ANY OTHER PAIR SHARE SCATTERED PIXELS?
+Pictures: every one whose true size is known, one colour per original pixel, repeats taken out, never-shown pixels left empty.
+  Also LOCUS 0-15, BREADTH 0-1 and FEND, whose size is not known: numbered by saved frame (FEND as 297 wide). They are marked "rough".
+Three ways to line up pixel k of X with a pixel of Y, and no others:
+  A same number from the start.  B same row and same column.  C same number from the end.
+Two measures, and no others:
+  H (hits). Odd pixels of X: more than 40 levels (largest of red, green, blue) from BOTH side neighbours, and colourful (spread of the three > 40).
+    These are the limits of the earlier DUAL and GOLDEN test, unchanged. A hit: Y's pixel within 6 levels in all three colours.
+    Score = the smaller of (different rows of X with a hit) and (different hit colours, in steps of 16). Rows and colours, because one flat patch can give hundreds of hits.
+  G (grain). Pixel minus the mean of its two side neighbours, brightness only, cut off at +-60. Score = correlation of X's with Y's.
+    It is there for grey pictures, where H sees nothing. X with Y is the same as Y with X, so it is counted once.
+Comparison: the same pair with Y slid round by 1,000 random amounts, never less than 2,000 places (or a twentieth of the shared length, if smaller).
+Pass: (1) better than all 1,000 slides. (2) Those that pass (1) are slid by 100,000 amounts (or by every amount there is, if fewer) and the chance must be
+  at or under 0.05 / (number of tests run, all pairs x ways x measures). (3) Score H at least 10, or G at least 0.02.
+  If all slides are beaten but there are too few slides to reach the limit, it is reported as "undecided", with its margin.
+Method check: GOLDEN's odd pixels against DUAL must pass on H, way A. HARVEST with DEPTH (columns put back) and LOCK with RELOCK must pass on G. If GOLDEN and DUAL fail, stop.
+Known copies (LOCK/RELOCK, HARVEST/DEPTH, BRILL/BRINE/BRILL 49999) are controls, not finds.
+A pass can also mean that two pictures are bright in the same corner. So each pass is looked at: is it still there one place to the left or right?
+  A shared pixel is gone after one step. A shared shape is not. Only the first kind counts as "shares scattered pixels".
+Pictures with fewer than 100 odd pixels can't be X in H: say so.
+
+QUESTION 3. IS THE SPECKLE THE SAME IN TWO COPIES?
+Copies: LOCK, RELOCK, LOCK 2022. HARVEST, DEPTH. GOLDEN, GOLDEN 2022. (BRILL 49999, BRINE, BRILL 2022 as an extra.)
+Grain = pixel minus the mean of its two side neighbours, each colour on its own, only where both neighbours are present in both copies.
+Measures: correlation of the two grains; the typical (median) difference between the copies, next to the typical size of the grain.
+Same speckle: correlation 0.9 or more, and above all 1,000 slides. Different speckle: under 0.1. In between: partly shared, or damaged by compression; say which copy is the worse.
+
+ADDED before any run of question 1: MOTH 0 and SLIM join the "rough" ones. Rough ones are only Y, never X, except in the total they are counted like the rest. If two pictures have the same width or
+the same number of pixels, ways that come to the same thing are run once. LOCK, BRILL and GOLDEN are used as posted in 2022 for question 1 only where that has more pixels than the video
+(LOCK, BRILL); GOLDEN is taken from the video. Not covered: videos with no known size (AZO, NEO, ROOT, COEF, N-BRILL), the numbered seasons, and Stabilitory Newing.
+
+QUESTION 2. WHAT KIND OF SPECKLE? Written after LOOKING at crops of LOCK, GOLDEN, HARVEST, BRILL, JALVINSACH, RAPID, STEM and BROAD, but before measuring anything. By eye most looked like dithering
+to a few pure colours, so that is the first thing measured.
+ a. How much: share of pixels more than 40 levels from the median of the 3 x 3 square round them (any colour); and the noise level by the usual second-difference mask
+    (1 -2 1 / -2 4 -2 / 1 -2 1), root mean square / 6, in brightness.
+ b. Few colours: share of pixels with every one of red, green, blue within 25 of 0 or of 255 (pure colours), leaving out black (all three under 25). Also how many colours, in steps of 16, hold 95% of the pixels that are not black.
+    "Dithered to pure colours" if 80% or more of the non-black pixels are pure. "Few colours" if 95% sit in 32 or fewer steps.
+ c. Brightness or colour: correlation of the grain (pixel minus mean of side neighbours) between red and green, green and blue, red and blue, mean of three, in speckled squares. 0.9 or more: brightness. Under 0.5: colour, each its own.
+ d. Independent: speckled squares = 10 x 10 squares with 10 or more pixels unlike the 3 x 3 median. Inside each, take away the square's own mean and slope (plane), and correlate each pixel with the next one along, and below.
+    Within +-0.1: independent. Below -0.1: spread out evenly, as error-diffusion dithering does. Above +0.1: clumped, as scans, film, enlarged or smoothed pictures are.
+ e. Depends on brightness: spread inside the speckled squares, by the square's mean brightness in five equal steps. For on/off pixels it must be sqrt(m(255-m)), highest in the middle: give the ratio of the measured spread to that, per colour.
+    About 1 = on/off pixels. Added noise: about the same at all brightnesses. A photo: rises with brightness.
+ f. Compression alone: difference between saved frames that show the same original pixel (videos with repeated frames), or between the video and the 2022 picture. Grain more than 3 times that = not left by compression.
+ g. JPEG: mean step between neighbouring pixels by column number modulo 8, then rows. One of the eight standing out by more than 5 times the spread of the other seven, both across and down = JPEG squares. Check: BRILL 2022, a JPEG, must come out. If it doesn't, drop the measure.
+Verdict words: dithered / noise in few pixels / smooth with compression only / JPEG / drawn lines, not speckle / unclear.
+
+NOTE while building the pictures, before question 1 was run: BROTHER's and CLEAN's videos are joined end to end (cutting each to a round number would shift the rows). BRINE's rate was set at 55.48, phase -1.25,
+by comparing with BRILL 2022. CLEAN and FORM may be a pixel or three out from the second video on; BRINE by one. For those a true match could be missed.
+
+CHANGED after the first full run (its results: only GOLDEN with DUAL passed, apart from the known copies):
+ - FORM had been built wrongly. It has no repeated frames, so nothing should be taken out: it is 1664 x 205 (as in analysis/widths-and-delock/form.txt). BRINE's rate is 55.5, phase -2.8 (94% of pixels then agree with BRILL 49999
+   within 3 levels in BRINE 0, against 82 to 86% before). Both rebuilt, and questions 1, 2 and 3 run again in full with the same marks.
+ - Way B is meaningless for LOCUS and BREADTH, which were stored as one long row: only that row gets compared. It is left out for them.
+ - Measure g (JPEG): the check picture, BRILL 2022, comes out across (10.6) but not down (2.8, the mark is 5). By the rule above the measure is dropped. Nothing is claimed about JPEG squares from it.
+ - "Gone after one step" turned out to be the wrong sign for GOLDEN with DUAL: DUAL's neighbours in the list are almost the same colour, so a step or two changes little.
+ADDED after looking (descriptions, not tests with marks): the exact colours in GOLDEN 2022 and LOCK 2022, how LOCK's grain grows with brightness, and how many of GOLDEN's off-palette pixels have DUAL's colour.

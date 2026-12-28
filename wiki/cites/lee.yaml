@@ -1,0 +1,24 @@
+inputs:
+  "lee.csv": {file: "checks/posting-machine/lee.csv", sha256: 9b2010a5072856ec6ff8d98ef3c61e1148794052e6f15024f54bdf419b3146b4}
+  "the reading of the alphabet": {file: "archive-org/first-channel-clips/original/♐100453-9zdcg1wzGYU.mp4", sha256: a5c51d726f700c04c47345a315be6cae1718aa6bed760b55d4352dc932e14416}
+  "57 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/lee-counter.tsv", sha256: 183dcaee214a7a66b28dcbd610d5f9b80b0a5d4c4f65033d3429ca9a213fc6d2}
+runs:
+  counter:
+    program: analysis/twitter-pages/counter.py
+    program_sha256: cfe09bef62c5a038e114cc7cf421c159193b6b626789f0609e88f3cb97d8354a
+    command: "python3 -B analysis/twitter-pages/counter.py"
+    inputs: ["57 files"]
+    inputs_said: "The pages and tweets saved by the Wayback Machine, with the account's count of its tweets"
+    output: analysis/twitter-pages/counter.txt
+    date: 2026-12-26
+    log: test-log-files#were-the-missing-tweets-ever-online
+  voice:
+    program: checks/unknown-voice/one_recording.py
+    program_sha256: cc56240c02a883fa4768b2ad4edb9f6fdd0282a537a776323edd0cbd66ecf242
+    command: "python3 one_recording.py clips lee.csv"
+    inputs: ["lee.csv", "the reading of the alphabet"]
+    output: analysis/proof-chains/out/text-lee.txt
+    date: 2026-12-26
+cites:
+  1: {run: counter, says: "The account's count of its tweets was 25,058 on March 28, 2016"}
+  2: {run: voice, says: "All 7,653 clips held play the character that the list names, at 0.995 or more, with 0.881 the highest at any other place"}

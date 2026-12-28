@@ -1,0 +1,55 @@
+inputs:
+  "REDLOC-xYmtkMeqjxk.webm.npz": {file: "analysis/hunt/kept/speech/out/REDLOC-xYmtkMeqjxk.webm.npz", sha256: f7eaed7550e97dc1c39683d86f0cd991c40107ffdb18757b45cabb2666e6e229}
+  "ZUFCHO-VVUJIxHRHUU.webm.npz": {file: "analysis/hunt/kept/speech/out/ZUFCHO-VVUJIxHRHUU.webm.npz", sha256: 2072c86c855fddb3b4b3fb06ea02ff801252b28c1ae8706accf9116e25438a6e}
+  "♐-vYet7yM9Nc4.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐-vYet7yM9Nc4.mp4.npz", sha256: a6778ff4233d4c18f3ace5b869d66ab69b199251a5410cdb7a8e30dfc66c478f}
+  "♐DELOCK-NtbGMcq_dbo.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐DELOCK-NtbGMcq_dbo.mp4.npz", sha256: 3b10b7d464583bb46d04894bdc4104e0fc161453247c4e1ccf829b61e87a89d2}
+  "♐LOCK-P5VLrA8M-Y8.mkv.npz": {file: "analysis/hunt/kept/speech/out/♐LOCK-P5VLrA8M-Y8.mkv.npz", sha256: e1a036017c27a9a6800e427d649b7add9031637e501d60a35662f9969d297ecd}
+  "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz": {file: "analysis/hunt/kept/speech/out/♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz", sha256: ce8a7c33cfc55970de89ad4be2d8f97841f78374e2a8f093004543154eece08a}
+  "common.py": {file: "analysis/widths-and-delock/common.py", sha256: 6e2d678232f902cbdfdabccbaf5d271dfbbe2b128135978b8585c9cc46ddc912}
+  "DELOCK": {file: "♐DELOCK-NtbGMcq_dbo.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+  "tRGUVfx.png": {file: "sources/web-finds/imgur-delock-background/tRGUVfx.png", sha256: 0ba3523b15c061f8d1195bf4ca8593275e17297598fe6bb809c274b913cd6431}
+  "lt2.log": {file: "analysis/hunt/audio/lt2.log", sha256: f497390bccbc1ff73538e7f93ff2906beb0799baf67efbbb3956ee8bb8460b17}
+  "videos.csv": {file: "analysis/videos.csv", sha256: 7db9e0a1e05198c8db6410f25681bdd2b19b54914e28f06b600b112e2d55e7c6}
+  "lib.py": {file: "analysis/held-pictures/lib.py", sha256: c28399a213846e5f8abf202c360a1581d83ba2f1562d1fa24f80f6eeee2b7157}
+  "blend.py": {file: "analysis/held-pictures/blend.py", sha256: 767450bee536c211c961f80cfcfc2518e5f792b16c2398bdf0f8b9037663faae}
+  "cells.py": {file: "analysis/held-pictures/cells.py", sha256: 2f5ca01998d41034318171b1b57a1d029d5229885dd4855a09c19659333bb860}
+  "delock-states.npz": {note: "Made from the two copies of the video by `steps_cut.py` and `delock.py` in `analysis/held-pictures/`. Not kept", file: "delock-states.npz", sha256: 70528359c408b589c02c6dfe25a02b5a7da4b6f7bd8db69c83c465f924fd1c2e}
+runs:
+  words:
+    program: analysis/voice-page/words.py
+    program_sha256: 397e15ac75da49117828455089704816f52a5e92bd4a914aaa1e2f1177da399d
+    command: "python3 -B analysis/voice-page/words.py analysis/hunt/kept/speech DELOCK REDLOC MAX_TEND vYet LOCK-P5 ZUFCHO"
+    inputs: ["REDLOC-xYmtkMeqjxk.webm.npz", "ZUFCHO-VVUJIxHRHUU.webm.npz", "♐-vYet7yM9Nc4.mp4.npz", "♐DELOCK-NtbGMcq_dbo.mp4.npz", "♐LOCK-P5VLrA8M-Y8.mkv.npz", "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz"]
+    output: analysis/voice-page/words.txt
+    date: 2026-12-26
+    log: test-log-letters#how-the-clips-were-cut-from-the-reading
+  slices:
+    program: analysis/hunt/audio/s20.py
+    program_sha256: 25de88d4df8bec25d9486cbc7ec38c1322e9549df07b4576e02c326820ca378c
+    command: "python3 -B s20.py, in a folder that holds lt2.log, with analysis/videos.csv one folder above"
+    inputs: ["lt2.log", "videos.csv"]
+    output: analysis/hunt/audio/s20_sequence.txt
+    date: 2026-12-26
+  layers:
+    program: analysis/held-pictures/layers.py
+    program_sha256: 37e682395254d430bd9c4f4da5d82e01feac352d7cf20d86e11d54fa3e046f6a
+    command: "HELD=WORK python3 -B analysis/held-pictures/layers.py"
+    inputs: ["lib.py", "blend.py", "cells.py", "delock-states.npz"]
+    inputs_said: "the copy in use, and the reupload VnKjjBgF3Vc, which was compressed separately."
+    output: analysis/held-pictures/layers.txt
+    date: 2026-12-26
+    log: test-log-single-videos#what-moves-under-delocks-grid
+  still:
+    program: analysis/widths-and-delock/delock.py
+    program_sha256: 88ac2ef23377222beabcf00956b9439379eaa31f1689f6710e500d8d8f583e62
+    command: "python3 -B analysis/widths-and-delock/delock.py"
+    inputs: ["common.py", "DELOCK", "tRGUVfx.png"]
+    output: analysis/widths-and-delock/delock.txt
+    date: 2026-12-26
+    log: test-log-single-videos#delocks-still-picture
+cites:
+  1: {says: "DELOCK plays the record \"Homesick\" 4.33 to 4.40 semitones lower at the same tempo (entry delock_homesick_and_s20_s21_audio_derivations)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  2: {run: words, says: "The letters A, M, N, O, T and H score 0.83 to 0.99, and the opening I 0.53", place: "the lines DELOCK, raw"}
+  3: {run: slices, says: "Each clip of season 20 is one of 27 slices of DELOCK's sound"}
+  4: {run: layers, says: "The still layer is found in the moving one with a likeness of 0.842, and turned or mirrored at 0.143 at most"}
+  5: {run: still, says: "The averages of the two halves of the video agree at 0.97, 0.96 and 0.94 away from the grid"}

@@ -1,0 +1,61 @@
+DUAL AGAIN, ON ITS RAW COLOURS.  23 December 2026.  Written before anything here was run.
+The old tests used a copy whose contrast was stretched: red = 1.214 x raw - 19.4, green = 1.232 x raw - 37.0, blue = 2.361 x raw - 21.2, about 1% cut off at each end of each colour.
+Input now: analysis/dual-layers/dual-raw-769x769.png (591,361 points, red 9-239, green 21-243, blue 1-123).
+
+ALREADY SEEN (from the wiki page, not measured here): walls 0.26 at 7 levels; layers at 16, 37, 59, 88 and a fifth pile-up at 70; the front lumps curve back by about 5 levels.
+ So those three are repeats, not blind tests.
+
+SIZES. Two rules, chosen now:
+ OLD NUMBER: the same number of levels as before, in raw levels.
+ SAME BULK: the old size divided by 1.52, so that a ball holds as much of the object as before (1.52 = cube root of 1.214 x 1.232 x 2.361).
+ Depths, and gaps in depth, go through the blue rule above: a gap of 12 becomes 5, 10 becomes 4, the level 40 becomes 26. Places go through the red and green rules.
+
+1 WALLS (walls.py, layered.py). Main: longest side stretched to 256 in all directions alike (1.11 times), patches of 7, 9 and 12. This is how every other shape was measured, so DUAL gets no favours.
+   Old mark kept: YES if facing + side-on is 0.50 or more along one axis at two of the three sizes, 0.20 above both others, facing 0.01 or more, side-on 0.40 or more.
+   Beside it, not changing the answer: raw levels 7, 9, 12 (old number); 4.6, 5.9, 7.9 (same bulk); 3 and 4 (well inside one step of about 20 levels); 18, 25, 35 (as in after.py).
+   Also the old patches exactly (the same neighbours, picked in the unclipped stretched space), with directions measured in raw. This tells apart the effect of patch size and of stretching the angles.
+   Stretching makes any slope steeper. A random smooth shape stretched like this gives 0.46 side-on to blue, not 0.26. So 0.46 is what the old 0.76 should have been compared with, and 0.26 is right for raw.
+2 LAYERS (count.py). Old smoothing of 2 levels becomes 0.85 for blue, 1.6 for red and green. Same peak rule (1/4 of the median height). Also shown with smoothing 1.5 and 2.
+   A layer counts as firm if its peak is there at 0.85, 1.5 and 2, within 2 levels. Count from the front map as well: the share of flat front places at each depth.
+3 COLOUR SYSTEMS (colour.py). It sizes its own patches (distance to the 60th neighbour), so nothing is changed. Old mark kept: another system wins only if it beats RGB.
+   Ink picture: the four slabs, sent through the blue rule: 21-29, 47-56, 56-67, 81-94.
+4 DITHERING (depths.py). Loose = fewer than 4 others within 4 levels (same bulk); 6 (old number) beside it. Mark kept: under 1% loose = no dithering.
+   Places at two or more depths: patches of 5 x 5, gap over 5. The old numbers (6 x 6, gap over 12) beside it. Cubes of 3, 4 and 5 for the inside; it is trusted only if two sizes agree within 10%.
+5 SMOOTHING (face.py). Front pieces nearer than 26. Same distances from the edge. No mark was set before and none is now.
+6 SEPARATE SHAPES AGAINST ONE PICTURE (pieces.py). The same 19 seeds, moved by the rules. Main tolerance 4 levels (same bulk); 3 and 6 beside it.
+   Old mark kept: the better one wins if it is 0.10 or more ahead. If that depends on the tolerance, the answer is "can't tell". Flat or mirrored back: spread under 4.
+   The script must first give the old 0.76 and 0.63, or close to it (0.03), when fed the old picture and the old numbers. If not, the comparison is worthless.
+   A piece has its own back if it stands more than 6 levels (15 before) from what is just outside it. Sloping = 10-90% range over 11 (25 before).
+7 ONLY LAYERED SOLID? The answer of test 1 for DUAL, set beside layered.txt of the others. They were measured on raw colours and do not change.
+8 THE NOSE. "Goes right through" needs a lump on the back, 4 levels or more clear of what is around it, whose outline overlaps the front one by 0.50 or more (shared part / joined part).
+   Even then two lumps back to back would look the same, because only the skin is drawn. Points inside the solid between them would speak against one piece.
+9 DEPTH. Said as found: the sides, whether points pile up at 1 or 123 (a cut-off end would), and how much of each colour's range is used.
+   Order: the points were sorted in a cube of side 251.3. If the depth had been squashed after sorting, a box flatter along blue would sort them better. Score the cube against boxes whose blue side is
+   251.3/1.93 (what the stretched copy would need) and 251.3/2, each with its centre and size refitted alike. Lower is better. This speaks only of the moment of sorting, not of what was meant.
+December 23, 2026
+
+ADDED AFTER THE FIRST RUN OF pieces.py raw (kept as pieces-raw-first-try-failed.txt; it stopped halfway, before any score was printed).
+ The script gave the old picture's old numbers exactly. On raw it could not hold the pieces apart: the map was 1.22 times smaller, so the same brush sizes bridged the gap between two spikes and split the front lumps in the wrong places.
+ Repair: draw the map across and up at the old scale (1.214 and 1.232 pixels a level, nothing cut off), so that seeds and brush sizes mean what they did before. Depth stays raw. No mark or tolerance is changed.
+
+ADDED AFTER THE SECOND TRY (pieces-raw-second-try-failed.txt; again no raw score had been printed).
+ The chin strip and the lower-left piece ran together, and one spike had no place left. Repair, raw only: a piece may hold only flat places within 4 levels of its seed's depth. No mark or tolerance is changed.
+ Learned from the old picture on the way: writing one multiplication in another order moves some points by one pixel, and the old 0.76 becomes 0.73. So these scores are only good to about 0.03.
+
+ADDED AFTER THE FIRST FULL RAW RUN OF pieces.py (scores seen: 0.70 against 0.64 at 4 levels, "can't tell" at all three tolerances).
+ "Left spike" had only 96 stray places left: in raw it is one flat sheet with the upper-left spike. It is dropped from the seeds, which leaves 18 pieces. The run with 19 is kept as pieces-raw-19.txt.
+
+ADDED AFTER LOOKING AT dual-drawing-raw.png (the scores had been seen). The 4-level limit had bitten a hole out of the big flat piece, which is up to 40 deep there. The limit now holds only for the two pieces that ran together. The scores before this: 0.63, 0.70, 0.81 (pieces-raw-18-first.txt).
+
+RESULT (run.sh was run twice: all eight number files and all pictures identical).
+ 1 NO by the mark. Facing + side-on along blue 0.45, 0.41, 0.36 (needed 0.50). Side-on 0.29, 0.24, 0.19: no more than a random smooth shape (0.26). Facing 0.15 to 0.17, a random shape 0.03: the flat sheets are there.
+   Only the smallest useful patch (4 levels) shows more walls than chance (0.50), and that size does not count for the answer.
+   Failed: "old patches, raw directions". A ball in the old space is a pancake in raw, so its thin direction is mostly the pancake's own. Not used.
+ 2 Firm pile-ups at 16, 37, 71, 88. The one at 58 goes at the widest smoothing. Flat front places lie at about 12, 34, 55 and 81. The one at 71 is the back of the big piece.
+ 3 RGB (0.52) no longer wins: HSV 0.77, CMYK 0.99. CMYK's is built in (one of C, M, Y is always 0, so its points always lie on flat faces). HSV's can't be judged without something to compare it with. No answer.
+ 4 No dithering: 0.015% loose. Two or more depths at 59% of places. Cubes of 3 and 4 differ by 11%, 4 and 5 by just under 10%: the inside is only roughly known.
+ 5 Front lumps curve back from 11 to 16: 5 levels.
+ 6 Can't tell: separate shapes ahead by 0.08, 0.06 and 0.05. But the back is still neither flat nor a mirror (spread 21 and 23, needed under 4).
+ 7 DUAL no longer passes. Only FEND does.
+ 8 Passes: back lump 19 levels clear, outlines overlap 0.57 (needed 0.50). Nearly empty between them (3.7% of the points there are away from the skin). One piece or two back to back can't be told.
+ 9 Sides 226 x 220 x 117. No pile-up at 1 or 123: nothing cut off. The cube sorts best (0.0255); flatter boxes 0.0286 to 0.0325, a deeper one 0.0269. So the depth was already this shallow when the points were sorted.

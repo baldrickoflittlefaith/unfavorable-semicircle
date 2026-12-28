@@ -1,0 +1,101 @@
+CHECKS, written 23 December 2026 before the dots were measured.
+Already seen: the 18 frames in ../brill-lost-dots/eighteen-brill-videos.png; its extra.txt (9.77 spots a video at a cut-off of 5,
+97% of dots lighter than the background); the averaged pictures and headers of BRILL 100, 5018 and 20074. In those three the
+strongest smudge was 14 levels and lay next to a strong dot; colour at a dot was mostly wiped out. The files are 50 x 50 with
+padding to 64, first frame coded at quality steps 17 to 32.
+
+1 MEASURING
+ Every video: mean of all frames, in the video's own brightness (Y) and two colour planes (25 x 25). Background = median.
+ Baseline = SIMULATED videos (clearly labelled): flat background taken from a real BRILL video, ten dots at random places,
+ colours from a stated rule, coded twice with x264 (the second time with the real files' settings and quality steps).
+ Dot rule, chosen on simulated videos only, by the best balance of missed dots and false ones:
+   a pixel is a dot if |Y - background| > T, and > a share S of the strongest pixel in the 5 x 5 round it. T from 6 to 30, S from 0 to .4.
+ Report the share of simulated dots found and the false ones per video. Place of a found dot must be right in 99%.
+ "Strong" dots for all tests below: Y >= 110 in videos whose background is <= 90 (so every video sees the same range of shades).
+ TEN? With exactly ten random places and colours: the count of found dots should have the simulated spread. Compare
+   real and simulated counts, by background brightness. Pass for "ten": mean count within 0.15 and variance within 10% of
+   the simulated ones, no more than 0.5% of videos with 11 or more (or no more than in the simulation + 0.5%).
+   Rivals run the same way: a number drawn evenly from 9 to 11; Poisson with mean 10. "Ten" must be nearer than both.
+2 COLOURS
+ Rules compared by simulation: A grey, even 0-255. B red, green, blue each even 0-255. C full-strength hues (HSV, S=V=1).
+   D HSV with all three even.
+ Measures: spread of Y of strong dots (largest gap between the cumulative curves) and spread of the colour planes at dots on the last row
+   and column (where the padding repeats the dot, so colour should survive). Best rule = smallest gap on both. "Fits" = gap below 0.02 in Y.
+ Limits: for the best rule, repeat with the channels limited to 0-255, 16-235, 32-255, 0-223; the smallest gap wins.
+ Opaque: share of dots with Y > 160, and mean Y of strong dots, against background Y. See-through at strength a would move a
+   dot's Y by (1-a) for each level of background. Pass opaque: slope below 0.05 more than the simulated opaque dots give.
+3 INDEPENDENCE. Strong dots only. Per video: mean row, mean column, mean Y (three measures) and, for places, counts in 100 squares of 5 x 5.
+ Shuffles move whole sets of dots between videos with nearly the same background (20 equal groups); 1,000 shuffles.
+ a number: rank correlation x3; groups by number mod 10, 100, 1000 x9. b character: 37 groups x3, and character x square table x1.
+ c background: correlation of the 3 measures with Y, U, V of the background x9 (plain shuffles).
+ d place in the picture: row (number // 1000) x3, column is mod 1000 above, column rank correlation x3.
+ e within a video: spread of the video means of row, column, Y against dots dealt out at random x3; pairs in the same row, same column,
+   and at distance below 5 (but above 2, smudges) x3; Y of a dot with its own row and column x2.
+ f next video: correlation at 1, 2 and 1000 numbers apart x9; same places shared at 1 to 20 and 1000 apart x21.
+ Total 66. Mark: chance below 0.05/66 = 0.00076. Anything that passes is then checked for compression and background before it is believed.
+4 ANOTHER PICTURE?
+ a the same place: share of the variance of Y (strong dots) that place explains, minus what 1,000 shuffles give. If shade came from a fixed picture it
+   would be near 100%. If the raw test passes, repeat with the mean of the position in the 16 x 16 block and of the edges removed.
+ b the same place and number within 1,000: do the shades of pairs agree more than those of other pairs?
+ c Y of a dot against the BRILL picture: (i) video mean against the mean of the 8 pixels round the video's own, own background held fixed;
+   (ii) dot at (r,c) against the picture at (row+r-25, column+c-25) and (row+r, column+c). 4 tests in all with a, b counted apart: 5. Mark 0.01.
+5 PATTERN TWICE: number of video pairs that share 3, 4, 5, 6 or more places (all dots found), against 20 shuffles of places between videos.
+   Mark: any pair with 7 or more, or 5+ pairs beyond all 20 shuffles.
+6 OTHER SERIES: count of dots found per video or per frame with the same rule. Descriptive.
+
+CHANGES, made while tuning on simulated videos and before any count, place, shade or link of real dots was measured:
+ The first averaging run failed (an option missing from this version of ffmpeg) and saved nothing. Repeated.
+ The first simulated videos were coded one by one; this was too slow, so each quality step is now one stream.
+ With the real first-frame quality steps, simulated videos above step 26 had far more smudges than real ones (bands.py). The real coder
+ refines such videos later. Steps are capped at 23 in the simulation, which gives the real amount of smudges (3 to 12 levels).
+ That comparison shows how many pixels lie at each distance from the background, real and simulated, so I had seen before
+ step 1 that real videos have about 5% fewer pixels over 20 levels than ten even red-green-blue dots give (7.9 against 8.3).
+ Dot rule from tune.txt: T = 10, S = 0.30 (90% of simulated dots found, 99.7% of finds in a true place).
+
+CHANGED AFTER LOOKING at 2,000 real videos (number.py, colours.py, dark.py, bybg.py on the simulation's sample):
+ The first simulated coder was too kind. Real dots looked about 7 levels weaker, whatever the background, and so more of them fell under T.
+ A coarser first coding and the other brightness formula (BT.709) did not explain it. A second coding that rounds small values down harder
+ (x264 trellis=0, deadzone 32) takes 7 to 11 levels off a dot (shrink.py), and with it ten even red-green-blue dots fit. This setting was
+ therefore FITTED to the shades of real dots, with rule B. All rules are run again with it, and those are the figures reported.
+ So the number and colour marks are no longer blind. The links in steps 3 to 5 do not use the simulation and were not looked at.
+
+7 ARE SOME DOTS NOISE AND OTHERS SIGNAL? (asked for later. Written before any group, and before steps 3 to 5, were measured. No group is added afterwards.)
+ Groups, in videos with a background of 90 or less:
+   1 the brightest dot found in each video. 2 the darkest dot found. 3 every dot darker than the background.
+   Strong dots by the colour left where they lie (difference of the colour planes from the background, U and V):
+   4 no colour left (both under 1.5; the coder wipes much colour, so this is NOT the same as grey). Colour left (length 4 or more), by signs of U and V:
+   5 U+V+ (purple, pink)  6 U+V- (blue, cyan)  7 U-V- (green)  8 U-V+ (red, orange, yellow). Dots between 1.5 and 4 are in no group.
+   Shade classes: only if the shades of dots in the darkest videos (background under 30), in steps of 4 levels, have a valley less than half as high as
+   the peaks on both sides. If so, one group for each class; otherwise none.
+ For each group alone, 33 tests: evenness over 100 squares, rows and columns (3); mean row, column and shade against number, number mod 10, 100, 1000,
+   letter, background brightness, picture row, picture column and the next video (27); letter by square (1); places shared with the next video (1);
+   shade explained by place (1). Shuffles as in step 3, 1,000.
+ How many a video has: groups 3 to 8, spread of the count against the same dots dealt out at random between videos of like background (6 tests; a fixed count gives far
+   too small a spread). Groups 1 and 2 are one a video by definition, so instead: spread of their shades against dealt dots (2 tests).
+ In all 8 x 33 + 8 = 272. Mark 0.05/272 = 0.00018. Luck puts 13.6 under 0.05.
+ HOW LARGE A SIGNAL? On SIMULATED random dots for the real numbers, letters and backgrounds (never coded), make a share of the dots follow one rule and see when any of
+   the same 33 tests, on all strong dots together, passes 0.05/33: A place = number mod 2,500. B row rises with the number. C place copied from a dot of the video before.
+   D one fixed place for each letter. E shade taken from a fixed picture at the dot's place. Shares 0.2, 0.5, 1, 2, 5, 10, 20, 50%; ten sets each.
+   The smallest share seen in 9 of 10 sets is the limit.
+ ADDED after trying groups.py on simulated random dots only, before any real group: compression itself makes groups by colour uneven (whether colour survives depends on
+ the place in a block, on the edge and on the video), and ties the shade of the darkest dots to the background. So the same 272 tests are also run on a SIMULATED set as large as
+ the real one, coded like it (all real backgrounds, ten even red-green-blue dots). A real result counts only if it passes the mark and the simulated set does not
+ pass the same test at a like size.
+
+CHANGED AFTER STEP 3 (links.txt, saved as links-first.txt), before any group of step 7 was measured:
+ The shade of dots passed the mark against number, picture row and background. drift.py shows why: from the video after BRILL 21001 the files were
+ coded differently (H.264 Main instead of Constrained Baseline, first-frame quality steps mostly 9 to 21 instead of 17, 66,600 bytes instead of 50,000). Shades
+ jump there by 3 levels and are level before and after; 7% of strong dots instead of 79% have lost their colour. So:
+ - all shuffles are repeated inside each of the two parts (20 background groups in each part). These are the figures reported; the first ones are kept.
+ - the later part (8,238 videos) keeps colour, so number and colours are compared again there, with a simulated coder set to the later files' own
+   settings and quality steps and nothing fitted.
+ - groups 4 to 8 use the later part only. The simulated full-size set is coded in the same two ways.
+ First try with the later files' own steps, uncapped: 2% of simulated videos got a crowd of false dots, as in the early part, and real ones never do.
+ The cap of 23 is therefore used here too. It is the only thing in the later part's simulation taken from the smudges of real videos.
+
+HOW IT ENDED
+ Comparisons with a chance attached: 69 in step 3 (planned 66; I had miscounted), 6 in step 4 (planned 5; 4a was run a second time), 272 in step 7.
+ Added after looking: dark.py, bybg.py, ten.py, drift.py, pairs2.py, leaks.py. They explain, they do not test.
+ signal.txt used 150 shuffles a set, and 1 to 3 sets in 10 pass by luck there at the smallest shares, more than the half a set expected: the bell-curve chances are too
+ small for lopsided measures. So the marks here give false alarms too easily, not too rarely.
+ The copy of BRILL 37067 is enlarged and coded again, and its dots can't be counted with this rule.

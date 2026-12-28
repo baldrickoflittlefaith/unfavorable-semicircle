@@ -1,0 +1,62 @@
+Written 24 December 2026, before any value on either side of a cut in RELOCK was compared.
+Looked at first: relock.md, the log entry on the 61 cuts, analysis/relock-page/ (gate, breaks, lines, coordinator_check). Known from them: rate 61.0, share off 0.167,
+the list of breaks, 1,929 single silent periods. RELOCK was once stored as MP3, so the controls pass through MP3 and then Vorbis.
+
+STEP 1  inserted or replaced
+ Edges: loudness (middle of the absolute values over all sounding cuts, 1 sample steps) around the cut, folded at 61.0. Start and end of the silence = where it crosses half.
+  Stated with the spread over 11 parts of 150 s. G = its length in samples.
+ Test: M = 12 values before the cut and 12 after it, 8 samples apart, the nearest 6 samples from the edge (compression smears the edge). No filter crosses a cut.
+  The likeness of the sound with itself, r(lag), comes only from inside the sounding pieces of the same 10 s. With it the 12 values before foretell the 12 after,
+  if d samples of sound had passed between the two edges. Score(d) = logarithm of the probability (normal distribution) of the after-values given the before-values, less that with no link.
+  Inserted: the best d is 0. Replaced: the best d is G. No link: no d scores above 0. d is tried from -40 to 280 for every cut, so a third answer can show.
+ Controls: 150 s each of LOCK, DELOCK, RETIO, HOLDOUT, UPRIGHT, left side, with RELOCK's own list of silent periods and cuts, once inserted, once replaced; MP3 128 kbit/s, then Vorbis.
+  Passed: in both versions of at least 4 of 5, the best d lies within 3 samples of the truth and the true one beats the other in at least 90% of pieces of 10 s. If not, no answer is read.
+ RELOCK, each side and each of 11 parts of 150 s: answered if the best d lies within 3 samples of 0 or of G, beats the other in at least 90% of the pieces of 10 s, and is above "no link".
+  Reported apart: cuts between two sounding periods; single silent periods; breaks (each of the two silent runs, and across both). Also only loud, low cuts (upper half in loudness, middle
+  frequency under 300 Hz). For silent periods "inserted" = d 0 (or d = one cut), "replaced" = the full time. If r is near 0 after that time, "replaced" and "no link" cannot be told apart, and this is said.
+STEP 2  the rule
+ Found on the first half (0 to 825 s), tested on the second. A silent period foretold counts as hit if that very period is silent. A rule holds with 90% found and 90% right; 5% is what luck gives.
+ Rivals and what each foretells: tremolo or gate = soft or fixed edges, sound replaced, no silent whole periods. Two beating switches = silent periods at the beat, runs that do not grow for ever.
+  Blocks of a file with padding = sound inserted, silences on multiples of a block. A picture row by row = silent periods make smooth shapes at one row length, neighbours in a row alike.
+STEP 3  the sound without silences
+ If inserted: joins must be no rougher than the inside (score of step 1 for d = 0 near that of uncut sound). Then length, steady rate of values, loudness by pitch, and comparison with the programs of analysis/speed-matches.
+ If replaced: comparison with DELOCK, RETIO, LOCK on the sounding parts. Control: the same soundtracks cut in RELOCK's pattern and slowed by 1.5 must be found; score above every backwards piece. No control found = no claim.
+STEP 4  other soundtracks
+ Every row of analysis/side-difference/list.tsv, left side, up to 10 minutes from the middle. Loudness every 1 ms; strongest steady rate from 2 to 400 a second in pieces of 20 s; folded at it.
+ A switch: the middle loudness, folded, stays under 0.25 of its middle value for at least 5% of the period, in at least half of the pieces with one rate (within 0.1%). RELOCK must be found, or nothing is claimed.
+Changes are added below this line, with the reason.
+----
+Step 1, before RELOCK was scored: UPRIGHT is too short for a control (needs 260 s); HARVEST from 3,000 s takes its place.
+ The two values nearest the edges are one sample apart when nothing lies between them, so in the program's count "inserted" is d = 1 and "replaced" is d = 121 to 122. The marks (within 3 samples) stay.
+After RELOCK's first reading: the sum of scores favours d near 0 (best 4 on both sides) but beats d = 121 in only 130 and 123 of 165 pieces, under the 90% asked, so by the written mark step 1 is NOT answered.
+ In parts the best d is 19 or 39. A sum lets a few cuts across which nothing goes on outweigh all others. Added for that reason: mix.py, which asks what share of the cuts has each d (every d from -40 to 280
+ and "no link" as parts of a mixture, fitted by likelihood), for the ten controls first. Mark set before running it on RELOCK: in all controls at least 60% of the shares within 3 of the truth and under 10% within 3 of the
+ other one; RELOCK is answered if one of the two has at least 5 times the share of the other in every part of 150 s.
+mix.py: three "replaced" controls have only 0.27, 0.38 and 0.45 of the shares near the truth (60% asked), so its mark fails too, although the true one has over 5 times the share of the other in all ten
+ controls and in all 22 parts of RELOCK. Added: jump.py, with no model at all. The step from the 6th value before a silence to the 6th after it (middle of the absolute steps), beside the same step
+ inside the sounding pieces after 13 samples (what "inserted" foretells), after 13 + 120 (what "replaced" foretells), and between unrelated pieces 5 s apart (no link). Mark, set before running: a control or a part is
+ decided when the measured step lies nearer (by ratio) to one foretelling than to the other and those two differ by at least 1.2 times; all ten controls right, then RELOCK is read.
+ Silent periods and breaks in the same way: "inserted" foretells 13 samples; "sound replaced for whole periods" foretells the step between unrelated pieces.
+Step 2: the loudness of the 100,650 periods has two heaps with a valley at 0.023 to 0.030; the limit 0.01 of gate.py cuts the lower heap in half. The limit is moved to 0.026 for the rule (looked at: histogram over the whole
+ video, before any rule was tried).
+Step 3: jump.py decides "inserted" for the cuts in all parts where it can decide, except side 1 from 900 s (written result: "replaced", 0.0265 between 0.0132 and 0.0500). It fails its mark for the controls: DELOCK and HOLDOUT are "not decided".
+ Answer therefore rests on mix.py and jump.py together, not on a passed written mark; said so in the report. The sound is restored by taking out every silence. The silent list with the limit 0.026 is used, but
+ quiet stretches of the sound itself (from 52,490 to 53,010 periods, and the start and end) are kept as sound where the loudness is above that of an empty period.
+Added after the first picture of the restored sound (sections with sharp edges, bands at about 347, 694, 924 and 1,040 Hz = 1/8, 1/4, 1/3 and 3/8 of one rate near 2,773 a second): it looks like a computer file played as sound.
+ selfmatch.py: 1-second pieces of the restored sound (60 to 1,350 Hz, evened) laid over the whole of it. A return counts at 0.5 or more, 1 s or more away, forwards; backwards pieces give the level of chance.
+selfmatch.py: the first run was void (its evening used single precision, and left one false tone). Repaired, then run again with pieces every 4 s.
+Comparison with other soundtracks: the pass "mid" of analysis/speed-matches (pieces of 60 s, speeds 1 to 20 times) on the processor, not the graphics card, against the soundtracks of 20 s to 40 minutes
+ (LOCK, DELOCK, REDLOC and RETIO among them). Longer ones are left out for time. Controls: DELOCK, RETIO and LOCK slowed 1.5 times, cut in RELOCK's own pattern (inserted), MP3, Vorbis, then restored by the same steps.
+ Marks: a control is found if its line is stronger than every backwards line of the run and within 2% of 1.5. RELOCK shares a sound if a forwards line is stronger than every backwards line, z above the best backwards z.
+Step 4, first run: RELOCK was not found (its pieces gave different fractions of 61), so by the mark nothing is claimed from it. Repaired: rates in steps of 0.002, the eight strongest lines of the loudness are tried, not one,
+ and the strongest line that shows a switch counts. At least 3 pieces are asked, because two short soundtracks passed with one piece. The mark itself is unchanged. RELOCK, and nothing else, was used for the repair.
+rule.py, first run: the follower of the breaks lost its way for eight breaks after the quiet line at 14:20, where about 12 periods cannot be told from smeared silence and count as sound. Its window was widened by 3 periods. Nothing else changed.
+Added after the restored sound showed steady tones near 694 Hz: tone.py, the phase of that tone on both sides of a cut. If sound was inserted, the tone stands still during the silence (120.49 samples short, 56.9 of its 63.5);
+ if replaced, it ran on (0). For whole silent periods 843.4 samples, 17.4 of 63.5. Counted: steps within 8 samples of each. By chance each gets 0.25. It also gives the frequencies of the bands, for the rate of values.
+Added: table.py. A 64-bit Windows program holds a table of functions: records of 12 bytes (start, end, a third address), where the end of one is close to the start of the next. In the stretch with the band at 1/3 of the rate
+ the values are read (3 to a record, places from the phase of the band), and the test of the entry on BRINE is repeated: likeness of each column with each column of the next record. A table: one pair of different columns at 0.6 or more
+ in the low half (one side) while the reverse pair stays under 0.3. Records shuffled = chance.
+table.py, first run void: the hum near 28 Hz hid the values. A curve of the fourth order is now taken out of each piece.
+speed_judge.py: two of three restored controls are found, the three that were only cut are missed. DELOCK restored is missed: it has quiet passages, which the limit 0.026 took out as if they were silence (220.5 s left of 240.0).
+ Repeated once with DELOCK restored from the known list of silent periods (redelock.py). RELOCK has one quiet passage only, at 14:20, so this fault does not touch it.
+jump.py on the breaks is unclear (first runs of side 0, and across both runs) with the old limit 0.01 and 151 breaks. longer.py repeats it with the limit 0.026 and the breaks of rule.py, runs of 3 or more, with the error of the middle value from 1,000 redraws. For whole periods the rival foretelling is no link.

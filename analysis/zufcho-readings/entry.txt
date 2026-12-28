@@ -1,0 +1,29 @@
+None was supported. Fourteen published wordings and spellings of the phrase in the left channel of ZUFCHO were scored by two speech programs against 1,000 other phrases each, and none met the criterion. The same test recognized 35 to 40 of 40 made phrases and 4 to 7 of 7 human ones after similar distortion. One of the two programs detects less sound in ZUFCHO than in nearly all of those known cases, so the result does not show that every published reading is wrong.
+
+**Question:** does any of the [[zufcho#what-does-the-left-channel-say|readings published for the phrase]] in [[zufcho|ZUFCHO]] fit the sound better than other phrases of the same length and equally common words?
+
+- **Date:** December 26, 2026. **Status:** run once. The criteria were written before the first score. Three sets of additions are dated in `CHECKS.txt`.
+- **Inputs:** ZUFCHO's WebM file, left, 0.36 to 2.72 s. Twelve wordings from its page, with their variants, and the title spelled forward and backward. "Hear me" and "hear you" alone, "azey-kay-yeero" and "not English" were not scored.
+- **Method:** two programs already on the disk, wav2vec2-large-960h-lv60-self (letters) and wav2vec2-lv-60-espeak-cv-ft (phonemes), give the probability of a phrase for a sound. The average for 24 unrelated distorted phrases is subtracted. Each word of the 1,000 comparison phrases has the same number of syllables as the word it replaces and is about equally common. Each sound was scored as uploaded, with its pitches evened out, and as [[test-log-soundtracks#is-zufchos-phrase-in-any-other-soundtrack-at-any-speed|restored]]. Two programs and two versions give four scores.
+- **Known cases:** 40 phrases made with espeak-ng in ten voices and seven stretches of two human readings, 1.7 to 2.3 s long, with ZUFCHO's spectrum, rumble, hiss, overload and compression. Required in each of the four scores: at least 24 made and 4 human phrases in the top 1%.
+- **Criterion for a reading:** at most one of 1,000 comparison phrases scores as high, in all four scores, and the reading leads the others.
+- **Run:** in `analysis/zufcho-readings/`, with a Python that has torch, transformers and scipy: `passages.py FOLDER > passages.txt`, `cases.py FOLDER > cases.txt`, `damage.py FOLDER > damage.txt`, `emissions.py FOLDER`, `score.py FOLDER > gate.txt`, `readings.py FOLDER > readings.txt`, `after.py FOLDER > after.txt`. About 35 minutes on one processor core.
+- **Result, readings:** none of the 14 met the criterion.
+- **Control, known cases:** passed in all four scores.
+
+| Version | Program | Made phrases in the top 1%, of 40 | Human phrases, of 7 | Wrong phrases, of 47 |
+| --- | --- | --- | --- | --- |
+| Undamaged | Letters | 40 | 7 | 0 |
+| Undamaged | Phonemes | 40 | 7 | 0 |
+| As uploaded | Letters | 35 | 7 | 0 |
+| As uploaded | Phonemes | 37 | 4 | 1 |
+| Restored | Letters | 40 | 7 | 0 |
+| Restored | Phonemes | 40 | 6 | 0 |
+
+- **Control, backward:** ZUFCHO played backward supports no reading either.
+- **Control, planted readings:** each of the 14 was said by a made voice and distorted. Nine would have been supported, and 13 came first among the readings.
+- **Strictness:** the criterion for a reading was met by 32 of the 40 made phrases and by three of the seven human ones. A true reading in a human voice could therefore be missed.
+- **Limit found afterward:** the letter program detects a sound in only 4 steps of 0.02 s in ZUFCHO as uploaded and in 6 as restored. Of the 47 known cases, one and none have so few. The check set beforehand looked at the certainty of the programs, not at this count, and found ZUFCHO comparable (below 95% of the known cases in one score of four, where two were needed).
+- **Failed checks:** none of the criteria. `score.py` stopped while printing its table, after the scores had been saved. The line was corrected, and the scores were not computed again.
+- **Could not see:** words that nobody has proposed, other languages, a reading of which only a part is right, and a voice changed in speed or pitch beyond ordinary speech. The imitation follows ZUFCHO in spectrum, loudness and share of samples at the limit only.
+- **Raw results:** `CHECKS.txt`, `passages.txt`, `cases.txt`, `damage.txt`, `gate.txt`, `gate.tsv`, `readings.txt`, `readings.tsv` and `after.txt` in the same folder. The last three give the scores of single readings, and are better opened after listening

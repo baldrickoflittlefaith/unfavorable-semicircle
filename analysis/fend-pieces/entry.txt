@@ -1,0 +1,25 @@
+This cannot be decided from the running numbers of the squares. On three lists made for the test, the method was right for 205 of 274 pieces of 20 squares or more (74.8%), and 80% was required. It was therefore not applied to FEND, and no piece is named.
+
+**Question:** Remesh drops 248 loose pieces from the five boxes that [[fend|FEND]] completes. Which of them are in FEND's list? A piece that is present moves the number of every later square up by its own size.
+
+- **Date:** December 26, 2026. **Status:** stopped at the test on made lists, with criteria written first. The answer for FEND is open.
+- **Inputs:** chart 3 of FEND; Remesh in Blender 2.79b at eight halvings, with the option "Remove Disconnected Pieces" on and off. Of FEND's second list only the published share of squares that can be paired (41.7%) was used.
+- **Method:** a chart and its list, with some of the loose pieces, were sent through a video made by this project. The chart was read back and put through Remesh again. The sent squares were paired with this second calculation, but only at places more than 2.2 levels from every piece. Each piece was then decided by least squares from the surplus in the numbers, with a price for every correction.
+- **Run:** the commands in `analysis/fend-pieces/commands.txt`
+
+| Made list | Pieces of 20 squares or more | Right from the numbers | One answer for all pieces |
+| --- | --- | --- | --- |
+| A1, half of the pieces sent | 87 | 82.8% | 62.1% |
+| A2, the same | 95 | 62.1% | 69.5% |
+| A3, the same | 92 | 80.4% | 71.7% |
+| **A1 to A3 together** | **274** | **74.8%** (criterion 80%) | 67.9% |
+| B1, no loose piece sent | 84 | 85.7% | 67.9% |
+| B2, the same | 75 | 76.0% | 54.7% |
+
+- **Control:** with the true chart in place of the one read back, 92 of 95 pieces are right (96.8%). The errors of chart 3 therefore cause the failure, and not the program.
+- **Cause:** within 2.2 levels of a piece, the number of ordinary squares varies about 25 times as strongly (as a variance) as elsewhere. This hides the size of the piece.
+- **Size of the pieces:** on average 63 pieces in each of A1 to A3 are larger than the usual miss between two sure squares, where at least 40 were required. This criterion was met.
+- **Different pieces come loose:** in B1 and B2, Remesh had dropped every loose piece from the first list. Of the pieces that the second calculation drops, 27 of 84 and 34 of 75 were nevertheless in that list. The errors of a video are thus enough to change which pieces come loose, as [[test-log-colours#why-has-fend-more-squares-than-the-calculated-list|the entry on the number of squares]] assumed. They changed the number of squares in the five boxes by −1.48 to +0.29%, whereas FEND's calculated list is 3.6% short.
+- **Failed checks:** the 80% above. A second rate of drift near the pieces and a lower weight for large jumps were tried on a practice list and did not help.
+- **Could not see:** the made lists are easier than FEND. Two uses of one point of chart 3 differ by 2.0 to 2.1 levels in blue there, and by 3.35 in FEND. The colors alone were right for 241 of 266 pieces in A1 to A3 (90.6%), but they were planned only as a second check and had no criterion of their own.
+- **Raw results:** `CHECKS.txt`, `planted.txt`, `planted-b.txt`, `gate.txt` and `counts.txt` in the same folder

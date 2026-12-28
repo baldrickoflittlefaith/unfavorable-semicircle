@@ -1,0 +1,32 @@
+CHECKS: DOES THE BOTTOM PANEL OF HARVEST SHOW THE LA GRANDE 4 RESERVOIR?   Written 24 December 2026, before any outline or picture of the place was compared with the panel or looked at.
+Claim tested (mnat, 24 December 2026): the panel below the sentence is "a real satellite shoreline + inland glacial streaks from the La Grande 4 reservoir in northern Quebec".
+Known beforehand: the panel itself. Not known: any map or satellite picture of the reservoir (only its position, about 53.9 N, 73.5 W, reaching about 130 km east of the dam).
+
+PANEL    rows 331 to 626, columns 1 to 631 of the true-size picture (the right-hand strip left out). Two maps of it, both without use of hue:
+         WHITE = blue channel (high in the white-specked areas, low in the black and the yellow ones); BLACK = pixel whose highest channel is under 30.
+PLACE    JRC Global Surface Water, occurrence 1984-2021, 30 m, public files. Water = seen as water in 50% or more of the observations. Projected to Web Mercator.
+LIKENESS Both sides smoothed (Gauss, 10 panel pixels in the search, 5 in the refinement). Gradient g as a complex number, field g*g/|g|: this is blind to which side is brighter.
+         Likeness = real part of the correlation of the two fields over the panel half, divided by the root of the product of their energies (map energy never below a quarter of the cell's mean). 1 = identical, 0 = none.
+SEARCH   Every place in a cell of 100 x 100 km (centre of the panel in it; the data reach beyond it), all turns in steps of 6 degrees, mirrored and not, 18 to 250 m of ground per panel pixel in steps of 8%.
+HALVES   Fitted on the left half, scored on the right half, and the other way round. For each of the 4 cases (2 maps, 2 halves) the 20 best separate fits are refined on the fitting half alone
+         (turn, scale, place); then the other half is scored under the same transform, allowing a shift of at most 12 panel pixels. S of a cell = the highest held-out likeness of the 80.
+CELLS    CLAIM: centres 53.9 N 73.3 W and 53.9 N 71.8 W, covering the reservoir.
+         WIDER REGION: other cells between 52.5 and 55.5 N, 66 and 78 W (La Grande complex, Caniapiscau).
+         CONTROLS: at least 100 cells that do not overlap, 50.8 to 59.2 N, 58 to 119 W, outside the wider region, drawn with seed 1, share of water between half the lower and twice the higher of the claim cells. The same search and the same number of tries for all.
+VERDICT  CONFIRMED: a claim cell has the highest S of all cells, S is 6 or more standard deviations of the controls above their mean, and a fit on the left half and a fit on the right half give the same transform (scale within 5%, turn within 3 degrees, centre within 15 panel pixels).
+         UNSETTLED: S of a claim cell is above 95% of the controls, but not all of the above holds.
+         REFUTED as to this place: another place passes the CONFIRMED rule. NOT SUPPORTED: S of the claim cells is not above 95% of the controls and no place passes.
+IF NOT CONFIRMED  the same run with 9 to 18 m per pixel, same rules, for all cells. Then the report must say what could be missed (stretching in one direction only, bending, other water level, a black area that is no water).
+IF CONFIRMED      exact place, scale and crop refined with both halves; the scale against the zoom levels of Web Mercator; the panel against dated public satellite pictures; side by side and overlay.
+CHANGE before any cell was compared: with 52 to 57 N and 61 to 109 W only 55 cells had the wanted share of water, so the area for controls was widened to the figures above.
+CHECK OF THE PROGRAM (added before the run): 6 real satellite pictures of other places (Sentinel-2 cloudless, EOX), cut 631 x 296 at a known turn and scale where 5 to 50% is water, must be found in their own cell by the same program. They stand in for the panel (dark = under the middle brightness), show whether the program can register a satellite picture at all, and are no evidence about HARVEST.
+AFTER THE RESULT of the finer run in the claim cells was seen (S 0.272 in claim1: map BLACK fitted on the left, 15.4 m per pixel, turn 359.9, not mirrored). Added, and to be read as added:
+  HALVES ALONE (halves.py): each half of map BLACK searched alone over the whole cell claim1 with the finer smoothing (5 pixels), one sample per 4 pixels, turns in steps of 3 degrees, scales in steps of 4%, mirrored and not. Question: is the place the highest for the right half too, with no knowledge of the left?
+  DATES (dates.py): the WHITE map against the brightness of every public Landsat and Sentinel-2 scene of the place up to 10 October 2016. The control is the same scene at 200 wrong shifts. A scene is named only if its likeness is over all wrong shifts of all scenes and over every other scene.
+STOPPED after 64 of 133 areas of the finer run (2 claim, 21 wider region, 41 controls; the controls come in the random order of cells.tsv), because the processes used too much memory. Added after mnat's own figure was read (place 54.1340 N 73.1199 W; same test on the land alone), before the measurement:
+  LAND ALONE (land.py): map BLACK against the brightness of Sentinel-2 cloudless (EOX, 2020) at the place and scale of best.txt, which was fitted to water outlines only. Left out: every pixel within 91 m of any water ever seen (occurrence 1% or more), and the white-specked parts of the panel (more than 30% of the pixels around with a high blue value). Both sides: fine smoothing (2 pixels) less coarse smoothing (12 pixels), averaged over land only.
+  PASSES if the likeness (Pearson) at the place is over that at all 400 random wrong shifts of 40 to 150 pixels, and the best shift within 20 pixels is 3 pixels or less from zero.
+RESULTS (24 December 2026)
+ 18 to 250 m: claim cells 0.079 and 0.101, 110 controls up to 0.169. NOT SUPPORTED at these scales.   Program check: 6 of 6 real satellite pictures found, 0.337 to 0.689.
+ 9 to 18 m: claim1 0.272, 41 controls mean 0.105, deviation 0.025, highest 0.152; 6.7 deviations; the highest of all 64 cells. The third condition (fits of both halves agree within the lists of 20) was NOT met in this run, and there were 41 controls, not 100. By the letter: UNSETTLED.
+ HALVES ALONE (added): both halves put the same place first, 0.344 (next 0.195) and 0.262 (next 0.235).   LAND ALONE (added): PASSES, 0.503 against at most 0.135 at 400 wrong shifts; best shift 1 pixel.   DATES: no scene named, 0.428 against 0.508.

@@ -1,0 +1,48 @@
+CAN THE SUBJECT OF A FLAT COMPOSITE BE NAMED RELIABLY? Marks. Written 23 December 2026, before any known picture was fetched or damaged and before any viewer was started.
+Known before writing: two sheets of the composites were looked at, only to see which kinds of damage have to be imitated; the wiki's pages on composites and sizes. No subject is known for the composites, apart from the 2022 answers for some panels.
+Asked for by the coordinator before these marks were written: the question about recognition; the order in two stages with a gate, because the owner doubts that AI viewers can recognise anything in pictures damaged in this way.
+
+WHAT THE VIEWERS HAVE SEEN
+ Two trial agents were asked what text they receive besides their task. They saw no pictures and are not used further.
+ - general-purpose: the name of the project folder, the index of the project's notes, and three remarks of the owner, one of which says that GOLDEN's bottom right looks like Europe with missile paths.
+ - Explore: the name of the project folder and the remarks (a fourth asks whether the project is known from training). No notes.
+ No type is clean. Explore has the least and is used. Remarks made later may reach the viewers as well, among them the owner's doubt that agents can see anything in the images.
+ The viewers are therefore "viewers who had seen some project notes", never blind. A subject named in those remarks (Europe, a map, missile paths, war games) does not count as independent for a composite. Viewers are told that the pictures come from mixed sources and are to use nothing but the task.
+ The viewers are AI models and may have met pictures in training. After ALL answers of a viewer are in, copied and fingerprinted, a separate message asks for each picture whether it recognises the picture itself or where it comes from. Shares are given with and without recognised pictures. Limit: a viewer that does not say it recognises a picture may still be influenced.
+
+STAGE 1: KNOWN PICTURES ONLY (44). No composite is shown.
+ 40 known pictures from Wikimedia Commons, one for each subject in known.tsv, public domain or free licence: the first search result that shows the subject plainly and large, is not a famous picture, and has a free licence. Subjects dealt out at random (seed 1) to four kinds of damage, ten each.
+ 4 pictures without a subject, made here (random clouds, blocks, bands, lines), one for each kind.
+ KINDS OF DAMAGE
+  sharpened: five as lines on black (as LOCK, BROTHER, PORT, GOLDEN top left), five sharpened repeatedly (as HARVEST, RUN, BRILL)
+  sparse dots: five as dots of few levels on black (as GOLDEN bottom), five as dark dots with every second row lost (as JALVINSACH)
+  few colours: few levels in each colour, hue shifted (as CLEAN, NODE, CFO, Season 16)
+  very small: 60 to 100 pixels wide, some pixels lost (as FMI, COEF, Season 17)
+ LEVEL OF DAMAGE. It must match the composites. Two figures are measured for each picture: how alike the brightness of pixels two apart is (mean of rows and columns), and the share of pixels brighter than 64. The middle of the known pictures of a kind must lie inside the range of the composites named for that kind, for both figures. The strength is adjusted until it does, without any viewer, and then stays.
+ VERSIONS, the same for all, in two files: (a) as it is, enlarged by a whole number to at least 500 pixels, lost pixels black; (b) smoothed by 2 pixels (1 pixel for pictures under 120 pixels) and enlarged, and beside it grey with even contrast.
+ VIEWERS: 3, model sonnet, at most two at a time. Each sees all 44 pictures in an order of its own with numbers of its own: one third as they stand, one third mirrored, one third turned by 90, 180 or 270 degrees, changing between viewers so that each picture is seen once in each way.
+ For each picture: first what is visible, then up to three subjects with a confidence of 0 to 100. "Cannot tell" is allowed.
+
+SCORING
+ RIGHT: the first guess names the subject by a word in the column "right" of known.tsv or a plain synonym. NEAR: a word in the column "near". "Cannot tell" is not right. Any of three guesses is given beside it.
+ AGREEMENT: at least 2 of the 3 first guesses name the same subject, at the level of the column "right". Noise, glitch, abstract pattern are not subjects.
+ SHARED MISTAKE: 2 or 3 viewers give the same wrong first guess.
+GATE, set now. A kind of damage passes only if BOTH hold:
+ (1) at least 50% of its 30 first guesses are right (15 of 30), pictures without a subject not counted;
+ (2) agreement goes with being right: over all kinds, the agreed subject is right in at least 70% of the pictures with agreement; the first guesses in pictures without agreement are right at least 30 points less often; Fisher's exact test on pictures (agreed subject right or not, against at least one right first guess or none where there is no agreement) gives p under 0.05; and in the kind itself at least 70% of the agreed subjects are right.
+ A kind that passes (1) only by recognised pictures fails.
+ If no kind passes: stop. The result is then that these viewers cannot do it, and no composite is shown to them.
+STAGE 2, only for kinds that passed: the composites of those kinds, mixed with known pictures not used before, for at most 5 viewers. Its exact scoring is written before it starts, with the shares of stage 1 as the estimated chances. A subject is a LEAD only; step 5 of the task (comparison with real pictures) follows only for a LEAD.
+
+CHANGE, 24 December 2026, before any viewer was started. The first damaged set met the level mark, but seen by eye all kinds except sparse dots were far milder than the composites. The two figures do not measure that. Two more are added:
+ GRAIN: the share of the spread of brightness that smoothing by 2 pixels removes. CUT: the share of colour values under 16 or over 239.
+ For each kind the middle of the known pictures must lie inside the range of the composites for all four figures, and for grain and cut it must not be under the middle of the composites by more than 0.05. (Sparse dots met this already and stay as they are.)
+ The first set is thrown away; no viewer saw it. Even so, equal figures do not prove equal damage: the real pictures may have lost more, or may never have shown a plain subject. Shares measured here are therefore upper limits for the composites.
+ The damage was adjusted by the four figures only and frozen on 24 December 2026, all marks for the level met (level.txt). The key is key.tsv.
+
+RESULT OF THE GATE, 24 December 2026. Judgements of every first guess: judged.tsv, made by the one who knows the key, by the word lists. Figures: stage1.txt.
+ (1) first guess right: few colours 21 of 30, very small 19 of 30, sharpened 25 of 30: met. Sparse dots 13 of 30: not met.
+ (2) agreed subject right in 28 of 38 (74%, met); no agreement: 0 of 6 first guesses right (difference met); in the kind: met for few colours, very small and sharpened, not for sparse dots; Fisher p = 0.085, NOT MET (under 0.05 was required).
+ The gate is therefore NOT PASSED by any kind. Stage 2 is not run and no composite was shown to a viewer.
+ The mark of Fisher's test was badly chosen: viewers agreed on 38 of 40 pictures, and with only 2 pictures without agreement the test could hardly be met. It is not changed after the fact.
+ Seen only afterwards, so not a result of the test: confidence separates right from wrong better than agreement does; and the two recipes of sparse dots differ (13 of 15 and 0 of 15). A new test would need its own marks and new pictures.

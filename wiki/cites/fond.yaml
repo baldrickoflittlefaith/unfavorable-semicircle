@@ -1,0 +1,89 @@
+inputs:
+  "FOND 0": {file: "FOND 0-3a9LSIXuKNc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%200-3a9LSIXuKNc.webm", sha256: 8d8b48717e0d62e585939f8216395a0ff7581322950eb95c1e9922836ee6a3ce}
+  "FOND 1": {file: "FOND 1-Jbz7Ayc_zVs.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%201-Jbz7Ayc_zVs.webm", sha256: d53796ebf83d8e5bcb61567d52bed5dde88ab01bb82c9b26f4fbef91b5500bfc}
+  "FOND 2": {file: "FOND 2-6YK1oXbnYvw.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%202-6YK1oXbnYvw.webm", sha256: d68d1e7bace30db64098fdce7b89f7183cc895fd14fb2638be77a58d6fb93b68}
+  "FOND 3": {file: "FOND 3-YXDeKBYz8zs.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%203-YXDeKBYz8zs.webm", sha256: 65a9c0c5b7c72feedc386f28cf5d8e3311de1801dfd3f1f8e455835526624a82}
+  "FOND 4": {file: "FOND 4-hMLw6API3CU.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%204-hMLw6API3CU.webm", sha256: c71c10c7f4f17ffb2ad7b77d53c2dcc9ec132708d6eed15083d5a0b184e80fe7}
+  "FOND 5": {file: "FOND 5-PsgoI1mVnEU.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%205-PsgoI1mVnEU.webm", sha256: 64c93682be11674c3bfa765e783e618e362ccbbb0c6d237ee4c250989a4b7f39}
+  "FOND 6": {file: "FOND 6-pq8C-XmjRl8.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%206-pq8C-XmjRl8.webm", sha256: c4c8e42dd81bd62fdf146a837de570aa484977a4ea0790c69c3c6ea247ec1ff6}
+  "FOND 7": {file: "FOND 7-aaTL_F3HZ6U.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%207-aaTL_F3HZ6U.webm", sha256: fcd74b8a7dca2740f79262a99279168f8bea6b5c6684c9f5ab86898235190992}
+  "colors of FOND 0": {file: "viewer/composites/series/fond-0.rgb", sha256: 591d33a204a0bc5af445b19c5c317a6d9c45601c1a68802c4894a4084ac21111}
+  "colors of FOND 1": {file: "viewer/composites/series/fond-1.rgb", sha256: 8d1868931ec9b366821c0820d2357d90f7d4c314f1732a09fd1d8da52008d20e}
+  "colors of FOND 2": {file: "viewer/composites/series/fond-2.rgb", sha256: ef749977134aed76a50d000de383a06b36bae9164d5849893a866ba12e1444c0}
+  "colors of FOND 3": {file: "viewer/composites/series/fond-3.rgb", sha256: 52e5c9c7ff2fa7656844b93e4b0b9511e5644f1b078c1ba2810e24124a650157}
+  "colors of FOND 4": {file: "viewer/composites/series/fond-4.rgb", sha256: 5b35456ebe1b6407e3bd674125d241c80150d6ba3c81287520e5c8f56fac721d}
+  "colors of FOND 5": {file: "viewer/composites/series/fond-5.rgb", sha256: 0a12230fd5cd4d11657acc1da8af0392c28d438c7d5fd5f426ba3ac35c71da24}
+  "colors of FOND 6": {file: "viewer/composites/series/fond-6.rgb", sha256: 42aaf4e42ac13d785d5440f727b831efd9bcd4aa0c4d456f2f9e2e0b16444ef2}
+  "colors of FOND 7": {file: "viewer/composites/series/fond-7.rgb", sha256: 7925e323131ca6036d9d3800799e7a933acebff1b4986d5456c522dc0c2e3bca}
+runs:
+  picture:
+    program: analysis/fond-page/walk/fond_read.py
+    program_sha256: 3c4ca9ad0d39a540f187dc12da5b6546264f29de95f6a9dfd96fd4e48e29353c
+    command: "python3 fond_read.py FOLDER"
+    inputs: ["FOND 0", "FOND 1", "FOND 2", "FOND 3", "FOND 4", "FOND 5", "FOND 6", "FOND 7"]
+    output: analysis/fond-page/walk/output.txt
+    date: 2026-12-25
+    log: test-log-sizes#true-sizes
+  order:
+    program: analysis/mnat-repo/solids/fond_order.py
+    program_sha256: 72e99f2262811c89b68ff6ac0fc3972aadda35952cf9f7fe637dc71f15d20e56
+    command: "python3 -B analysis/mnat-repo/solids/fond_order.py"
+    inputs: ["colors of FOND 0", "colors of FOND 1", "colors of FOND 2", "colors of FOND 3", "colors of FOND 4", "colors of FOND 5", "colors of FOND 6", "colors of FOND 7"]
+    output: analysis/mnat-repo/solids/fond_order.txt
+    date: 2026-12-25
+  held:
+    program: analysis/fond-xor/xor.py
+    program_sha256: f329ae5714da71c24667e387d5f0fb7cc374c040741d2f2a5a8dce1e4c72f664
+    command: "python3 -B analysis/fond-xor/xor.py"
+    inputs: ["colors of FOND 0", "colors of FOND 1", "colors of FOND 2", "colors of FOND 3", "colors of FOND 4", "colors of FOND 5", "colors of FOND 6", "colors of FOND 7"]
+    output: analysis/fond-xor/result.txt
+    date: 2026-12-25
+    log: test-log-single-videos#is-there-a-message-in-the-xor-of-fond
+  kept:
+    program: analysis/fond-page/lines/down3.py
+    program_sha256: b07653c0cdb3449af756fbe99b46cacca781c7e3ff810e1fe2c5546723668813
+    command: "python3 -B analysis/fond-page/lines/down3.py"
+    inputs: ["colors of FOND 0", "colors of FOND 1", "colors of FOND 2", "colors of FOND 3", "colors of FOND 4", "colors of FOND 5", "colors of FOND 6", "colors of FOND 7"]
+    output: analysis/fond-page/lines/down3.txt
+    date: 2026-12-25
+    log: test-log-dots#is-each-row-of-fond-worked-out-from-the-row-above
+  bright:
+    program: analysis/fond-page/lines/bright.py
+    program_sha256: 1b4be0274c22733e3fad3c8d3604b6bccbd211ee8f163236409675ef8b3422bc
+    command: "python3 -B analysis/fond-page/lines/bright.py"
+    inputs: ["colors of FOND 0", "colors of FOND 1", "colors of FOND 2", "colors of FOND 3", "colors of FOND 4", "colors of FOND 5", "colors of FOND 6", "colors of FOND 7"]
+    output: analysis/fond-page/lines/bright.txt
+    date: 2026-12-25
+    log: test-log-dots#is-each-row-of-fond-worked-out-from-the-row-above
+  left:
+    program: analysis/fond-left/lead_check.py
+    program_sha256: 81813d8b6cb29cb9ea6b104e788170be8d533f00d649d92fe49ec73117555639
+    command: "python3 -B analysis/fond-left/lead_check.py FOND0.webm"
+    inputs: ["FOND 0"]
+    output: analysis/fond-left/lead_check.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#is-fonds-left-channel-data-on-a-clock
+  first:
+    program: analysis/fond-page/lines/down.py
+    program_sha256: 90cb9871771f6b6e4c890f77c0cb765f6f41aac10f63750c1fd159de9035e8f8
+    command: "python3 -B analysis/fond-page/lines/down.py"
+    inputs: ["colors of FOND 0", "colors of FOND 1", "colors of FOND 2", "colors of FOND 3", "colors of FOND 4", "colors of FOND 5", "colors of FOND 6", "colors of FOND 7"]
+    output: analysis/fond-page/lines/down.txt
+    date: 2026-12-25
+    log: test-log-dots#is-each-row-of-fond-worked-out-from-the-row-above
+  source:
+    program: analysis/loops/run.sh
+    command: "bash analysis/loops/run.sh WORK PYTHON TORCHPYTHON"
+    inputs_said: "180 soundtracks of 20 seconds or more, 236.9 hours. FOND's passage was compared as a wave with 164 of them, and with 396 of the 401 shorter ones."
+    date: 2026-12-23
+    log: test-log-soundtracks#which-soundtracks-play-a-passage-again-and-is-fonds-passage-in-any-of-them
+cites:
+  1: {run: picture, says: "The eight videos hold 45,600 colors. The likeness is 0.62 at 200 places, and that of columns −0.09 for neighbors and 0.39 two apart"}
+  2: {says: "The two patterns separated by taking alternate columns", author: tomasfra, published: 2016-06-13, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4ntjpr/", copy: "https://web.archive.org/web/20230606062750/https://www.reddit.com/r/UnfavorableSemicircle/comments/4ntjpr/fond_3/"}
+  3: {run: order, says: "The colors come in groups of six, and 93.9% of the squares can be put on places in the order of Remesh, against 25.9% in random order"}
+  4: {run: kept, says: "A pixel keeps 0.75 of the distance from rest of the pixel above it. The median distance is 17.2 degrees in rows 1 to 5 and 0.5 in rows 36 to 40"}
+  5: {run: bright, says: "The brightness of a corner in the lines does not follow that in the list, with −0.02 to 0.02 against 0.28 and 0.38"}
+  6: {run: first, says: "The first rule predicts 41 unused pixels with a median error of 1.68 degrees"}
+  7: {run: held, says: "The strips come from the rhythm of 7 and 8 frames, and nothing remains with one frame for each color"}
+  8: {run: left, says: "The left channel repeats every 258.196 seconds"}
+  9: {run: source, says: "FOND's passage was found in none of the other soundtracks", why: "The run read 180 soundtracks of 236.9 hours. No list of them with SHA-256 was made, the version of the program was not noted, and the results stand in several files in `analysis/loops/`."}

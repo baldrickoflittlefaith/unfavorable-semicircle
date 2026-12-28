@@ -1,0 +1,36 @@
+Marks for "are the forty videos the full-speed version of LOCK's right channel, and can the file's bytes be read out of them?" Written 23 December 2026, before any clip was compared with LOCK.
+
+Known beforehand: the right channel repeats every 11,815.4 samples of 48,000 a second (../lock-right/). Two season 15 sounds repeat every 160 samples of 44,100 and change
+about 1 time in 16 and 1 in 14: clip f47ccf3f (25 videos, first 621998) and 5e1085c4 (13 videos, first 781246). A third, 6c5ca3fd, changes only twice.
+f47ccf3f and 5e1085c4 each have one more video, filed under "season 26" (859927 and 223900). 25 + 1 + 13 + 1 = 40. No single sound has 40 videos. So "the forty" are taken to be
+these two sounds, but because no list of the forty was found, all 91 noises and clip 318834 are tested.
+
+STEP 1. Same blocks in the same order?
+A. The right channel is brought to one value per old sample (650 a second), its slow filter undone by taking steps, y[n] - .9535 y[n-1]. A clip is one value per sample, plain steps.
+   Each clip is cut into slices of 50 blocks (8,000 values; 12.3 s of LOCK). Each slice is looked for anywhere in LOCK, forwards and backwards, by likeness (normalised correlation).
+   Slices that are near silent, or hold fewer than two changes of block, are left out and counted. ("Change": likeness to the block before under 0.7.)
+   A slice is on the line if its best place anywhere in LOCK is within half a block of one straight line shared by all slices (slope fixed by the block length).
+   MATCH: at least 80% of the slices that the line puts inside LOCK are on it, at least 10 of them, median likeness at least 0.5.
+   PARTIAL: at least 5 slices in a row on the line, each at least 0.5. Otherwise NO MATCH.
+B. The speed need not be the one the block lengths give. Slices of 5 blocks with a change inside are also tried at speeds from 40 to 120 times, in steps of 0.1%, both directions,
+   for the forty only. Counts if at least 3 slices of one clip agree on speed (0.3%) and on place, with likeness at least 0.7.
+C. Order and timing without shapes: the list of changes of the clip against LOCK's list (../lock-right/screen.py, phi), all places, both directions. Mark 0.5.
+D. Luck: the same clip with its blocks shuffled, and the other sounds. E. The test must work: the clip itself, slowed to LOCK's speed, filtered at 4.92 Hz, laid under
+   LOCK's own coding (Opus, same rate) must come out as MATCH, forwards and backwards. If it doesn't, a "no match" means nothing.
+Rival to keep in mind: two different files played as GSM both give 160-sample blocks. Only the same shapes in the same order separate "same file" from "same method".
+
+STEP 2 only if step 1 gives MATCH or PARTIAL. STEP 3 only if step 2's calibration reads most bits.
+Whatever is changed after seeing a result is noted below.
+Added after A to D were seen for all sounds (no match anywhere, best likeness of a slice 0.664), before measuring: two copies of the "buzz" (6c5ca3fd, 262ffe4c) had no slice to look for, because they hold one
+   pattern almost throughout. F. For every sound that repeats at 160 samples, each held pattern (3 blocks or more the same) is laid over each held pattern of LOCK, at all 160 turns, both directions.
+   Turned patterns can agree by luck, so the yardstick is LOCK's own patterns read backwards against LOCK. A shared pattern counts at 0.95 or more. Control: patterns of the planted clip in control.f32.
+Note on the control: planted at 73.85 LOCK samples per clip sample, coded at 128 kbit/s although LOCK's own sound is 189, so it is a slightly harder case. speeds_control.txt: clips planted at 77 times, no Opus.
+
+RESULTS AGAINST THE MARKS
+A no match, no partial match. f47ccf3f: 1 of 64 slices on the line forwards, 1 of 70 backwards; 5e1085c4: 1 of 51 and 1 of 89 (mark 80%). Longest row 1 (mark 5). None of the other sounds passes either.
+C best phi for the forty 0.115 (mark 0.5); planted 0.950 to 0.955. LOCK has at most 128 changes in any stretch as long as 5e1085c4, which has 431 by the same rule; planted, 403 are counted.
+D shuffled blocks: 1 slice on the line each time, as with the real clips. E passed: planted clips 70 of 70 and 89 of 89 on the line, median 0.994, in the right direction only.
+F no shared pattern: best 0.888, under the mark (0.95) and under the yardstick (0.982). The yardstick is over the mark, so a single shared pattern would not have counted as evidence. Weak test.
+STEP 2 and STEP 3 not started, as laid down: they need step 1.
+B no match: 1,099 speeds, 35,168 searches, best likeness 0.6996 (mark 0.7, and three slices that agree). The four best are one slice of f47ccf3f, backwards, close to the block-for-block speed (67.85), where any two held patterns
+   get many repeats to agree on. In A no other slice of that clip puts its start at the same place. Planted at 77 times: 0.981, and 4 slices of one clip agree.

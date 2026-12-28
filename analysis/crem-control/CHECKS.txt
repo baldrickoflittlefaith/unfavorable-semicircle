@@ -1,0 +1,74 @@
+Written 24 December 2026, before anything in this folder was measured. Questions: how often does the method that recognised the poem in CREM err on distorted readings
+whose text is known; is the order of lines 1 to 6 readable; does the voice say "such as", or does the program lean that way; how do people compare?
+Known when this was written: all results in ../poem/crem, ../poem/voices, ../crem-page/walk. No recording had been downloaded, only lists of titles.
+
+1. RECORDINGS. LibriVox readings on archive.org, texts from Project Gutenberg.
+  Little-known verse: seven forgotten books read by several volunteers each: Gutenberg 30830 (Cawein), 43612 (McKinney), 52533 (Guiney), 30225 (Rice), 17936 (Hensley), 30184 (Sigerson), 53333 (C. A. Smith).
+  Three files a book, drawn by chance (seed 1) from those of 50 to 170 s. Drawn again if the file is prose, or if the reading does not follow the printed text (below). 21 cases.
+  Famous verse, for the rival "the program knows the poem by heart": Ozymandias, Daffodils, Sonnet 116, When we two parted (texts in Gutenberg 19221). One reading each, drawn by chance. 4 cases, outside the mark.
+  Memory is also measured: Whisper gets the comparison sound (no such words in it) and the words of the first two pieces, and writes on freely. Share of the content words of the next two pieces it gets.
+  PIECES. A printed line is a piece; where the poem's middle line has under 5.5 words, two printed lines are a piece. The case is the first run of 6 pieces, from the poem's first line on, with 38 to 52 words and 14 to 24 s.
+  The clean reading must give, by Whisper's free transcript, at least 85% of the words of the passage; else another file.
+  True times: word times of another program (Parakeet v2) on the clean reading; Whisper's own times on the clean reading beside them.
+  At least 8 readers and 15 poems, counted from the readers' own announcements; names are not written down.
+
+2. DISTORTION. First CREM is measured: words found by the free transcript, words a second, spectrum, noise in the pauses, crest factor, share of voiced frames.
+  FREE TRANSCRIPT: Whisper large-v3, English forced, greedy, no timestamps, at most 120 tokens, the 8 treatments of the main test, the halves 0-19.5 s and 19.5-40.7 s.
+  SHARE = content words of the text found, in order (longest common subsequence of content words; exact spelling, lower case, no apostrophes), over content words of the text; mean of the 8.
+  Content word = not in the fixed list STOP in control.py (articles, pronouns, prepositions, conjunctions, auxiliaries).
+  Every recording is first played faster or slower, as a tape, until its words a second equal those of CREM's lines 7 to 12, by a factor between 0.8 and 1.25.
+  Kind A, noise: shaped to CREM's long-term spectrum (which limits the band), plus steady noise with the spectrum of CREM's pauses, at 12 strengths 1.5 dB apart, then hard limiting to CREM's crest factor.
+  Kind B, no pitch: noise vocoder (the sound's loudness in N bands drives noise in the same bands, so no pitch is left), N = 24 ... 2 in 12 steps, then the same spectrum, noise at a fixed +6 dB, and the same limiting.
+  STRENGTH: all 12 steps are transcribed; shares are smoothed over three steps; the first step whose smoothed share is at or below the target is taken.
+  Level 1: target = CREM's share in lines 7 to 12. Level 2 (harder): target = CREM's share in lines 1 to 6. If those two targets are equal, level 2 is two steps stronger.
+  How far they resemble CREM is reported from the same measures. CREM's own processing stays unknown.
+
+3. MAIN TEST, unchanged: score of ../poem/voices/voices.py (Whisper large-v3, 8 treatments, minus HARVEST as comparison), whole passage, place known, 100 wrong orders of the 6 pieces, 100 other verses. The
+  known poem's own lines are taken out of the pool of other verse. The published score with BROAD as comparison is given beside it. "Leads" = beats all 200.
+  MARK: leads in at least 16 of 20 of the little-known cases (so 80%), for each kind, at level 1. FALSE ALARMS: the same texts on the next case's distorted sound: at most 1 of 20 (5%) leads.
+  Order alone and other verse alone are given too, and level 2 without a mark.
+  SINGLE LINES, as test 6 of ../poem/crem: each piece exchanged for 40 other verses, the rest unchanged; passes if it beats all 40. MARK: at least 80% of the pieces pass, at level 1.
+  False alarms: a piece is replaced by a line of the same poem that is not read there (the ones after the passage, or before it), and that line is tested against 40 others in the same way. MARK: at most 5% pass.
+4. TIMES: as "times 2" of ../poem/crem (median of 8). Error of the start of each piece against the true times: median, 90th percentile, sign.
+5. ONLY AFTER 3: CREM's lines 1 to 6 (five fitted pieces, 0-19.5 s): all 119 wrong orders and 1,000 other verses, HARVEST as comparison. PASS: beats all 119, and at most 1 of 1,000 as good. The same for lines 7 to 12
+  (all 719 orders). Lines 13 to 19 on both halves: expected not to pass. What a rank other than first means is read from level 2, cut to the first 5 pieces of each case for this.
+6. SMALL WORDS. List: a an the is as was it its in on of or at and are his this that with to for from by be but if so no not. Two words of the list are exchangeable if one letter changed, added or removed makes one
+  into the other (is/as, is/it, in/on, of/or, a/as, ...). Every place in the known readings, both kinds, level 1. "Commoner" = the program itself, on the comparison sound, gives the exchanged text more.
+  Settled = 3 points or more and at least 7 of 8 treatments agree, as before. Counted: how often the wrong word is settled when it is the commoner one, and when it is the rarer one; and how large such differences are, against -4.3.
+  The rival reading ("the voice says 'such as'") is weighed by the same places seen from the other side: how often the word truly said is settled when it is the commoner one.
+  Other words, by rule: the pairs of ../poem/crem/whisper-more-1.txt within lines 7 to 12 that were not settled, the four with the largest difference: clouds a/the storm (-2.9), message/passage (-2.8), allocated (and) such (2.4),
+  then message/massage and a storm/storm tie at 1.8, and the first printed is taken: a storm/storm. Their classes: a exchanged for the and back; a content word for one that differs by 1 or 2 letters and is as long (from the words
+  of the two verse books occurring 5 times or more); "and" put before a piece; an article left out.
+7. PEOPLE AND PROGRAMS, one rule: content words, exact, in order (as SHARE), against lines 1 to 12. Found = matched / content words of the poem. Wrong = given and not matched / given. Second, looser count: the first five letters agree.
+  A bracketed guess counts as given; of alternatives the first is used; remarks about the hearing are left out. The cleaned lines are written in people.txt before counting. thisiss's two versions stay apart.
+  Programs: ../voice-hunt/results/crem-whisper.tsv and crem-parakeet.tsv, of 23 December, made without the poem: windows of 12 s from 0, 8, 16, 24, 32 s, each matched by itself, found words united.
+  One version is taken without looking at the text: both channels, speed 1, no equaliser, no noise reduction ("as heard"); beside it the mean over all 90 treatments, and per window the treatment the program itself was surest of.
+  Chance: the same count against 1,000 other verses of the same length in place of the poem.
+Everything runs once in the final form; faults found are written below with the time they were found.
+
+ADDED, before any score or transcript of the program: 20 little-known cases could be used, not 21 (of six files drawn for each book, one book gave only two that fit), and 4 famous ones: "When we two parted" had no
+  passage of the right length, so Sonnet 73 was drawn in its place. "Along the Stream" and "A Street of Ghosts" start inside the poem, where the first fitting run is. The true times are Parakeet's.
+  CREM's own sound had been measured by then: its hiss lies at 2 to 2.8 kHz, its pauses are 12.7 dB below its loud moments, and its crest factor is 17.9 dB, so it is NOT limited in loudness, and limiting does next to nothing here.
+ADDED, after CREM's own share was in and before any distorted recording was looked at: Whisper's free transcript finds NO content word in either half, in none of the 8 treatments (r/crem.json). So the target is the
+  bottom of the scale. A single chance hit in one treatment should not count: chance level in the old transcripts is 0.7% (people-count.txt). Level 1 is therefore the first step whose smoothed share is at or below 1%.
+  Level 2 is two steps stronger, as written for equal targets. A share of nought does not say how much harder than nought a sound is; the first step that reaches it is the mildest that agrees with CREM. For this the size of the
+  main score on CREM is set beside the known cases' (a description, no mark).
+  The clean readings: Whisper gets 92 to 100% of the words, so all 24 cases stay. The strengths of kind A start at SNR0, set from one famous case outside the mark (Daffodils) so that the 12 steps span from many words to none.
+ADDED, after the pilot: Daffodils keeps 44% of its words at -4.5 dB of kind A. The 12 strengths of kind A run from 0 to -16.5 dB. Where step 12 is taken for level 1, level 2 cannot be stronger and is left out.
+CORRECTION, after the first strength row was in: the addition of is wrong in one point. In lines 1 to 6 two of the 8 treatments give the word "man" (once in "Spider-Man"), so the share there is 1.2%, not nought. That is chance
+  level too. The two targets are as good as equal, and the rule for equal targets is used: level 1 = first step at or below 1%, level 2 = two steps stronger.
+(The first four times written on these additions were guesses, up to 47 minutes late; they were put right at [time] from the times of the files. The order was always as printed.)
+ADDED, after 'strength' and 'memory', before any score: in kind B 22 of 24 cases reach the 1% only at the last step, 2 bands, so level 2 is left out there. That is much stronger than intended: 3 bands still leave
+  a few words. The memory test finds nothing even for Daffodils and Ozymandias, so it cannot show memory; only the comparison of famous with little-known verse is left for that.
+ADDED: the main test was stopped from outside at after 17 cases (their rows were seen). It goes on with case 18; the program now keeps finished cases. Every case has its own random seed, so nothing else changes.
+ADDED, main test and single lines finished and seen: 'times' ran out of memory on the shared card, since it kept attention tables of the listening half that are not used. They are no longer kept; the numbers are not touched by it.
+ADDED, after all results: after.py makes counts chosen after seeing them (link of score and order, times in the cases that lead, exchanged words by size and in the cases that lead, a check of the true times by loudness). They carry no mark.
+
+RESULTS IN SHORT
+ 3. MAIN TEST, little-known verse: kind A leads in 13 of 20, kind B in 7 of 20. The mark of 16 is NOT reached by either. False alarms: 0 of 20 and 0 of 20 (0 of 48 with the famous ones): that mark is reached. So the test often misses
+    a text that is read, and has not once accepted one that is not. Famous verse: 4 of 4 and 2 of 4. Level 2, kind A: 4 of 20.
+    Single lines: true lines pass in 50% (A) and 39% (B): mark of 80% NOT reached. Lines not read there pass in 4% and 2% (5 and 3 of 120): mark reached.
+ 4. Starts come 0.76 s too early even on clean readings (middle), 90% within 1.25 s for A and 3.0 s for B.
+ 5. CREM lines 1 to 6: 4 of 119 orders and 0 of 1,000 verses as good: NOT passed. Lines 7 to 12: 0 of 719 and 0 of 1,000: passed. Lines 13 to 19: 27 and 42 of 100 orders, 12 and 108 of 1,000 verses: not there, as expected.
+ 6. Small words: the wrong word is settled in 9 of 1,100 trials, the true one in 61. By 4 points or more: 3 against 31. When the reader said "is", "as" was never settled (0 of 20, highest +1.9). CREM: +4.1 with HARVEST, +4.3 with BROAD.
+ 7. people-count.txt.

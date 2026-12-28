@@ -1,0 +1,30 @@
+Not with the method tried. A trained network had to tell the two sounds apart in at least 8 of 10 sums made by this project from known sounds. Its second version did so in 3 of 10, so it was not used on [[wingset|WINGSET]] or [[sqen|SQEN]].
+
+**Question:** where the sum of two equally loud overloaded sounds is 0, one sound is up and the other down. Can a model that has learned one of the sounds say which is up, so that each can be heard alone?
+
+- **Date:** December 26, 2026. **Status:** run once in two versions. The criteria were written before the ten sums were run, and before WINGSET or SQEN was opened for this test.
+- **Inputs:** 25 known sounds, among them the separated sounds of [[jalvinsach|JALVINSACH]] and [[love|LOVE]]. Those not overloaded already were made too loud by this project. In each sum the first sound plays alone for 57 seconds, of which 55 are used, and then both play for 30. The sums were stored as MP3 and then as Opus, as the videos' sound was.
+- **Method:** a network learns from the 55 seconds, over which other sounds are laid, and never the second sound of the sum or another sound of the same video. It then says for each place at 0 whether the first sound is up. The first version sees about 0.09 seconds around each place and then learns from its own answers, twice. The second sees about 1.0 second, without its own answers. One choice is one change into or out of 0: which sound changed?
+- **Run:** in `analysis/sums-apart/`: `python -B sources.py WORK > sources.txt`, `python -B gate.py WORK 1 1 2 3 10 9`, `python -B gate2.py WORK 1 2 3 4 5 6 7 8 9 10`; WORK is an empty folder. PyTorch on the processor, about 11 minutes a sum
+- **Criterion:** at least 0.90 of the choices right, and at least 0.15 above always naming the sound that changes more often, in 8 of 10 sums
+
+| Sum | Choices | Always naming one sound | First version | Second version | Criterion, second version |
+| --- | --- | --- | --- | --- | --- |
+| JALVINSACH's sound A + its sound B | 2,845 | 0.532 | 0.666 | 0.672 | Not met |
+| LOVE's louder sound + its quieter sound | 3,270 | 0.807 | 0.863 | 0.800 | Not met |
+| [[loyal|LOYAL]] + [[brill-49999|BRILL 49999]] | 2,630 | 0.699 | 0.562 | 0.466 | Not met |
+| [[bring|BRING]] + LOVE's louder sound | 1,904 | 0.563 | not run | 0.662 | Not met |
+| JALVINSACH's sound B + LOYAL | 2,788 | 0.616 | not run | 0.940 | Met |
+| [[crimp|CRIMP]] + JALVINSACH's sound A | 512 | 0.777 | not run | 0.221 | Not met |
+| [[retio|RETIO]] + [[relock|RELOCK]] | 29,803 | 0.689 | not run | 0.904 | Met |
+| BRILL 49999 + RETIO | 27,303 | 0.683 | not run | 0.535 | Not met |
+| [[lock|LOCK]] + BRING | 12,232 | 0.606 | 0.984 | 0.995 | Met |
+| LOVE's quieter sound + JALVINSACH's sound B | 1,273 | 0.510 | 0.746 | 0.603 | Not met |
+
+- **Result:** the first version met the criterion in 1 of 5 sums and was stopped, since 8 of 10 could no longer be reached. The second met it in 3 of 10.
+- **Control:** always naming one sound, in the table. The true sides, fed into the count, give 1.000 in every sum.
+- **Why it fails:** in one sum outside the ten, with [[cullet|CULLET]] as the known sound, the network was right at every choice where the sum held a part of CULLET that it had learned, and at 0.39 where it held a later part. With another second sound the later part gives 0.69. It learns the recording by heart. A share below 0.5, as in two of the ten sums, probably means that it takes one sound for the other.
+- **Its own sureness does not help:** among the choices to which the second version gives 0.80 or more, 0.205 to 0.999 are right, depending on the sum. A doubtful separation can therefore not be recognized from the network's answers.
+- **Failed checks:** the criterion itself, twice. Learning from its own answers helped the first version in four of five sums, and harmed the second in the two practice sums, so it was left out there.
+- **Could not see:** anything about WINGSET or SQEN, which were not measured. Two sounds that change sides at the same instant. The result holds for this method only, and does not show that the sounds cannot be separated.
+- **Raw results:** `CHECKS.txt`, `sources.txt`, `practice.txt`, `by_heart.txt`, `gate.txt` and `gate2.txt` in the same folder

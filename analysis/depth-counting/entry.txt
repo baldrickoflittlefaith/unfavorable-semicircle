@@ -1,0 +1,19 @@
+No. The [[depth|DEPTH]] recording's events do not resemble each other at any fixed distance from 2 to 70 events. Of 80 made lists that repeat after 10, 26 or 36 words, damaged like DEPTH's sound, 79 were recognized. This does not show whether the recording is a voice.
+
+**Question:** do the 141 events of DEPTH's recording, in their true order, resemble each other at a fixed distance, as the words of a list that repeats would?
+
+- **Date:** December 26, 2026. **Status:** the test on made lists run once after the settings were fixed; DEPTH measured once afterward. No speech program was used.
+- **Inputs:** `DEPTH-recording-original-only.mp3` and the 141 starts in `o_events.tsv`, both in `analysis/depth-order/`. For the made lists: espeak-ng, [[unknown-voice|the reading of 36 letters and digits]], and words cut from the talk of 10 men in the Buckeye corpus.
+- **Method:** the criteria were written first. Each event is described by its loudness in 16 bands from 90 to 3,000 Hz over time, without its mean level and without the pattern common to all. Every pair is compared, with small shifts and changes of speed allowed. For each distance the likeness is added up along the recording. The distance may slip by up to two events, because events are missed or counted twice. The score is the number of spreads above random orders of the same events.
+- **Settings:** chosen on other made lists. The later half of each event served better than the whole. The permitted error of the distance was raised from 1 to 2 events before the test.
+- **Damage to the made lists:** DEPTH's pauses, spectrum, noise, cuts and one silent file. The search for events made its own errors, and a further 4% of the events were removed and 4% false ones added.
+- **Run:** `WORK=FOLDER bash analysis/depth-counting/run.sh PYTHON BUCKEYEFOLDER`, about 15 minutes with two processes. The list of steps was written afterward and has not been run from start to finish.
+- **Comparisons:** 69 distances, against the highest score of all distances in 2,000 random orders.
+- **Result:** the highest score is 1.98, at distance 22, where 3.71 was needed; 56% of the random orders reach as much. With events found by loudness alone it is 1.19, at distance 24, where 3.85 was needed (97%). The made lists that repeat score 5.2 to 23.1.
+- **Control, lists that repeat:** the right distance or its double, within 2 events, was found above the 99% line in 20 of 20 lists of numbers, 20 of 20 lists of letters, 19 of 20 lists from the series' own reading, and 20 of 20 lists of words from talk. The criterion was 18 of 20 in each of the first three.
+- **Control, lists that do not repeat:** of 20 lists of words in no order and 20 of one word said again, one passed the 99% line (3.9), and none met all the criteria.
+- **Added after the result:** 90 further lists with 10% of the events removed and 10% false, with noise 6 dB stronger, or with words 1.5 times slower. Of these 89 passed the line, 87 at the right distance.
+- **Could not see:** ordinary speech, a list that does not repeat within 70 events, a list whose parts do not sound alike, or a voice that varies more than the men in the corpus. One word said again gives the same result as DEPTH, and so do unrelated words.
+- **Raw results:** `CHECKS.txt`, `gate.txt`, `gate.tsv`, `depth.txt`, `depth.tsv` and `reach.txt` in `analysis/depth-counting/`
+
+::image analysis/depth-counting/distances.png | Score at each distance for three made lists and for DEPTH. A list that repeats gives high bars at its length and at the multiples of it. DEPTH gives none above the dashed line, which 1% of random orders reach

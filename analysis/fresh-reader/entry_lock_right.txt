@@ -1,0 +1,12 @@
+This is not shown. The channel falls silent 13 times before, once for 85 seconds, so the last silence of 54 seconds may also be a part of the file.
+
+- **Question:** the right channel of [[lock-sound|LOCK]] is silent from 26:30.7. Does the missing file end there, at about 213,250 bytes?
+- **Date:** 25 December 2026. **Status:** run once. No mark was set beforehand.
+- **Inputs:** the right channel of the held copy of LOCK (Opus); `DOOM3.exe` 1.3.1.
+- **Method:** the greatest height in every tenth of a second was taken. A silence is a second or more under 0.001. The blocks of `analysis/lock-right/screen.py` were used as a second way. The valid GSM pieces of `DOOM3.exe` from three starting bytes were decoded with ffmpeg.
+- **Run:** `python -B analysis/fresh-reader/lock_right_quiet.py FOLDER DOOM3.exe`
+- **Result:** there are 13 silences between 292.2 and 1,503.0 seconds, 274 seconds in all, the longest from 391.5 to 476.8. The last begins at 1,591.2 by this measure. The loudness in the middle is −83.6 decibels in the earlier silences and −84.4 in the last.
+- **Possible cause:** 2.7 to 2.8% of the valid pieces of `DOOM3.exe` decode to one unchanging height, which would be inaudible after the loss of very low tones. None decodes to silence itself. This is not shown for LOCK.
+- **Consequence:** the file has about 213,000 bytes if it ends there, and more otherwise. Searches should not be limited to 210,000 to 213,300 bytes.
+- **Could not see:** whether the last silence differs in kind. Before it the wave returns to zero from below, before the other 13 from above.
+- **Raw results:** `analysis/fresh-reader/lock_right_quiet.txt`

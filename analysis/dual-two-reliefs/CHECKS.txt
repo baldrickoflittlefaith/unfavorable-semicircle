@@ -1,0 +1,58 @@
+CAN DUAL'S SOLID BE WRITTEN AS TWO HEIGHT PICTURES, ONE SEEN FROM THE FRONT AND ONE FROM THE BACK?
+December 26, 2026. Written before anything new was measured on DUAL and before any planted solid was made.
+
+ALREADY PUBLISHED, and therefore known here: a line from front to back meets two pieces in 7, 4 and 2% of places with cubes of 3, 4 and 5 levels (analysis/dual-raw/depths.txt). Not known: whether these places are the same at the three sizes, whether they lie at the outline, and how many the method makes by itself.
+
+QUESTION. Between two height pictures every line along blue meets the solid once. Does DUAL have places, larger than the errors of the method, where it meets the solid twice or more?
+
+DATA. analysis/dual-layers/dual-raw-769x769.png, 591,361 points; every different color once, as in dual-raw/depths.py.
+
+PROGRAMS USED AGAIN, checked first: dual-raw/depths.py must give its published text again (done: identical). The function "solid" is written again in common.py and must give the same shares and volumes. dual-solid/solid.py (surface of a field), dual-solid/work.py (cube and boxes) and dual-faces/ourvideo.py (video): one planted list sent through the video must miss its points by 1.9 to 2.0 levels, as published in dual-solid/control-*.txt; accepted from 1.7 to 2.2.
+
+MEASURE, fixed.
+ 1 Cubes of 3, 4 and 5 levels, closed once and filled, as in depths.py.
+ 2 For each size, the number of solid pieces met by each line along the direction, laid on squares of one level.
+ 3 Lasting: two or more pieces at all three sizes. Outline: the edge of the area where all three sizes meet solid, its holes included. Kept: lasting squares more than 6 levels from the outline, in areas joined by their sides of at least 36 square levels.
+ 4 DOUBLE AREA = the sum of the kept areas, in square levels. The largest single area is stated beside it.
+ 5 The same along red and along green, the wrong directions. Expected: in the planted two-relief solids more than along blue in at least 8 of 10. If not, the measure does not tell directions apart, and this is stated.
+
+PLANTED SOLIDS, 10 and 10, in pairs with the same pieces.
+ STACK k: about 17 pieces in DUAL's four layers (fronts near blue 12, 34, 55, 81): 4 lumps, a large plate and 2 smaller ones, 5 bars or blobs, 5 or 6 spikes. Each piece has its own thickness, drawn from the published thicknesses of the pieces in the same layer of DUAL (dual-raw/dual-pieces-raw.tsv; at least 5), a back that slopes by up to 0.15, and an edge that curves back by 5 levels. The stack is all pieces together; gaps stay open.
+ TWO-RELIEF SOLID k: the same pieces, with every line along blue filled from its first front to its last back.
+ Random seeds 1, 2, 3 ... in order. A seed is passed over only if its stack, by its own model, has under 300 square levels with a gap over 6 levels more than 6 levels from the outline.
+ SAMPLING as in DUAL: surface on the grid of 0.98 levels (Remesh, depth 8), thinned by merging corners to DUAL's 1.80 triangles a square level (197,120 on 109,330), faces in the order of the boxes, corners 1 2 3 and 3 4 1.
+ VIDEO ERRORS: our video costs about 10 minutes a list, so whole lists cannot all be sent. From each planted list 8 stretches of 2,500 points are sent through ourvideo.py (13.4 kbit/s, grain 2.5). Their errors are split into a part that follows the steps to the point before and after (least squares) and the rest; the whole list then gets the first part by calculation and the second in blocks of 60 points drawn from the rest. Two points a color are averaged and rounded, as for DUAL.
+ CHECK of this short cut: pair 1 is also sent whole. The double areas of the two ways must differ by less than 100 square levels or 25% of the larger, whichever is more. If not, the short cut is not used.
+ Our video makes larger errors than YouTube's did (published: about 2.5 against 0.7 in the mean squared side of FEND). The main run keeps the larger ones. Beside it, not changing the answer: the same errors times 0.55.
+
+MARKS.
+ GATE, before DUAL is measured: at least 8 of the 10 stacks have a double area above the largest of the 10 two-relief solids. If not: stop, nothing is said about DUAL.
+ REFUSED: DUAL's double area is above the largest of the 10 two-relief solids.
+ ACCEPTED: it is not above it, and the gate is passed.
+ Otherwise UNDECIDED.
+ GUARD against a control that is too easy: an 11th two-relief solid is made from DUAL's own first and last surface (depths.py "first", from both ends), sampled and sent in the same way. It does not enter the mark. If its double area is at least half of DUAL's, a refusal is not stated, and the answer is undecided.
+
+BESIDE THE MARKS, no decision.
+ Held-out points. The design asked for a fit on five videos and a score on the other five. That cannot work: the list is sorted by boxes, so five videos hold a different part of space. Instead: a fit on the even triangles, a score on the odd ones. Fit: cubes of 3 levels from the even triangles, every line filled from its first to its last cube. Score: the share of points of the odd triangles more than 6 levels inside. Two reliefs should leave about none. Neighboring triangles share corners, so the halves are not independent; the planted solids have the same fault.
+
+WHAT THIS CANNOT SEE.
+ Gaps under about 10 levels: the closing step fills them at the largest cube. So "accepted" would mean: two height pictures, apart from gaps thinner than that.
+ A hollow closed on all sides is filled and not counted.
+ Gaps within 6 levels of the outline.
+ Whether two reliefs were INTENDED. Many ordinary solids have none or few double places when seen from one side.
+ A refusal excludes one relief on each side as an exact form. It does not show that the maker placed separate shapes, and it does not exclude two pictures plus something else.
+
+RULE FOR THE TEXT: shapes are described; no guess at what they show.
+
+STATE BEFORE DUAL WAS MEASURED, December 26, 2026 (planted.tsv, whole.txt). Nothing above was changed.
+ No seed was passed over. Points missed by the video: 1.83 to 1.88 levels in the planted lists, 1.85 in the lists sent whole.
+ Short cut against pair 1 sent whole: stack 442 against 587, difference 145 where 147 is allowed, so it holds narrowly; two-relief solid 0 against 0. The short cut finds fewer double places in the stack than the whole list does.
+ The programs dual.py and figure.py were written while pair 1 was being sent, before DUAL was measured.
+
+RESULT BY THE MARKS, December 26, 2026 (dual.txt). Gate passed, 9 of 10 stacks. DUAL 95 square levels in two areas (38 and 57), largest two-relief solid 0, guard 0: REFUSED.
+
+ADDED AFTER THIS RESULT AND THE FIGURE WERE SEEN, December 26, 2026. No mark, the answer above stays. Reason: 95 square levels are 0.3% of DUAL's outline, and 38 is just over the least area of 36, so the result could hang on where the cubes begin.
+ L1 The start of the cubes moved by 0 to 4 levels in each direction, 12 draws, the same for DUAL, the guard and the 10 two-relief solids: how often is DUAL above the largest of them?
+ L2 Double area away from the outline at each cube size by itself, for the same solids and the stacks. Not the lasting area, so thinner gaps count too.
+ L3 At DUAL's two areas: the depths of the front and rear parts, how many points lie in each and between them, which videos sent the rear part, and how far it reaches.
+ CORRECTION, December 26, 2026. L3 took the widest empty stretch of depth. In the area of 57 square levels that stretch is the inside of the front part (blue 23 to 69) and not the gap behind it. L3 now takes the last empty stretch over 10 levels. L1 and L2 are not touched. The first output of L3 for that area is replaced in look.txt.

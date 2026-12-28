@@ -1,0 +1,14 @@
+"""The figure reversed.png. Run after step 4b: python -B figure.py"""
+import re, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+from step4b import *
+plt.rcParams.update({"font.size": 10, "text.color": "#eeeeee", "axes.labelcolor": "#aaaaaa", "xtick.color": "#aaaaaa", "ytick.color": "#aaaaaa", "axes.edgecolor": "#444444", "axes.facecolor": "#0c0c0c", "savefig.facecolor": "#0c0c0c"})
+t = 200; x = moth()[int((t - 10) * SR):int((t + 10) * SR), 1]; rng = np.random.default_rng(12); s = noise(28 * SR, 23, 6, rng); y = codec(np.stack([np.clip(10 ** .5 * fwd(s, .99, .5, t0=t - 18), -1, 1)] * 2, 1), "vorbis")[8 * SR:, 0]
+fig = plt.figure(figsize=(10, 9), constrained_layout=True, facecolor="#0c0c0c"); g = fig.add_gridspec(3, 1, height_ratios=(3, 3, 2)); a0 = fig.add_subplot(g[0]); A = [a0, fig.add_subplot(g[1], sharex=a0), fig.add_subplot(g[2])]; q = np.geomspace(60, 16000, 1500)
+def curve(z): f, p = welch(z[6 * SR:14 * SR], SR, nperseg=1 << 15); l = np.convolve(10 * np.log10(p + 1e-14), np.ones(3) / 3, "same"); v = np.interp(q, f, l); return v - np.median(v)
+for a, fn, ti in ((A[0], lambda z: z, "As held: the lines of the phaser stand out"), (A[1], lambda z: undo(z, t - 10, .99, .3), "After the reversal: lines lower, but still there or turned into dips, in both alike")):
+    a.plot(q, curve(fn(x)), color="#257de0", lw=1.4, label="MOTH, right channel"); a.plot(q, curve(fn(y)) - 25, color="#f47230", lw=1.4, label="Control: plain noise through the same chain (drawn 25 dB lower)"); a.set_xscale("log"); a.set_xticks([100, 300, 1000, 3000, 10000], ["100", "300", "1,000", "3,000", "10,000"]); a.minorticks_off(); a.set_ylabel("Loudness (dB)"); a.set_title(ti, loc="left", fontsize=11); a.grid(axis="y", color="#2a2a2a", lw=.8); a.spines[["top", "right"]].set_visible(False)
+A[0].legend(frameon=False, loc="upper right"); A[1].set_xlabel("Pitch (Hz), 200 seconds after the start of the stretch")
+L = open("step4b.txt").read().split("\n"); num = lambda l: [float(v) for v in re.search(r"Hz: \[([^\]]*)\]", l).group(1).split()]; u, v = num(L[0]), num(next(l for l in L if l.startswith("limit and Vorbis, reversed with wet 0.5"))); p = np.arange(4)
+for o, w, c, n in ((-.2, u, "#257de0", "Phaser alone, reversed"), (.2, v, "#f47230", "Phaser, then the limit and Vorbis, reversed")):
+    b = A[2].bar(p + o, np.minimum(w, 1), .37, color=c, label=n); [A[2].text(r.get_x() + r.get_width() / 2, r.get_height() + .03, f"{min(z, 1):.2f}", ha="center", fontsize=9) for r, z in zip(b, w)]
+A[2].set_xticks(p, ["100 to 500 Hz", "500 to 2,000", "2,000 to 6,000", "6,000 to 16,000"]); A[2].set_ylim(0, 1.45); A[2].set_yticks([0, .5, 1]); A[2].set_ylabel("Likeness"); A[2].set_title("Control: how much of the known source comes back (1 = all)", loc="left", fontsize=11); A[2].legend(frameon=False, ncols=2, loc="upper left"); A[2].spines[["top", "right"]].set_visible(False); fig.savefig("reversed.png", dpi=100)

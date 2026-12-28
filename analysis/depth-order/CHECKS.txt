@@ -1,0 +1,147 @@
+DEPTH order: checks, written 23 December 2026 before any join was scored.
+
+Seen before writing this: everything in analysis/depth/, including that 574016 holds sounds 36 45 51 52 95 26 71 48 6 in that order,
+that the overlap search over all pairs found nothing convincing, and that the joins inside 574016 are smooth.
+
+1. SPLIT. The eight known joins, in the order they come in 574016, are numbered 1 to 8. Odd ones are for tuning: 36>45, 51>52, 95>26, 71>48.
+   Even ones are held out: 45>51, 52>95, 26>71, 48>6. Nothing about the held-out joins is looked at until the score is frozen.
+   Sounds are taken from the DEPTH joined file only, never from 574016. How much of each end is usable is judged from how well DEPTH's own copies agree.
+2. SCORE. For an ordered pair A>B: a sum of parts, each turned into a z-score over all 9,900 pairs:
+   wave (how well A's end predicts B's first samples, and backwards), tones (level and frequency of steady tones), spectrum, loudness.
+   Settings (gap, window lengths, which parts, weights) are picked on the four tuning joins alone. Each tried setting is logged.
+   Picked = lowest mean log rank of the true next sound among the other 99.
+3. PASS MARK. On the held-out four, the true next sound must be in the top 5 of 99 for at least 3 of the 4 (by luck about 1 in 2,000).
+   The held-out joins are scored once. If it fails: "can't be ordered this way", and steps 4 and 5 are not done.
+4. CHAINS, only on a pass. Keep A>B only if B is A's best next, A is B's best previous, and the score beats the runner-up in both the row
+   and the column by a margin. Margin = the largest lead that any WRONG pair has over the runner-up among the rows and columns of the tuning
+   joins, and at least 1.0 z. Report pieces and longest piece. The eight known joins are not counted as found by the score.
+5. EDGES. Gap or overlap between cuts, and first or last sounds, reported as measured.
+
+ADDED before the held-out joins were scored:
+- Edges. The clips' first and last 1,024 samples are the sound coder's fade, and its mirror symmetry fixes every clip's true edges. All are 97 coder blocks
+  (99,328 samples) long. At the tuning joins exactly 2,200 to 2,202 samples are missing between clips, so one clip starts every 101,529 samples (2.302 s).
+  While measuring this the places of 52, 26, 45, 48 and 71 in 574016 were printed, so the gap at three held-out joins could be worked out too. Their scores were not.
+- score.py (first try) got nowhere on the tuning joins (best mean log rank 1.77; chance is about 3.6). score2.py uses the exact edges, and three parts: hum, word, rhythm.
+- The final score is chosen from a grid of sums of the three (weights 0, 1, 2, 4 on z-scores of hum and word, 1 on rhythm). Smallest mean log rank of the next sound wins.
+
+SPEECH CHECK, added at the project owner's request (they hear a voice), written before measuring anything about speech.
+V1. Same measures on 2.25 s pieces of: DEPTH's 100 sounds; the voice's reading of A to Z and 0 to 9; other speech in the project (ZUFCHO left, CREM);
+    non-speech (LOCUS 0, JALVINSACH, DUAL 0, CULLET, LOCK left: 40 evenly spaced pieces each).
+    Measures: (a) share of loud 40 ms frames with a clear pitch of 60 to 400 Hz (autocorrelation peak over 0.5); (b) how much that pitch moves inside a loud stretch
+    (semitones, standard deviation); (c) share of the loudness's movement that is 3 to 8 a second (out of 0.5 to 20); (d) how much the resonances move
+    (first two peaks of a 10-step linear-prediction fit under 3 kHz, standard deviation in semitones); (e) Silero's speech detector, mean; (f) the AST tagger's "Speech" probability.
+    "Has it": DEPTH's middle value lies in the middle 80% of the voice's, and outside the middle 80% of the non-speech pieces. No measure is dropped afterwards.
+V2. 574016 whole (it holds the nine in order, unbroken), plus the longest joined piece if there is one. Recognisers: Whisper large-v3, and Parakeet v3 and v2 (one maker, so they count as one program).
+    Speeds 0.8, 0.9, 1, 1.12, 1.25 (pitch moves with speed), and pitch alone moved by -4, -2, +2 and +4 semitones at normal speed; raw and noise reduced; forwards and backwards.
+    A word counts only if Whisper and Parakeet both give it within 0.5 s of the same place or in the same single-word cut, in at least two treatments.
+    Controls: the same treatments on 21 s of JALVINSACH and of LOCUS 0.
+V3. Word completion at joins only if V2 gives words.
+
+FROZEN before the held-out joins were scored: 4,069 settings tried on the four tuning joins (tune3.txt). Lowest mean log rank, 1.25:
+z(hum, below 200 Hz, 0.1 s each side, noise 0.01) + z(rhythm). The word part got weight 0. Tuning ranks 2, 37, 2, 1.
+
+RESULT of the join test: held-out ranks 15, 16, 54, 29. FAIL. Steps 2 and 4 (chains) are not done.
+Then tenth.py, with its marks inside it: 574016 holds 0.27 s after sound 6, compared directly with the start of every sound.
+
+SAME WORD, written before measuring. Question from the project owner's ear: is DEPTH's voice one word said afresh each time?
+W1. Events: loud stretches from events.py that are whole (not touching a cut) and 0.35 to 1.3 s long.
+W2. Distance: 24 mel-like bands from 80 to 3,000 Hz, 100 frames a second, the sound's own quiet-part spectrum subtracted, each event's overall level removed, floor 30 dB under its peak,
+    timing allowed to stretch (DTW). Pitch contour (semitones from the event's own middle pitch) compared along the same path and reported beside it.
+W3. Yardstick: the Buckeye corpus (real conversation, words timed by hand), men s03, s06, s10, s11, words of 0.35 to 1.3 s with four or more tokens of the same word by the same man
+    (at most 12 a word). Same-word pairs against different-word pairs, inside one speaker. The limit t is where the two error rates are equal.
+    If the yardstick can't tell them apart (area under the curve under 0.85), the answer is "can't tell". Second yardstick, different words only: the voice's 36 characters.
+W4. One word: at least 75% of DEPTH's pairs under t. Few: average-link groups cut at t, with 2 to 8 groups holding 80% of events. Many: more than 8 groups needed.
+W5. Same recording looped? Best waveform correlation, 80 to 3,000 Hz, for whole events. 0.9 or more = the same recording.
+W6. The same grouping on each Buckeye man's own words says how often W4 gets a known case right. Reported with the answer.
+
+RESULT of the first same-word run (sameword.txt): the yardstick's area is 0.795, under the 0.85 it needed, so the answer is "can't tell".
+SECOND RUN of the same-word test, asked for by the project's owner after the first was finished; the first result stands. Same marks and script. Only the treatment changes, to that of clip
+09-574016-twelve-words-cleaned: left channel, one pass of denoise() from analysis/voice-hunt/vlib.py over stretches of 18 s (DEPTH's sounds joined eight at a time), for DEPTH and both yardsticks.
+
+RESULTS. Second same-word run: yardstick area 0.758, again under 0.85: "can't tell". Speech measures: 1 of 6 passed both sides (the speech detector). Recognisers: agree.txt;
+a backwards treatment also passed the agreement mark, so no word is accepted. V3 (completing cut words) not done, as V2 gave no words.
+Memory: the numpy scripts ran under ulimit -v 4000000. The GPU programs can't start under that, so they were held to 4 GB (recognisers 8 GB) of real memory with systemd-run.
+
+====================================================================================================================
+THE 100 PIECES IN THEIR TRUE ORDER.  Marks written 25 December 2026 before any run of the scripts named o_*.py.
+Known before: the order of the files 0 to 100 (analysis/mnat-round3), 22 joins from 574016 and BRINE, that loudness repeats after 1.60 s (0.417, wrong orders at most 0.199),
+and that the beat is 1.70 s in the first fifth of files 12 to 100 and 1.53 to 1.56 s in the last two. The last figure was seen, so a test of the change of pace is not blind.
+Input: the exact pieces (edges.npz, fold.npz), 99,328 samples, outer 1,024 samples at each end spoilt by the coder. Step 101,529 samples. "New joins": the 76 joins of two sounding files not known from elsewhere.
+
+J. ONE RECORDING?  98 joins of sounding files (10 in files 0 to 10, 88 in files 12 to 100).
+ J1. Pair score, learnt without any true join: a cut of the same length (outer samples left out, about 0.08 s) is made inside pieces, 6 places in each. Real = the two sides of one cut; wrong = sides of cuts in two pieces.
+     Measures on 0.15 s each side: step in loudness, 250 to 3,000 Hz; likeness of spectrum (24 bands, 100 to 3,000 Hz); distance of the strongest tone (semitones, 0 weight if either side is quiet); rumble under 200 Hz carried
+     across by linear prediction; loudness slope. Logistic regression, tested on pieces left out.
+     Usable if it separates real from wrong cuts in left-out pieces at area 0.65 or more.
+ J2. New joins together: mean score of the 76 against 20,000 random assignments of the same ends to the same beginnings. Continuous if p < 0.001. Controls: the same joins backwards (end of the later file before the beginning of the earlier); files two apart.
+ J3. A single join is "supported" if the true next beginning ranks in the first 5 of the 98; by chance 5 in 98. The number is given beside that expected. Rank 1 is listed. The 22 known joins, scored alike, say how often a true join passes.
+ J4. Beat across joins: a cut may hide a jump in time. Not testable for single joins; the whole order was tested before.
+ J5. The step of 101,529 cannot be measured at new joins, as nothing plays across them; it is taken from the 22 known ones.
+ J6. File 11: is it silence in the coder's sense (all zero), and do the edges of files 10 and 12 show a cut or a fade? Description.
+F. BEST VERSION.  Order of preference: DEPTH's piece, then 574016, then BRINE without hiss, then a filling calculated from both sides (linear prediction). Every sample has a mark for its source (o_sources.tsv).
+     The filling is tested where 574016 plays across the gap: likeness and error in dB against silence and against a wrong filling. It is not evidence of what was there.
+R. KIND OF RECORDING.
+ R1. Events by loudness, now over the whole. Interval between events along the time: slope tested against 20,000 random orders of the pieces (files 12 to 100), p < 0.01.
+ R2. Parts: the largest step in any of six measures (loudness of events, interval, tone height, spectral balance, rumble, noise floor) at any file from 20 to 92, against the same in 2,000 random orders, p < 0.01 after taking the maximum over
+     measures and places. Files 0 to 10 against 12 to 100: the difference beside 2,000 random runs of 11 neighbouring files, p < 0.01 for the largest of the six.
+ R3. Repeats: any stretch of 4 s against all others, waves 250 to 3,000 Hz: 0.8 or more is a copy. Loudness and spectrum pattern of 16 s stretches (order of loud and soft events) against 200 wrong orders: above the highest is a repeated passage.
+ R4. Direction: natural sounds rise faster than they fall. Ratio of rise to fall of events, beside recorded talk (Buckeye) forwards and backwards passed through the same filter. DEPTH counts as "forwards" or "backwards" only if it lies in the middle 90% of
+     one and outside the other. Description if not.
+ R5. Speed: factors of the project (2.0503, 4.2303, 12.106, 14.89, 51.4, 70.56, 1.52, 1.076, 1.132) and 1/8 to 8. A speed is named only if something fixes it (a mains hum at 50 or 60 Hz or its double, a sharp upper edge at a known rate). Peaks need 6 dB over the
+     neighbourhood in the average spectrum of all quiet parts and in both halves. Without such a sign: "not known".
+ R6. A second layer: left against right in every piece. A second sound if a part of 0.35 s or more stands 6 dB over the rest left after the best mix (the mark of analysis/side-difference), in the copies' two halves alike.
+C. OTHER SOUNDTRACKS.  Template: runs of 10 files (23 s) in order. Loudness in bands of a third of an octave, 10 a second; speeds 1/8 to 8 in steps of 2^(1/48), pitch tied to speed; and loudness alone, any pitch. All soundtracks of depth-elsewhere/list.tsv without the
+     DEPTH files. Lead = above every backwards template in every soundtrack; then waves. Controls: 574016 must be found; the recording at speeds 0.25, 0.66, 1.5 and 4, mixed at equal loudness into five other soundtracks, 20 cases, 16 must be found.
+S. SPEECH.
+ S1. Several measures forwards, backwards, and in wrong order, at speeds 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2: a speech detector (Silero), share of voiced frames, and loudness changes at 3 to 8 a second. Speech is favoured only if forwards beats backwards by more
+     than recorded talk varies; the detector alone decides nothing.
+ S2. One spectral shape? Each event is laid on the average of all the others (shift up to 0.15 s, length 0.8 to 1.25) and scored by likeness after the average spectrum of all quiet parts and of all events is taken away; so only the change within the event counts.
+     Yardstick: Buckeye, men, 12 tokens of one word against 12 of different words, passed through DEPTH's filter and noise at the same loudness ratio. Usable at area 0.90 or more for groups of 12. DEPTH = 1,000 random groups of 12.
+     "One shape" if DEPTH's median lies above the 95th percentile of the groups of different words. Rival: one repeated sound of another kind (animal, machine) predicts the same. "Not a copied recording" if no pair of events reaches 0.9 in waves.
+ S3. Average of the events: the best fifth by S2, laid on each other by waves where possible, else spectra averaged and given the phase of the best event. Saved for listening. Control file: the same procedure on moments chosen at random.
+ S4. Words written by speech programs go to guesses.txt in the scratch folder only and decide nothing. Reported: only whether forwards and backwards differ in how constant the output is.
+Q. PAST THE END.  Each stretch of BRINE and 574016 is laid on the whole time line. "Past DEPTH" = a stretch of 0.1 s or more outside every file and outside the 0.05 s gaps. MAX TEND is searched for the whole in order as in C and by waves.
+ J result, 25 December 2026: J1 0.658 (mark 0.65, passed narrowly).  J2 passed, less than 0.0001; the new joins score as high as the known ones (0.128, 0.132), backwards joins and files two apart do not.  J3: no single join is supported: 5 of 76 in
+     the first 5 where chance gives 3.9.  The score speaks for the 76 joins together only.
+ F changed, 25 December 2026: 574016 gives the step as 101,528 samples (eight pieces, 7 samples less than eight steps of 101,529).  o_lib.py now uses 101,528.
+ F result: the calculated filling fails: in the 8 gaps where the truth is known its error is as large as that of silence.  It is kept in the listening file only to avoid clicks, marked in o_sources.tsv, and used in no measurement.
+     A first version of the print for Q had its last column written in by hand; it is now computed.
+ R1 changed before its run, 25 December 2026: in a wrong order of the pieces an interval across a cut has no meaning.  The slope is therefore tested by shuffling the measured intervals themselves (20,000 times).  Events: places where the average pattern of an
+     event (24 bands, 0.9 s, found by repeated averaging from the loudest places) fits best, at least 0.9 s apart.  An event is dropped if more than 0.1 s of it is calculated or silent.
+ R results, 25 December 2026: 141 events.  R1 missed: the beat grows faster by 0.11 s in 100 s, p = 0.025 (mark 0.01).  R2: a step in the interval at file 23 passes, but the interval is measured over 9 s, so neighbouring files share it and the control of single
+     files is too easy; without the interval there is no step (2.53, 1% limit 3.67).  Counted as not shown.  Files 0 to 10 do not differ from the rest (0.70; runs of 11 files reach 1.54).  R3: no copy (0.72 at most).  The pattern of 16 s repeats better than in all
+     wrong orders (0.68, 0.61), but a steady beat alone predicts that, so it shows no repeated passage.
+ R4 and R6, details fixed before the run: rise = from 10 dB to 3 dB under the peak before it, fall the same after it, loudness 250 to 3,000 Hz, 30 ms; talk = Buckeye men s03, s06, s10, s11, 40 pieces of 2.25 s each, given DEPTH's average spectrum
+     and its noise.  R5: average spectrum with lines of 0.1 Hz, 20 to 500 Hz, halves of the recording apart, a line = 6 dB over the middle of the 4 Hz around it in both.
+ R4 result, 25 December 2026: forwards (-0.35; talk forwards -0.40 to -0.18, backwards the reverse).  Any natural sound played forwards predicts it.  R5: no line, speed not known; the added control line stands out by 20 dB.
+ R6 first run: 38 pieces pass the mark, and the rest is alike in both halves of the copies.  But all copies come from one coded file, so its coding faults repeat too, and the control was no control.  Added before the next run: 574016 was coded separately.
+     Its side difference is compared with DEPTH's in files 0 to 8.  A second layer in the source gives a likeness over 0.5; coding faults give about 0.
+ R6 second run, 25 December 2026: the rests of DEPTH and of 574016 agree at 0.75 to 0.98 (wrong piece 0.02), so the two sides already differed in the common source.  That passes the mark for "in the source", not yet for "a second sound".
+     Rivals: (a) two microphones, or an effect: the rest is the sound itself through a filter; (b) the source was itself a coded file whose faults differ left and right.  Marks before the third run: a second sound if, after the best filter (0.01 s, one for all pieces),
+     the rest still has parts of 0.35 s that rise 6 dB over its middle while the sound itself does not rise 3 dB, in at least 5 pieces, and those parts agree in 574016 where it can be seen.  (b) predicts that the rest rises and falls with the sound.
+ R6 third run: 21 pieces have such parts (mark 5), and file 1, the one visible in 574016, agrees there.  Not accepted as a second sound yet, because rival (b) predicts the agreement too, and in a drawing the parts lie at the beginnings of events.  Fourth run, marks: in the
+     loudest 0.35 s part of each of these pieces the rest is compared with the left side by bands of 100 Hz.  Likeness (free factor in each band) of 0.7 or more in the middle: a momentary difference in level, not a second sound.  Under 0.3: something else.
+ R6 fourth run: 0.50 in the middle, between the two marks (left side of another piece 0.09).  Undecided; no second sound is shown.
+ S2 details fixed before the run, 25 December 2026: talk from eight men (s03 s06 s10 s11 s13 s15 s19 s22), words of 0.35 to 1.0 s, set alone into DEPTH's noise.  Patterns 0.9 s, 24 bands 90 to 3,000 Hz, dB over the noise.  From each group of 12 the average of every
+     band in time is taken away.  Score = mean likeness of each member with the average of the other eleven, after four rounds of laying on.  Main score as marked; beside it the same with the loudness of each moment taken away too, so that only the colour is left.
+ S2 result, 25 December 2026: usable (0.920).  Passed: the recording 0.785 in the middle, groups of different words 0.757 at their 95% point, groups of one word 0.800 in the middle.  Weak points seen afterwards: the events were found by their likeness to the average,
+     which favours them; the words of the yardstick differ in length, the events hardly do.  Second run, marks unchanged: events found by loudness alone; words of both kinds of group between 0.40 and 0.70 s, and groups of different words of nearly one length (within 0.06 s).
+     Waves: one pair reaches 0.92 at 250 to 3,000 Hz, over the mark of a copy.  To be looked at: which two, and whether a cut, a calculated part or a single tone causes it.
+ S2 second run, 25 December 2026: missed narrowly.  Usable (0.920); the recording 0.760, the 95% point of different words 0.768; colour alone 0.518 and 0.518.  Both results are to be given.
+     Waves: pairs over 0.9 involve several unrelated events, and with 80 to 3,000 Hz the highest is 0.85.  Test of the cause, mark: a copy must also reach 0.9 at 550 to 3,000 Hz, above the strongest tone near 440 Hz.
+ S3 details, before the run: from the 141 events the 28 that fit the average of the others best (whole pattern, shift and length free).  (a) waves laid on each other and added; (b) the best single event, its slow colour (cepstrum, first 30 values) replaced at each moment by
+     the average of the 28; (c) the 12 best one after another, unchanged.  Control for (b): 28 random moments.
+ S3 result: no copies: above 550 Hz the most alike pair reaches 0.75 (mark 0.9); the 0.92 came from one strong tone near 440 Hz.
+ C details, before the run, 25 December 2026: sixths of an octave from 50 to 3,800 Hz, 10 a second, left and right apart where they differ, each band less its average over 60 s.
+ S1 result, 25 December 2026: the detector does not favour speech.  At the posted speed forwards 0.12, backwards 0.15, wrong order 0.11; talk through the same filter 0.54 and 0.50.  At 0.5 and 0.67 it is higher forwards (0.09 to 0.18 against 0.03 to 0.08), but low.
+ C templates fixed before the run: files 0-9, 12-21, 35-44, 60-69, 85-94.  A score counts only where the soundtrack itself moves by 1 dB or more.  Leads are compared with the highest score of any backwards template of the same kind (tied or loudness) in all soundtracks.
+ C first run, 25 December 2026: control failed (0 and 5 of 20 found, 16 needed), and 574016 was placed rightly but scored 0.49.  Cause: the soundtrack's own average in the stretch was not taken away from its strength, so every tied score came out too low.  Repaired; besides, both sides
+     are smoothed over 0.3 s, because 10 values a second fall differently on short events.  Marks unchanged.  The first scores are void.
+ S4, 25 December 2026: a speech program wrote something for each of the 141 single events.  Forwards 108 of 141 got the same text, backwards 96 of 141.  So its constancy shows nothing about the sound.  A second program could not be run (stopped twice for lack of memory).  The texts are only in the scratch
+     folder.  Note: the files whisper.tsv, parakeet.tsv and agree.txt of the first round (23 December) in this folder also hold such texts and should not be read before listening.
+ Q, 25 December 2026: every stretch of BRINE and 574016 lies inside files 0 to 100; none passes the beginning, the end, or file 11.  574016 stops inside file 9, at 20.991 s of the time line.
+     Seen without a mark: files 0 to 10 hold 25.254 s of sound that begins and ends inside the handshake.  574016 lasts 25.80 s and starts to sound at 0.103 s, so these 25.254 s would have just fitted.
+ C second run, 25 December 2026: control failed again (2 and 8 of 20) and 574016 was not found.  Cause: the average over 60 s, taken away from each soundtrack, adds a ramp of up to 20 dB beside a silence.  It is left out, as the scores now remove the average of each stretch themselves.  Marks unchanged, second scores void.
+     This is the last repair: if the control fails again, "nothing found" may not be claimed.
+ C third run, 25 December 2026: control failed: 2 of 20 with pitch tied to speed, 11 of 20 by loudness, 16 needed.  "Nothing found" may therefore not be claimed.  574016 is found when files 0 to 8 are used (0.975 and 0.988, speed 1.000); a run of files 0 to 9 cannot fit it, because it stops inside file 9.
+     Highest forwards: CLEAN 1 at 543 s, 2.87 times as fast, 0.920 and 0.741, just above the highest backwards (0.916, 0.727), which is also in CLEAN, a regular pulse.  By waves (o_leads.py) this is no copy, if forwards stays under 0.5 or does not exceed backwards.

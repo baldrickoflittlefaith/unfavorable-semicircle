@@ -1,0 +1,27 @@
+A closed body with several flat, tapering arms, about 52 × 52 × 54 boxes in size. It places 7,395 of the 7,600 squares, and predicts 95.5% of 422 hidden squares within one box. The result rests on the order of Remesh with six halvings, which is graded very likely.
+
+**Question:** [[fond#the-surface|FOND's surface]] had 4,220 of its 7,600 squares placed and was full of holes. Which closed surface agrees with the whole list at once, in the number of the squares as well as in their directions?
+
+- **Date:** December 26, 2026. **Status:** run once on FOND, with criteria written first. The program was corrected four times, as listed under "Changed on the way".
+- **Inputs:** the 45,600 colors of FOND 0 to 7; the programs of [[test-log-colours#do-mnats-findings-on-the-3d-shapes-hold|the first calculation]], which gave their published figures again.
+- **Method:** two calculations in turn. The first counts: every square of the list takes one of the 762,048 places in Remesh's order, so the squares between two others must be as many as their numbers say. The second closes: each point of the grid is inside or outside, and a minimum cut chooses the surface between them that agrees best with the first. Ten starts, each with a random 60% of the squares placed before. A square counts as placed if nine starts agree on it.
+- **Run:** `sh analysis/fond-closed/run.sh WORK PYTHON`, then `shuffled.py`, `score.py` and `figure.py` in the same folder (see `commands.txt`)
+
+| Test | Criterion | Result |
+| --- | --- | --- |
+| Six closed objects made for the test, with FOND's lost colors, brightness and errors | 90% of the boxes in each | 98.6 to 99.7%. Of the boxes found, 99.6 to 99.96% are right |
+| 422 placed squares of FOND, hidden with all their colors | 80% within one box | 95.5%, and 91.0% on the same edge |
+| Squares placed by nine of ten starts | 6,000 | 7,395. In single starts 7,495 to 7,528 |
+| FOND's squares in random order | Must fail | Failed, as required: nine starts agree on 2 squares, and single starts place 194 to 272. No hidden squares were tried on it, since with 2 squares placed none can be predicted |
+
+- **Simple guess for comparison:** the place of the nearest placed square in the list lies within one box of the hidden one in 34.8%.
+- **Without the older places:** the hidden colors lie within one box of the predicted corners in 98.6% of 1,208 cases (28.0% for the simple guess).
+- **Form:** 7,644 squares without an open edge, in one piece, without closed hollows. 7,318 have a color of their own, and 326 rest on closure alone. The ten starts differ on 94 of 274,625 points of the grid. A loose piece of 6 squares, without any color of its own, was left out.
+- **Agreement with the first calculation:** 95.2% of its 4,220 squares are at the same edge.
+- **Seven halvings:** one start only, from a simpler beginning than above. With six halvings it places 7,524 squares and predicts 97.6% of the hidden ones; with seven it places 735 squares after the first round and 6 after the second, and then breaks off. No made object was tried with seven halvings, so this favors six without excluding seven.
+- **Failed checks:** the test of the counting rule by itself was undecided. An open side can be closed under this rule in 96.1% of cases in FOND, 92.4 to 97.0% in complete made lists, and 90.7 to 93.5% in lists that lack a tenth of their squares, so the last two overlap.
+- **Changed on the way:** the band of numbers was widened, and very small numbers were kept, after the program had broken off on the first made object. On the shuffled list a program of the first calculation did not finish, so its squares before cleaning served as the start, 1,203 instead of 156. The count was then repeated in logarithms, because it had broken off there too. On FOND both forms give the same figures. No setting and no criterion was changed.
+- **Could not see:** whether the order is that of Remesh, which is assumed; detail finer than a box; squares that Remesh itself dropped; what the body represents. The closed surface has 44 squares more than the list, so some of its small steps are wrong.
+- **Raw results:** `CHECKS.txt`, `score.txt`, `gate.txt`, `figure.txt` and `seven.txt` in `analysis/fond-closed/`
+
+::image analysis/fond-closed/fond-closed.png | The closed body from six directions, calculated by this project. Gray: squares with colors of their own. Orange: squares that rest on closure alone. The shading and the colors were added

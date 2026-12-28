@@ -1,0 +1,26 @@
+No cause was found. Sorting, repeats, reading errors and unequal use are excluded, and delays in uploading are too small. An accident is the most likely reading, because BRILL does not show the same pairs.
+
+**Question:** in [[original-series#order|the better order]] the pairs of neighboring sounds of the [[original-series|original series]] have an unevenness of 1,451, where 1,296 is expected. Is this chance, an effect of the order, or a property of the sounds?
+
+- **Date:** December 25, 2026. **Status:** run once.
+- **Inputs:** `analysis/videos.csv`, the community's list of February 23, 2016, and the sizes of the video files.
+- **Method:** the ten seasons that use every sound, 28,834 pairs, are compared with copies in which the sounds are shuffled within each season. Each possible cause has its own test, and series were made with each cause at the size seen.
+- **Criteria:** written before the runs in `CHECKS.txt`. Four later additions are marked there.
+- **Run:** from the project folder, `python -B analysis/neighbor-sounds/halves.py`, then `given.py`, `causes.py`, `later.py`, `made.py` and `extra.py` in the same way.
+- **Size:** 9.07% of the pairs lie outside an even table, against 8.46% in shuffled copies, about one pair in 170 more than expected. P is 0.0016 in 40,000 shuffles.
+
+| Possible cause | Result | Conclusion |
+| --- | --- | --- |
+| Ties and sorting | Ties broken at random give 1,395 to 1,472. Near ties are not in the order of the alphabet or the titles | Excluded |
+| Upload times | The gap before a video depends on its sound, but delays of the true size give only 1,300 to 1,305 | Too small |
+| Repeated videos | 1,456 without 560 possible repeats | Excluded |
+| Reading errors | Each soundtrack has one character in all seasons | Excluded |
+| Unequal use | P 0.001 when shuffled within 200 videos, 0.0016 within 50 | Excluded |
+| A link between consecutive picks | Only at distance 1; distances 2 to 10 give 1,236 to 1,335 | Possible in this series only |
+
+- **BRILL:** its pairs have 1,258 (1,294 expected), and their pattern is not that of the original series (correlation 0.014, P 0.29). A shared pattern would have been found in 96% of made series. Season 17 also shows nothing, but would reveal the effect in only 55%.
+- **Criterion withdrawn:** two halves of the seasons agree at 0.051 (P 0.036), which met the criterion for a replication. Shuffled copies with as high a total agree at 0.052 on average, so the agreement adds nothing to the total. No pair is high in both halves.
+- **Limits:** an error of the order remains possible. The excess is larger than predicted in the pairs that are neighbors in the better order only (110, 31 predicted), but not significantly. About 75 probabilities were calculated.
+- **Raw results:** `CHECKS.txt`, `halves.txt`, `given.txt`, `causes.txt`, `later.txt`, `made.txt` and `extra.txt` in `analysis/neighbor-sounds/`
+
+::evidence analysis/neighbor-sounds/CHECKS.txt | the criteria and results

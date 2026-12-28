@@ -1,0 +1,25 @@
+CULLET's shape: marks, written 23 December 2026 before the tests below were run.
+Seen before writing: faces.png, inside_group.txt, and the first eight faces of the text, printed there. In those, corners 4 and 3 of a face are corners 1 and 2 of the
+next, for four faces, and then a new row starts. So the guess "rows of four" was made from eight faces. All other faces are the test.
+
+0. Corners. Text = the sound's lines; the video says which lines are misread. "Same" = exactly equal in the text, all six lines of both faces well read (within 4 of the video).
+1. Order rule. Guess: blocks of 16 faces, 4 rows of 4. In a row, corners 4,3 of a face = corners 1,2 of the next; from row to row, corners 2,3 of a face = corners 1,4 of the face 4 later.
+   Mark: both joins same in 90% or more. Rivals, same measure: rows of 2, 8 and 16 (joins across the row ends and at that distance); and every pair of faces drawn at random. A rival passes if it reaches 90% too.
+   Blocks into cage faces. Guess (Catmull-Clark "corner grids"): the faces of one cage face with n corners are n blocks in a row with one common corner, the middle; one side of a block is a side of the next.
+   Mark: every block falls in such a ring of 3 or more blocks, closed at its end, 98% or more of blocks. Rival: a plain 8 x 8 grid cut in blocks, or no ring: then the last block does not close on the first.
+2. Edges. Share of face edges that are the edge of exactly one other face (exact in the text; rounding can also join strangers, so also after joining corners by the rule).
+   Mark for one joined surface: 95% or more. Controls: faces moved by a random step of up to 10 levels each; and each block moved so.
+3. Parts. Connected pieces of the cage. For each: V - E + F, open edges, number of cage faces. A simple name needs both the cage's count to be that of the simple shape and the smoothed corners to fit it with
+   under half the residual of the next best rival (box, cylinder, cone, ball, ring). If not, it is called unnamed.
+4. Noise. Difference between a corner and the smooth surface made from the cage. Along the normal: share of the squared difference on the normal; by chance 1/3. Over 0.8 = along the normal, 0.25 to 0.45 = in all directions.
+   Smooth or random: correlation of the difference between neighbouring corners. Under 0.1 = random for each corner. Smoothing takes some noise with it, so the same steps are run on a made object with known noise.
+5. End. Whole object: the last block ends its cage face, and every cage edge of the last part has its two faces. Stop midway: open edges at the last faces.
+6. Other videos (one hour): groups of 6 and of 5, each start. Share of moving groups whose 5th point is nearer the first than the 3rd is; CULLET 0.94. Mark 0.8. Control: pixels put in random order inside the group.
+Added after check 4 gave a middle answer (0.71 on the normal, neighbours 0.47: neither mark met), before running:
+4b. A noise pattern fixed in space, finer than the cage. Then correlation of the difference must fall with distance in levels by one curve for parts with small and large faces alike (steps of the grid would give one curve per step instead).
+    Is the pattern tied to the part or to the common space? Twins (parts with the same cage) with their own pattern: same corner number, correlation over 0.5. Common space: corners of different parts within 1 level of each other, correlation over 0.3.
+Changed after looking (all results of the marks above stay as first set):
+- Rings: the price for a ring was changed twice, because eight blocks of a small part have corners too close together to tell rings apart. The price now favours rings of four there. The 98% mark was met before and after.
+- Partners of coarse edges: whole edges (9 corners) replaced half edges (5), a limit of 1.5 levels was added, and in the two smallest drums 3% of partners were taken from the largest drum, which has the same list of faces.
+- The ring shape in check 3 first had no limits and fitted anything; it was given a tube thinner than the ring.
+- The evenness used for drawing drums and open boxes (calm.py) was not planned. Its strength was set on made parts, not by eye.

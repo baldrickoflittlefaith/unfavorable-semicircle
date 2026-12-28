@@ -1,0 +1,9 @@
+"""split.py H.f32 EDGES.npz KINDS.npz LETTERS.npz : do the split lines near 1,250 come from cutting? OUR row: a plain 1,250 Hz tone in every second, with the phase and height measured in the average of its character, nothing else. Its line spectrum against the real one, in the ten stretches of 2^21 samples of analysis/file-chains/clock.py."""
+import sys, numpy as np
+x = np.memmap(sys.argv[1], "<f4", "r"); lab = np.load(sys.argv[3])["lab"]; d = np.load(sys.argv[4]); pad = int(d["pad"]); pos = d["pos"]; N = 1 << 21; fs = 44100; n = 44106; w = np.exp(-2j*np.pi*1250*np.arange(n)/fs); c = np.array([2*np.mean(a[pad:pad+n]*w) for a in d["avg"]]); z = np.zeros(len(x), "f4"); p = np.where(np.isfinite(pos), pos, np.load(sys.argv[2])["edge"][:len(lab)]*fs)
+for g, s in zip(lab, p): s = max(0, int(round(s))); e = min(s+n, len(z)); z[s:e] = np.real(c[g]*np.exp(2j*np.pi*1250*np.arange(e-s)/fs))
+fr = np.fft.rfftfreq(N, 1/fs); m = (fr > 1248) & (fr < 1252); A = B = 0; r = []
+for t in np.linspace(0, len(x)/fs-N/fs-1, 10): s = int(t*fs); X = abs(np.fft.rfft(x[s:s+N]))[m]; Z = abs(np.fft.rfft(z[s:s+N]))[m]; A = A+X**2; B = B+Z**2; r.append(np.corrcoef(X, Z)[0, 1] if Z.std() > 0 else np.nan)
+f = fr[m]; pk = lambda S: [round(float(f[i]), 3) for i in sorted((i for i in range(1, len(f)-1) if S[i] > S[i-1] and S[i] > S[i+1]), key=lambda i: -S[i])[:8]]
+print("strongest lines, real:", sorted(pk(A))); print("strongest lines, ours:", sorted(pk(B))); print("likeness of the two spectra, 1,248 to 1,252 Hz, by stretch:", np.round(r, 3))
+for q in (1249.326, 1249.830, 1249.957, 1250.335): print(q, "nearest line of ours %.3f, of the real sound %.3f" % (min((f[i] for i in range(1, len(f)-1) if B[i] > B[i-1] and B[i] > B[i+1]), key=lambda v: abs(v-q)), min((f[i] for i in range(1, len(f)-1) if A[i] > A[i-1] and A[i] > A[i+1]), key=lambda v: abs(v-q))))

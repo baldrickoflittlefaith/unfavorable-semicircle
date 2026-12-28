@@ -1,0 +1,33 @@
+inputs:
+  "timeline data": {file: "viewer/timeline/uploads.json", sha256: 338678e1d1ae2a758f04669dc3b5b0118a66b43f40d3296b306d5951e98e8037}
+  "LOCK": {file: "one-offs/first-channel/♐LOCK-P5VLrA8M-Y8.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "table of all series": {file: "analysis/compared-page/series.csv", sha256: 93b91cce2c0b098a9a84cd71b3555fe683e97c22ff3075bc74f33aa1c9b55ef2}
+runs:
+  totals:
+    program: analysis/one-story/totals.py
+    program_sha256: ac95942ed38cae7ee9b5453024c4b0b9df9ed0489af84fd2694df9b258db9985
+    command: "python3 -B analysis/one-story/totals.py"
+    inputs: ["timeline data"]
+    output: analysis/one-story/totals.txt
+    date: 2026-12-26
+  lock:
+    program: analysis/what-is-this-page/walk/frames_to_picture.py
+    program_sha256: cbdcc7ef7cb2d5d33fe7d999c1a90bb73517b67b510ca367b1b6f335002371b0
+    reworded: c6b3917b127fc986c60d3909ccb712b2deead08b695c60d09ee3d35ff267a20c
+    command: "python3 -B analysis/what-is-this-page/walk/frames_to_picture.py"
+    inputs: ["LOCK"]
+    output: analysis/what-is-this-page/walk/frames_to_picture.txt
+    date: 2026-12-25
+  known:
+    program: analysis/one-story/known.py
+    program_sha256: 2c7e18b819834a10f8c0ded9830cc7b8c397c1ed3b323b250bb588c83740eaab
+    command: "python3 -B analysis/one-story/known.py"
+    inputs: ["table of all series"]
+    output: analysis/one-story/known.txt
+    date: 2026-12-26
+cites:
+  1: {run: totals, says: "The accepted accounts put 182,076 videos online, of which 107,167 are held and 74,909 lost", place: "the line \"accepted, with ot\""}
+  2: {run: lock, says: "LOCK has 49,342 frames; whole rows of 197 frames, compared with the next row, have a likeness of 0.72, rows of 180 one of 0.38; frames 197 apart, compared one by one, have 0.73"}
+  3: {run: totals, says: "The videos posted and held for each account", place: "first table"}
+  4: {run: known, says: "Of 107 rows 47 have a proven, 13 a likely, 5 a possible and 41 an unknown source, and one has no copy; the sound is identified in 64 and in part in 12, not in 20, and 10 are silent", place: "the lines SOURCE and SOUND"}
+  5: {says: "\"outsider art, some puzzle some arg,\" and Webdriver Torso as the inspiration", author: "@unfavorablesem", published: 2022-06-02, address: "https://twitter.com/unfavorablesem/status/1532203425806565379", copy: "https://web.archive.org/web/20220602033233/https://twitter.com/unfavorablesem/status/1532203425806565379"}

@@ -1,0 +1,36 @@
+None was found. The best of 4,224 objects overlaps FOND's body by 0.49. Twenty objects of the collection, treated like FOND's body, were each found first, with 0.73 to 0.97. The body has four single flat arms and a larger compound one, all tapering outward, and no symmetry. Whether it is a simple combination of plates or a standard body with moved corners remains open, because those tests failed on their own known cases.
+
+**Question:** is [[fond#closed|FOND's closed body]], turned, mirrored, moved or resized, one of the 3D objects held in this project, or a simple combination that a program can write down?
+
+- **Date:** December 26, 2026. **Status:** run once on FOND, with criteria written first. The test on known objects was begun three times before FOND was compared, as listed under "Changed on the way".
+- **Inputs:** `analysis/fond-closed/fond-closed.obj`; the collection of [[test-log-colours#is-slims-surface-a-known-3d-model-and-does-it-hold-a-sphere-in-a-sphere|the test of SLIM]], 4,224 models in 7,890 forms; 109 further public models; SLIM's surface.
+- **Method:** the score is the overlap, that is, the grid points inside both bodies divided by those inside either, at the best turn, mirror image, place and size. Every model was also compared in the form it has after Remesh's losses. A match needs 0.70 and a lead of 0.05 over the second model.
+- **Known cases:** the objects were turned at random, half of them mirrored, and brought to FOND's size on a grid of 64. Detail under a box was smoothed away, loose parts were dropped, and 4% of the points next to the surface were set wrong.
+- **Run:** the commands in `analysis/fond-objects/commands.txt`
+
+| Test | Criterion | Result |
+| --- | --- | --- |
+| 20 objects of the collection | Found first in 18 | 20. Overlap 0.73 to 0.97 |
+| 20 bodies that are not in it: 10 public models, 10 with flat arms made here | No match | None. Overlap 0.59 to 0.77 and 0.39 to 0.51. The seven of 0.70 or more lead the second model by 0.02 at most |
+| FOND, all 10,987 forms of the 4,224 models | 0.70, and 0.05 ahead | No match. Best 0.488, second 0.481 |
+| FOND, the 109 further models and SLIM's surface | The same | No match. Best 0.438 |
+| Any even stretch allowed | 18 of 20, no false match | 18 of 20, but one false match (0.720 against 0.664). FOND was not compared |
+| The 28,368 objects made for [[point|POINT]] | 18 of 20 | 16 of 20. FOND was not compared |
+| Union of up to ten convex pieces of eight faces | 9 of 10 bodies with arms reach 0.90 | 7 of 10. FOND was not tried |
+| Ball with its surface moved in or out | 9 of 10 made balls are seen to 97% from one point | 8 of 10. FOND was not tried |
+| Standard body with its corners moved along their rays | 9 of 10 made bodies fit at 90% of directions, 5 points above corners at random | 6 of 10. With a longer search, on new bodies, 1 of 4, then stopped. None of 10 bodies with arms passed. FOND was not tried |
+
+**Description of the body**, in boxes of the grid of 64, without criteria:
+
+- **Size:** 10,405 grid points inside, 7% of the box around it. The volume is 10,319 and the area 5,457, so the mean thickness is 3.8.
+- **Arms:** five parts separate at 12 boxes from the point that sees most of the body (96%). Four are single flat arms, 27 to 37 boxes long. The fifth has 4,860 points and fills only 37% of its convex hull. Beyond 20 boxes it divides into two parts, one of them bent.
+- **Not sheets of one box:** the four single arms are 2 to 4 boxes thick near the middle and 1 to 1.4 at the tip. The middle of each lies within 0.2 box of a plane, as a typical deviation. The planes pass the middle point at 0 to 2 boxes and stand at 49 to 85 degrees to each other.
+- **Flat faces:** 35 planes cover 86% of the surface, with typical deviations of 0.1 to 0.3 box. The largest covers 7%.
+- **Symmetry:** none. The body overlaps its best mirror image by 0.46 and itself after a turn of 180, 120 or 90 degrees by 0.36, 0.32 and 0.26. Ten made bodies without symmetry give 0.34 to 0.48 for the mirror, and one with a mirror plane 0.78.
+
+- **Changed on the way:** with the first method two of twelve known objects were missed, because the collection held them whole, while Remesh drops thin and loose parts. Every model was then added in its reduced form. In the second draw two of six were missed. They have open surfaces, and the program that made the cases had not closed them as Remesh does. The third draw used 20 objects not drawn before. No criterion was changed, and FOND was compared only afterward.
+- **Failed checks:** two of the first ten public models "not in the collection" gave a match, because the collection holds them under another name. Seven of the ten were replaced by models of which no name occurs in it.
+- **Could not see:** objects that are not in the lists, and objects that were bent, cut, joined or stretched. For 1,382 models only points on the surface are held, and the search is weaker for them. The result depends on the closed surface and thus on the order of Remesh, which is graded very likely. What the body represents remains unknown.
+- **Raw results:** `CHECKS.txt`, `describe.txt`, `outer.txt`, `symmetry.txt`, `compare-third.txt`, `compare-absent.txt` and `fond.txt` in `analysis/fond-objects/`; the failed tests are in `deformed.txt`, `half.txt`, `pieces.txt`, `rays.txt` and the `standard` files
+
+::image analysis/fond-objects/fond-objects.png | The best overlap with an object of the collection, for known objects, for bodies that are not in it, and for FOND. The dashed line is the least overlap for a match; a match must also lead the second object by 0.05

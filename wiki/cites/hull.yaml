@@ -1,0 +1,69 @@
+inputs:
+  "HULL": {file: "one-offs/second-channel/♐HULL-td2T8X1V8P4.webm", sha256: a9f4dc1dd5a1ad6de945ddca7aaae9f594cbb170327861598e5f19908955051a}
+  "index.txt": {file: "analysis/hull-blueprint/index.txt", sha256: 9d105c58bdafc6c391964a8e01c93904888c1c8bb93fc1c7f9a450b2af7f6d99}
+  "noise.pkl": {file: "analysis/season15/inputs/noise.pkl", sha256: fb46e28142a22105ca6d88d9e06f6cc072bbf7d654bda4ca9e35c25c1c7f7743}
+runs:
+  measure:
+    program: analysis/hull-page/measure.py
+    program_sha256: 72a59b63e2cca9ddbecc418f447b47e28cf7d5bc95ca7f90f4df3727308595c5
+    command: "python3 -B analysis/hull-page/measure.py"
+    inputs: ["HULL", "index.txt"]
+    output: analysis/hull-page/measure.txt
+    date: 2026-12-25
+    log: test-log-pictures#does-hulls-picture-change-at-a-fixed-number-of-frames
+  second_piece:
+    program: analysis/hull-page/v2/second_piece.py
+    program_sha256: 2b722a398a06c5f459965fb40a5a25fd24c39289679f6ae794983f1565ccfb66
+    command: "python3 -B analysis/hull-page/v2/second_piece.py"
+    inputs: ["HULL", "noise.pkl"]
+    output: analysis/hull-page/v2/second_piece.txt
+    date: 2026-12-25
+    log: test-log-files#are-both-pieces-of-hulls-sound-from-the-file-of-150399
+  overlap:
+    program: analysis/hull-page/v2/overlap.py
+    program_sha256: 54aec976b818511e8e02302d3e835b6a3b3ab14e1b7d68919ebd621000bbcd78
+    command: "python3 -B analysis/hull-page/v2/overlap.py"
+    inputs: ["HULL", "noise.pkl"]
+    output: analysis/hull-page/v2/overlap.txt
+    date: 2026-12-25
+    log: test-log-files#are-both-pieces-of-hulls-sound-from-the-file-of-150399
+  texts:
+    program: analysis/hull-broad-bytes/run.sh
+    command: "sh analysis/hull-broad-bytes/run.sh PYTHON WORK GENUINE_LIST WORDS HELD_LIST"
+    inputs_said: "the WebM copies; 12 genuine Unreal packages; public texts of many file formats; 743,543 strings for comparison."
+    date: 2026-12-24
+    log: test-log-files#which-files-are-played-in-hull-and-broad
+  name:
+    inputs_said: "HULL's MP4 from the collection of 2023, first piece, 0:00.12 to 0:12.1. The WebM copy misses by 2.58 bytes where the MP4 misses by 0.55, and was left out."
+    date: 2026-12-25
+    log: test-log-files#which-texts-and-numbers-stand-in-hulls-blueprint
+  project:
+    program: analysis/hull-source/boxes.py
+    program_sha256: 735f2fcc056240a34b1070aec40d96fd74d283229e853d97defd3fba0d325456
+    command: "python3 -B analysis/hull-source/boxes.py BYTES.npy PATHLIST analysis/hull-source/boxes.tsv"
+    inputs_said: "HULL's first piece, 22,079 bytes; the project of [\"How to Make Pong In UE4\"](https://www.youtube.com/playlist?list=PLSfh6YsA0Lhu8r5xVSp5pnMziDkdt-vrW), 25 files of version 4.7; 22 other public projects; about 24,000 files held from earlier tests, most of them only their first 90 kB. The addresses are in `sources.txt`."
+    output: analysis/hull-source/boxes.tsv
+    date: 2026-12-25
+    log: test-log-files#which-project-is-hulls-blueprint-from
+  pong:
+    inputs_said: "five noises of [[season-15-files|season 15]]; HULL's first piece; the tutorial's 25 files; 22 other projects of pong and breakout games; 5,336 different name tables of public Unreal files."
+    output: analysis/pong-others/CHECKS.txt
+    date: 2026-12-25
+    log: test-log-files#do-season-15s-unreal-files-come-from-the-same-pong-game-as-hulls
+  version:
+    program: analysis/hull-blueprint/run.sh
+    command: "sh analysis/hull-blueprint/run.sh TORCH_PYTHON PYTHON HULL.npy HEADS WORK"
+    inputs_said: "HULL's sound; the first 90 kB of about 11,000 public Unreal packages of known versions; 9 more fetched."
+    date: 2026-12-24
+    log: test-log-files#which-version-of-unreal-saved-the-blueprint-in-hull
+cites:
+  1: {run: measure, says: "30 of the 33 larger changes of the picture fall on every fourth frame"}
+  2: {run: measure, says: "The bytes follow each other at 1,829.725 a second in the first and the last part of the sound"}
+  3: {run: measure, says: "The joint of 33 bytes fits at 14 places with a likeness over 0.95, and the sentence of the engine at two; 300 other orders, of the bytes for the joint and of the whole words for the sentence, reach at most 0.829 and 0.533"}
+  4: {run: name, says: "The bytes of \"LPaddle Speed\", and the words of the same length that were compared", why: "The reading is a judgment from several programs in `analysis/mnat-round2/methods/`, written down in `CHECKS.txt`."}
+  5: {run: project, says: "The tutorial's paddles hold all 13 boxes read in HULL, and the best of 200 other files 3", why: "About 24,000 of the files that were compared are not kept, and no list of them with SHA-256 was made. `analysis/hull-source/sources.txt` gives the address and SHA-256 of the tutorial."}
+  6: {run: pong, says: "HULL and \u2650150399 play one file, whose list of names fits the tutorial's left paddle best of 5,336 lists", why: "The figure stands in the written record of the test, `CHECKS.txt`. The test log names the nine programs in `analysis/pong-others/`."}
+  7: {run: second_piece, says: "The second piece fits at one place in the file of \u2650150399, at 0.60, and elsewhere at 0.13 at most"}
+  8: {run: overlap, says: "Between 12.2 and 15.85 seconds each piece fits best at its own place in the file"}
+  9: {run: version, says: "The parts of the format by version of the engine, in public files", why: "The Unreal packages are not kept, and their SHA-256 was not noted. `run.sh` lists several programs, whose results stand in several files in `analysis/hull-blueprint/`."}
+  10: {run: texts, says: "The joints and the sentence were found by programs written apart", why: "The files for comparison are not kept, and no list of them with SHA-256 was made. `run.sh` lists several programs, whose results stand in several files in `analysis/hull-broad-bytes/`."}

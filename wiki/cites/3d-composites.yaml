@@ -1,0 +1,53 @@
+inputs:
+  "return_test.txt": {file: "analysis/3d-page/return_test.txt", sha256: 343356f34343ad43b77e2eb0f15e84996303840904ba27092a4a60f5ea087a05}
+  "kit.py": {file: "analysis/shorter-pages/kit.py", note: "Helper program", sha256: 02898b6578c01fdc73952baa3b01fe349efe95a5757dbb4dc69051941f44a0dc}
+  "model.py": {file: "tools/model.py", note: "Helper program", sha256: 3cc4c676774097ddce8f6dbc65c7d00376c9313e2fd42435c738c6039d7b5b87}
+  "breadth-0.rgb": {file: "viewer/composites/series/breadth-0.rgb", sha256: f368f0f932bec85c68061538bb114026a99b162f1dcaba0e2122bd860f588150}
+  "breadth-1.rgb": {file: "viewer/composites/series/breadth-1.rgb", sha256: 748655cca1d62b4925cd17f66d8a96aff9302670c1594517baeb0299f57118c3}
+  "BREADTH 0": {file: "♐BREADTH 0-4PKz7utHdsg.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BREADTH%200-4PKz7utHdsg.webm", sha256: 9f2d1c3c931323936b4f91e2b544611d798141ebdabb1bd4b239b4109a7701c9}
+  "dual-raw-769x769.png": {file: "analysis/dual-layers/dual-raw-769x769.png", sha256: f040274889cf783b3eb933dfcb8434e8ee43d54743dbf94392b0a983893628c2}
+  "fend.npy": {file: "analysis/ramps/work/fend.npy", sha256: a8574a6ed33c1b27358777a0ad56feafacde51cdd4c5f5d5923140674f6937ae}
+runs:
+  example:
+    program: analysis/3d-page/v2/example.py
+    program_sha256: f3f3e2c36bd0d9da768beb798583b720228f905b09a1604de3953a5226150a2e
+    command: "python3 -B analysis/3d-page/v2/example.py"
+    inputs: ["kit.py", "model.py", "breadth-0.rgb", "breadth-1.rgb", "BREADTH 0"]
+    output: analysis/3d-page/v2/example.txt
+    date: 2026-12-26
+  gradient:
+    program: analysis/3d-page/v2/gradient.py
+    program_sha256: 6a3ad9912524490c97aae820622adb7eac4e6cb4d195e2259a174232857b492b
+    command: "python3 -B analysis/3d-page/v2/gradient.py"
+    inputs: ["return_test.txt"]
+    output: analysis/3d-page/v2/gradient.txt
+    date: 2026-12-25
+  boxes:
+    program: analysis/point-order/lead_check.py
+    program_sha256: 4570877a1bbf4af73d995298075f51eaffab78bed5770b8844ec9a8a93f3c7f5
+    command: "python3 -B analysis/point-order/lead_check.py"
+    inputs: ["dual-raw-769x769.png", "fend.npy"]
+    inputs_said: "the raw colors of [[dual|DUAL]], [[locus|LOCUS]], [[fend|FEND]], [[breadth|BREADTH]], [[diagonal|DIAGONAL]], [[jalvinsach|JALVINSACH]], [[root|ROOT]], [[slim|SLIM]], [[moth|MOTH]], [[point|POINT]], [[stem|STEM]], [[lock|LOCK]], and the panels of [[golden|GOLDEN]] and [[harvest|HARVEST]]. Also 181 other color files. No input list was made."
+    output: analysis/point-order/lead_check.txt
+    date: 2026-12-26
+    log: test-log-colours#what-order-are-the-points-of-the-3d-shapes-posted-in
+  turned:
+    program: analysis/turned-shapes/search.py
+    program_sha256: d56be11b8f5efea183ef35623ca97065e0ce6100b0065e431de3e8c7566fc214
+    command: "python3 -B analysis/turned-shapes/search.py"
+    inputs_said: "377 color lists in `viewer/composites/` (one-offs, series, clips, and the joined BELT, BRINE and BROTHER lists), of which ten are too short or of one color."
+    output: analysis/turned-shapes/search.txt
+    date: 2026-12-23
+    log: test-log-colours#is-stems-shape-breadths-and-is-any-other-shape-sent-again-turned
+  corners:
+    program: analysis/hidden-lists/run.sh
+    command: "sh analysis/hidden-lists/run.sh PYTHON"
+    inputs_said: "104 lists of colors from `viewer/composites/`, reduced to true pixels. Five videos stand for MOTH and two for LOCUS."
+    date: 2026-12-25
+    log: test-log-colours#do-other-videos-hold-a-list-of-corners-that-was-not-noticed
+cites:
+  1: {run: example, says: "Frame 300,030 lies 87.4 levels from the middle"}
+  2: {run: gradient, says: "The smoothness of each list, and how close its colors return", place: "one line for each list"}
+  3: {run: boxes, says: "DUAL, LOCUS and the last 90% of FEND are in the order of halved boxes"}
+  4: {run: turned, says: "STEM sends its shape again, turned"}
+  5: {run: corners, says: "The search found all known lists of corners and no new one"}

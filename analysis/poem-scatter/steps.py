@@ -1,0 +1,11 @@
+"""steps.py   Is the page the poem's string with blocks of 235 blanks between its characters?   python3 -B analysis/poem-scatter/steps.py"""
+import re, collections
+T = [l.rstrip("\n").split("\t") for l in open("analysis/poem-scatter/table.tsv", encoding="utf-8")][1:]; P = sorted((int(r[7]), int(r[0]), r[3]) for r in T if r[7] != ""); print("characters on the path", len(P))
+d = [b[1] - a[1] for a, b in zip(P, P[1:])]; print("steps: remainder after 235 -> (blocks of 235, how often)"); c = collections.Counter((x % 235, x // 235) for x in d); [print("  %d characters on, %d blocks: %d" % (*k, v)) for k, v in sorted(c.items())]
+s = P[0][2] + "".join(" " * (x % 235 - 1) + q[2] for x, q in zip(d, P[1:])); s = s.replace("<CR><LF>", "\n"); s = re.sub(r"sym:[\d.]+", "\ufffd", s); print("\ntext rebuilt from the remainders, nothing corrected:\n" + s)
+adopted = """By the swing of the square man|the tide of the seawater|seeps beneath the hidden rock|In the murkiness a generation will soon arrive|Violet orange often|gives rise to the the blue moon of yesteryear|A day in a drop, is an ocean in a monsoon|To generate clouds a storm becomes frightened.|A synchronized system is well distilled.|While, truth is carefully allocated|Such is a message of a simple thing.|A source of lost ancient wishes.|The time of tommorow is the bed of tracks|Hidden best of all is the distortion in flesh|The aggregate is abrasive, the|A time for new ages, comes wind of silence|For the lost past, is a answer to hope|The future has penmanship,|Ink of its work has already been split.""".split("|")
+print("\nline: length rebuilt, length of the adopted text, places that differ"); L = s.split("\n"); bad = 0
+for n, (a, b) in enumerate(zip(L, adopted), 1):
+    diff = [(k + 1, x, y) for k, (x, y) in enumerate(zip(a, b)) if x != y]; bad += len(diff); print("  %2d: %d %d %s%s" % (n, len(a), len(b), diff, "" if len(a) == len(b) else "  EXTRA AT THE END %r" % a[len(b):]))
+print("before the first character: %d places in FEND 12" % P[0][1], "| last character at place", P[-1][1])
+odd = [(a[2], b[2], b[1] - a[1]) for a, b in zip(P, P[1:]) if (b[1] - a[1]) // 235 > (b[1] - a[1]) % 235]; print("steps with more blocks than characters:", odd)

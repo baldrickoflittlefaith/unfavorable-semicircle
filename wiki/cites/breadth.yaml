@@ -1,0 +1,141 @@
+inputs:
+  "BREADTH 1": {file: "♐BREADTH 1-YjNPCIEXtEU.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BREADTH%201-YjNPCIEXtEU.webm", sha256: 08cbab1ffb9f538f5c74b21ff9608920448d6bfa2c4614c61e62217a693c7d60}
+  "BREADTH 0": {file: "♐BREADTH 0-4PKz7utHdsg.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BREADTH%200-4PKz7utHdsg.webm", sha256: 9f2d1c3c931323936b4f91e2b544611d798141ebdabb1bd4b239b4109a7701c9}
+  "colors of BREADTH 0": {file: "viewer/composites/series/breadth-0.rgb", sha256: f368f0f932bec85c68061538bb114026a99b162f1dcaba0e2122bd860f588150}
+  "colors of BREADTH 1": {file: "viewer/composites/series/breadth-1.rgb", sha256: 748655cca1d62b4925cd17f66d8a96aff9302670c1594517baeb0299f57118c3}
+  "edges calculated": {file: "analysis/breadth-steps/real.npz", sha256: 2b5164c616d6adee1cec8b96fd5a7f8bd8963c55c65d1c73d64a14781d77cc1e}
+  "breadth_cube.txt": {file: "checks/breadth/breadth_cube.txt", sha256: 4d08a0870db90dc57c4276d54b366b06ea9be987ba1c7a2680be6279580f1a2b}
+  "stats.py": {file: "analysis/breadth-dither/stats.py", sha256: 29d2b9c399f1f956785f8c34b6e3ee3f7b557286143bcc784d3afbc9ccaf242d}
+  "source-hues.npz": {file: "analysis/breadth-hidden/source-hues.npz", sha256: f994a5e924841ddfae0c80830046f5311403d1190b66820b2f4375f16b715107}
+  "flat.py": {file: "analysis/breadth-dither/flat.py", sha256: 8c3295e39d60e14bb5dacb08fb3c66021022f70ad782cdf4a0ea660edc9de181}
+  "dither.py": {file: "analysis/breadth-dither/dither.py", sha256: 3130c0bbc187aeead4277af6d268741a586143ced877e23a597b6cff33acdede}
+  "BREADTH0.npy": {note: "The frame colors of BREADTH 0, `viewer/composites/series/breadth-0.rgb`, as a list of 788,571 rows of three numbers. Not kept", file: "BREADTH0.npy", sha256: 936753d9c763304277c45554968abd2b612ded6e99a13a9425e9cf2e1afeb041}
+  "BREADTH1.npy": {note: "The frame colors of BREADTH 1, `viewer/composites/series/breadth-1.rgb`, in the same form. Not kept", file: "BREADTH1.npy", sha256: ec1668a227d7acce60e47b6fcf7d1072811e479ffcc912a955178f800a020546}
+runs:
+  width:
+    program: checks/breadth/breadth_hues.py
+    program_sha256: 8b17c95f78e5caf7b84b5dccf7c4a8b115b5c51858a30969b9d131dfaf17452f
+    command: "python3 -B breadth_hues.py \"♐BREADTH 0-4PKz7utHdsg.webm\""
+    inputs: ["BREADTH 0"]
+    output: analysis/breadth-page/cites/breadth_hues.txt
+    date: 2026-12-25
+    log: test-log-colours#what-picture-is-hidden-in-the-hues-at-the-start-of-breadth
+  corners:
+    program: checks/3d-composites/shared_sides.py
+    program_sha256: 1bf896f10c56f212d045c917df13ee31e60508117a4fd2552598504dda975cb6
+    command: "python3 -B shared_sides.py \"♐BREADTH 1-YjNPCIEXtEU.webm\""
+    inputs: ["BREADTH 1"]
+    output: analysis/breadth-page/cites/shared_sides.txt
+    date: 2026-12-25
+  turn:
+    program: analysis/breadth-point/spin.py
+    program_sha256: 95b990531a891f85b24e19a89312b7e736d10dd3504af8248cdd0b4ea832bb5a
+    command: "python3 -B analysis/breadth-point/spin.py WORK"
+    inputs: ["colors of BREADTH 0", "colors of BREADTH 1"]
+    output: analysis/breadth-point/spin.txt
+    date: 2026-12-25
+    log: test-log-colours#are-breadths-and-points-colors-lists-of-faces-from-blender
+  rule:
+    program: analysis/breadth-mixed/rule.py
+    program_sha256: 657385c70d9164d2a434ec75ed7cc61a3e1ade5a6cd1b715bc036e19f699b845
+    command: "python3 -B analysis/breadth-mixed/rule.py WORK"
+    inputs: ["colors of BREADTH 0", "edges calculated"]
+    output: analysis/breadth-mixed/rule.txt
+    date: 2026-12-25
+    log: test-log-colours#by-which-rule-are-the-colors-at-the-start-of-breadth-mixed
+  rows:
+    program: analysis/breadth-page/v3/texture.py
+    program_sha256: ddbe50113550786ee3355a32edc4dbf3af6c8b9e53054636d9d002e15249d2bc
+    command: "python3 -B analysis/breadth-page/v3/texture.py WORK"
+    inputs: ["colors of BREADTH 0", "colors of BREADTH 1", "edges calculated"]
+    output: analysis/breadth-page/v3/texture.txt
+    date: 2026-12-25
+    log: test-log-colours#were-breadths-replaced-hues-laid-on-the-rings-or-on-the-rows
+  enlarged:
+    program: analysis/breadth-hidden/scale2.py
+    program_sha256: 21675ca14c2c80068903d2b25f530d04207c33728608cc9cd6c56d80c7c6696c
+    command: "python3 -B analysis/breadth-hidden/scale2.py WORK"
+    inputs: ["colors of BREADTH 0", "edges calculated"]
+    output: analysis/breadth-hidden/scale2.txt
+    date: 2026-12-25
+    log: test-log-colours#what-picture-is-hidden-in-the-hues-at-the-start-of-breadth
+  seeds:
+    program: analysis/breadth-steps/joint.py
+    program_sha256: b16a71f9b9db756f84ea37868f68b182e6426144eaea2559085cf2718275c720
+    command: "python3 -B analysis/breadth-steps/joint.py BP BS"
+    inputs_said: "the 15,565 clean edges from `analysis/breadth-point/`. Blender 2.79b, run. The source of versions 2.69 to 2.79b, read."
+    output: analysis/breadth-steps/joint.txt
+    date: 2026-12-23
+    log: test-log-colours#which-steps-in-blender-made-breadth
+  candidates:
+    program: analysis/breadth-source/exact.py
+    program_sha256: 5b2dce5a8065a91f952c62f3d5deac289853e1858f19e5dd019ffd70d4a00d12
+    command: "python3 -B analysis/breadth-source/exact.py WORK"
+    inputs_said: "the hues from `analysis/breadth-hidden/`. Candidates, in `candidates.tsv`: 255 color lists, 59 pictures of the project, 1,868 textures, 2,061 public photographs, 557 community pictures, 11 pictures of season 15 and 282 calculated patterns. At the end 60 pictures of the project at their true size were added."
+    output: analysis/breadth-source/exact.txt
+    date: 2026-12-24
+    log: test-log-colours#is-breadths-hidden-picture-among-the-pictures-held
+  sharpened:
+    program: analysis/breadth-dither/lowred.py
+    program_sha256: 387a320f851cbc5834ace86950e011caf7fbbf4ec4255f719739a9a276b7865e
+    command: "python3 -B analysis/breadth-dither/lowred.py"
+    inputs: ["stats.py", "source-hues.npz", "flat.py", "dither.py"]
+    inputs_said: "`source-hues.npz` of `analysis/breadth-hidden/`, and the frame colors behind it. Source code of Blender 2.49b, 2.63, 2.77, 2.77a and 2.79 and of GIMP 2.8.22, read only."
+    output: analysis/breadth-dither/lowred.txt
+    date: 2026-12-26
+    log: test-log-colours#which-process-made-the-pattern-of-hues-in-breadths-hidden-picture
+  flat:
+    program: analysis/breadth-flat/flat.py
+    program_sha256: 7083b8e5c66e0603771e115189b5f92c9946f98670418116975ef75a5038687f
+    command: "python3 -B analysis/breadth-flat/flat.py BREADTH0.npy BREADTH1.npy"
+    inputs: ["BREADTH0.npy", "BREADTH1.npy"]
+    inputs_said: "the mean color of each of the 788,571 frames of BREADTH 0 and of BREADTH 1."
+    output: analysis/breadth-flat/flat.txt
+    date: 2026-12-26
+    log: test-log-colours#was-the-list-of-breadth-a-flat-picture
+  read:
+    program: analysis/breadth-hidden/decode.py
+    program_sha256: 09ad8aa77a9671c0801bd477637312aa2e6d2b9109fca4644b3e7e08f3418ee3
+    command: "python3 -B analysis/breadth-hidden/decode.py WORK"
+    inputs: ["colors of BREADTH 0", "edges calculated"]
+    output: analysis/breadth-hidden/decode.txt
+    date: 2026-12-25
+    log: test-log-colours#what-picture-is-hidden-in-the-hues-at-the-start-of-breadth
+  steps:
+    program: checks/breadth/breadth_check.py
+    program_sha256: 8a973959e9dbef3fe34422daf38eadd519708c3155b9211c970cebcba82343e8
+    command: "python3 -B breadth_check.py \"♐BREADTH 1-YjNPCIEXtEU.webm\""
+    inputs: ["BREADTH 1", "breadth_cube.txt"]
+    output: analysis/breadth-page/cites/breadth_check.txt
+    date: 2026-12-26
+    log: test-log-colours#which-steps-in-blender-made-breadth
+  shells:
+    program: analysis/shapes-pages/breadth_shells.py
+    program_sha256: 76a08563c54ee84d89e573a56e6087499345178da9aee3e07d6f86878e646a67
+    command: "python3 -B analysis/shapes-pages/breadth_shells.py"
+    inputs: ["colors of BREADTH 0", "colors of BREADTH 1"]
+    output: analysis/shapes-pages/breadth_shells.txt
+    date: 2026-12-26
+  rings:
+    program: checks/breadth/flat_count.py
+    program_sha256: 9b642c11dd0622395539da27f3940ca6eaf133e4d9464cb9a449c44fdc266e83
+    command: "env PYTHONPATH=checks/shared python3 -B checks/breadth/flat_count.py '♐BREADTH 0-4PKz7utHdsg.webm' '♐BREADTH 1-YjNPCIEXtEU.webm'"
+    inputs: ["BREADTH 0", "BREADTH 1"]
+    output: analysis/breadth-page/cites/rings.txt
+    date: 2026-12-26
+cites:
+  1: {run: steps, says: "96.2% of the edges of BREADTH 1 stand in the order calculated from the nine steps; with another starting number in step 2, 6 or 7, 9.0% to 11.1%, 11.4% to 12.1% and 26.2% to 28.8%. Of the calculated edges, 4.2% are surplus, and 76.2% without step 8", place: "the last table"}
+  2: {run: seeds, says: "With the seeds 1, 2 and 4, 97.6% of the clean edges stand in the order of Blender's list, and 99.92% when small errors are allowed for. Of the second half, 7,774 of 7,783 edges do. The tools of versions 2.77a and 2.79b order corners and edges in the same way", why: "The program reads two working folders made by earlier steps, some of them in Blender 2.79b. The folders are not kept, and their SHA-256 was not noted. `analysis/breadth-steps/run.sh` lists the steps."}
+  3: {run: width, says: "Equal hues return at 1,376 places in 43.9% of the cases; usual are 21.3%", place: "\"best distances\""}
+  4: {run: corners, says: "The colors are the corners of triangles that join to a surface", place: "the lines on shared sides"}
+  5: {run: turn, says: "Sixteen steps about one axis explain 99.2% of the spread of the positions; 15 steps 73.8%, 17 steps 71.0%", place: "the lines \"BREADTH 0\" and \"RIVALS\""}
+  6: {run: rule, says: "The largest and the smallest number are kept in 99.9% of the frames, and 98.6% of the clear frames have one of six hues or are unchanged"}
+  7: {run: rows, says: "The gain of 1,376 entries is 21.2 percentage points, that of the multiples of 96 at most 0.3. Beyond 95 levels lie 6,356 frames before the last changed frame and one after it", place: "\"M1\" and \"M2\""}
+  8: {run: enlarged, says: "The columns fit an enlargement from 1,024 to 1,370 and then to 1,376, and the rows one from 128 to 214", place: "\"COLUMNS\" and \"ROWS\""}
+  9: {run: read, says: "81.8% of the pixels of the second picture are read, and two readings of one pixel agree in 90.2% of the cases", place: "\"D2\""}
+  10: {run: candidates, says: "None of 5,093 pictures, color lists and calculated patterns matches the second picture", why: "Most of the 5,093 candidates were downloaded or calculated for the test and are not kept. `analysis/breadth-source/candidates.tsv` names them, without SHA-256."}
+  11: {run: sharpened, says: "Six passes of sharpening meet all five criteria in 3 of 48 test pictures; none of 44 other processes does"}
+  12: {run: flat, says: "The list has 1,787,424 entries, which is 1,376 × 1,299"}
+  13: {says: "The first plot of the colors of BREADTH in space", author: "dan1601, shared by armsinmotion", published: 2017-02-03, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/5rsta2/", copy: "https://web.archive.org/web/20200917131755/https://www.reddit.com/r/UnfavorableSemicircle/comments/5rsta2/update_from_discord_chat_with_new_discoveries/"}
+  14: {run: shells, says: "90.8% of the frames lie within 30 levels of the middle, 4.2% at 40 to 60 levels and 4.3% at 78 to 95"}
+  15: {run: rings, says: "The list has 1,787,424 entries, which are 18,619 rings of 96 and 1,299 rows of 1,376; a whole number of rings is a whole number of such rows once in 43 times"}

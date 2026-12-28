@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Solving UnfavorableSemicircle</title>
+
+    <!-- Viewport mobile tag for sensible mobile support -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+    <!--STYLES-->
+    <link rel="stylesheet" href="/min/production.min.css">
+    <!--STYLES END-->
+
+    <!--SCRIPTS-->
+    <script src="/min/production.min.js"></script>
+    <!--SCRIPTS END-->
+
+  </head>
+
+  <body>
+      <div class="container">
+        <h1>Solving UnfavorableSemicircle <img src="/icon.png"></h1>
+        <nav class="navbar navbar-default">
+          <div class="container-fluid">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+            </div>
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                <ul class="nav navbar-nav">
+                <li><a href="/">Home</a></li>
+                <li><a href="/database">Video Database</a></li>
+                <!-- <li><a href="/transcribe">Transcribe</a></li> -->
+                <li><a href="http://www.reddit.com/r/UnfavorableSemicircle/">Discussion Subreddit</a></li>
+                <li><a href="https://twitter.com/unfavorablesemi">UFSC Twitter</a></li>
+                <li><a href="https://www.youtube.com/channel/UCLEBJyqL1KKsKKz_aBqfPaQ/">UFSC New YouTube Channel</a></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+    </div>
+    <div class="container">
+	<header>
+		<h2>Search Database <small>Y2</small></h2>
+	</header>
+
+	<div class="row" style="padding-bottom: 5px;">
+		<div class="col-md-12">
+		<button class="btn btn-primary" style="display: none;" id='editsrch'>Edit Search</button>
+			<form action="/database/y2/search/results" method="get" class="form-horizontal" id="sform">
+				<fieldset>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="title">Title</label>  
+				  <div class="col-md-4">
+				  <input id="input-title" name="title" type="text" placeholder="BRILL" class="form-control input-md">
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_min">Date min</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_min" name="date_min" type="text" placeholder="2016-02-14 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_max">Date max</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_max" name="date_max" type="text" placeholder="2016-02-15 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="signif">Is significant</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="signif-0">
+				      <input type="checkbox" name="signif" id="signif-0" value="1">
+				    </label>
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="abnorm">Is abnormal</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="abnorm-0">
+				      <input type="checkbox" name="abnorm" id="abnorm-0" value="1">
+				    </label>
+				  </div>
+				</div>
+							
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="has_t">Has transcription</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="has_t-0">
+				      <input type="checkbox" name="has_t" id="has_t-0" value="1">
+				    </label>
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="has_d">Has Youtube description</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="has_d-0">
+				      <input type="checkbox" name="has_d" id="has_d-0" value="1">
+				    </label>
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="sortby">Sort By</label>
+				  <div class="col-md-4">
+				    <select id="sortby" name="sortby" class="form-control">
+				      <option value="date">Date</option>
+				      <option value="title">Title</option>
+				      <option value="length">Duration</option>
+				    </select>
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-asc" value="asc">
+				      Ascending
+				    </label> 
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-desc" value="desc" checked="checked">
+				      Descending
+				    </label> 
+				  </div>
+				</div>
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="page">Start At</label>  
+				  <div class="col-md-4">
+				  <input id="input-page" name="page" type="text" placeholder="0" value='0' class="form-control input-xs">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="thumbs">Show thumbnails</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="thumbs-0">
+				      <input type="radio" name="thumbs" id="thumbs-0" value="0" checked="checked">
+				      No
+				    </label> 
+				    <label class="radio-inline" for="thumbs-0">
+				      <input type="radio" name="thumbs" id="thumbs-1" value="1">
+				      Yes
+				    </label> 
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="view">View mode</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="view-0">
+				      <input type="radio" name="view" id="view-0" value="normal" checked="checked">
+				      Normal
+				    </label> 
+				    <label class="radio-inline" for="view-0">
+				      <input type="radio" name="view" id="view-1" value="scribe">
+				      Transcription
+				    </label> 
+				  </div>
+				</div>
+
+
+				</fieldset>
+				<button type="submit" class="btn btn-default">Search</button>
+			</form>
+			<script type="text/javascript">
+				function realURIdec(argument) {
+					argument = argument.replace(/\+/g, '%20');
+					return decodeURIComponent(argument);
+				}
+				var QueryString = function () {
+					// This function is anonymous, is executed immediately and 
+					// the return value is assigned to QueryString!
+					var query_string = {};
+					var query = window.location.search.substring(1);
+					var vars = query.split("&");
+					for (var i=0;i<vars.length;i++) {
+						var pair = vars[i].split("=");
+						// If first entry with this name
+						if (typeof query_string[pair[0]] === "undefined") {
+							query_string[pair[0]] = realURIdec(pair[1]);
+						// If second entry with this name
+						} else if (typeof query_string[pair[0]] === "string") {
+							var arr = [ query_string[pair[0]],realURIdec(pair[1]) ];
+							query_string[pair[0]] = arr;
+						// If third or later entry with this name
+						} else {
+							query_string[pair[0]].push(realURIdec(pair[1]));
+						}
+					} 
+					return query_string;
+				}();
+
+				$('#input-title').val(QueryString.title);
+				$('#input-date_min').val(QueryString.date_min);
+				$('#input-date_max').val(QueryString.date_max);
+				$('#input-page').val(QueryString.page);
+				$('#sortby').val(QueryString.sortby);
+
+				if (QueryString.signif) {
+					$('#signif-0').prop('checked', true);
+				}
+
+				if (QueryString.abnorm) {
+					$('#abnorm-0').prop('checked', true);
+				}
+
+				if (QueryString.has_t) {
+					$('#has_t-0').prop('checked', true);
+				}
+
+				if (QueryString.has_d) {
+					$('#has_d-0').prop('checked', true);
+				}
+
+				if (QueryString.sortway=='asc') {
+					$('#sortway-asc').prop('checked', true);
+				}else{
+					$('#sortway-desc').prop('checked', true);
+				}
+
+				if (QueryString.thumbs=='0') {
+					$('#thumbs-0').prop('checked', true);
+				}else{
+					$('#thumbs-1').prop('checked', true);
+				}
+
+				if (QueryString.view=='scribe') {
+					$('#view-1').prop('checked', true);
+				}else{
+					$('#view-0').prop('checked', true);
+				}
+
+				if(true){
+					$('#sform').hide()
+					$('#editsrch').show()
+				}
+
+				$('#editsrch').click(function () {
+					$('#sform').show()
+					$('#editsrch').hide()
+				})
+			</script>
+		</div>
+	</div>
+</div>
+
+	<div class="container-fluid">
+		<div class="row" style="padding-bottom: 5px;">
+			<div class="col-md-12">
+				
+
+				<table class="table table-hover">
+					<thead>
+					
+					
+						<th>Thumb</th>
+						<th>Name</th>
+						<th>Youtube ID</th>
+						<th>Youtube Description</th>
+						<th>Length</th>
+						<th>Upload Date</th>
+						<th>Has Transcription</th>
+						<th>In Archive</th>
+						<th>Is significant</th>
+						<th>Is abnormal</th>
+						<th>More info</th>
+					
+					</thead>
+					<tbody>
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/rwZ-JWuLaM0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 10</td>
+				        		<td><a href="http://www.youtube.com/watch?v=rwZ-JWuLaM0" target='_blank'>rwZ-JWuLaM0</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Sat May 21 2016 02:02:54 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/rwZ-JWuLaM0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/rLtAuguFtAA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 9</td>
+				        		<td><a href="http://www.youtube.com/watch?v=rLtAuguFtAA" target='_blank'>rLtAuguFtAA</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Fri May 20 2016 14:02:12 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/rLtAuguFtAA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/dM17sYXXLos/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 8</td>
+				        		<td><a href="http://www.youtube.com/watch?v=dM17sYXXLos" target='_blank'>dM17sYXXLos</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Fri May 20 2016 02:02:41 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/dM17sYXXLos">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/SbhVt0VKPvM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 7</td>
+				        		<td><a href="http://www.youtube.com/watch?v=SbhVt0VKPvM" target='_blank'>SbhVt0VKPvM</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Thu May 19 2016 14:01:32 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/SbhVt0VKPvM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/VoyCqn0jlRU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 6</td>
+				        		<td><a href="http://www.youtube.com/watch?v=VoyCqn0jlRU" target='_blank'>VoyCqn0jlRU</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Thu May 19 2016 02:01:34 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/VoyCqn0jlRU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/C_fsWfDX8nU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 5</td>
+				        		<td><a href="http://www.youtube.com/watch?v=C_fsWfDX8nU" target='_blank'>C_fsWfDX8nU</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Wed May 18 2016 14:00:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/C_fsWfDX8nU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/KuEb_ktmZmg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 4</td>
+				        		<td><a href="http://www.youtube.com/watch?v=KuEb_ktmZmg" target='_blank'>KuEb_ktmZmg</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Wed May 18 2016 02:00:33 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/KuEb_ktmZmg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/-q9aFyZcgJ0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 3</td>
+				        		<td><a href="http://www.youtube.com/watch?v=-q9aFyZcgJ0" target='_blank'>-q9aFyZcgJ0</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Tue May 17 2016 14:00:15 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/-q9aFyZcgJ0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/8IFXh_87c4o/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 2</td>
+				        		<td><a href="http://www.youtube.com/watch?v=8IFXh_87c4o" target='_blank'>8IFXh_87c4o</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Tue May 17 2016 01:59:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/8IFXh_87c4o">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/MJHPcdBuQFo/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 1</td>
+				        		<td><a href="http://www.youtube.com/watch?v=MJHPcdBuQFo" target='_blank'>MJHPcdBuQFo</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Mon May 16 2016 18:45:38 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/MJHPcdBuQFo">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/cSHu0M0jJRI/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRINE 0</td>
+				        		<td><a href="http://www.youtube.com/watch?v=cSHu0M0jJRI" target='_blank'>cSHu0M0jJRI</a></td>
+				        		<td></td>
+				        		<td>181</td>
+				        		<td>Mon May 16 2016 06:45:41 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/cSHu0M0jJRI">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/GG5xjCIIaEE/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐RESQEN</td>
+				        		<td><a href="http://www.youtube.com/watch?v=GG5xjCIIaEE" target='_blank'>GG5xjCIIaEE</a></td>
+				        		<td></td>
+				        		<td>54</td>
+				        		<td>Thu May 12 2016 17:14:51 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/GG5xjCIIaEE">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/wEDEC8eT0Ps/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐SQEN</td>
+				        		<td><a href="http://www.youtube.com/watch?v=wEDEC8eT0Ps" target='_blank'>wEDEC8eT0Ps</a></td>
+				        		<td></td>
+				        		<td>54</td>
+				        		<td>Wed May 04 2016 04:41:15 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/wEDEC8eT0Ps">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/lWOQ1qEzM0c/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐LIMIT</td>
+				        		<td><a href="http://www.youtube.com/watch?v=lWOQ1qEzM0c" target='_blank'>lWOQ1qEzM0c</a></td>
+				        		<td></td>
+				        		<td>3585</td>
+				        		<td>Tue Mar 29 2016 20:26:50 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/lWOQ1qEzM0c">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/80pIrtSdFsU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐RETIO</td>
+				        		<td><a href="http://www.youtube.com/watch?v=80pIrtSdFsU" target='_blank'>80pIrtSdFsU</a></td>
+				        		<td></td>
+				        		<td>203</td>
+				        		<td>Mon Mar 28 2016 17:04:41 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/80pIrtSdFsU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/AFsdkATR-Jk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐WINGSET</td>
+				        		<td><a href="http://www.youtube.com/watch?v=AFsdkATR-Jk" target='_blank'>AFsdkATR-Jk</a></td>
+				        		<td></td>
+				        		<td>143</td>
+				        		<td>Sun Mar 27 2016 16:54:52 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/AFsdkATR-Jk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/k_HC_6gdnxk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐LONE</td>
+				        		<td><a href="http://www.youtube.com/watch?v=k_HC_6gdnxk" target='_blank'>k_HC_6gdnxk</a></td>
+				        		<td></td>
+				        		<td>81</td>
+				        		<td>Sat Mar 26 2016 17:20:13 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/k_HC_6gdnxk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/VVUJIxHRHUU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ZUFCHO</td>
+				        		<td><a href="http://www.youtube.com/watch?v=VVUJIxHRHUU" target='_blank'>VVUJIxHRHUU</a></td>
+				        		<td></td>
+				        		<td>4</td>
+				        		<td>Sat Mar 26 2016 04:31:50 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/VVUJIxHRHUU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/xYmtkMeqjxk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐REDLOC</td>
+				        		<td><a href="http://www.youtube.com/watch?v=xYmtkMeqjxk" target='_blank'>xYmtkMeqjxk</a></td>
+				        		<td></td>
+				        		<td>272</td>
+				        		<td>Sat Mar 19 2016 02:37:58 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/xYmtkMeqjxk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/GA_dPIlzw-o/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50099</td>
+				        		<td><a href="http://www.youtube.com/watch?v=GA_dPIlzw-o" target='_blank'>GA_dPIlzw-o</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:16:37 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/GA_dPIlzw-o">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/qJi8igiyJpc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50098</td>
+				        		<td><a href="http://www.youtube.com/watch?v=qJi8igiyJpc" target='_blank'>qJi8igiyJpc</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:16:14 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/qJi8igiyJpc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/b1Qr7BvR27U/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50097</td>
+				        		<td><a href="http://www.youtube.com/watch?v=b1Qr7BvR27U" target='_blank'>b1Qr7BvR27U</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:16:04 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/b1Qr7BvR27U">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/hvsvCKrJrZ0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50096</td>
+				        		<td><a href="http://www.youtube.com/watch?v=hvsvCKrJrZ0" target='_blank'>hvsvCKrJrZ0</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:15:46 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/hvsvCKrJrZ0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/D48NCf2WR0U/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50095</td>
+				        		<td><a href="http://www.youtube.com/watch?v=D48NCf2WR0U" target='_blank'>D48NCf2WR0U</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:15:33 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/D48NCf2WR0U">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/URuy0bUQCVA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50094</td>
+				        		<td><a href="http://www.youtube.com/watch?v=URuy0bUQCVA" target='_blank'>URuy0bUQCVA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:15:13 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/URuy0bUQCVA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/hjktsZmwggY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50093</td>
+				        		<td><a href="http://www.youtube.com/watch?v=hjktsZmwggY" target='_blank'>hjktsZmwggY</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:14:58 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/hjktsZmwggY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/qK2rz7mT9h4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50092</td>
+				        		<td><a href="http://www.youtube.com/watch?v=qK2rz7mT9h4" target='_blank'>qK2rz7mT9h4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:14:47 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/qK2rz7mT9h4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/6dFCYQ7jUP0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50091</td>
+				        		<td><a href="http://www.youtube.com/watch?v=6dFCYQ7jUP0" target='_blank'>6dFCYQ7jUP0</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:14:29 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/6dFCYQ7jUP0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/FpRcfFDeNdk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50090</td>
+				        		<td><a href="http://www.youtube.com/watch?v=FpRcfFDeNdk" target='_blank'>FpRcfFDeNdk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:14:09 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/FpRcfFDeNdk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/qyOcWY9yPIg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50089</td>
+				        		<td><a href="http://www.youtube.com/watch?v=qyOcWY9yPIg" target='_blank'>qyOcWY9yPIg</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:13:54 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/qyOcWY9yPIg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/-npgGroP1RU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50087</td>
+				        		<td><a href="http://www.youtube.com/watch?v=-npgGroP1RU" target='_blank'>-npgGroP1RU</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:13:34 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/-npgGroP1RU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/_n5YlytabvM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50086</td>
+				        		<td><a href="http://www.youtube.com/watch?v=_n5YlytabvM" target='_blank'>_n5YlytabvM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:13:22 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/_n5YlytabvM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/6U1lhPt_QgA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50085</td>
+				        		<td><a href="http://www.youtube.com/watch?v=6U1lhPt_QgA" target='_blank'>6U1lhPt_QgA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:13:01 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/6U1lhPt_QgA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/6rywK1tM0-g/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50084</td>
+				        		<td><a href="http://www.youtube.com/watch?v=6rywK1tM0-g" target='_blank'>6rywK1tM0-g</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:12:49 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/6rywK1tM0-g">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/wOQSEixZFQc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50083</td>
+				        		<td><a href="http://www.youtube.com/watch?v=wOQSEixZFQc" target='_blank'>wOQSEixZFQc</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:12:31 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/wOQSEixZFQc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/VfJkaFzJvSY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50082</td>
+				        		<td><a href="http://www.youtube.com/watch?v=VfJkaFzJvSY" target='_blank'>VfJkaFzJvSY</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:12:16 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/VfJkaFzJvSY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/gp_0hR4LvI8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50081</td>
+				        		<td><a href="http://www.youtube.com/watch?v=gp_0hR4LvI8" target='_blank'>gp_0hR4LvI8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:11:55 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/gp_0hR4LvI8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/C_3kf22OKx8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50080</td>
+				        		<td><a href="http://www.youtube.com/watch?v=C_3kf22OKx8" target='_blank'>C_3kf22OKx8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:11:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/C_3kf22OKx8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/A4Sd7JCj2ko/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50079</td>
+				        		<td><a href="http://www.youtube.com/watch?v=A4Sd7JCj2ko" target='_blank'>A4Sd7JCj2ko</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:11:23 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/A4Sd7JCj2ko">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Gf2wrVe0fAY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50078</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Gf2wrVe0fAY" target='_blank'>Gf2wrVe0fAY</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:11:05 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Gf2wrVe0fAY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/8bVSeDqhMmE/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50077</td>
+				        		<td><a href="http://www.youtube.com/watch?v=8bVSeDqhMmE" target='_blank'>8bVSeDqhMmE</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:10:51 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/8bVSeDqhMmE">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Ic4Rbf6n2Tw/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50076</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Ic4Rbf6n2Tw" target='_blank'>Ic4Rbf6n2Tw</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:10:48 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Ic4Rbf6n2Tw">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/fjiNHIn5Mhw/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50075</td>
+				        		<td><a href="http://www.youtube.com/watch?v=fjiNHIn5Mhw" target='_blank'>fjiNHIn5Mhw</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:10:18 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/fjiNHIn5Mhw">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/-gMaqOUhBNA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50074</td>
+				        		<td><a href="http://www.youtube.com/watch?v=-gMaqOUhBNA" target='_blank'>-gMaqOUhBNA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:09:59 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/-gMaqOUhBNA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/NywiJe7lr1w/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50073</td>
+				        		<td><a href="http://www.youtube.com/watch?v=NywiJe7lr1w" target='_blank'>NywiJe7lr1w</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:09:45 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/NywiJe7lr1w">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/G1VFmiEIqio/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50072</td>
+				        		<td><a href="http://www.youtube.com/watch?v=G1VFmiEIqio" target='_blank'>G1VFmiEIqio</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:09:24 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/G1VFmiEIqio">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/QS4d-WJkxwA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50071</td>
+				        		<td><a href="http://www.youtube.com/watch?v=QS4d-WJkxwA" target='_blank'>QS4d-WJkxwA</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:09:13 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/QS4d-WJkxwA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/KfKs0GJOxUk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50070</td>
+				        		<td><a href="http://www.youtube.com/watch?v=KfKs0GJOxUk" target='_blank'>KfKs0GJOxUk</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:08:28 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/KfKs0GJOxUk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/KO2rQsj904M/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50069</td>
+				        		<td><a href="http://www.youtube.com/watch?v=KO2rQsj904M" target='_blank'>KO2rQsj904M</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:08:06 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/KO2rQsj904M">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/ssN6ik_kcbw/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50068</td>
+				        		<td><a href="http://www.youtube.com/watch?v=ssN6ik_kcbw" target='_blank'>ssN6ik_kcbw</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:07:53 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/ssN6ik_kcbw">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Y3giw8KIyHA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50067</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Y3giw8KIyHA" target='_blank'>Y3giw8KIyHA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:07:36 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Y3giw8KIyHA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5dYjG2aeDXA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50066</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5dYjG2aeDXA" target='_blank'>5dYjG2aeDXA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:07:21 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5dYjG2aeDXA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Qqlunz-AouQ/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50065</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Qqlunz-AouQ" target='_blank'>Qqlunz-AouQ</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:07:05 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Qqlunz-AouQ">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/dZ1TkfpO_SM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50064</td>
+				        		<td><a href="http://www.youtube.com/watch?v=dZ1TkfpO_SM" target='_blank'>dZ1TkfpO_SM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:06:53 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/dZ1TkfpO_SM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/3sGqb1EAHw0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50063</td>
+				        		<td><a href="http://www.youtube.com/watch?v=3sGqb1EAHw0" target='_blank'>3sGqb1EAHw0</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:06:29 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/3sGqb1EAHw0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/rbrHZ0dVO3c/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50062</td>
+				        		<td><a href="http://www.youtube.com/watch?v=rbrHZ0dVO3c" target='_blank'>rbrHZ0dVO3c</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:06:19 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/rbrHZ0dVO3c">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/VtsMVnrTcUY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50061</td>
+				        		<td><a href="http://www.youtube.com/watch?v=VtsMVnrTcUY" target='_blank'>VtsMVnrTcUY</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:05:49 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/VtsMVnrTcUY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/uztVLQ8vvxQ/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50060</td>
+				        		<td><a href="http://www.youtube.com/watch?v=uztVLQ8vvxQ" target='_blank'>uztVLQ8vvxQ</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 21:05:26 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/uztVLQ8vvxQ">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/0nvULTzFVH4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50059</td>
+				        		<td><a href="http://www.youtube.com/watch?v=0nvULTzFVH4" target='_blank'>0nvULTzFVH4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:04:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/0nvULTzFVH4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/c0L8yzNyxXA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50058</td>
+				        		<td><a href="http://www.youtube.com/watch?v=c0L8yzNyxXA" target='_blank'>c0L8yzNyxXA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:04:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/c0L8yzNyxXA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/iNzHLJ7EOU8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50057</td>
+				        		<td><a href="http://www.youtube.com/watch?v=iNzHLJ7EOU8" target='_blank'>iNzHLJ7EOU8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:04:24 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/iNzHLJ7EOU8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/PHHD1sl5DJk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50056</td>
+				        		<td><a href="http://www.youtube.com/watch?v=PHHD1sl5DJk" target='_blank'>PHHD1sl5DJk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:04:09 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/PHHD1sl5DJk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/NfQhq12Pz0E/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50055</td>
+				        		<td><a href="http://www.youtube.com/watch?v=NfQhq12Pz0E" target='_blank'>NfQhq12Pz0E</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:03:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/NfQhq12Pz0E">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/DML8_hJMMvk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50054</td>
+				        		<td><a href="http://www.youtube.com/watch?v=DML8_hJMMvk" target='_blank'>DML8_hJMMvk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:03:33 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/DML8_hJMMvk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/QoousjjldVY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50053</td>
+				        		<td><a href="http://www.youtube.com/watch?v=QoousjjldVY" target='_blank'>QoousjjldVY</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:03:19 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/QoousjjldVY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5kPpR70_YjU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50052</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5kPpR70_YjU" target='_blank'>5kPpR70_YjU</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:03:01 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5kPpR70_YjU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/yF5X_PTnlro/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50051</td>
+				        		<td><a href="http://www.youtube.com/watch?v=yF5X_PTnlro" target='_blank'>yF5X_PTnlro</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:02:42 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/yF5X_PTnlro">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/muBYdxGB70g/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50050</td>
+				        		<td><a href="http://www.youtube.com/watch?v=muBYdxGB70g" target='_blank'>muBYdxGB70g</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:02:27 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/muBYdxGB70g">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/G8Z71-y_sYA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50049</td>
+				        		<td><a href="http://www.youtube.com/watch?v=G8Z71-y_sYA" target='_blank'>G8Z71-y_sYA</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:01:43 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/G8Z71-y_sYA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/tY38MDXmtZ8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50048</td>
+				        		<td><a href="http://www.youtube.com/watch?v=tY38MDXmtZ8" target='_blank'>tY38MDXmtZ8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:01:31 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/tY38MDXmtZ8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/jTv7iwmvnyQ/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50047</td>
+				        		<td><a href="http://www.youtube.com/watch?v=jTv7iwmvnyQ" target='_blank'>jTv7iwmvnyQ</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:01:13 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/jTv7iwmvnyQ">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5ZefY206AgU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50046</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5ZefY206AgU" target='_blank'>5ZefY206AgU</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:00:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5ZefY206AgU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/15LKMhP5h7U/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50045</td>
+				        		<td><a href="http://www.youtube.com/watch?v=15LKMhP5h7U" target='_blank'>15LKMhP5h7U</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:00:37 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/15LKMhP5h7U">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/gP4I2RJgeWc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50044</td>
+				        		<td><a href="http://www.youtube.com/watch?v=gP4I2RJgeWc" target='_blank'>gP4I2RJgeWc</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:00:22 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/gP4I2RJgeWc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/14szET70g1U/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50043</td>
+				        		<td><a href="http://www.youtube.com/watch?v=14szET70g1U" target='_blank'>14szET70g1U</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 21:00:05 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/14szET70g1U">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/qO9_iyVYfpQ/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50042</td>
+				        		<td><a href="http://www.youtube.com/watch?v=qO9_iyVYfpQ" target='_blank'>qO9_iyVYfpQ</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:59:47 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/qO9_iyVYfpQ">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/tmkVTaxq1HU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50041</td>
+				        		<td><a href="http://www.youtube.com/watch?v=tmkVTaxq1HU" target='_blank'>tmkVTaxq1HU</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:59:35 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/tmkVTaxq1HU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/lWTHEKBzz3I/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50040</td>
+				        		<td><a href="http://www.youtube.com/watch?v=lWTHEKBzz3I" target='_blank'>lWTHEKBzz3I</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:59:14 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/lWTHEKBzz3I">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/WtBGQEGZja8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50039</td>
+				        		<td><a href="http://www.youtube.com/watch?v=WtBGQEGZja8" target='_blank'>WtBGQEGZja8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:58:54 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/WtBGQEGZja8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/-PgjS_XhrRg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50038</td>
+				        		<td><a href="http://www.youtube.com/watch?v=-PgjS_XhrRg" target='_blank'>-PgjS_XhrRg</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:58:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/-PgjS_XhrRg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/tzpUgCBmFv8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50037</td>
+				        		<td><a href="http://www.youtube.com/watch?v=tzpUgCBmFv8" target='_blank'>tzpUgCBmFv8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:58:31 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/tzpUgCBmFv8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/GIHD4Vmw7Zg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50036</td>
+				        		<td><a href="http://www.youtube.com/watch?v=GIHD4Vmw7Zg" target='_blank'>GIHD4Vmw7Zg</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:58:22 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/GIHD4Vmw7Zg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/CWKtHDKJD7c/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50034</td>
+				        		<td><a href="http://www.youtube.com/watch?v=CWKtHDKJD7c" target='_blank'>CWKtHDKJD7c</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:58:04 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/CWKtHDKJD7c">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/fEnYrtjszmQ/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50035</td>
+				        		<td><a href="http://www.youtube.com/watch?v=fEnYrtjszmQ" target='_blank'>fEnYrtjszmQ</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:57:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/fEnYrtjszmQ">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/jT4hnz5tWJI/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50033</td>
+				        		<td><a href="http://www.youtube.com/watch?v=jT4hnz5tWJI" target='_blank'>jT4hnz5tWJI</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:57:19 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/jT4hnz5tWJI">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/FVqOKA6ivOE/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50032</td>
+				        		<td><a href="http://www.youtube.com/watch?v=FVqOKA6ivOE" target='_blank'>FVqOKA6ivOE</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:57:07 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/FVqOKA6ivOE">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/AHkhI-P6QFs/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50031</td>
+				        		<td><a href="http://www.youtube.com/watch?v=AHkhI-P6QFs" target='_blank'>AHkhI-P6QFs</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:56:48 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/AHkhI-P6QFs">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/IHp7hvexR0A/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50030</td>
+				        		<td><a href="http://www.youtube.com/watch?v=IHp7hvexR0A" target='_blank'>IHp7hvexR0A</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:56:33 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/IHp7hvexR0A">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/yMVdPUor6b0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50029</td>
+				        		<td><a href="http://www.youtube.com/watch?v=yMVdPUor6b0" target='_blank'>yMVdPUor6b0</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:56:16 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/yMVdPUor6b0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/caS-cN-b380/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50028</td>
+				        		<td><a href="http://www.youtube.com/watch?v=caS-cN-b380" target='_blank'>caS-cN-b380</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:55:59 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/caS-cN-b380">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/TCltwcxTC5k/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50027</td>
+				        		<td><a href="http://www.youtube.com/watch?v=TCltwcxTC5k" target='_blank'>TCltwcxTC5k</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:55:51 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/TCltwcxTC5k">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Hmu-FDuT3_g/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50026</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Hmu-FDuT3_g" target='_blank'>Hmu-FDuT3_g</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:55:38 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Hmu-FDuT3_g">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/_YCo0x-eTYU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50025</td>
+				        		<td><a href="http://www.youtube.com/watch?v=_YCo0x-eTYU" target='_blank'>_YCo0x-eTYU</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:55:13 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/_YCo0x-eTYU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/u0qyJ73Aqg8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50024</td>
+				        		<td><a href="http://www.youtube.com/watch?v=u0qyJ73Aqg8" target='_blank'>u0qyJ73Aqg8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:54:57 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/u0qyJ73Aqg8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5W7X7BlBqBA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50022</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5W7X7BlBqBA" target='_blank'>5W7X7BlBqBA</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:54:56 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5W7X7BlBqBA">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/z-WQnxSprMc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50023</td>
+				        		<td><a href="http://www.youtube.com/watch?v=z-WQnxSprMc" target='_blank'>z-WQnxSprMc</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:54:51 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/z-WQnxSprMc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/paELZpspSJM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50021</td>
+				        		<td><a href="http://www.youtube.com/watch?v=paELZpspSJM" target='_blank'>paELZpspSJM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:54:05 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/paELZpspSJM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/KVAf-UNq8z4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50020</td>
+				        		<td><a href="http://www.youtube.com/watch?v=KVAf-UNq8z4" target='_blank'>KVAf-UNq8z4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:53:50 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/KVAf-UNq8z4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/RDGVaNNhkjU/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50019</td>
+				        		<td><a href="http://www.youtube.com/watch?v=RDGVaNNhkjU" target='_blank'>RDGVaNNhkjU</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:53:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/RDGVaNNhkjU">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/E1N_OMgDPsM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50018</td>
+				        		<td><a href="http://www.youtube.com/watch?v=E1N_OMgDPsM" target='_blank'>E1N_OMgDPsM</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:53:20 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/E1N_OMgDPsM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/1jzeYGk62L4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50017</td>
+				        		<td><a href="http://www.youtube.com/watch?v=1jzeYGk62L4" target='_blank'>1jzeYGk62L4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:53:11 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/1jzeYGk62L4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/XiGEgx4hFA4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50016</td>
+				        		<td><a href="http://www.youtube.com/watch?v=XiGEgx4hFA4" target='_blank'>XiGEgx4hFA4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:52:49 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/XiGEgx4hFA4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/D589vwjPh2M/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50015</td>
+				        		<td><a href="http://www.youtube.com/watch?v=D589vwjPh2M" target='_blank'>D589vwjPh2M</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:52:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/D589vwjPh2M">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Z2Ao5oyq3ms/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50014</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Z2Ao5oyq3ms" target='_blank'>Z2Ao5oyq3ms</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:52:16 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Z2Ao5oyq3ms">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/cUC9kBtm8_s/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50013</td>
+				        		<td><a href="http://www.youtube.com/watch?v=cUC9kBtm8_s" target='_blank'>cUC9kBtm8_s</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:51:58 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/cUC9kBtm8_s">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/WIV7OZKODqk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50011</td>
+				        		<td><a href="http://www.youtube.com/watch?v=WIV7OZKODqk" target='_blank'>WIV7OZKODqk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:51:40 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/WIV7OZKODqk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Nrfn24_7Nrg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50012</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Nrfn24_7Nrg" target='_blank'>Nrfn24_7Nrg</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:51:39 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/Nrfn24_7Nrg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/0OjERS6ZCQ4/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50010</td>
+				        		<td><a href="http://www.youtube.com/watch?v=0OjERS6ZCQ4" target='_blank'>0OjERS6ZCQ4</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:51:11 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/0OjERS6ZCQ4">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/rvRrqN5WDoI/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50007</td>
+				        		<td><a href="http://www.youtube.com/watch?v=rvRrqN5WDoI" target='_blank'>rvRrqN5WDoI</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:50:58 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/rvRrqN5WDoI">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/srin9N_fkfk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50009</td>
+				        		<td><a href="http://www.youtube.com/watch?v=srin9N_fkfk" target='_blank'>srin9N_fkfk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:50:52 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/srin9N_fkfk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5i54tqQp8Po/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50008</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5i54tqQp8Po" target='_blank'>5i54tqQp8Po</a></td>
+				        		<td></td>
+				        		<td>5</td>
+				        		<td>Wed Mar 09 2016 20:50:45 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5i54tqQp8Po">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/hbp7dgCVJ9o/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50006</td>
+				        		<td><a href="http://www.youtube.com/watch?v=hbp7dgCVJ9o" target='_blank'>hbp7dgCVJ9o</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:50:04 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/hbp7dgCVJ9o">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/EbV05N0hwWY/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50005</td>
+				        		<td><a href="http://www.youtube.com/watch?v=EbV05N0hwWY" target='_blank'>EbV05N0hwWY</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:49:46 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/EbV05N0hwWY">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/zswo5qQvdcI/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50003</td>
+				        		<td><a href="http://www.youtube.com/watch?v=zswo5qQvdcI" target='_blank'>zswo5qQvdcI</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:49:35 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/zswo5qQvdcI">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/5JU7IR776Cc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50004</td>
+				        		<td><a href="http://www.youtube.com/watch?v=5JU7IR776Cc" target='_blank'>5JU7IR776Cc</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:49:31 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/5JU7IR776Cc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/TPpu22Qkdec/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50002</td>
+				        		<td><a href="http://www.youtube.com/watch?v=TPpu22Qkdec" target='_blank'>TPpu22Qkdec</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:49:00 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/TPpu22Qkdec">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/QiYsGP7pcyo/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50001</td>
+				        		<td><a href="http://www.youtube.com/watch?v=QiYsGP7pcyo" target='_blank'>QiYsGP7pcyo</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:48:38 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/QiYsGP7pcyo">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/jBdJJQwi5P8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 50000</td>
+				        		<td><a href="http://www.youtube.com/watch?v=jBdJJQwi5P8" target='_blank'>jBdJJQwi5P8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:48:25 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/jBdJJQwi5P8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/T52oX_Onz2A/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐ BRILL 49999</td>
+				        		<td><a href="http://www.youtube.com/watch?v=T52oX_Onz2A" target='_blank'>T52oX_Onz2A</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Wed Mar 09 2016 20:48:14 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td><a href="/database/y2/video/T52oX_Onz2A">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/gqPFPw7g_QE/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐N* BRILL</td>
+				        		<td><a href="http://www.youtube.com/watch?v=gqPFPw7g_QE" target='_blank'>gqPFPw7g_QE</a></td>
+				        		<td></td>
+				        		<td>25008</td>
+				        		<td>Wed Mar 09 2016 20:15:16 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/gqPFPw7g_QE">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/D9X9r2QYFlc/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 49999</td>
+				        		<td><a href="http://www.youtube.com/watch?v=D9X9r2QYFlc" target='_blank'>D9X9r2QYFlc</a></td>
+				        		<td></td>
+				        		<td>1325</td>
+				        		<td>Fri Feb 26 2016 04:08:18 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/D9X9r2QYFlc">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/9pV9mwnaeVA/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐RELOCK</td>
+				        		<td><a href="http://www.youtube.com/watch?v=9pV9mwnaeVA" target='_blank'>9pV9mwnaeVA</a></td>
+				        		<td></td>
+				        		<td>1651</td>
+				        		<td>Fri Feb 26 2016 01:46:17 GMT+0000 (UTC)</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/y2/video/9pV9mwnaeVA">More Info</a></td>
+							</tr>
+						
+						
+					</tbody>
+				</table>
+
+				
+			</div>
+		</div>
+	</div>
+
+    <nav class="navbar navbar-inverse container">
+      <div class="container">
+        <p class="navbar-text">Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0.</p>
+        <p class="navbar-text">Site contact: <a href="https://www.reddit.com/user/its_safer_indoors">/u/its_safer_indoors</a></p>
+      </div>
+    </nav>
+  
+  <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-74312747-1', 'auto');
+  ga('send', 'pageview');
+
+  </script>
+  
+  </body>
+</html>

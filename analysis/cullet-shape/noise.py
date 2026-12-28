@@ -1,0 +1,13 @@
+"""Check 4b: is the noise a pattern in space, and whose? nice python -B analysis/cullet-shape/noise.py WORKDIR   (after smooth.py)"""
+import sys; sys.path.insert(0, "analysis/cullet-shape"); from smooth import *; from scipy.spatial import cKDTree
+M = pickle.load(open(W + "/cage.pkl", "rb")); D = pickle.load(open(W + "/smooth.pkl", "rb")); P, al, own, F, r, nn = D["P"], D["al"], D["own"], M["F"], D["r"], D["normals"]; pp = M["polypart"]
+c = lambda a, b: np.corrcoef(a, b)[0, 1]; e = np.unique(np.sort(np.stack([F, np.roll(F, -1, 1)], -1).reshape(-1, 2), 1), axis=0); L = np.linalg.norm(P[e[:, 0]] - P[e[:, 1]], axis=1); d2 = np.unique(np.sort(np.r_[F[:, [0, 2]], F[:, [1, 3]]], 1), axis=0); L2 = np.linalg.norm(P[d2[:, 0]] - P[d2[:, 1]], axis=1)
+al = al / np.array([al[own == p].std() if (own == p).any() else 1 for p in range(own.max() + 1)])[own]; B = [0, .4, .8, 1.2, 1.6, 2, 2.5, 3, 4, 5, 7]; grp = dict(small=[4, 5], hub=[28], rings=[33, 34], tubes=[30, 31, 32], bars=list(range(6, 26)), bodies=[0, 1, 35])
+print("neighbours on the grid, correlation by the distance between them on the smooth surface (levels):", B)
+for k, v in grp.items(): m = np.isin(own[e[:, 0]], v); print("  %-7s" % k, [round(c(al[e[s][:, 0]], al[e[s][:, 1]]), 2) if (s := m & (L >= a) & (L < b)).sum() > 200 else None for a, b in zip(B, B[1:])])
+print("across the faces (two steps):")
+for k, v in grp.items(): m = np.isin(own[d2[:, 0]], v); print("  %-7s" % k, [round(c(al[d2[s][:, 0]], al[d2[s][:, 1]]), 2) if (s := m & (L2 >= a) & (L2 < b)).sum() > 200 else None for a, b in zip(B, B[1:])])
+flat = lambda p: np.concatenate([a.ravel() for ip in np.nonzero(pp == p)[0] for a in M["grids"][ip]])
+print("twins, same corner number:", {(a, b): round(c(al[flat(a)], al[flat(b)]), 3) for a, b in ((4, 5), (4, 28), (5, 28), (30, 31), (30, 32), (31, 32), (33, 34))})
+t = cKDTree(P); q = t.query_pairs(1., output_type="ndarray"); q = q[own[q[:, 0]] != own[q[:, 1]]]; f = np.sign((nn[q[:, 0]] * nn[q[:, 1]]).sum(1)); print("corners of different parts within 1 level: %d pairs; correlation %.3f; where the two surfaces face the same way %.3f, opposite ways %.3f" % (len(q), c(al[q[:, 0]], al[q[:, 1]]), c(al[q[f > 0][:, 0]], al[q[f > 0][:, 1]]), c(al[q[f < 0][:, 0]], al[q[f < 0][:, 1]])))
+q = t.query_pairs(1.5, output_type="ndarray"); same = own[q[:, 0]] == own[q[:, 1]]; near = {(a, b) for a, b in e.tolist()} | {(a, b) for a, b in d2.tolist()}; far = np.array([(a, b) not in near for a, b in np.sort(q, 1).tolist()]) & same; dd = (nn[q[:, 0]] * nn[q[:, 1]]).sum(1) < -.3; s = far & dd & ~np.isin(own[q[:, 0]], [4, 5]); print("same part, not neighbours, within 1.5 levels, facing opposite ways: %d pairs, correlation %.3f" % (s.sum(), c(al[q[s][:, 0]], al[q[s][:, 1]])))

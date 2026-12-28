@@ -1,0 +1,69 @@
+inputs:
+  "RECOVER": {file: "one-offs/second-channel/♐RECOVER-On5s_K6u104.webm", sha256: fc702707a294ba0a865d7ec6a9b851b2f240f67692dbe1dc033a9e3203b991c8}
+  "CRIMP": {file: "one-offs/second-channel/♐CRIMP-Oh5MZWl2S8o.webm", sha256: e0e492bd04b7938f2b686135051722d541a1d7d3612ae91ccddf0e51c9cfe71d}
+  "RECOVER, MP4": {file: "♐RECOVER.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Second%20YouTube/%E2%99%90RECOVER.mp4", sha256: 76e8f7d2c62852b0d5dca4116eb873d9b81baebedb01210f83131dc6621b2e2c}
+  "CRIMP, MP4": {file: "♐CRIMP.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Second%20YouTube/%E2%99%90CRIMP.mp4", sha256: 32fbdc8fb3764bdcee7f85283e2cfa795a5db59d4a17ded4108d1ec10abd3467}
+  "tones.py": {file: "analysis/recover-page/tones.py", note: "Helper program", sha256: 0d012738e632fb6320e267e5a0aebded5d2da801f9e0205b4e46f68e0c169d98}
+runs:
+  pictures:
+    program: analysis/recover-page/measure.py
+    program_sha256: 74b69e985fa21fc5b3b9689dc1d0ab9c61665d8bacc9a077467050d479bc7d1e
+    command: "python3 -B analysis/recover-page/measure.py RECOVER.webm RECOVER.mp4 CRIMP.mp4"
+    inputs: ["RECOVER", "RECOVER, MP4", "CRIMP, MP4"]
+    output: analysis/recover-page/measure.txt
+    date: 2026-12-26
+    log: test-log-single-videos#how-are-recovers-picture-and-sound-built
+  spot:
+    program: analysis/crimp-page/spot.py
+    program_sha256: 9a4c2c28b4a86cc3cabd748be9aa18f903e91fbe483080b8c7aacc15009fa478
+    command: "python3 -B analysis/crimp-page/spot.py '♐RECOVER-On5s_K6u104.webm' '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["RECOVER", "CRIMP"]
+    output: analysis/crimp-page/spot.txt
+    date: 2026-12-25
+    log: test-log-files#does-crimps-word-go-on-after-a-pause-and-is-its-flicker-in-recover
+  wave:
+    program: analysis/recover-page/same_wave.py
+    program_sha256: 50b859acf4ad3fc5c677f2ef159547b84b5045a37bd84c5339c97c7927429480
+    command: "python3 -B analysis/recover-page/tones.py RECOVER.webm RECOVER.mp4 WORK/tones.npz >/dev/null; python3 -B analysis/recover-page/same_wave.py WORK/tones.npz RECOVER.webm"
+    inputs: ["tones.py", "RECOVER", "RECOVER, MP4"]
+    output: analysis/recover-page/same_wave.txt
+    date: 2026-12-26
+    log: test-log-single-videos#how-are-recovers-picture-and-sound-built
+  tones:
+    program: analysis/recover-page/tones.py
+    program_sha256: 0d012738e632fb6320e267e5a0aebded5d2da801f9e0205b4e46f68e0c169d98
+    command: "python3 -B analysis/recover-page/tones.py RECOVER.webm RECOVER.mp4 WORK/tones.npz"
+    inputs: ["RECOVER", "RECOVER, MP4"]
+    output: analysis/recover-page/tones.txt
+    date: 2026-12-26
+    log: test-log-single-videos#how-are-recovers-picture-and-sound-built
+  levels:
+    program: analysis/recover-page/levels.py
+    program_sha256: 8191e1110bb52c0728d0c8db29b5fe137beffd83267134c5f72f7438db9c0e91
+    command: "python3 -B analysis/recover-page/levels.py RECOVER.webm RECOVER.mp4"
+    inputs: ["RECOVER", "RECOVER, MP4"]
+    output: analysis/recover-page/levels.txt
+    date: 2026-12-26
+    log: test-log-single-videos#how-are-recovers-picture-and-sound-built
+  search:
+    program: analysis/recover-wave/search.py
+    command: "python3 -B analysis/recover-wave/search.py OUTFOLDER LIST.tsv"
+    inputs_said: "RECOVER as WebM (2019 archive) and MP4 (2023 archive). For the search, the 581 different soundtracks of `analysis/side-difference/list.tsv`, 237.4 hours: left, right and their difference."
+    date: 2026-12-25
+    log: test-log-soundtracks#is-recovers-short-wave-in-any-other-soundtrack
+  cuts:
+    program: analysis/recover-page/more.py
+    program_sha256: c4eada660c15dab91246bbdc1063a069ed9fb7219830ddb9cc6e0e961531806d
+    command: "python3 -B analysis/recover-page/more.py RECOVER.webm RECOVER.mp4"
+    inputs: ["RECOVER", "RECOVER, MP4"]
+    output: analysis/recover-page/more.txt
+    date: 2026-12-26
+    log: test-log-single-videos#how-are-recovers-picture-and-sound-built
+cites:
+  1: {run: cuts, says: "The picture changes suddenly at frames 17, 40, 60, 80, 100, 120, 140 and 154, and the two tones begin 2.5 and 2.0 milliseconds before a round of the left channel", place: "lines A2 and E2"}
+  2: {run: pictures, says: "The still picture fits frames 17 to 19 at 0.980 at size 1.00, and the parts in place rank ninth among 64 turnings", place: "blocks B and C of the copy here"}
+  3: {run: spot, says: "The first 20 frames of CRIMP return in RECOVER at 4.00 seconds with a likeness of 0.905", place: "the line \"best places in RECOVER\""}
+  4: {run: tones, says: "The first tone repeats after 110 samples with a likeness of 0.9997, and the second after 54 with 0.9999", place: "the lines \"shortest turn\""}
+  5: {run: wave, says: "Brought to one length, the waves of the two tones have a likeness of 0.924", place: "the first line L"}
+  6: {run: search, says: "In 581 soundtracks no other tone comes as near to the first as the second does"}
+  7: {run: levels, says: "The first slope of the left channel has 25 flat pieces on whole steps, which none of 3,000 sets of random heights equaled", place: "the lines \"P1. first slope\""}

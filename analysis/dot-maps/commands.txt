@@ -1,0 +1,17 @@
+WORK is an empty scratch folder outside the project with about 8 GB free, PYTHON a Python with numpy, scipy, numba and Pillow. Run from the folder analysis/dot-maps. 7z, ffmpeg and ffprobe are needed.
+About two hours with three processes; nothing is written to the videos.
+PYTHON -B real.py WORK 0 1            (unpacks the MP4s from the archive of 2023, counts all dots, keeps one MP4 of each series; prints real-dots.tsv)
+PYTHON -B strength.py WORK "LOCUS 0,MOTH 0,STEM,FEND 0,BREADTH 0,BROAD 0,DUAL 0,GOLDEN,SLIM 0,FOND 0,CLEAN 0,JALVINSACH,HARVEST,DIAGONAL,RAPID,RELOCK,BROTHER 5"   (strength.txt, with the heading there)
+PYTHON -B run.py WORK gate.tsv 0 1    (the 38 made videos; "0 2" and "1 2" share them between two processes)
+PYTHON -B gate.py WORK > gate.txt
+PYTHON -B judge.py WORK LOCK.mkv > real.txt
+PYTHON -B planted.py WORK > planted.txt; PYTHON -B planted.py WORK FOND MOTH >> planted.txt
+PYTHON -B band.py WORK WORK/mp4/JALVINSACH.mp4 JALVINSACH.webm > band.txt; PYTHON -B switch.py WORK/mp4/JALVINSACH.mp4 JALVINSACH.webm > switch.txt
+PYTHON -B same574016.py 574016.mp4 WORK/mp4/JALVINSACH.mp4 JALVINSACH.webm > same574016.txt
+PYTHON -B figure.py WORK made gate-p5 made-by-us.png; PYTHON -B figure.py WORK real "all of LOCUS" locus.png; PYTHON -B band_picture.py WORK JALVINSACH.webm jalvinsach-band.png
+The file names of the videos begin with the sign of Sagittarius. practice.tsv was run with run.py in the same way; its videos served to choose the measure.
+
+Log entry, from the project folder:
+python3 -B tools/log_entry.py dots "Do the stray dots of the long videos, added up, draw a picture or a word?" --before "What are the dots in BRILL videos?" --text analysis/dot-maps/entry.txt --answer "No picture or word in 5% or more of the dots. JALVINSACH's lie in a band three rows high from frame 901 on"
+Then the sentences of sentences.txt, and coverage-rows.tsv: the rows for RELOCK, JALVINSACH, CLEAN, HARVEST, BROTHER and BRINE replace the ones there, the others are new.
+In analysis/coverage/videos.tsv RAPID and BROAD lack the word "dots", although both have them (real-dots.tsv); it has to be added for their new rows. Then run analysis/coverage/make.py, which writes the lists and counts of coverage.md itself; the sentence behind its list is in techniques.tsv (last block of sentences.txt).

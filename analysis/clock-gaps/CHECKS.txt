@@ -1,0 +1,64 @@
+CAN THE UPLOAD TIMES ALONE PLACE THE LOST VIDEOS OF THE EIGHT LARGE SEASONS?   25 December 2026. Written before any season was scored.
+
+SEEN BEFOREHAND
+ Earlier results (analysis/season-times, 23 December): on BRILL two time rules find most lost numbers, but with 4,000 to 8,000 false ones; in seasons 16 and 17 gaps from times lowered the score.
+ analysis/straighten/pauses.txt: pauses are longer where the colour layouts of seasons 4 and 5 have a gap, not in 16 and 17.
+ Only from times, today: the histograms of pauses. BRILL: usual pause 21 s, at one lost number 32 s (median), so a loss adds about 11 to 12 s. In the seasons a second, smaller heap of pauses lies about
+ 8 to 13 s above the usual one (seasons 4, 5, 6, 7b, 9, 16; hardly in 17). No season was scored with gaps from times today.
+
+ORDER AND CLOCK. Order "best" of analysis/straighten/st.py (earlier of file time and listed time, the listed one set back by 6 s, 4 s in 16 and 17). One key gives both order and pauses.
+ Usual pause = running middle of 201 pauses. A pause over 10 times the usual is a stop: no gap is put there. Season 7 is 7b.
+ BRILL in the order of its times, NIL from tweet numbers, POINT from file names (2562 on).
+TITLES. Random numbers in the seasons: they give no order and no count. Only the times are used.
+
+SIX RULES, frozen
+ A  whole slots: k = round(pause / usual) - 1
+ B  0.57 of a slot for each loss: k = round((pause / usual - 1) / 0.57)
+ C  one loss where the pause is 1.5 to 2.5 times the usual one, otherwise none
+ D  12 seconds for each loss: k = round((pause - usual) / 12)
+ E  as D, at most one in a pause
+ F  as D, but only a delay that lasts: the middle of the three videos after against the three before, on the sum of (pause - usual)
+
+TEST 1, THE CLOCK ITSELF. BRILL, NIL, POINT: lost numbers found at the exact place, gaps placed in all, against the same list slid along the series.
+ A rule "counts" if it places 0.5 to 2 times the true number, and "places" if it finds half of them exactly and at least half of its gaps are true.
+ Season 7b: 7a proves 89 losses at 45 places of its opening (analysis/straighten/seven.py, no rows used). For each rule: gaps in those steps against the list slid by 1 to 60 steps. Mark: above 95% of the slides.
+
+TEST 2, MAIN. Colours, less their running mean of 401 videos, are put at the places that the rule gives. likeness(w) = mean product of colours w places apart / mean square, w = 20 to 215.
+ PEAK(w) = mean likeness over w-2..w+2 less the mean at distances 8 to 15 on both sides. S = the highest PEAK for w from 40 to 200. No setting is taken from the seasons.
+ Copies, 1,000 of each: (a) the same list of gaps slid along the season by a random amount (50 to n-50, round the end); (b) the gaps exchanged at random within stretches of 300 videos;
+ (c) the videos shuffled within 25 places, the gaps left as they are.
+ A season PASSES with a rule if S is above all but at most 1 of the 1,000 copies in (a), in (b) and in (c), AND above S as posted without gaps. (48 cases: about 0.05 would pass by chance if a alone counted.)
+ LEAD: 0.01 or better in (a) and (b), or passing without the gain over "as posted".
+ The width named is the w of S.
+
+CONTROL FOR TEST 2. Five known pictures (sources/community-wiki/docs: sphere, brill, table, page; findings/bering.png), 100 wide, each twice (second time mirrored), at each season's length. The season's own list by rule D is the list
+ "called by the clock". The true losses are the same list with a share f kept and the rest moved to random places. f = 1, 0.75, 0.5, 0.25, 0. Noise is added until neighbours are as alike as in the season; every video is moved by up to 2 places.
+ Same test with (a) only and 300 copies, pass = above all but none. Marks: at f = 1, 8 of 10 pass and 8 of 10 name 98 to 102, in each season; at f = 0 at most 1 of 10 passes.
+ Where the mark at f = 1 is missed, a failure of the season says nothing.
+
+TEST 3 and pictures: only for seasons that pass test 2. Written when needed.
+
+RESULT OF TEST 1 (clocktest.txt). NIL and POINT: rules A and C count and place. BRILL: no rule counts or places; the best find 72 to 75% of the lost numbers and add 5,500 to 8,300 false gaps.
+ Season 7b's opening: no rule is above 95% of its slides; rule C is at 95% exactly, which misses the mark.
+
+ADDED BEFORE TEST 2, before any season was scored: a control with a clock as poor as BRILL's. Rule E there finds 72% of the losses and puts a gap at 19% of the other videos. If a quarter to a third of a season were
+ lost, most of its gaps would still be true, although in BRILL almost none are. Control "poor clock": 100 wide, losses at random places at the rate that would give the season's distance as posted (68, 70, 69, 78, 64, 67 of 100;
+ 5% in seasons 16 and 17), a gap called with these two shares. Pass as in the other controls. No mark; it says what a failure of the season excludes. The season's own usual pause is shorter than BRILL's, so its clock may be better or worse.
+
+RESULT OF THE CONTROL (control.txt). Both marks are met in all eight seasons. With half of the gaps right 3 to 7 of 10 pass, with BRILL's poor clock 1 to 5 of 10.
+RESULT OF TEST 2 (main.txt). No season passes, none is a lead, with any of the six rules. In all 48 cases S is lower than as posted. Test 3 and its pictures therefore fall away.
+ First start of main.py stopped before reading anything (a variable of the shell was missing).
+
+ADDED AFTER TEST 2: WHY? Does a lost video of the seasons cost time at all? Written before it was measured.
+ 1 Season 7b's opening. Time of each step between matched neighbours = p x (videos held + 1) + c x (losses proved by 7a). Fit by least squares, steps with a stop left out, 2,000 draws of the steps for the error. BRILL gives c = 11 to 12 s.
+   Mark: "a loss costs what it does in BRILL" if the 95% range of c holds 11 and not 0; "costs less" if its upper end is under 11. Otherwise undecided. The match of 7a and 7b is itself partly chance, which lowers c.
+   The same fit where 7b is given known losses: 7b from video 600 on, a share of videos taken out as many as proved, in steps of the same lengths. There c is the pause itself, about 10. This shows whether the fit can see it. 200 times.
+ 2 Time budget. (mean pause without stops - usual pause) / 12 = losses for each video held that the clock has room for; beside it the number that a width of 100 needs, 100 / (width as posted) - 1.
+   No mark: the usual pause may itself hold losses, and a loss may cost less than 12 s. The share of videos with a gap by rule E is set beside BRILL's 19%, where almost none is lost.
+
+RESULT (why.txt). A proved loss in 7b's opening costs 1.2 s (95%: 0.3 to 2.7): "costs less". Videos taken out at known places cost 11.5 s.
+ADDED, because the match of 7a and 7b is partly chance and the first control used true places: the whole way again on made pairs. A stretch of 1,071 videos of 7b from a random place after 600: "7b" keeps 56% of it, "7a" 66% of its first 410,
+ at random; the times stay, so each lost video leaves its own pause of about 10 s. Matching, losses proved and fit as before, 200 pairs. Mark: "a loss costs less than a turn" stands if at most 5 of 200 pairs give a c as low as the real one.
+
+RESULT (why2.txt). MARK MISSED: 11 of 200 made pairs give a cost as low as the real 1.2 s (5 allowed). The matching alone lowers a cost of about 10 s to 5.3 s (0.4 to 11.4). What a lost video costs in season 7b stays undecided.
+All five steps were run a second time from an empty folder: every output is the same to the byte.

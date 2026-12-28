@@ -1,0 +1,6 @@
+"""where.py SOUND REST PIECE : do the joins break the record itself? Strength of the record in the sound (explained part times sound, 100 to 700 Hz) by place in the piece, 24 parts; swing and agreement of quarters, against 300 other lengths. A layer with joins of its own leaves the record's strength level."""
+import sys, numpy as np; from snd import *; from scipy.signal import butter, sosfiltfilt; from joins import prof, agree
+a, r = read(sys.argv[1]), read(sys.argv[2]); P = float(sys.argv[3]); n = min(len(a), len(r)); a, r = a[:n], r[:n]; y = a-r; s = butter(3, [100, 700], "band", fs=SR, output="sos"); a, y = sosfiltfilt(s, a), sosfiltfilt(s, y); m = n//16; f = lambda v: v[:m*16].reshape(m, 16).mean(1); rng = np.random.default_rng(1); O = rng.uniform(1600, 2150, 300)
+for nm, u in (("record's strength", f(a*y)/(f(y*y).mean())), ("loudness of the rest", np.log(f((a-y)**2)+1e-6))):
+    for t0, t1 in ((2, 95), (100, 202)):
+        i, j = int(t0*SR/16), int(t1*SR/16); q = lambda p: (lambda z: (agree(z), np.ptp(z.mean(0))))(prof(u-u.mean(), p, i, j, n=24)); w = np.array([q(p) for p in O if abs(p-P) > 4]); v = q(P); print("%-20s %3d-%3d s: quarters agree %.2f (others top %.2f), swing %.3f (others middle %.3f, top %.3f)" % (nm, t0, t1, v[0], w[:, 0].max(), v[1], np.median(w[:, 1]), w[:, 1].max()))

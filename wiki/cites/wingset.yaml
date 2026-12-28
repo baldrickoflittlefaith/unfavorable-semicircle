@@ -1,0 +1,45 @@
+inputs:
+  "WINGSET": {file: "one-offs/second-channel/WINGSET-AFsdkATR-Jk.webm", sha256: 6599ec647709063cbb9c9b6e3c0c2d9785bf937189926ad8d22deb91d5c3b1b6}
+  "LONE": {file: "one-offs/second-channel/LONE-k_HC_6gdnxk.webm", sha256: 65a3b74c62118af1f1861c8f79faf61a8418c627b7f95a1e07f45a808df13be7}
+  "measure.py": {file: "analysis/wingset-page/measure.py", sha256: baa4fdca7362c54c30779adcc7a67588c75e273b862228cf6a8507bd9e002b7d}
+  "♐WINGSET.mp4": {file: "♐WINGSET.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Second%20YouTube/%E2%99%90WINGSET.mp4", sha256: 5ed694fa89b9b0c080447b11f7289037a5a4e96a55ee0c1cc419639af5c97bb1}
+runs:
+  lines:
+    program: analysis/wingset-page/pairs.py
+    program_sha256: 60ea6cf1685306eff4190565c2ba092abba4b18ce7ecd97371e2fe9fddbda698
+    command: "python3 -B analysis/wingset-page/pairs.py MP4"
+    inputs: ["measure.py", "WINGSET", "♐WINGSET.mp4"]
+    inputs_said: "WINGSET's WebM and MP4 files, and LONE's WebM file."
+    output: analysis/wingset-page/pairs.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#does-wingset-hold-lones-short-tones-and-how-was-its-own-tone-made
+  beat:
+    program: analysis/wingset-page/beat2.py
+    program_sha256: d7b2b54d25195ba33817c8a080d468b97d23ea960fcec438a25345020a389f45
+    command: "python3 -B analysis/wingset-page/beat2.py"
+    inputs: ["WINGSET"]
+    output: analysis/wingset-page/beat2.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#does-wingset-hold-lones-short-tones-and-how-was-its-own-tone-made
+  picture:
+    program: analysis/wingset-page/measure.py
+    program_sha256: baa4fdca7362c54c30779adcc7a67588c75e273b862228cf6a8507bd9e002b7d
+    command: "python3 -B analysis/wingset-page/measure.py"
+    inputs: ["WINGSET", "LONE"]
+    output: analysis/wingset-page/measure.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#does-wingset-hold-lones-short-tones-and-how-was-its-own-tone-made
+  values:
+    program: checks/wingset/wingset_values.py
+    program_sha256: bc26e35796a87136b8cbb8369c1d94aa404f8b16f6813e0a964b2d827f4466a8
+    command: "python3 wingset_values.py WINGSET-AFsdkATR-Jk.webm"
+    inputs: ["WINGSET"]
+    output: analysis/proof-chains/out/wingset-values.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#does-wingset-hold-lones-short-tones-and-how-was-its-own-tone-made
+cites:
+  1: {run: picture, says: "The patch switches 42 times, its brightness is 195 to 214 when dim and 234 to 254 when bright, and the 43 lengths are as listed", place: "block PICTURE"}
+  2: {says: "The frames of each of the 43 stretches are counted", author: "symstym", published: 2016-04-23, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4g5bpp/has_anyone_done_analysis_on_wingset_yet_some/", copy: "https://web.archive.org/web/20230605211748/https://old.reddit.com/r/UnfavorableSemicircle/comments/4g5bpp/has_anyone_done_analysis_on_wingset_yet_some/"}
+  3: {run: beat, says: "The pauses fall 1.911 seconds apart in the first two parts of the sound and 1.894 in the last", place: "the three lines \"best\""}
+  4: {run: lines, says: "Faint lines accompany the tone in pairs, 215 Hz below and above each multiple of 2,400 Hz"}
+  5: {run: values, says: "The best rate for the tone is 2,398 values a second, at 27.6 decibels against 16.0 for the best other rate; a tone made at 2,400 gives 2,402"}

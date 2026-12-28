@@ -1,0 +1,74 @@
+WHAT WERE NEO, FORM 0, FORM 1 AND FORM 2 BEFORE THEY WERE STRETCHED?   Written 23 December 2026, before anything below was measured.
+Not blind. Known already, from analysis/stretching/ : joins every 5,160 samples; the reader moves on by about 347 samples a piece in NEO and 1,216 in FORM; restored lengths
+about 30 s and 15 minutes each; in FORM, 78 to 100% of the pieces found their neighbour, fewest in FORM 2. NEO has two channels, the FORMs one. Nobody on this project has yet
+described a restored sound, compared the FORMs with each other, or compared any restored sound with another soundtrack.
+
+THE METHOD THAT IS BEING UNDONE. The stretcher copies pieces of 5,512 samples (125 ms) and lets each run into the next over 352. Piece k is taken from k x step + o in the original, where the
+ step is fixed (5,160 / slowing) and o is chosen between 0 and about 1,102 samples (25 ms) for the smoothest join. So the true path of the reader must stay inside a band 1,102 wide round one
+ straight line, from start to end. undo.py does not use that; it is a check on it, and where a piece found no neighbour it can be put back inside the band.
+
+1. RESTORING
+ a. Path: with one step fitted for the whole video, at least 95% of pieces inside a band 1,110 samples wide.
+ b. The mark: strength of the join line at 5,160 (marks.py) at least 40 in the video and under 10 in the restored sound.
+ c. Stretching again: the restored sound cut along the path and joined again, against the video, in blocks of 1 s: middle score 0.9 or more, and 9 in 10 blocks at 0.8 or more. Because the restored
+    sound was made from the same video, the fair version is: restore from every other piece only, and predict the pieces left out. Same numbers asked of that.
+ d. Our own copy of the stretcher (make.py soundtouch) run on the restored sound without being told the path. Reported, no mark: it picks its own pieces.
+ NEO's sides: followed separately. The program moves both sides together, so the two paths should agree within 2 samples on 95% of pieces.
+2. FORMs
+ Score = correlation of the waves, 1 the same, 0 nothing. Pieces of 5 s, every 30 s, of each restored FORM and NEO, slid over all of the others and over the rest of itself.
+ Luck: the same pieces reversed in time. SAME SOUND if most pieces reach 0.8. PART OF IT if some do. NOT SHARED if none passes 0.5 and none beats the best reversed one by 0.1.
+ ONE SOUND CUT IN THREE AFTER STRETCHING if the last piece of FORM n and the first of FORM n+1 fit like neighbours (0.8 or more, move inside the band). CUT BEFORE STRETCHING can't be shown that way.
+3. OTHER SOUNDTRACKS
+ Normal speed: the 5 s pieces (15 of NEO per side, about 30 of each FORM) slid over every distinct soundtrack we hold (analysis/depth-elsewhere/list.tsv), third channel first, both ways round in time. Match: 0.8 or more.
+  A piece between the best score of any reversed piece and 0.8 is a lead and gets looked at: neighbouring pieces must fall at the matching places.
+ One change of speed: loudness by pitch over time (not the wave), pieces of 20 to 30 s, from 1/4 to 4 times as fast in steps of 2%, twice over: with the pitch following (a tape), and with the pitch kept (a stretch).
+  Lead if it beats every reversed piece and every piece of an unrelated soundtrack; proven only if 5 of 8 pieces cut from it fall on one straight line.
+ Controls that must be found by the same code: ROOT in LOCUS 12, DELOCK and REDLOC (1.52 times). If one isn't found, "not found" may not be claimed for that kind of change.
+4. FILES PLAYED AS SOUND. For each restored sound at 44,100 samples a second and also read as 8-bit and 16-bit at the usual ways (signed, unsigned, mu-law, A-law):
+ row-to-row likeness for each width 16 to 6,000: PICTURE only if a width stands out over all its neighbours (0.3 or more above the middle of widths within 5%) at the same width in all four quarters.
+ share of printable characters: TEXT only if 90% or more, against what a sound of the same loudness by chance gives (the same samples shuffled). constant offset: over 1% of full scale is reported.
+ The sound went through a lossy format, so exact bytes are gone. A pass would have to survive that; a fail says little about 16-bit files, and that will be said.
+5. DESCRIPTION. TONES if narrow peaks 15 dB over their surroundings last 0.5 s or more; the Hz are given only then. NOISE if flat (flatness over 0.3 within its own band) and without tones. VOICE only if the tests already
+ used in analysis/voice-hunt pass. SLOWED BEFORE if the band ends far under the 13,000 to 16,000 Hz of the codec, or if it has steps or straight lines at a steady distance. CLIPPED if samples pile up at the top level.
+Anything added later goes below this line, with the reason.
+----
+ADDED after the first pass of the reader (restore.py), before the restored sounds were compared with anything: the long unbroken runs of NEO and FORM stay in bands of 280 to 1,102 samples round one
+ step, 346.5 samples in NEO and 1,219.8 in FORM. Some single moves in FORM and in NEO's left side fall outside; those are wrong readings (a repeating wave fits at several places). So the path is now found for the
+ whole video at once: of all paths that stay inside a band 1,102 wide round one line, the one whose neighbouring pieces fit best (path.py). NEO's two sides are followed together. Mark 1a is then met by
+ construction, so it is replaced: with the path held in the band, at least 95% of neighbours must still fit at 0.8 or more, and the same search with a wrong step (2% and 5% off) must do worse.
+ADDED after NEO was restored and looked at once, before any search: NEO is so loud that the wave spends nearly all its time at one of two levels (hard clipping). A clipped copy of an unclipped sound can
+ only reach about 0.8 even when it is the same sound. So every soundtrack is searched twice: as it is, and clipped by us to two levels in the same way. A control is added for that: 5 s pieces of NODE's melody
+ and of DELOCK, clipped by us, must find NODE and DELOCK. The 0.8 mark stands for the clipped version. Leads (anything above the best reversed piece) are looked at as before.
+FOUND in step 2: pieces of FORM 0 and FORM 1 match at 0.8 to 0.89 with one constant shift, about 210.33 s. ADDED, before measuring: (i) the whole shared stretch in blocks of 1 s, at the best shift;
+ (ii) was it cut before or after stretching? If one stretched sound was cut into videos, the videos themselves hold the same wave there, at one fixed shift, and the joins fall in the same places.
+ If two cuts were stretched separately, the program chose its pieces anew, so the videos match only in patches and at shifts that wander inside the 25 ms window. Mark: 5 s blocks of the video at the best single shift: 0.8 or more in most = after; under 0.5 in most = before.
+FOUND: FORM 1 comes back to its own start after 686.766 s, with a hard edit at 35.8 s where the stretch shared with FORM 0 begins. FORM 0 ends within 0.1 s of the place in the loop where FORM 1 starts. So the shared
+ stretch may be a loop's second turn, not two cuts of the same minutes, and FORM 0, 1 and 2 may be one sound cut in three in order. My (ii) above doesn't test that (a second turn is stretched anew in any case).
+ADDED, before measuring: SEAM TEST. If one sound was stretched and then cut, the reader's rule runs on across the cut: the first full piece of FORM n+1 starts n x 1,219.77 + (its place in the 25 ms window) - (the last piece's
+ place) samples after the last full piece of FORM n, with n = 1 or 2. The places are known from inside each video. The seam distance is measured on its own, from the waves. Pass: both seams within 10 samples. Luck: about 2 in 100 for one seam.
+SEAM TEST, first outcome: fails as written. Rule minus measured: 70 samples at the first seam, 140 at the second (each the same for every pair of pieces tried). The step is known to about 0.01 samples, and over 32,433 pieces that alone is 300 samples,
+ so the mark of 10 was too strict for what is known. Better version, written before running: chain the three paths with the two measured seam distances, and ask whether ONE step keeps all 97,300 pieces inside one band of 1,103 samples.
+ Pass: 99.8% of pieces inside. Comparison: the same chain with the seams set wrong by 200, 400 and 600 samples either way.
+CHAIN, first outcome: 0.9926 inside, under the mark of 0.998, and seams wrong by 100 do as well. But each path had been held to its own band at a step of 1,219.77, so it can't show a better common step. Last version, written before
+ running: find the best path for all three videos at once (path.py's search, seams fixed at the measured distances, steps of 0.0025). Compare its total score with the sum of the three free ones, and with seams set wrong. Pass: the loss against
+ free seams is under a tenth of the loss with seams wrong by 200 either way.
+CHAIN, last version: no use. Any seam costs about the same (2 points of 209,280), because one bad join frees the path. So the reader's rule can't tell; what is left is the waves at the seams (step 2, mark as first written).
+ADDED to step 4 after looking at spectrograms, before measuring: the FORMs show steady tones with exact overtones that switch on and off, broad hiss at fixed pitches, and dead silences. That is also what the season 15 noises look like, which are
+ computer files played as sound. A file with records of N samples gives a tone of exactly 44,100/N. So: for each second, the lag (6 to 6,000 samples) with the best row-to-row likeness, read to a fraction of a sample. PASS for "records": of the seconds
+ with likeness 0.7 or more, 90% have a lag within 0.03 of a whole number. An ordinary tone or tune gives about 6 in 100 (our own: greensleeves and a computer voice, from stretching/make.py, through the same measure).
+OUTCOME of the row test: as written it fails for FORM (the shortest width allowed, 6, wins whenever the wave is merely smooth, and is not a whole-number peak). But the other widths are 8, 16, 32, 48, 56, 128, 512, 2,048 and 4,096
+ samples, and in FORM 2 64% of seconds are within 0.03 of a whole width (ordinary sounds: 0 to 15%). Repeated below with the shortest width 7.5 and nothing else changed. In FORM 2 at 2,048 wide, from 8:14, a picture appears: a row of
+ frames 131,072 samples long. ADDED: draw those frames, fit their length and start exactly, and draw them at 128 x 128 points of 8 samples (131,072 = 128 x 128 x 8).
+ADDED, before measuring: (a) tones: in stretches that hold one tone, is its pitch 44,100 / a whole number? Mark: within 0.01%. (b) printable characters: shuffling can't change the share, so the comparison is the longest run of printable
+ characters against the shuffled samples. (c) clipped before or after stretching: restored sounds clipped by us before and after being laid along the path again; how often the wave is under half its usual level inside a join and outside.
+ (d) hum: NEO's quiet parts show 50 Hz and its odd overtones; the pitch is measured in three separate quiet parts.
+CONTROL FAILED: the shape test found ROOT in LOCUS 12 but not DELOCK in REDLOC (0.13 to 0.25; luck 0.12 to 0.24). So its "nothing found" can't be claimed for changed speeds. SECOND TRY, written before running: the measure of
+ analysis/speed-matches (loudness of 40 semitones from 250 to 2,500 Hz, 4 times a second, evened over 3 s and over pitch), which did find that pair, with pieces that last up to 60 s in the soundtrack, pitch following the speed, 1/4 to 4 times,
+ steps of 2% (first set to 1.5%, too slow). Control: at least 3 of 4 DELOCK pieces must have REDLOC first, at 1.52 times and at places on one line. Same rule for a claim.
+SECOND TRY, control: DELOCK's pieces at 40, 75 and 110 s land in REDLOC at 64.0, 117.5 and 170.75 s, all at 1/1.53 of the speed: one line. But only two of the four have REDLOC first, so the control fails on that point as written: single scores are
+ near luck (0.115 to 0.188; luck up to 0.185), the line is not. Changed, before the other soundtracks were read: a pair counts by its line. Of each restored sound's pieces, how many share one speed (within 2%) and one line (within 1 s) in a
+ soundtrack? DELOCK and REDLOC: 3 of 4. A lead needs 3. Luck: the same count for the reversed pieces. NEO has one piece only, so for NEO nothing can be claimed about changed speeds.
+OUTCOMES. 1: b passes (NEO lines 341 to 729 -> 5 to 7; FORM 352 to 8,122 -> 6 to 11, and 14 and 30 in FORM 2 at its own rhythms, 1,373 and 1,638). c passes for all in 1 s blocks; for the pieces left out NEO passes (0.963), FORM 0 and 1 miss
+ 0.9 by a hair (0.889, 0.890) and pass 0.8 (93%), FORM 2 fails (0.849, 86%). 2: FORM 0 and 1 share 10.8 minutes and more. The seams pass the first mark (0.91 to 0.96 and 0.89 to 0.91), not the stricter ones added later. NEO not shared.
+ 3: nothing at normal speed. Changed speed: see speed.txt; control passes only by the line. 4: the marks for a picture (same width in all four quarters) and for text fail as written; records of whole-number length pass by the tone test (15 of 16 within 0.01%;
+ the 16th was a weak peak, 12 dB). The pictures in FORM 2 were found by eye at a width the row test gave. 5: NEO hum 50.06, 50.04 and 50.02 Hz. Clipped after stretching, going by (c). No voice test was run.

@@ -1,0 +1,20 @@
+This cannot be decided. With the uncertain order of the videos, the method recovers only 3 of 40 known drawings of the same size, so season 2 was not scored.
+
+**Question:** the [[answers|2022 answers]] call season 2 an "Arecibo-looking image of orange/blue pixels". Is there a row width at which its orange pixels form connected shapes?
+
+- **Date:** December 25, 2026. **Status:** run once. The criteria were written first, with the rule to stop if fewer than 20 of 40 drawings were found.
+- **Inputs:** the two upload times of the 150 videos of season 2, for the delays and pauses. The colors were to be used only if the control passed.
+- **Method:** for widths of 5 to 50, count the orange pixels that touch in neighboring rows, by a side or a corner, with up to three places left empty for missing videos. Compare with 2,000 orders that keep the lengths of the orange and blue runs. The chance is corrected for the search over all widths.
+- **Criterion:** a corrected chance under 1% and the same best width in two orders, by the file's clock and by both clocks.
+- **Control:** 40 drawings of 150 pixels, 35 of them lit, 6 to 30 wide, made of discs, rings, frames, crosses, bars and steps, with 0 to 3 pixels missing. Their order was disturbed with the delays seen in season 2. The two clocks differ by 37 seconds in the middle case, and the usual pause between videos is 9 seconds.
+
+| Order of the drawings | Found, of 40 |
+| --- | --- |
+| Disturbed as in season 2, both orders | 3 |
+| The true order | 15 |
+
+- **Result:** the control fails, and the test ended there.
+- **Could not see:** the width and the shapes of season 2. Even a perfect order would not be enough for most drawings of this size.
+- **Limit of the control:** the drawings are this project's own. A picture with larger or more regular shapes might be found more often.
+- **Run:** `ST_TMP=SCRATCH python3 -B analysis/stated-shapes/width2.py`, with numpy and gcc. About four minutes
+- **Raw results:** `width2.txt` in the same folder

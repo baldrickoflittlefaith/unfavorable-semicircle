@@ -1,0 +1,14 @@
+Yes: the missing frames are those that the program ffmpeg, versions 2.8 to 3.4, leaves out when a film of 35 pictures a second is saved at 30. All 80 places that can be decided agree with this rule, and none with two other rules. Whether the creator or Twitter ran the program is open.
+
+**Question:** 127 of JALVINSACH's first 900 pixels are missing from [[574016]]. Does a change of speed account for the place of every one?
+
+- **Date:** December 26, 2026. **Status:** run once. The criterion was written before the run. The test was not blind, because the first place and the distance of seven were already published.
+- **Inputs:** the 773 frame colors of 574016; the first 900 pixels of [[jalvinsach|JALVINSACH]]; three rules read from the source of ffmpeg or found in other videos ([[test-log-sizes#which-pixels-were-lost-in-brine-breadth-and-clean|entry on lost pixels]]).
+- **Method:** the frames were laid on the 900 pixels in rising order, with any number left out, by the least difference in color and without any rule. A place counts as decided if the missing pixel differs from both neighbors by more than 6 of 255 levels.
+- **Run:** `python3 -B analysis/574016-frames/places.py WORK`
+- **Result:** 127 pixels are left out, and 80 of the places are decided. All 80 are those of ffmpeg 2.8 to 3.4 (15, 22, 29 and so on, counted from 0). None agrees with today's ffmpeg (14, 21, 28) or with the rule found in [[lock|LOCK]] (4, 11, 18).
+- **Result, all frames:** with the rule laid on without fitting, the colors differ by 0.90 levels on average. Today's rule gives 5.45, and LOCK's 38.78.
+- **Control:** the 900 pixels were thinned by each of the three rules and sent through H.264 video at two qualities. The right rule was named in all six cases, each time by 80 of 80 places. With the pixels in 200 random orders the difference is at least 43.5 levels, against 0.89.
+- **Could not see:** 47 places, where neighboring pixels are too much alike. The speed of 35 pictures a second follows from the rule and was not seen. Today's rule would give the same places if the film began 0.05 to 0.18 of a frame late.
+- **Rival explanation:** Twitter may have used the same version of ffmpeg. This would remove the same frames, so the test shows the rule and not who applied it.
+- **Raw results:** `CHECKS.txt` and `places.txt` in `analysis/574016-frames/`

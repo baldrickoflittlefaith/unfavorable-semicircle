@@ -1,0 +1,71 @@
+BROTHER, the level picture: marks written before calculating (25 December 2026)
+Input: analysis/brother-texture/brother-exact.png, every second pixel, 512 x 512 (as in analysis/brother-band/common.py). Edges are joined (cyclic) except where stated.
+Known before writing: the wiki page, brother-band/, square2.txt, whole-level.png seen by eye. Square that stands twice: middle near (255, 255), half diagonal 150 (in steps
+of 10), move (256, 256); on ONE of its four sides the line of the cut is known (column - row = -360 or -361).
+Level frame: u = column - row, v = column + row. One step of u or v is 1/sqrt 2 = 0.707 pixel. "Upright" line: u constant. "Level" line: v constant.
+
+IDEA FORMED BEFORE CALCULATING, from the known 150: a level picture of 512 x 512 turned by 45 degrees on a canvas of 512 x 512 covers only |x| + |y| <= 512 / sqrt 2 = 362.04 from the middle
+and leaves four empty corners with legs of 512 - 362.04 = 149.96. The covered part is a regular octagon. If the empty corners were filled with the same picture moved by half its size,
+the result would be the known one. The number 150 was used to form this idea and is no confirmation. What is not used yet: 4b, 4c, 4d below.
+
+1. CUTS
+ L[u, v] = brightness (largest channel), smoothed along v only (Gaussian, 1.5 steps), so nothing leaks over an upright line. Strip = mean of 3 neighbouring lines.
+ Window of W = 144 steps along the line, moved by 24. cross = correlation of the strips just before and just after the line (a small constant in the denominator, so that empty = 0);
+ within = the mean of the same correlation one strip further back on both sides. D = cross - within. The same with u and v exchanged. All 512 lines of each family, all windows.
+ A cut: D in the lowest 0.5% of its family AND lowest among the lines within 12 steps on both sides, in at least 2 windows that follow each other (line may differ by 1). Windows with under 12 lit pixels in the six lines: "empty, cannot be judged".
+ Strength = the mean D in units of the spread (1.48 x median deviation) of the family. Extent = the windows together.
+ Control, sensitivity: 40 squares of the size of the known one, cut from this picture and laid elsewhere in it (moves at random, at least 40 pixels): share of the length of their sides that can be judged and is found. Asked: 50%.
+ Control, false finds: cuts found by the same rule that are not on the sides of the known square. A line along which content ends is also what the edge of a drawn object looks like (rival explanation), so a
+ line outside the known square counts as a cut only if a second place in the picture (step 2) continues the content beyond it, or the drawn outline is absent and D is below the weakest side of the known square.
+ Expected if only one square was laid: the four sides of the known square and nothing else.
+2. PIECES
+ 2a the line of each side of the known square: for each line at distance 130 to 170 from the middle, share of lit places with equal colour at the two places; the step between the lines is placed where two constant
+    shares fit best (binomial likelihood); uncertainty = places within 2 units of log likelihood. All four sides separately.
+ 2b other repeated pieces: blocks of 48 x 48 pixels, every 24; lit pixels softened by 1 pixel; correlation with the whole picture at all moves, in 8 positions (turned, mirrored). Left out: moves under 12 pixels and moves within 3 pixels of (256, 256) in the plain position.
+    Null: the same blocks against the picture with its rows in reverse order of blocks of 32 (cut up, same dots). A block repeats if it beats the highest of all null blocks. Control: blocks inside the known square must be found at (256, 256): 80% asked.
+3. JOINS
+ Edges of the part that remains (octagon): four cut sides (content outside the known square) and the four picture edges between them. Profile = brightness of the 3 lines nearest the edge (for picture edges 2 rows), smoothed by 1 pixel, sampled each pixel.
+ Every pair of different edges, also each edge with itself, turned (as when a piece is turned in the plane) and mirrored; all shifts with at least 60% overlap; the best likeness.
+ Null: 1,000 random lines of the same length and kind as the second edge, anywhere in the picture, best over the same shifts. A join: above 1 - 0.05/72 of the null, i.e. above all 1,000. Best place also reported when it fails.
+ Controls: 40 cuts of the same length made inside the picture and joined again: found at shift 0 (within 2) and above the null in 80%. Known join: top/bottom and left/right within the corner square.
+4. OPERATIONS and what they predict
+ 4a "make seamless" by gradual blending of a copy moved by half: no hard cut; the share of equal places falls slowly. Fails if the step of 2a is under 10 pixels wide.
+ 4b turned picture on a canvas of its own size, corners filled with the copy: all four sides at 362.04 from ONE middle (255.5 or 256 in both directions), each within 1.5 steps. Three of the four sides are not known yet to better than 10.
+    Rival: a square of any size cut out by hand or by a program (a selection, the Corner method named by mnat). It predicts straight sides but no special size. If a side is found at 361 to 363 on all four, chance for the three unknown sides, each evenly within +-5: about (3/10)^3 = 0.03, for a square with one free size only 0.3. This alone is therefore weak.
+ 4c a real turn of a picture made of pixels leaves a rhythm: neighbouring lines u, u + 1 are more alike where both take their colour from the same column of the level picture. With the level picture at the same scale this has the frequency 1/sqrt 2, seen as 0.2929 per step; at scale s it is s/sqrt 2.
+    q(u) = correlation of line u with u + 1 inside the octagon; its trend over 9 lines taken out; spectrum at all frequencies 0.02 to 0.5 in steps of 0.0005; the same for v. Mark: the peak within 0.002 of 0.2929 highest of the whole range in at least one direction and in the highest 1% in the other; if another frequency is highest in BOTH directions within 0.002, that scale is reported.
+    Control: other pictures of this project turned by 45 degrees by this program (nearest, bilinear, bicubic), outlined after: how often found. Rival: a drawing with 45-degree lines never turned: no such peak.
+ 4d if the level picture was itself a tile, its opposite sides (opposite cut sides of the octagon) join at shift 0. Tested in 3. A miss does not count against 4b.
+ 4e offset by half its size, then turned: predicts two cuts crossing in the middle of the octagon, upright and level, at u = 0 and v = 511 (within 3 steps). Judged by the D of step 1 there.
+ 4f turned with the picture repeated in its own grid: the corners would hold the opposite side of the picture and not its middle. Judged by the known move.
+ An operation is identified only if a prediction not used to form it holds: for 4b that is 4c at 0.2929 (or three sides, weak).
+5. PICTURES: the level picture from the proven part only (octagon, the corner copy left out), 3 times and more, nearest pixel, raw colours, no filling. A best guess only if step 3 gives a join; otherwise none is drawn.
+RESULTS after the first runs of sides.py, cuts.py, rhythm.py, blocks.py:
+ 2a last equal lines, counted from the middle (255.5, 255.5): 150 and 151 in u, 150 and 149 in v. The part that remains is 722 lines by 724 lines wide = 510.5 by 511.9 pixels (724.08 lines = 512 expected).
+ 4b: three sides within 1.5 steps of 362.04 from (255.5, 255.5), the fourth 1.54 away: MISSED by the letter, by 0.04 of a step.
+ 4c MISSED: across level lines 0.2925 is the highest of all 961 frequencies (0.2929 expected), across upright lines a share of 0.0997 of the others is as high (0.01 allowed). The controls show little power: 5 to 15 of 27 turned pictures pass, 0 of 27 not turned.
+ 1: sensitivity 0.52 (0.50 asked), but about 23 lines per picture are found that are no sides; so 27 finds beside the known square are no evidence of cuts without step 2b.
+ 2b CONTROL MISSED, 0 of 73: the null was badly made (strips of 32 rows still hold the blocks themselves), and blocks with few lines fit in many places.
+LATER ADDITION 1 (before blocks2.py, rhythm2.py, joins.py ran)
+ - blocks2.py: the same blocks and positions. For each block and position the single best place (same places left out). A repeated piece is claimed where two blocks side by side WITHOUT overlap (48 apart) name the same position
+   and moves that agree within 1 pixel. Null: the same count with the partner's own best place taken from a block at random: how often pairs agree by chance. Straight lines slide along themselves, so every hit is looked at: it counts only if a
+   third block next to them agrees too. Control: pairs inside the known square with (256, 256) not left out: 80% of blocks asked.
+ - rhythm2.py: a second measure, the number of lit pixels on each line divided by the pixels of the line (log, trend over 9 lines out), because outlining makes more or fewer dots where a column was taken twice. Same marks (0.002; highest in one direction, highest 1% in the other), same controls.
+   Independent second look with the FIRST measure: the corner square alone (300 lines), which holds other dots than the middle. Mark: 0.2929 (within 0.004, as there are fewer lines) in the highest 5% in the level direction v.
+   For the two directions and two measures together: the sum of the four squared heights at each frequency; 0.2929 must be the highest of all frequencies. Same for the controls.
+RESULTS of addition 1 and finds.py
+ blocks2.py: control met (49 of 58 blocks, 84%). 8 of 4,096 pairs agree, none with a third block: no other repeated piece found.
+ rhythm2.py: second measure MISSED, sum of all four MISSED (0.1370 highest). Corner copy alone, level direction: 0.0011 of the frequencies as high, mark (5%) met; upright 0.109.
+ finds.py: 20 of the 27 finds beside the known square have no drawn outline and are as strong as its sides. By the letter of step 1 they would count as cuts. But as many (23.3 on average) are found beside any laid square,
+  and the pattern is that of ordinary ends of dense areas. The rule does NOT tell cuts from content. So: cuts proven = the four sides of the known square, by the copy, not by step 1. Other cuts are not excluded by step 1.
+ 4e: no cut through the middle (99% and 83% of other lines are lower).
+ joins.py, control with row and column cuts MISSED: 2 of 40 (32 asked). With all shifts and 1,000 lines the search is too weak to find joins of this length.
+LATER ADDITION 2 (before joins2.py ran): only the four pairs of opposite edges, only shift 0 (best of -1, 0, 1), against 1,000 random lines of the same kind at the same three shifts. A join: share of random lines as high under 0.05/4.
+ Control: 100 cuts of the same length inside, joined again, same rule: 80% asked. What a join of the slanted sides would mean: the level picture was a tile before it was turned (4d).
+RESULTS of joins.py and joins2.py
+ joins.py: 72 pairs, of which 8 are an edge with itself in the mirror, which is identical by construction and says nothing. Of the other 64 none beats the random lines. BOTH controls MISSED (2 and 1 of 40), and the known join near the corners is not recognised
+  (share 0.42 and 0.13), so this search could not have found a join.
+ joins2.py: no pair of opposite edges joins (random lines as high 0.38 to 0.98). Control just MISSED: 76 and 63 of 100 (80 asked). A join of these pairs would have been seen in about two of three cases.
+ 5: no join, so no best guess was drawn.
+CONCLUSION BY THE MARKS: 4a, 4e, 4f excluded. 4b fits but is NOT identified: the only sharp prediction (4c) was met in one of two directions, and one side of four is 0.04 of a step outside its limit.
+ 4b does not predict that the two copies hold different dots (31.6% equal). An exact move by 256 and 256 pixels as the last operation would give 100%. Something changed the dots after the copy, or the two were drawn separately.

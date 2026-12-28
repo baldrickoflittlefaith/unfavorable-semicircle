@@ -1,0 +1,62 @@
+inputs:
+  "bars of BROTHER": {file: "viewer/composites/columns/brother.col", sha256: 17611e4c7e9df248080e242fe336740f73996e406d428fcdc98a0f1db09390aa}
+  "bars of BELT": {file: "viewer/composites/columns/belt.col", sha256: 991bb35bf69fbc554440d5dfb59d25cb36695905657f92f54d59d8c0f2f37d52}
+  "bars of RATE": {file: "viewer/composites/columns/rate.col", sha256: fa62b6dfb4d5fd0859453f68fbf74274732116ce4c1c04604268fbfb5e1be63e}
+  "heights by N25_CT13": {file: "sources/community-wiki/docs/SN.7z", sha256: 844a99b1623355bf23917121ea7075c6301ac11d5e0324470b85157872dbdfeb}
+  "window.py": {file: "analysis/sn-bars/window.py", note: "Helper program", sha256: 1480da4a3d6028f9188abd375ff2970a650f997ae707216258e8832e3b561d56}
+  "match-BE-BE.part0.tsv": {file: "analysis/sn-samples/match-BE-BE.part0.tsv", sha256: 73cedff699b79a0d9bd49d248fcd2cda92a7cb76fb3b5783e6a9dcf5dd62189d}
+  "match-BE-BE-control.part0.tsv": {file: "analysis/sn-samples/match-BE-BE-control.part0.tsv", sha256: 4af49b5a9f5489dcd020592a56ce1cb23981a9beda74346cb265d2f572344373}
+  "match-BE-BR.part0.tsv": {file: "analysis/sn-samples/match-BE-BR.part0.tsv", sha256: 7cce14e325f35d623ef9386848cd6516409e4cda206ccb8bd823233b6734354d}
+  "match-BE-BR-control.part0.tsv": {file: "analysis/sn-samples/match-BE-BR-control.part0.tsv", sha256: a7c171597ab7203baa6d2691002ec9e9c12b248c1781eda41bce70666f036168}
+  "match-BR-BE.part0.tsv": {file: "analysis/sn-samples/match-BR-BE.part0.tsv", sha256: 32354b0218985d6019a4ecb5ace6ae591f14b687d6f27be8419590544756144c}
+  "match-BR-BE-control.part0.tsv": {file: "analysis/sn-samples/match-BR-BE-control.part0.tsv", sha256: b71ee5c3a40da73facf0e674815c507ef93aef9370ad48ba9630a5d67af0601c}
+  "match-BR-BR.part0.tsv": {file: "analysis/sn-samples/match-BR-BR.part0.tsv", sha256: 7769b5531ea445d049083c1eb3fd6f06019f728fdc00bfe89f776f5ae543577f}
+  "match-BR-BR-control.part0.tsv": {file: "analysis/sn-samples/match-BR-BR-control.part0.tsv", sha256: 3d075955ddf12d205d1a77f325ddf300dd58163596d32968fc204897dc8a3b65}
+runs:
+  measure:
+    program: analysis/newing-page/measure.py
+    program_sha256: 8d426e4635699d53d4108b6760e4d3e3911da6248840193a7ec7890b5b8e2346
+    command: "python3 -I analysis/newing-page/measure.py"
+    inputs: ["bars of BROTHER", "bars of BELT", "bars of RATE", "heights by N25_CT13"]
+    output: analysis/newing-page/measure.txt
+    date: 2026-12-25
+    log: test-log-colours#do-stabilitory-newings-videos-fill-a-square-and-is-the-row-length-right
+  rule:
+    program: analysis/sn-bars/window.py
+    program_sha256: 1480da4a3d6028f9188abd375ff2970a650f997ae707216258e8832e3b561d56
+    command: "python3 -I analysis/sn-bars/window.py"
+    inputs: ["bars of BROTHER", "bars of BELT", "bars of RATE"]
+    output: analysis/sn-bars/window.txt
+    date: 2026-12-25
+    log: test-log-colours#what-makes-stabilitory-newings-50-bars
+  colour:
+    program: analysis/sn-bars/filler.py
+    program_sha256: 412ca57697ce2aa29f146ad73b3f7f92744e19d5bf1a37ca202274ca608f632e
+    command: "python3 -B analysis/sn-bars/filler.py"
+    inputs: ["window.py", "bars of RATE", "bars of BELT", "bars of BROTHER"]
+    output: analysis/sn-bars/filler.txt
+    date: 2026-12-26
+    log: test-log-colours#stabilitory-newing-filler-color-and-the-strip
+  marks:
+    program: analysis/mnat-round15/marks_below.py
+    program_sha256: 5da14b606c7c9f101e439e56201294cd324ba63207189d76ddd37143cbf66839
+    command: "python3 -B analysis/mnat-round15/marks_below.py WORK"
+    inputs_said: "list `sn-bars`, 10,000 sets of bars of ⊕BROTHER, 16,384 of ⊕RATE and 133,225 of ⊕BELT; the hidden picture of RATE and 37 other pictures of the project."
+    output: analysis/mnat-round15/marks_below.txt
+    date: 2026-12-25
+    log: test-log-colours#are-the-marks-under-stabilitory-newings-bars-text
+  samples:
+    program: analysis/sn-samples/tally.py
+    program_sha256: 62e74e96cc796c8091805408522aee790eab19126dd7603fb27793fd05cf9fae
+    command: "python3 -B analysis/sn-samples/tally.py"
+    inputs: ["match-BE-BE.part0.tsv", "match-BE-BE-control.part0.tsv", "match-BE-BR.part0.tsv", "match-BE-BR-control.part0.tsv", "match-BR-BE.part0.tsv", "match-BR-BE-control.part0.tsv", "match-BR-BR.part0.tsv", "match-BR-BR-control.part0.tsv"]
+    output: analysis/sn-samples/tally.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-belt-and-brother-use-the-same-samples-at-different-speeds
+cites:
+  1: {run: measure, says: "The numbers of sets of bars are the squares of 128, 365 and 100, and bar 3 resembles itself best one row later, or two in ⊕BROTHER", place: "parts 1 and 2"}
+  2: {run: rule, says: "The rule with 37 numbers can give the bars of all 10,000 sets of ⊕BROTHER, all but one of ⊕BELT and 99.2% of ⊕RATE"}
+  3: {run: colour, says: "The other numbers look like random filler, and the colors that are certain"}
+  4: {run: marks, says: "No sign of text in the marks under the bars, and a link that compression makes"}
+  5: {run: samples, says: "Sounds of ⊕BELT with a copy at another speed"}
+  6: {run: measure, says: "For the third bar more than 99% of the heights equal those of N25_CT13", place: "part 6"}

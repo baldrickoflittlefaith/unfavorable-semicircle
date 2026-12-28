@@ -1,0 +1,56 @@
+CHECKS: ARE THERE BANDS IN HARVEST WHOSE COLOURS, READ AS POSITIONS, DRAW REAL GROUND?   Begun 24 December 2026.
+
+Claim tested (the 2022 answers, under DEPTH and HARVEST): "3D composite bands: terrain details as 3D (I believe)". Rows and columns are counted from 1, picture of 700 x 700.
+SEEN BEFOREHAND, before any mark was written: the picture; the dark bands (rows 630 to 699) plotted as red against green, coloured by row and by blue; middle values of each of the 70 rows;
+ the striped rectangle plotted in the three pairs of channels. So it was known that the bands lie in about 70 separate small patches (red 2 to 118, green 2 to 118) with blue only 5 to 14,
+ that rows 630 to 675 have a blue of about 9 and rows 676 to 699 of about 11, and that the colours of the rectangle lie on a few sheets. No height model has been opened.
+
+CANDIDATES  A dark bands, rows 630 to 699.  B lines, rows 325, 326, 628, 629.  C striped rectangle, rows 39 to 138, columns 35 to 152, without pixels of the panel drawn over it (highest channel over 215).
+            D bottom panel, pixels neither black (highest channel under 30) nor near-grey-white (lowest over 200).
+STEP 1, IS IT A SURFACE?  Each of the three channels in turn is the height, the other two the position.
+ CORNERS  share of the pixels within 12 levels of 0 or 255 in all three channels. Over 90%: colours are only switched on and off, no surface is possible.
+ ONE HEIGHT  pairs of pixels whose positions differ by at most 1 level in both channels and which are more than 700 pixels apart in the order of sending (another row).
+          noise = root mean square of the height difference / root 2; whole = standard deviation of all heights. SHARE = 1 - noise^2 / whole^2 (1 = one height for each position, 0 = none).
+          At least 1000 such pairs are needed, from at least 20 pairs of rows. Pairs are weighted so that each pair of rows counts once, whatever its number of pixel pairs.
+ CONTROL  the heights of whole rows are exchanged among the rows, 1000 times.
+ A SURFACE if SHARE >= 0.5 and higher than in all 1000 exchanges. NO SURFACE if SHARE < 0.5 or it is inside the exchanges. Otherwise unsettled.
+ For C also: the known rule lowest = 0.14 x highest + 7.8. If the height is a function of the same rule everywhere, it is a cone round the grey axis and holds no height of its own.
+STEP 2, only for a surface: can a place be found at all from its points and noise (known places in a real height model), and only then the search. Marks to be written before it.
+RESULT OF STEP 1 (24 December 2026, surface.txt)
+ A dark bands: NO SURFACE in any direction, SHARE -0.066 (blue as height), -0.091 (green), -0.047 (red). B lines: 98.8% on the corners, no surface possible. D bottom panel: NO SURFACE, SHARE at most 0.163.
+ C rectangle: SHARE 0.247 (blue), 0.231 (green), 0.856 (red, passes; exchanges at most 0.158). Whether that is only the known rule has to be measured, as announced:
+ADDED after those results were seen, before the following measurements (detail.py):
+ C-RULE   height = lowest - (0.14 x highest + 7.8), the part the rule leaves; position = (highest, middle, which channel is highest and which lowest). Same SHARE, same control, same marks.
+          Passed: the rectangle has a height of its own, go to step 2. Failed: its surface is the rule alone, a cone, the same for every ground, and cannot be compared with any.
+ A-LAYERS rows 630 to 674 and rows 676 to 699 each alone, blue as height (the two groups differ in blue by about 2 and might be two pictures of ground). Same SHARE and marks. If there are fewer than 20 pairs of rows, the smaller number is given and the answer rests on A-PATCH.
+ A-PATCH  each patch alone: the order of sending is cut wherever the running middle value (9 pixels) of red or green jumps by 10 or more; pieces of 100 pixels or more. Pairs in one piece, more than 50 pixels apart, same position within 1 level.
+          SHARE = 1 - noise^2 / variance inside the pieces, all pieces weighted by their pixels. Control: blocks of 25 pixels of blue exchanged inside each piece, 1000 times. Same marks (0.5 and over all exchanges).
+ NOISE    root mean square difference / root 2 of blue between neighbours in sending with the same red and green: a lower limit for the noise of blue from the video.
+ POWER    the same A tests with heights from a real height model (Copernicus GLO-30) read at the red and green of each pixel, at 100 random places within 500 km of La Grande 4 and 100 random scales from 5 to 500 m a level,
+          stretched to the mean and spread of blue of the bands, noise of the measured size added, rounded. The tests can see ground if at least 80 of the 100 pass. Two noises: the NOISE above, and 1.5 levels.
+ If A passes nowhere while POWER is good, step 2 has no subject and is not run: the bands draw no ground in this reading.
+ADDED after the first run of detail.py without POWER (C-RULE -3.251; A-LAYERS -0.146 and -0.428; A-PATCH 0.078 against 0.054; NOISE 0.30), before POWER was run and before the second C-RULE:
+ C-RULE TRIMMED  the same without the 137 of 11,699 pixels more than 6 levels off the rule. They are probably pixels of the panel drawn over the rectangle and decide the figure -3.251, because each pair of rows counts alike.
+ POWER also moves the red and green of each pixel by random noise of 0.8 levels after the height has been read, since red and green pass through the same video. NOISE 0.30 is too favourable (equal neighbours in sending are compressed alike), which is why 1.5 is also run.
+SECOND QUESTION, THE WATER LEVEL (level.py), written before anything was measured. No outline of a changing shore has been compared with the panel.
+ Input: JRC Global Surface Water occurrence (share of the observations 1984 to 2021 with water, 30 m), read at the fitted place (analysis/harvest-place/best.txt). Occurrence stands for the height of the shore: 100 = always under water, 1 = only at the highest level.
+ Only pixels where the panel is not white-specked (as in land.py: under 30% of the pixels in 11 x 11 with high blue). Groups: dry land over 91 m from any water; never water, nearer; occurrence 1-10, 11-30, 31-50, 51-70, 71-90, 91-99, 100.
+ BLACK  = share of black pixels (highest channel under 30) in each group, with its standard error from 1000 redraws of blocks of 32 x 32 pixels.
+ The level can be read if BLACK stays within 2 standard errors of the nearer dry group down to some occurrence of 11 or more and then drops by over 3 standard errors: the shore stood there.
+ It cannot be read if the drop lies between dry land and occurrence 1-10 (the black ends at the line of the highest water, the same in all years), or if there is no such drop.
+ADDED after detail.py nopower and level.py, before POWER: SECOND CHECK (second_check.py), other code for the dark bands: every red and green that occurs, exactly equal, in two or more rows; middle blue of each such row there; Pearson correlation between the rows' values over all pairs of rows, both orders.
+ A surface gives a correlation well above 0; the same marks as SHARE (0.5).
+CORRECTION, 24 December 2026: the first surface.py joined places across the end of a channel (255 to 0). Only B and D were touched; surface.txt is the corrected run. D: SHARE 0.007, 0.151, 0.124 (before: -0.068, 0.163, 0.059). A and C are unchanged, no answer changes.
+RESULTS (24 December 2026)
+ A dark bands     NO SURFACE: -0.066 as a whole, -0.146 and -0.428 in the two groups of rows (23 and 10 pairs of rows; the second is under the 20 asked for), 0.078 inside the patches. Second check: correlation 0.020 over 480 pairs.
+ B lines          no surface possible, 98.8% on the corners.     D bottom panel   NO SURFACE.
+ C rectangle      a surface only through the rule: what the rule leaves has SHARE -0.872 (trimmed; -3.251 with all pixels). A cone, no height of its own.
+ POWER            noise 0.30: 99 of 100 real grounds pass as a whole, 88 as patches. Noise 1.5: 74 of 100 as a whole, UNDER THE MARK OF 80, and 0 of 100 as patches (the patch test is blind at that noise).
+                  Seen afterwards, no mark set for it: the lowest SHARE of the 200 real grounds is 0.354 (0.647 at noise 0.30), the bands have -0.066.
+ STEP 2 NOT RUN   no candidate has a surface that could be compared with a height model. No search over places was made and its power to find a place was not measured.
+ NOT EXCLUDED     ground flatter than the noise of blue, which was not measured directly (between 0.30 and the 1.4 levels of the spread inside each group of rows); a reading in other coordinates than red, green, blue.
+ WATER LEVEL      cannot be read: black falls from 0.808 +- 0.010 on dry land near water to 0.392 +- 0.037 already at occurrence 1-10, and has no later drop. The black ends at the line of the highest water.
+WITHDRAWN, 24 December 2026, after the coordinator's test (analysis/harvest-bands): "NO SURFACE" for the dark bands is WRONG. They are two sheets, one above the other, listed box by box, six pixels to a square.
+ Why it was missed: SHARE compared rows of the lower sheet with rows of the upper one, which differ by about 2 levels of blue at every place, and it used single pixels, whose blue moves by one step of the video (2 levels). Both spoil it.
+ The order of the rows was never tested, although their middle values were printed and the split at row 675 was seen. POWER used one sheet only, so it could not warn of this.
+ What stays: the heights of the sheets do not show ground (now for another reason: any relief is no larger than the video's own error), and the results for the lines, the rectangle, the bottom panel and the water level.

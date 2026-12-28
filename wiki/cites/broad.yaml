@@ -1,0 +1,72 @@
+inputs:
+  "HULL": {file: "one-offs/second-channel/♐HULL-td2T8X1V8P4.webm", sha256: a9f4dc1dd5a1ad6de945ddca7aaae9f594cbb170327861598e5f19908955051a}
+  "BROAD 0": {file: "archive-org/unfavorablesemicircle_201912/youtube2/♐BROAD 0-pyxlwyGrvPI.webm", sha256: c3e8b951275b6faab72f1cc7884c4f1f846882a3f49b0d2a8903a7dcead98ece}
+  "bring.rgb": {file: "viewer/composites/one-offs/bring.rgb", sha256: 2843037b568406f01d3fa90e606739d542df7182e1aeb06789d65e1495966878}
+  "fold.rgb": {file: "viewer/composites/one-offs/fold.rgb", sha256: 02774628a6bb55468dff8cba0ecc38ed058ff808bee0097b188da83caa8a0ef2}
+  "one-offs/diagonal.rgb": {file: "viewer/composites/one-offs/diagonal.rgb", sha256: f8d1d17772ac97e08f294646a9566536264a7e39dd8f731a7cd9d04e740db908}
+  "one-offs/jalvinsach.rgb": {file: "viewer/composites/one-offs/jalvinsach.rgb", sha256: 08bc1abe3f592165a78ea452b696fa9673085aebb4d0887f4dcaafa91704239c}
+  "one-offs/rapid.rgb": {file: "viewer/composites/one-offs/rapid.rgb", sha256: 6cb661108c7b586b39e6f49db2097375870a7305196a764139adfaf534412e67}
+  "one-offs/golden.rgb": {file: "viewer/composites/one-offs/golden.rgb", sha256: a7f07c5fb3412af937c69987a69fdd88da9c44013dc17fd71a337f8d124edd25}
+  "series/broad-0.rgb": {file: "viewer/composites/series/broad-0.rgb", sha256: f0d3686f19e2b7a7a940cfff43d1c9883a7c0d6a55e916a8c2665b004ce02196}
+  "series/broad-1.rgb": {file: "viewer/composites/series/broad-1.rgb", sha256: 55fc2432b6fbd88aef3d77f1b8a218301a6f5e8beeb85c32053dd0453dd74ba0}
+  "series/broad-2.rgb": {file: "viewer/composites/series/broad-2.rgb", sha256: d1f4a77938439e277bf10ec79be786933e1c2dda1ab2cc8dc09602a3cfc958be}
+  "series/broad-3.rgb": {file: "viewer/composites/series/broad-3.rgb", sha256: 3557e0b33973ea0f62cd360c10f9ad29620f4333dea5c3b5ffd9963752f66350}
+  "series/broad-4.rgb": {file: "viewer/composites/series/broad-4.rgb", sha256: 0674994e4a692dea85e641b3769f57cb7c5efdabbf829928b714ae6656331770}
+  "series/broad-5.rgb": {file: "viewer/composites/series/broad-5.rgb", sha256: af2042493a8d6d42741593ae38d8d5d0ce2c787788dc8a086098d3ec82ccd2d3}
+  "series/broad-6.rgb": {file: "viewer/composites/series/broad-6.rgb", sha256: dd2ba69761b315f2b053794dbf895b5980c9bbedb23a212e2fff218f54b79646}
+  "series/broad-7.rgb": {file: "viewer/composites/series/broad-7.rgb", sha256: 3408a10ab3e72543912de37a3d971633bbc21f07154f9adc34da0e2ebdef60d7}
+  "series/broad-8.rgb": {file: "viewer/composites/series/broad-8.rgb", sha256: 2024c9af3bd47f6adecb0d892bfc309abc5a5f0434fc08253bbb4bac507b38e0}
+  "series/broad-9.rgb": {file: "viewer/composites/series/broad-9.rgb", sha256: b991b6ca07e54cf8c36219a04c237588336ea761b2f7c1db0f9b7a098def6cd9}
+  "CRIMP, frame colors": {file: "viewer/composites/one-offs/crimp.rgb", sha256: 047a515863f0f02d805970151a3051a4eb1bceb30ef14ca45d64c9e85e1d0a7b}
+  "RECOVER, frame colors": {file: "viewer/composites/one-offs/recover.rgb", sha256: dafdf96d5ae39856fa3dfd7b179fea3b97db8bb7f1b1d53a2a269b52019ee89b}
+runs:
+  rate:
+    program: analysis/crimp-page/rates.py
+    program_sha256: fcc715e16eed45cfd64420b96bed7a929a8b33e3cab78409c6948fa2567287a5
+    command: "python3 -B analysis/crimp-page/rates.py '♐HULL-td2T8X1V8P4.webm' '♐BROAD 0-pyxlwyGrvPI.webm'"
+    inputs: ["HULL", "BROAD 0"]
+    output: analysis/crimp-page/rates.txt
+    date: 2026-12-25
+  widths:
+    program: analysis/second-pages/widths.py
+    program_sha256: c7bcac242c39e7d348737c20f49b21b823628ba1b7e0623befdf4ae93a5461a1
+    command: "python3 -B analysis/second-pages/widths.py"
+    inputs: ["bring.rgb", "fold.rgb", "one-offs/diagonal.rgb", "one-offs/jalvinsach.rgb", "one-offs/rapid.rgb", "one-offs/golden.rgb", "series/broad-0.rgb", "series/broad-1.rgb", "series/broad-2.rgb", "series/broad-3.rgb", "series/broad-4.rgb", "series/broad-5.rgb", "series/broad-6.rgb", "series/broad-7.rgb", "series/broad-8.rgb", "series/broad-9.rgb", "CRIMP, frame colors", "RECOVER, frame colors"]
+    output: analysis/second-pages/widths.txt
+    date: 2026-12-26
+  files:
+    program: analysis/broad-program/cover.py
+    program_sha256: e402f8f9070aad9a68abd4a8ed39c0a0c158926a0898cf56545ff06ba534ae6f
+    command: "python3 -B analysis/broad-program/cover.py BROAD.npy OUT.tsv FOLDER"
+    inputs_said: "BROAD 3; 63,947 different files from Microsoft's free installers and from packages held here, with addresses and checksums in `files.txt`. None was run."
+    output: analysis/broad-program/cover.tsv
+    date: 2026-12-24
+    log: test-log-files#which-files-are-played-in-broad
+  share:
+    inputs_said: "BROAD's soundtrack from the WebM, the 189 files of Silverlight 5.1.20513.0, and 1,221 sound files held here."
+    output: analysis/broad-rest/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-files#what-lies-over-the-files-in-broad
+  digest:
+    program: analysis/broad-program/digest.py
+    program_sha256: 4d425d15d2481827cfe1f660045cbc7a01d900835143a1094f13689180365202
+    command: "python3 -B analysis/broad-program/digest.py BROAD.npy FOLDER..."
+    inputs_said: "BROAD 3; 63,947 different files from Microsoft's free installers and from packages held here, with addresses and checksums in `files.txt`. None was run."
+    output: analysis/broad-program/digest.txt
+    date: 2026-12-24
+    log: test-log-files#which-files-are-played-in-broad
+  icons:
+    program: analysis/file-pictures/broad_icon.py
+    command: "cd analysis/file-pictures; python3 -B broad_icon.py BROAD.webm SILVERLIGHT_DIR WORK"
+    inputs_said: "the soundtracks; the genuine files already identified in BROAD, BRINE and BRILL 49999; LOCK; programs, icons and photographs for training and controls (`sources.txt`). No program was run."
+    output: analysis/file-pictures/broad_icon.txt
+    date: 2026-12-25
+    log: test-log-files#which-played-files-hold-uncompressed-pictures-hull-broad-brill-49999-brine-or-belt
+cites:
+  1: {run: widths, says: "Frames 1,000 apart are alike at 0.197, the highest score of all distances from 300 to 1,100", place: "the line \"broad as is\"", why: "The entries of the test log that name this program are about BRING and FOLD. None describes its comparison of the frames of BROAD."}
+  2: {run: rate, says: "The strongest rhythm in the changes of the wave stands at 4,419.2 a second in BROAD 0"}
+  3: {run: digest, says: "The digest of Silverlight.ConfigurationUI.dll fits its place in the sound at 0.997, against 0.760 for the best of 7,142 others", why: "The 63,947 files that were compared are not kept. `analysis/broad-program/files.txt` gives the address and SHA-256 of the installers from which most of them came. The packages held at the time were not listed."}
+  4: {run: share, says: "The four files fill 64.8% of the soundtrack", why: "The figure stands in the written record of the test, `CHECKS.txt`. The programs are listed in `analysis/broad-rest/run.sh`, which was written afterward and has not been run from start to finish."}
+  5: {run: icons, says: "Two icons can be drawn from the sound, from 29:29.1 to 29:31.5", why: "The program files of Silverlight are not kept, and the version of the program was not noted. `analysis/file-pictures/sources.txt` names the lists that give their addresses and SHA-256."}
+  6: {says: "The sound plays four files of Microsoft Silverlight 5.1, two of them matched to build 5.1.20513.0, with 60% to 64% of it explained (entry broad_silverlight_5_1_dlls)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  7: {run: files, says: "Four files of Silverlight are played in BROAD", why: "The 63,947 files that were compared are not kept. `analysis/broad-program/files.txt` gives the address and SHA-256 of the installers from which most of them came. The packages held at the time were not listed."}

@@ -1,0 +1,38 @@
+Marks for "which file is LOCK's right channel?", second search. Written 23 December 2026, before any file of this search was compared with LOCK.
+Seen beforehand: only the names and sizes in the publisher's archives, and the results of the first search (analysis/lock-right/).
+
+FILES TO BE TRIED, in this order. Only files of 72,000 bytes or more (a third of LOCK's 6,541 blocks x 33 bytes). At most 400 files, at most 1.5 GB downloaded in all.
+ 1. The Hearthstone folder of builds 9166 and 8834 (June and May 2015), rebuilt from the publisher's update server as Hearthstone.exe was: every member of base-Win.MPQ and of the updates 0-8416, 8416-8834, 8834-9166
+    that is a program, library or Unity data file: Hearthstone.exe, battle.net.dll, msvcr100.dll, msvcp100.dll, Managed/*.dll, Mono/mono.dll, Plugins/*.dll, mainData, level*, resources.assets, sharedassets*, unity_builtin_extra.
+ 2. The remaining members of the same archives: tables (DBF), texts, browscap.ini, then the packages Data/Win/*.unity3d. A package is tried whole; its inside is tried only if the package is compressed.
+ 3. The launcher and Battle.net's own programs of mid-2015, as far as public copies can be fetched.
+ 4. Doom 3's libraries (gamex86.dll and others) again, from the copies of the first search, with the measure of this search.
+ 5. If room is left: the language archives of the same builds (enUS first).
+ The search stops at a match that passes B, or when the list or a limit is used up.
+
+A. SCREEN (as in the first search, screen.py unchanged): phi between LOCK's list of changes (6,541 blocks from block 140) and the file's frames that start with 1101, at every place, all 33 byte offsets, forwards and backwards.
+   Second form, added now: the frame must also differ from the last good frame, since an equal frame makes no new sound. Better of the two forms counts.
+   CANDIDATE: phi 0.5 or more, with every unrelated file and every shuffled file under 0.35. From 0.35 to 0.5: looked at with B, reported as such, never as found on phi alone.
+B. WAVE, for a candidate: the file decoded as GSM by libsndfile from the byte that A gives, slowed so that a block lasts 11,815.4 samples, filtered as in decay.py. At least 10 pieces of 30 blocks spread evenly over the overlap, each holding
+   at least 2 different patterns, are each looked for in ALL of the right channel. FOUND: at least 80% of the pieces have their best place within half a block of one line, median likeness 0.5 or more. Control: the same file 10,000 bytes further on, same places: under 20%.
+C. KNOWN FILES FIRST, before any new file is screened. Our own controls, labelled so: stretches of DOOM3.exe and Hearthstone.exe turned into a sound like LOCK's right channel, then coded with Opus, forwards and backwards. Each must be found at its true place with phi 0.5 or more
+   in at least 4 of every 5; otherwise the measure is mended first, and the change noted here.
+D. THE READING. On a known file: (a) starting at a byte offset (header left out) must be found at that offset; (b) the Microsoft form of GSM in WAV (65 bytes, two blocks) must be decoded by libsndfile to see whether it holds blocks at all;
+   if it never does, it can't make LOCK's held patterns and is excluded; (c) whether libsndfile opens raw GSM as stereo; if it does, the fingerprint for every second frame is tried too.
+E. Luck: the best phi of the same files with frames shuffled, for ten files of different kinds and sizes. The larger the file, the more places, so luck is also given for the largest package.
+Any change made after a result is seen is dated and noted below.
+
+
+RESULTS AGAINST THE MARKS, 23 December 2026. No mark was changed.
+A no candidate. 146 different files (2,046,024,852 bytes), best phi 0.190, mark 0.5. 0.35 was not reached either. Shuffled frames of 37 of the files: 0.103 to 0.167; of the two large packages: 0.113 and 0.118.
+B not reached, since no file passed A. It was not run on any file, a known one included.
+C passed: 28 of our 30 controls were found at their true place with phi 0.72 to 1.00 (DOOM3.exe 4 of 5, Hearthstone.exe 5 of 5, Assembly-CSharp.dll 4 of 5, mono.dll 5 of 5, resources.assets 5 of 5, a package 5 of 5).
+  The two that were missed have 2 and 3 marks in their whole length; LOCK has 147. The last four files were added as controls after the search, to see that these kinds of file can be found. A control with 2 marks reached 0.471 at a wrong place:
+  phi means little for a list as empty as that, and LOCK's is not.
+D (a) passed: the controls start at arbitrary bytes, and their offset was read correctly. (b) GSM in WAV holds no blocks: 2.3% of the blocks equal the one before, against 93.9% in raw GSM (hold.txt), so it is excluded for a file that isn't sound.
+  (c) libsndfile refuses raw GSM in stereo.
+E done, see A.
+Stopping point: the list was used up, with about 0.86 GB downloaded. Part 5 fell away: there is no separate English archive (the address gives "not found"; English is in the main archive), and the archives of other languages were not tried.
+Too small to be tested, under 72,000 bytes: mainData, all level files, the other sharedassets files, PlayErrors32.dll, UnityScript libraries. A single file that fills the whole of LOCK at this speed must have at least 6,681 x 33 = 220,000 bytes.
+Slips: the first run of known.py was still going when fetch.py began, so two processes ran at once for about two minutes, until the first was paused. A fetch of the launcher in fetch.py failed; it worked the second time (sources.txt).
+Ten guessed addresses for other versions of Battle.net's agent gave "not found" and were left at that.

@@ -1,0 +1,8 @@
+"""pdata.py Y.npy N_ROWS: is the start of BRINE 0 the function table (.pdata) of a 64-bit Windows program? Rows of 12: places 3-6 begin, 7-10 end, 11,0-2 unwind, low byte first. Test: the END of a row and the BEGIN of the next row hold the same low byte (place 7 and place 3 of the next row). Luck: 1 to 40 rows further on, and every other pair of places."""
+import sys, numpy as np
+y = np.load(sys.argv[1]).astype(float); n = int(sys.argv[2]); r = y[:12*n].reshape(-1, 12); k = lambda a, b: float(np.corrcoef(a, b)[0, 1])
+print("low byte: end of a row with begin of the next %.2f" % k(r[:-1, 7], r[1:, 3])); print(" the same 2 to 40 rows on: highest %.2f; the same row %.2f; row before %.2f" % (max(abs(k(r[:-d, 7], r[d:, 3])) for d in range(2, 41)), k(r[:, 7], r[:, 3]), k(r[1:, 7], r[:-1, 3])))
+print(" middle byte: %.2f (same row %.2f, two rows on %.2f)" % (k(r[:-1, 8], r[1:, 4]), k(r[:, 8], r[:, 4]), k(r[:-2, 8], r[2:, 4])))
+o = sorted(((round(abs(k(r[:-1, i], r[1:, j])), 2), i, j) for i in (3, 7, 11) for j in (3, 7, 11)), reverse=True); print(" all pairs of the three low bytes, this row and the next:", o)
+m = np.median(r[:n//300*300].reshape(-1, 300, 12), axis=1); print(" slow bytes from row to row (medians of 300 rows), steps up: high byte of begin %d of %d, of end %d, middle byte of unwind %d" % (sum(np.diff(m[:, 5]) > 0), len(m)-1, sum(np.diff(m[:, 9]) > 0), sum(np.diff(m[:, 0]) > 0))); print("  unwind, middle byte:", m[:, 0].round(2).tolist())
+for w in (11, 13): q = y[:w*n].reshape(-1, w); print(f" cut in rows of {w}: highest likeness of any place with any place of the next row", round(max(abs(k(q[:-1, i], q[1:, j])) for i in range(w) for j in range(w)), 2))

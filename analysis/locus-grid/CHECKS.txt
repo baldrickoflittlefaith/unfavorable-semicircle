@@ -1,0 +1,56 @@
+IS THERE A GRID IN LOCUS?  23 December 2026.  Written before anything here was measured.
+Seen first: the wiki pages, analysis/shape-views/locus-piece-six-sides.png and cuts.png, analysis/ramps/locus_pieces.py and its results.
+From the X-ray I already guess lines about 12 levels apart, tilted about 15-20 degrees. That guess is not a measurement.
+
+POINTS: every different colour of one copy (two videos), without the near-black frames (all channels over 20, as in locus_pieces.py).
+MEASURE (grid.py): count points in 1-level boxes, 3D Fourier transform. Strength = |sum|^2 / number of points. Points with no order give about 1.
+ Looked at: repeats of 3 to 40 levels. Longer ones are the outline of the piece.
+ Contrast of a peak = its strength / the median strength at the same repeat length (within 10%) in all directions.
+
+1. A REAL GRID needs all of these:
+ a. three peaks in copy 0, in three directions not in one plane.
+ b. each has at least 10 times the strongest value of the same measure, at the same repeat length (within 10%), in the scrambled piece.
+    Asked for: points moved by 1 or 2 levels at random. That can only wipe out repeats of about 2 to 5 levels. A grid of 12 levels survives it,
+    so passing or failing against it says nothing about a coarse grid. So there are two scrambles, both fixed now:
+      S1 each point moved by up to 2 levels in each direction (as asked): reported, and expected to keep a coarse grid.
+      S2 each point moved by up to one whole repeat (of the longest of the three) in each direction. This wipes the grid and keeps the outline. The mark is against S2.
+ c. it turns: in each of the 7 other copies the strongest peak near the place given by the turn in results/locus-pieces.txt (found from the order
+    of the frames, not from any grid) is within 0.005 repeats per level (about one resolution step), with at least half of copy 0's strength.
+ d. at the unturned place, the other copies are weaker than a tenth of copy 0's strength, wherever turned and unturned places are more than 0.015 apart.
+ An artefact of the video: peaks along red, green or blue, or at the same place in all copies, not turning.
+ In between (some pass): say which, and call it "partly".
+
+2. FILLED OR EMPTY. Lay the averaged piece (work/locus1.npy) on the grid. Count points per cell, with the grid's own offset.
+ Voxel model, solid cells: counts split into two groups (empty, and full with a typical number) and points spread evenly inside a full cell.
+ Voxel skin: points only on the walls between a full and an empty cell, so positions inside the cell pile up at the walls (0 and 1) in one direction at a time.
+ Point grid: positions pile up at one spot in all three directions at once.
+ These are told apart by the spread of positions inside the cell. What the slices look like is by eye and only an opinion.
+
+3. ORDER. Share of pairs of moments in the wrong order (0 = perfect, 0.5 = shuffled) for: row by row in the grid (all 48 orders and directions),
+ nearest box (halving) along the grid's axes, and nearest box along red, green, blue as in DUAL (known: DUAL 0.038).
+ FOLLOWS the grid: under 0.10 and at least 0.05 better than the red-green-blue version of the same thing.
+
+ADDED AFTER THE FIRST RUN. Ranked by strength, the list is all outline (repeats over 20 levels), and the climb to the top sometimes slid to zero.
+ Peaks are now ranked by contrast (the measure defined above), and the climb is held within 0.004 of its start. The marks are unchanged.
+
+SECOND ADDITION, after seeing the peaks of all eight copies, before measuring what follows.
+ Seen: (i) several peaks fit the video's colour conversion (BT.601), same place in all copies. (ii) Three others, repeat 4.96 levels, square to each
+ other, are ALSO at the same place in all copies, but don't fit the conversion. (iii) The eight turns are the mirrors and half-turns about those same
+ three directions, so a real grid would look the same after them. Mark 1c is then passed trivially and 1d can't be used: "does it turn" can't decide.
+ Used in its place (mirror.py):
+ e. The mirror directions, worked out from frame order only, agree with the three grid directions within 1 degree. (Luck, one direction: about 1 in 6,600.)
+ f. POSITION. A mirror moves the planes of a grid to a definite new place. Carried back onto copy 0, the grid's planes must land on copy 0's planes
+    within 0.1 of a repeat, for all 7 copies x 3 directions (luck: 0.2 each). Steps of the video stay put in colour space and have no reason to.
+ g. Carried back and added up, the three grid peaks must keep at least half their strength per point, and the conversion's peaks must fall under a tenth.
+ h. DUAL, FEND and GOLDEN, through the same conversion, must not show the three peaks: under a tenth of LOCUS's strength.
+ REAL = a, b, e, f, g, h all pass. The changed test was chosen after seeing the peaks, so this is said in the report.
+ Also changed: black frames are now those with all channels under 60. The old rule (any channel under 21) threw away real points at the edge, as many as 35,342 frames of LOCUS 0.
+ Also seen: a colour seems to be held for 6 frames, changing after frame 0, 6, 12 ... So one piece is about 262,000 points. Averages of 6 frames are used from here on.
+
+THIRD ADDITION. Frame by frame the hold of 6 is confirmed. Grid strength is highest in the first two frames after each change (0.20, 0.18) and falls to 0.14 in the last,
+ so the piece used for parts 2 and 3 is built from the first two frames only (piece.py).
+
+RESULT. 1: real (a, b against S2, e, f, g, h pass; 1c passes by symmetry, 1d can't be used). A correction: S1 does nearly wipe this grid, because the repeat turned out 4.96 and not 12.
+ h is judged on strength as defined at the top. Per point GOLDEN looks higher, only because it has 8,035 colours.
+2: none of the three models written above fits. Points are thickest at the middle of each cell and thin at its edges, but fill it. Edge cells are part full.
+3: nearest box along the grid 0.054, along red, green, blue 0.159: follows the grid. Row by row 0.206: no.

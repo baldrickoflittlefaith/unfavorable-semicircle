@@ -1,0 +1,65 @@
+IS EACH ROW OF FOND WORKED OUT FROM THE ROW ABOVE? Marks. Written 23 December 2026. Each numbered part is written before that part is measured; parts are added in order.
+Known before writing: wiki/pages/second-channel/fond.md, analysis/woven-halves (numbers and fig-fond-hue.png, seen).
+WORDS. Pixel = red, green, blue of a frame, 0-255. Brightness = its largest channel. Hue = pixel / brightness, three numbers of 0 to 1, the largest always 1.
+"Bands' hue" = the median hue of the 11 nearest bands' columns in the same row (as in pull.py). The column split is pull.py's.
+
+1. CLASSES
+ A pixel is BAND if its hue is within 0.15 of the bands' hue (largest difference), and brightness is over 40 (dim pixels have rounded hues; counted apart).
+ The remaining pixels are sorted by hue alone. Natural = most hues sit in tight heaps with nearly empty space between.
+ MARK: heaps found by linking hues closer than 0.04 with at least 20 pixels near (DBSCAN). Natural if (a) 90% or more of the remaining pixels fall in heaps, (b) the same number of heaps, give or take 1, at 0.03 and 0.05,
+ and (c) the lowest density between any two heaps is under a tenth of the smaller heap's. If it fails, the hue is a continuous quantity, and a table of classes is not used; then step 2 predicts the hue itself.
+
+OUTCOME 1: failed on (b): 7, 6 and 12 heaps at 0.03, 0.04, 0.05 (96% in a heap; top 30 rows 76-86%). There are tight heaps at pure red, green, blue and at olive and cyan, but the last two shade into other hues.
+ So hue is treated as continuous. One sharp thing: 97% of the non-band pixels have a channel at 0, so they lie on the hue circle. No table of classes.
+
+2. PREDICTION (written after seeing step 1, one block of hues printed for columns 12-41, rows 0-39, and fig-fond-hue.png; nothing predicted yet)
+ Kinds: STRAY = band's hue in a lines' column. OWN = neither band's hue nor dim (40 or less). HIT = foretold hue within 0.10 in every channel.
+ CHANGED (own) = an OWN pixel with an OWN pixel above, differing by over 0.15 in a channel. "Same as above" scores 0 on these by construction. STEADY = the same, by 0.10 or less.
+ Learner: extra-trees (300 trees, at least 2 pixels a leaf), given the raw colours and hues of a window in the row above: 1, 3, 5, 7 wide, or the three pixels 2 columns apart. Learnt on all OWN pixels of the learning rows.
+ UNSEEN ROWS: rows in blocks of 5, five folds. UNSEEN COLUMNS: columns in blocks of 20, five folds, learning on other columns only: a local rule is the same everywhere, a picture isn't. This second test is the stricter one.
+ WRONG PLACE: the pixel directly above is right, the others are slid along the row by 20, 40, ... 180 columns (9 slides).
+ DIRECTIONS: from below, left and right the same way, with "changed" measured against the pixel on that side (left and right: 2 columns away).
+ SEEING PAST STRAYS: same again with each stray in a lines' column replaced by the last OWN pixel above it (from below: under it). If that is needed, the strays are laid on top and not fed to the rule.
+ MARK for a rule: from above, 50% or more of changed pixels hit in both unseen rows and unseen columns; every slid copy at least 15 points lower; and from below, left and right each at least 10 points lower.
+ MARK for "ordinary picture": from above and from below within 5 points of each other and under 50%. Anything else is told as it is.
+ Also the bands: their hue changes each row. Is the next row's band hue foretold from the row above better than "same"? Median error against same-as-above, unseen rows, up and down. MARK: a rule if the error is under half.
+ And MEMORY: in lines one column wide (own hue differs by over 0.3 from the own hue of the columns 1 and 2 to each side), after a single stray, how often does the pixel under it match (0.10) the pixel over it?
+ If over 80%, the state survives a stray that the row above does not show, so the rows as posted cannot be the whole state.
+ Changed for speed after one line of output (1 wide: 4% of changed pixels hit): 80 trees, not 300.
+
+3. RECURRING MARKS (written when step 2 had given only its first three lines, and after printing the raw colours around four marks, at rows 91, 113, 172 and 91)
+ SETTLED HUE of a column = median of its own-hue pixels in rows 30-227; a column is used if at least 80% of its OWN pixels are within 0.15 of it, and it is a lines' column.
+ OFF pixel = OWN, rows 30-227, used column, over 0.15 from its settled hue; and in a bands' column any pixel that is neither band's hue nor dim, unless over 10% of that column is like that.
+ MARK = OFF pixels joined when at most 2 columns and 1 row apart, 3 or more pixels. All listed. Those that touch row 30 are the tail of the top and are left out.
+ 3a SAME SHAPE: two marks slid over each other (up to 5 columns, 2 rows): score = pixels off in both with hues within 0.15, over pixels off in either. Best partner of each mark. Luck: each mark's hues shuffled among its own pixels, 200 times
+    (keeps outline and colours). SAME if the median best score is 0.5 or more and beats all shuffles.
+ 3b FROM A STRAY: is there a stray in the lines' columns within 2 columns of the mark's first pixel, 1 or 2 rows above its first row? Luck: the mark slid down its own columns to every other row. LINKED if the real count is above 99% of slides (1000 draws).
+    And the other way: of all strays in used columns, how many are followed by a mark within 2 rows and 2 columns?
+ 3c SAME NEIGHBOURHOOD, SAME MARK: for the 7 pixels above each mark's first pixel, all other places with the same hues (each of the 7 within 0.10, same kinds) with an OWN pixel under them: how many also start a mark? If a rule on hues exists, all should.
+ 3d BRIGHTNESS: the same 7 pixels' brightness, as a rank among the settled rows of the same column. If brightness sets off the marks, some of the 7 mean ranks will stand out: 0.5 by luck, MARK at p under 0.01 after allowing for 7 looks (each mark's row redrawn 5000 times).
+ 3e SAME COLUMNS: number of pairs of marks whose first pixels are in the same column, against marks dealt over the used columns of the same settled hue (5000 times).
+
+5. BRIGHTNESS (written after steps 2 and 3 had begun to print; brightness itself only known from pull.txt's percentiles and rays.txt)
+ Four ways to say brightness, all reported: largest channel, average, luma (0.299 R + 0.587 G + 0.114 B), length (root of the sum of squares). Settled part only: rows 30-227; bands' columns with the band's hue, used lines' columns with their settled hue.
+ 5a LIMITS AND SPREAD: 1st and 99th of 100, and the largest gap between the real spread and an even one between the smallest and largest value (cut at 0.5 in 100 each end). MARK: even if the gap is under 0.03.
+    By group: bands; olive, cyan, red, green, blue lines (settled hue within 0.12 of 0.77 1 0; 0 1 1; 1 0 0; 0 1 0; 0 0 1).
+ 5b HUE: share of the largest channel's variance explained by the row's hue (bands: row means) and by the column (lines: column means), against shuffles inside the half (500 times). MARK independent: under 0.02 above luck.
+ 5c NEIGHBOURS: rank correlation of brightness, column means and row means taken off, with the pixel 1-4 to the right, 1-4 below, and the posted next one across the row end; bands and lines apart. Luck: shuffled inside columns (500). MARK independent: all under 0.03.
+ 5d STRAYS: brightness of strays against bands' columns in the same rows (median difference of ranks), and against settled pixels of their own columns.
+
+ADDED to 3 after looking at the marks (NOT blind; seen by eye first)
+ 3f UP AND DOWN: in every column of every mark, a run of OFF pixels with OWN pixels just over and under it: first step = hue difference from the pixel over it to its first pixel; last step = from its last pixel to the one under.
+    An ordinary picture has no reason to prefer one. Report how many runs have the larger step first, per mark (one vote a mark, the sum of its runs), with a coin-toss chance. Lines' columns only. Marks that start in row 40 or later.
+
+ADDED to 3 after seeing fig-marks.png (NOT blind). Several marks begin with a pixel in a BANDS' column that lacks the bands' hue: the opposite of a stray. One test, then stop.
+ 3g MISSING BAND: a used bands' column, rows 31-226, pixel OWN with the band's hue over it. How often is a lines' pixel beside it (1 column each way) OFF, in the row above, the same row, and the next one? Against the same places slid down their columns (all other rows).
+    And of the marks whose first OFF pixel in a lines' column is in row 40 or later, how many have a missing band within 2 columns in that row or the one above? Luck: those marks slid down their columns (1000 draws). LINKED if above 99% of slides.
+
+OUTCOMES
+ 2. No rule by the mark. Changed pixels hit from above (7 wide): 11.7% in unseen rows, 10.5% in unseen columns (mark 50%). From below 10.0% and 8.2%. Slid neighbours 4.8-8.1% and 4.2-5.6%. Left and right 13.6% and 11.8%, 2.8% and 1.8% in unseen columns
+    (a different set of changes: from column to column). Up and down are within 5 points and under 50%, so the "ordinary picture" mark is met. Seeing past strays doesn't help (9.8% and 9.8%).
+    Bands: worse than "same as above" (0.111 against 0.092). Memory: 91.6% of 640, over the 80% mark.
+ 3. 3a passes on the edge (0.500 against a mark of 0.5; shuffles at most 0.40). 3b not linked. 3c 13 of 438 twin places start a mark. 3d nothing. 3e 52 pairs against 25.5, but 10 of them are column 83, which is one line that comes and goes.
+    3f not even: sharp start, fading end. 3g linked: 23 of 59 against 3.3 (highest slide 10).
+ 4. Not run: there is no table to run.
+ 5. Not even in any group (gaps 0.17-0.28, mark 0.03). Bands depend on the row's hue (0.197 against 0.012); lines don't (0.009 against 0.011) and barely on the column (0.016 against 0.006). Neighbours: lines pass; bands miss narrowly (+0.032 at 4 columns, mark 0.03).

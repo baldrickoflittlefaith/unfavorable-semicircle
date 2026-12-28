@@ -1,0 +1,10 @@
+RUNNING THE TESTS (from the project folder; PY = python with numpy, scipy, matplotlib and Pillow; OMP_NUM_THREADS=1, nice; SOURCE = scratch folder with brother.y.npy; WORK = a new scratch folder)
+python3 -I analysis/sn-bars/extract.py SOURCE brother
+gcc -O3 -march=native -ffast-math -shared -fPIC analysis/bar-digits/score.c -o WORK/score.so -lm
+PY -B analysis/bar-digits/step0.py SOURCE WORK > analysis/bar-digits/step0.txt ; PY -B analysis/bar-digits/twos.py SOURCE > analysis/bar-digits/twos.txt
+PY -B analysis/bar-digits/draw.py WORK 0 2 ; PY -B analysis/bar-digits/draw.py WORK 1 2      (270 MB; the typefaces are those of the machine, so another machine gives other drawings)
+PY -B analysis/bar-digits/control.py SOURCE WORK trial > analysis/bar-digits/control-trial-2.txt ; the same with count > control-count.txt      (control-trial-1.txt is from the first form of the program, see CHECKS.txt)
+PY -B analysis/bar-digits/final.py SOURCE WORK count > analysis/bar-digits/final.txt ; the same with more.py > more.txt and figure.py > lengths.txt
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py colours "Are the marks under BROTHER's bars very small digits?" --before "Do other videos hold a list of corners that was not noticed?" --text analysis/bar-digits/entry.txt --answer "Not shown, and unlikely for 268 typefaces. No set of signs passed; a typeface not tried is not excluded. Whole sets have ten marks"

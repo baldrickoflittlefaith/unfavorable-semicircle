@@ -1,0 +1,22 @@
+BLENDER is the unpacked folder of blender-2.79b-linux-glibc219-x86_64.tar.bz2, WORK an empty scratch folder outside the project (exported), PYTHON a Python with numpy, scipy and numba, with OMP_NUM_THREADS=1. A = analysis/diagonal-faces. Run from the project folder, step by step; the whole was not run in one piece. A made video takes one to two minutes.
+ffmpeg -nostdin -v error -i one-offs/second-channel/*DIAGONAL-*.webm -an -fps_mode passthrough -f rawvideo -pix_fmt yuv420p WORK/v.yuv
+ffprobe -v error -select_streams v -show_entries packet=size,flags,pts_time -of csv=p=0 one-offs/second-channel/*DIAGONAL-*.webm > WORK/packets.csv
+PYTHON -B A/body.py WORK practice 101 29000 1; PYTHON -B A/body.py WORK P1 1 28300 1; PYTHON -B A/body.py WORK P2 2 27700 1; PYTHON -B A/body.py WORK P3 3 29200 1
+sh A/blender.sh BLENDER WORK practice P1 P2 P3
+PYTHON -B A/lists.py WORK 1 practice P1 P2 P3 R1 R2 R3; PYTHON -B A/lists.py WORK .6 S1
+for each NAME of practice S1 P1 P2 P3 R1 R2 R3: PYTHON -B analysis/diagonal-order/send.py NAME; PYTHON -B A/reduce.py NAME
+PYTHON -B A/practice.py > A/practice.txt; PYTHON -B A/judge.py P1 P2 P3 R1 R2 R3 > A/gate.txt
+PYTHON -B A/why.py P1 P2 P3 S1 R1 R2 R3 > A/why.txt     (added after the gate had failed)
+made.txt holds what blender.sh, lists.py and reduce.py printed. gate.txt was made before path.py was corrected for backward and shuffled lists; the same command now gives gate-again.txt.
+
+SECOND TEST
+PYTHON -B A/body.py WORK NAME SEED POINTS 1 for H0 21 28600, N1 22 29200, N2 23 31200, H1 24 29300, H2 25 29100, H3 26 29100, X1 27 28900; then sh A/blender.sh BLENDER WORK H0 N1 N2 H1 H2 H3 X1
+UNEVEN=0 PYTHON -B A/lists.py WORK 1 H0 H1 H2 H3 K1 K2 K3 C1; PYTHON -B A/lists.py WORK 1 N1 N2; PYTHON -B A/lists.py WORK .6 X1
+for each NAME: PYTHON -B analysis/diagonal-order/send.py NAME; PYTHON -B A/reduce.py NAME.     Before that, once: PYTHON -B A/reduce.py diagonal
+PYTHON -B A/hard.py N1 N2 H1 H2 H3 X1 K1 K2 K3 C1 > A/hard.txt
+PYTHON -B A/second.py N1 N2 H1 H2 H3 X1 K1 K2 K3 C1 > A/gate-2.txt     (here run once for each name)
+PYTHON -B A/why_hard.py H1 H2 H3 N1 X1 > A/why_hard.txt     (added after the gate had failed)
+made-2.txt holds what the programs printed about the lists. gate-2-first-run.txt is the run that stopped, before the correction.
+
+Log entry, from the project folder:
+python3 -B tools/log_entry.py colours "Can DIAGONAL's larger faces be put together again?" --before "Do the four SLIM videos send one list again and again?" --text analysis/diagonal-faces/entry.txt --answer "Not decided: on made lists as hard as DIAGONAL the right run was the best fit in 7 to 8% of the cases, where 50% was required; DIAGONAL was not judged"

@@ -1,0 +1,86 @@
+SOUNDTRACKS OF SECOND AND STRAND. Marks written 25 December 2026, before the runs. Later changes are dated.
+
+Inputs: the seven saved soundtracks, SECOND 737, 2054, 2055, 2057, 2106 and STRAND 0, 1 (sources/web-finds/youtube-reuploads, stored under their YouTube numbers; names.tsv gives both).
+
+STEP 0. OLD RESULTS. The page coverage.md says that these seven were left out of nearly all sound tests. The lists of the old tests name files by YouTube number, not by title.
+  Every result table is searched for the seven numbers and for the seven sound numbers of items.tsv. A test counts as done if its result table has a row for the soundtrack.
+
+STEP 1. COMMON SOURCE AMONG THE SEVEN (pair.py). Sound as loudness by pitch: 40 to 5,000 Hz, 12 pitches an octave, 5 rows a second, each pitch less its mean over the piece.
+  Pieces of 12 s, every 6 s, are laid on every other soundtrack at 47 tempos from 1/4 to 4 and, separately, every pitch shift up to 3 octaves, forwards and backwards.
+  Score: likeness (1 = identical). Mark for "same sound": (a) higher than every backwards score of the same pair by 0.10, and
+  (b) at least three neighbouring pieces fall on one line (same tempo within 6 %, same pitch shift within a semitone, place within 0.6 s).
+  Same tempo and pitch: compared as waves too, pieces of 1 s, likeness over 0.5 where the piece played backwards stays under 0.3.
+  Rival: a steady tone or steady noise matches any other. A piece counts only if its likeness with itself moved by 1 to 5 s is under 0.6.
+STEP 2. KNOWN SOUNDTRACKS (library.py). The same comparison against all soundtracks of items.tsv, whole length, the handshake of ZUFCHO and the voice's 36 letters and digits.
+  Controls first: 12 pieces of known soundtracks and the handshake, made 30 times too loud, cut off, tempo and pitch changed separately by 0.5 to 2, stored as AAC 96 kbit/s. At least 9 of 12 must be found
+  at the right place as the best match; otherwise "nothing found" is not reported for this step. Mark for a find: as in step 1, with luck taken from the backwards scores over the whole library.
+STEP 3. BURSTS IN 2054 AND 2057 (bursts.py). List start, length and pitch of each burst. Question: a code? On-off code: lengths fall into two groups (short and long) or all starts are whole multiples of one unit.
+  Mark: root mean square miss from whole multiples under 0.12 of the unit, and at most 1 in 1,000 lists with the same distances in random order plus random jitter does as well over the same units (0.05 to 1 s).
+  Pitch as characters: at least 5 different pitches used in non-random company; fewer than 100 bursts can only give statistics, no reading.
+STEP 4. STEADY RATE UNDER OVERLOAD (clock.py). Moments at which the wave crosses zero, tested for a steady clock of 80 to 12,000 a second in pieces of 10 s, the best rate of one half read again in the other half.
+  Controls: a public program file and a text, held values, played at 1,830, 4,419 and 5,000 a second, 1, 10 and 30 times too loud, AAC 96 kbit/s; and voice and music treated alike (must not pass).
+  Mark: the same rate within 0.02 Hz in both halves, phase agreement over 5 times the middle of 200 wrong rates. Rates that are block multiples of the coder (sample rate / 128, / 1,024) do not count.
+  Only if a rate passes: number format, public texts, comparison with files held here.
+STEP 5. TEXT. Read from the results of analysis/text-levels and analysis/quiet-text for these seven; only what they leave out is run here (levels after removal of everything above 20 Hz, holds of 0.3 to 5 s).
+STEP 5B, added 25 December 2026 at the coordinator's request, before any run: the same questions for every distinct soundtrack of EL, RIA, LEE, MUL, NIL and CAB. Marks are added below once the forms of
+  "sequence" in MUL and CAB have been read from the existing entries.
+STEP 6. If time allows: pictures drawn from the bytes of HULL, BROAD, BRILL 49999, BRINE and BELT.
+
+READ BEFORE THESE MARKS WERE WRITTEN: the spectra of the seven were drawn and looked at. They show bursts in 2054 and 2057, one layout at two pitches in 2055 and 2106, a passage twice in 737,
+  and two tones (about 365 and 395 Hz) that end STRAND 0 and begin STRAND 1. Steps 1 and 3 were chosen after that look.
+
+CHANGES
+25 December 2026, step 3, after bursts.txt: the starts of both soundtracks lie on multiples of 0.121 s (as good in 0 of 1,000 jittered lists each) and 2057's distances repeat. 0.121 s is a sixteenth note at 124 beats a minute.
+  New question: is it music with a fixed tempo, and do the seven share the tempo? tempo.py: onsets (rise of loudness in 24 bands, 5 ms rows), strength of every steady pulse from 1 to 14 a second over the whole
+  soundtrack, each half apart. Mark: the same strongest rate (or a simple multiple) in both halves within 0.02 a second. Loops: likeness of the wave under 3 kHz with itself at a given distance, and at wrong distances.
+25 December 2026, steps 1 and 2, after the first pairs in pair.txt: steady tones gave leads at every tempo (2055 on itself 0.82 at five tempos), and the rule against steady pieces had not been built in.
+  library.py therefore uses events only: each pitch less its running mean over 2 s. A piece whose rows vary little gives no lead. The seven are part of the library, so step 1 is repeated by it.
+  Tempos 1/4 to 4 in 47 steps, pitch shifts up to 3 octaves, pieces of 12 s every 6 s. Mark as before, luck = the best backwards score of the same piece over the whole library.
+25 December 2026, step 4, after clock.txt and lines2054.txt: the lines of 2054 are overtones of one loop (1.5731 s or a whole part of it), those of 737 of a loop of 1.2616 s or a part. A loop can hold text (CLEAN).
+  loop.py: exact length, average over all rounds, likeness of odd and even rounds, then: is the averaged round flat steps at a steady rate (values), and do heights lie on whole numbers (text)?
+  Mark for text: as in analysis/text-levels, search B. Mark for a steady rate: moments of zero crossing of the averaged round, as in clock.py, over 5 times the middle AND above 99 of 100 random rounds with the same spectrum.
+25 December 2026, after loop.txt: the lines of 2054 are no loop. They stand 8.267 apart (124 beats a minute, four to a beat) around tones that are not multiples of one another: a tone switched in the rhythm of the bursts.
+  In 737 they stand 3.17 apart. So the search for text in these loops was not run: there is no loop to read. (Odd against even rounds 0.64 to 0.79, where CLEAN's loops give over 0.99.)
+25 December 2026, step 2, for the handshake and the voice (short.py): both last about a second, so they are laid on the seven as whole templates, at every speed from 1/4 to 64 times slower in steps of 2 %, pitch following speed,
+  forwards and backwards, clean and overloaded 30 times. Controls: handshake and one letter, overloaded, at 8 speeds, alone, AAC 96 kbit/s, and again with a stretch of the seven beneath at a quarter of the loudness.
+  Mark: score above the best backwards score of all seven by 0.10, and the same place found at two neighbouring speeds.
+25 December 2026, step 1, second form (long.py): pieces of 20 s, events only (as in library.py), tempo 0.5 to 2 in steps of 1 %, pitch shift up to 3 octaves, all pairs of the seven. Mark: 0.10 above the best backwards score
+  of the pair, and two pieces that do not overlap on one line (tempo within 2 %, same shift, place within 1 s).
+25 December 2026, step 6 (icons.py), marks before the run. The wave is read at the known rate (HULL 1,829.725, BROAD 4,419.20, BRINE 5,000, BRILL 49999 2,400 and 5,000 on each side, BELT the rates in analysis/sn-clock).
+  In windows of 1,024, 4,096, 16,384 and 65,536 values: likeness of each row with the next for every row length from 16 to 8,192 values (16 to 2,048 pixels of 1, 3 or 4 bytes, as far as a window holds 6 rows).
+  PEAK = likeness at w less the larger one at w -20..-12 and w +12..+20. A window is listed if PEAK is over the highest of the same windows with the wave cut into pieces of 64 values in random order (all windows together),
+  and the likeness at 2w is at least half that at w. PICTURE, not TABLE: likeness falls with distance (8 rows on, under 0.8 of the next row), the row length is 16 to 2,048 pixels, and neighbours in a row are alike (over 0.5).
+  Every listed window that passes as PICTURE is drawn and looked at, beside the same values at another width. Planted: public icons of 32, 64, 128 and 256 pixels (RGBA, uncompressed) between program bytes, played at 4,419.2 and 1,830,
+  coded as Vorbis 96 kbit/s. At least 6 of 8 must be listed at their width. Known case: none in these files (LOCK's icon is the model). Tables are expected in BROAD, BRINE and BELT.
+25 December 2026, step 1, STRAND 0 and 1 (tones.py): two tones end the one and begin the other. Marks: every steady line between 40 and 2,000 Hz that stands 20 times over its surroundings in the last second of STRAND 0
+  is measured to 0.1 Hz and looked for in the first 30 s of STRAND 1, within 0.3 Hz. Luck: the same lines moved by 200 random amounts of 3 to 60 Hz; and the lines looked for in the other five soundtracks.
+25 December 2026, tones.py, after the first run: the window 0 to 1.1 s of STRAND 1 holds no line, and the program stopped. It now compares with the lines of 0 to 30 s, as the mark says. The limit for a line at the end of STRAND 0
+  is 6 times its surroundings, not 20 as the mark says (1.1 s is too short for 20); this was in the program before the first run. The lines 360, 392 and 932.34 Hz had been seen in both when this was written.
+25 December 2026, step 5B, EL, RIA, LEE, MUL, NIL, CAB, 10 April. The coded sound of every clip held was listed by checksum (twitter_sounds.py) before anything else: 19,463 clips, 55 different sounds, all in items.tsv and in the old lists
+  under the first name they were found with. New sounds: none. words.py asks one thing that the old lists did not: on-off characters. Marks: a sound is an on-off code if its bursts fall into a short and a long
+  group, the long one 2.5 to 3.5 times the short. The 18 static sounds known to spell "sequence" are the known case (at least 15 of 18 must pass), the 36 spoken characters the other side (at most 4 of 36 may pass).
+  Nothing is read out beyond the known letters.
+25 December 2026, step 5B, result: words.py MISSED its mark on the known case (1 of 18). The model was wrong: the static is written in eight equal slots of about 0.55 s (binary letters), not in short and long bursts.
+  Its verdicts are not used, in either direction. The reading of the 18 sounds is that of test-log-letters (eight slots, all 256 bytes tried); the checksums show there are no others.
+25 December 2026, step 6: planted icons found 3 of 8, mark 6: MISSED. Looked into on the planted icons only, before any real sound was run.
+25 December 2026, step 6, change after the planted icons failed, before any real sound: large smooth icons are nearly as alike 12 to 20 values beside the true width, and windows of 1,024 values set the luck for all. Now the search runs on the
+  difference of each value to the one 1, 3 and 4 values before it (edges, for pictures of 1, 3 and 4 bytes a pixel), and the luck is taken for each window size and each of the three. PICTURE: neighbours at that step over 0.5 and likeness falling
+  with distance (8 rows on under 0.8 of the next row, in the differences). New icons are drawn by lot (seed 10). The mark stays 6 of 8. If it is missed again, "nothing found" is not reported for the sizes that fail.
+25 December 2026, step 6, second round of planted icons: 5 of 8 as the program counts, 6 of 8 after one correction. The icon taken from the folder 256x256 for the last case is 257 x 258 pixels (checked in the file; the only one of 35 that is not 256 x 256),
+  and the program had named 257. The correction was made after seeing the result, so the mark is met only narrowly. The two others were missed at their width and listed at 5 and 10 times it.
+25 December 2026, step 6, first run on the real sounds: two faults against the marks. The least width of 16 pixels was not applied, and only the 6 strongest places of each sound were drawn; BELT was not read at all (wrong folder). Run again with
+  the width applied and up to 48 places drawn. BELT's sounds are short (many under 0.3 s); the number of them long enough for a window is printed.
+25 December 2026, step 6, BELT 22 at 30.18 s and BELT 12 at 67.79 s (seen in the drawings, so no mark could be set before): curved bands in every second value at rows of 34. Test (seam.py): in a picture 34 wide the step from the last value of a row to
+  the first of the next is larger than the steps inside rows, at one seam position; in a gliding tone it is not. Marks: PICTURE if the seam step exceeds the middle of the inner steps by 1.5 times; TONE if the best of the 34 positions is under 1.2 times.
+  Known case: one colour plane of public icons 48 and 32 wide, with the noise of the coding.
+25 December 2026, step 2, library.py, controls: see library_controls.txt. The mark (9 of 12) is MISSED. One case printed as missed is a hit: DELOCK was found at 74.6 s (true 74.3), shift -10 (true +9.9 undone), in VnKjjBgF3Vc, a copy of the same video
+  (173.1 s against 173.0). LIMIT's piece was silent. The search therefore cannot show that a recording is absent. It is run on the seven all the same: only a hit 0.10 over the best backwards score counts, and no hit is reported as undecided.
+25 December 2026, step 1, overlap.py (after library.txt placed the start of STRAND 1 on STRAND 0 at 37.0 s at normal tempo and pitch). The wave of the last seconds of STRAND 0 is laid on the first 10 s of STRAND 1. Marks: OVERLAP if likeness of the wave
+  is over 0.8 at one distance for pieces of 0.25 s over at least 1 s, and under 0.5 backwards. CONTINUES, without shared sound, if not.
+25 December 2026, overlap.py: forwards 0.80 to 0.91 at one distance (36.9963 s) in seven pieces from 37.25 to 38.75 s: met. Backwards up to 0.69, limit 0.5: MISSED, because of the steady tones; the backwards places lie at nine different distances.
+  overlap_all.py, marks before the run: every pair of the seven, both orders, pieces of 0.25 s of the whole sound: SHARED if 5 pieces or more over 0.8 lie at one distance (within 0.5 ms) and the same count backwards is under 2.
+25 December 2026, results. overlap_all.py: only STRAND 0 and 1 share sound (see the file); 2055 and 2106 have many pieces over 0.8, each at another distance and as many backwards: steady tones. long.py: no pair of different soundtracks reaches its mark.
+  short.py: controls 32 of 32; the seven at most 0.42 for the handshake (copies 0.80 or more) and voice never 0.10 over backwards. library.py: controls 6 of 12 with the DELOCK correction, mark 9: missed; no hit over the mark except 2057 on itself;
+  STRAND 1 on STRAND 0 is 0.05 over the best backwards score, under the mark, and was then settled by overlap.py.
+  icons: 6 of 8 planted found; every drawn place looked at: tables, steady tones, gliding tones, noise. Not all listed places of BROAD and BRILL were drawn (48 a sound at most).
+  BELT 22 at 30.18 s and BELT 12 at 67.79 s: seam 1.16 and 1.17, limit for a tone 1.2: a gliding tone in every second value, period 32 to 34 pairs.

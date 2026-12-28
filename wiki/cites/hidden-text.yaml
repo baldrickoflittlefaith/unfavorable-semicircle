@@ -1,0 +1,61 @@
+inputs:
+  "PORT, frame colors": {file: "viewer/composites/one-offs/port.rgb", sha256: bc894081014adf2ec7bd167c7121c14bcac715717f40e4094cab14755b8a8812}
+  "RUN, frame colors": {file: "viewer/composites/one-offs/run.rgb", sha256: fbfa1cdd92d3cd8264a5b0924d34a68b0d7a522722c0963935c56c2dd9fe47ab}
+  "NODE, frame colors": {file: "viewer/composites/one-offs/node.rgb", sha256: 111e471596e1b441b643bc163ddd276c590bbb0fcb7b6ddb797656a9d7ae0a93}
+  "limits.tsv": {file: "analysis/verdana-search/limits.tsv", sha256: 8365554a4a3f6626da71e7c36c6c1a74b908c673bdcc3370b2563022fc674d30}
+  "scan.txt": {file: "analysis/verdana-search/scan.txt", sha256: 210d0a7a0eafcd74addf6fdb6ff9abad1cc62a9af6bbce4ad7924975003b1e25}
+  "coverage.tsv": {file: "analysis/coverage/coverage.tsv", sha256: f5f82fb5c7d9a8ddcc48b935e12d7a40c91b960c34323e5093b4c351ed24d42a}
+runs:
+  books:
+    program: analysis/widths-and-delock/compare_books.py
+    program_sha256: ff7e129378d22e34f542913768d764c007e978b6d373951d3e4fdeb65fe209ff
+    command: "python3 -I analysis/widths-and-delock/compare_books.py"
+    inputs_said: "list `third-channel-text-and-widths`. The public copies and their addresses are in `analysis/widths-and-delock/public/`."
+    output: analysis/widths-and-delock/compare_books.txt
+    date: 2026-12-23
+    log: test-log-colours#were-the-hidden-books-changed
+  diff:
+    program: analysis/widths-and-delock/diff_text.py
+    program_sha256: 23cb99043ae280a25e5807a577ec3c16b9f41a9c0553751dac49afcca1e85624
+    inputs_said: "list `third-channel-text-and-widths`. The public copies and their addresses are in `analysis/widths-and-delock/public/`."
+    output: analysis/widths-and-delock/diff_text.txt
+    date: 2026-12-23
+    log: test-log-colours#were-the-hidden-books-changed
+  corners:
+    program: analysis/widths-and-delock/check/corner_words.py
+    program_sha256: 88d46e5b4997795a0b4e1950ce57935bcbc137c4fa21cbc5d536505364291a38
+    command: "python3 -I analysis/widths-and-delock/check/corner_words.py"
+    inputs_said: "the 67 `.rgb` files in `viewer/composites/` and `viewer/composites/one-offs/`."
+    output: analysis/widths-and-delock/check/corner_words.txt
+    date: 2026-12-23
+    log: test-log-colours#what-do-the-black-and-white-corner-marks-say
+  all:
+    program: analysis/colour-text/summary.py
+    program_sha256: 0e5c684d3c2911967c5f20cfca1e6c93aa459a2b992cdc5e0f65889dca562a7a
+    command: "python3 -I analysis/colour-text/summary.py WORK/real.tsv WORK/real.txt WORK/natural.tsv"
+    inputs_said: "every `.rgb` file in `viewer/composites/`. The clip colors of EL, RIA, LEE, CAB, MUL, NIL, POINT and April 10. FMI and two clips of STRAND, decoded again. The 2022 copies of LOCK, BRILL and GOLDEN, and the community's picture of STRAND."
+    output: analysis/colour-text/results.txt
+    date: 2026-12-23
+    log: test-log-colours#are-any-videos-colors-text-at-one-value-for-each-true-pixel
+  tiny:
+    program: analysis/verdana-search/table.py
+    program_sha256: 6776eadf3b16ce15089a1176690e0587211d48b22bf6d2de217b3ecaf1007785
+    command: "python3 -B analysis/verdana-search/table.py"
+    inputs: ["limits.tsv", "scan.txt", "coverage.tsv"]
+    output: analysis/verdana-search/table.tsv
+    date: 2026-12-27
+    log: test-log-pictures#does-any-other-picture-hold-tiny-writing-drawn-like-goldens-and-harvests
+  node:
+    program: analysis/widths-and-delock/check/node_song.py
+    program_sha256: 104cd6d25a37e47ae648e1a66f30fec1f005b36196459cfbf195ea811113c413
+    command: "python3 -I analysis/widths-and-delock/check/node_song.py"
+    inputs: ["PORT, frame colors", "RUN, frame colors", "NODE, frame colors"]
+    output: analysis/widths-and-delock/check/node_song.txt
+    date: 2026-12-25
+cites:
+  1: {run: books, says: "The six books agree with Project Gutenberg's files but for the last line break and, in three of them, one header line"}
+  2: {run: diff, says: "977 of DIFF's 1,024 characters are right; the text stops in the middle of a word"}
+  3: {run: corners, says: "The marks read \"help me\" in PORT, \"Did you hear my song\" in RUN and \"help\" in NODE; no other of 67 files gives words"}
+  4: {run: node, says: "NODE holds \"help\" at row 0, column 0 and \"song\" at row 2, column 698, counted from 0"}
+  5: {run: all, says: "In 396 videos and joined series only NEO, AZO 0 to 4 and DIFF give running text"}
+  6: {run: tiny, says: "No words can be read in the 12 of 111 versions of pictures that passed their limit, where 5 or 6 are expected by chance"}

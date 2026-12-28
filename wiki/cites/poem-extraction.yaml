@@ -1,0 +1,45 @@
+inputs:
+  "table.tsv": {file: "analysis/poem-scatter/table.tsv", sha256: ec7d08bbcb44826b57464aa619f1e972df8e69546ba4637d74bb34e5fa4e6e5f}
+  "cipher.py": {file: "analysis/mnat-round2/links/cipher.py", note: "Helper program", sha256: 6973a737ce5aeed4827f4a2450d27beede1fdb180f912c4eccffa308e275aaa5}
+  "read_page.txt": {file: "analysis/poem-scatter/read_page.txt", sha256: b3bc24355bf5fc8f862adc41168e5ea320b1bff7a856f81bf9c15fbe44845d06}
+  "4ae3kh.md": {file: "sources/web-finds/reddit-wayback/4ae3kh.md", sha256: 7a5110c7f138f2b6f0b1ea7e11a02b724d1e8fc1f1e59744f84b04887ec1aabf}
+  "20160622013702_unfavorablesemi_status_711024340754669568.html": {file: "sources/web-finds/twitter-wayback/20160622013702_unfavorablesemi_status_711024340754669568.html", sha256: 26a219b6b5f74e60139122751352b01a0fb70f0b99c67efd2671eac451e87fba}
+  "lib.py": {file: "analysis/poem-blocks/lib.py", note: "Helper program", sha256: c38cc92ae4639b20d5eb9cec1f93d7e03b936d36021ba823d9da9772f9fbf20a}
+  "common.py": {file: "analysis/poem-blocks/common.py", note: "Helper program", sha256: f270cc680846ce7a7aeeaf1af083c7c0b867e141bae5f3601787b540ae8b72f1}
+runs:
+  steps:
+    program: analysis/poem-mnat/score.py
+    command: "python3 -B analysis/poem-mnat/score.py CACHE_FOLDER"
+    inputs_said: "FEND 5, FEND 10, FEND 12, FOND 0's right channel and MAX TEND. No program by mnat had been published."
+    output: analysis/poem-mnat/score.txt
+    date: 2026-12-24
+    log: test-log-sound#does-mnats-recipe-read-the-poem-as-well-as-this-projects-program
+  scatter:
+    program: analysis/poem-scatter/lead_check.py
+    program_sha256: 3da7ecfe52fd49096057c30390b8337bbbfd92cdda03104410e7c1762be5b402
+    command: "python3 -B analysis/poem-scatter/lead_check.py"
+    inputs: ["table.tsv"]
+    output: analysis/poem-scatter/lead_check.txt
+    date: 2026-12-26
+    log: test-log-sound#what-are-the-characters-scattered-around-the-poem
+  blocks:
+    program: analysis/poem-blocks/pieces.py
+    program_sha256: 035088a505f4868c25f32c5b359eaafd6d98c56db0b3b49fa32202b08bb2a1dd
+    command: "python3 -B analysis/poem-blocks/pieces.py"
+    inputs: ["lib.py", "common.py", "table.tsv"]
+    output: analysis/poem-blocks/pieces.txt
+    date: 2026-12-26
+    log: test-log-sound#by-which-rule-do-blocks-of-blanks-stand-between-the-poems-characters
+  shift:
+    program: analysis/mnat-round2/links/cipher2.py
+    program_sha256: ce5eccf343ac226df5a0e61107508ae5bb64d6dfbc0b23706a568e4c9b730ccc
+    command: "python3 -B analysis/mnat-round2/links/cipher2.py"
+    inputs: ["cipher.py", "table.tsv", "read_page.txt", "4ae3kh.md", "20160622013702_unfavorablesemi_status_711024340754669568.html"]
+    output: analysis/mnat-round2/links/cipher2.txt
+    date: 2026-12-26
+    log: test-log-sound#are-the-symbols-on-the-poems-page-in-the-cipher-of-the-google-post
+cites:
+  1: {run: steps, says: "The plain steps give 220 of the 570 characters, and all steps with three copies 565"}
+  2: {run: scatter, says: "Of all block lengths from 150 to 400 only 235 explains every step, and the next, 234, explains 81%"}
+  3: {run: blocks, says: "The rule fits 599 of 609 steps. At least 107 steps break it in each of 200 shuffled trials"}
+  4: {run: shift, says: "Moved back by three places, 674 of the page's 675 symbols are signs of Windows-1252"}

@@ -1,0 +1,72 @@
+DOES THE REAL BLENDER GIVE THE POINT ORDER OF DUAL, LOCUS AND FEND?  23 December 2026.  Written before anything here was measured.
+
+PROGRAM. Blender 4.2.23 LTS as the Python package bpy, from PyPI, owner there "BlenderFoundation", run under Python 3.11 with no window. Not the Blender of 2016.
+ Known before writing: Remesh's code (intern/dualcon: octree.cpp, octree.h) is the same file in v2.77, v2.78 and v2.79. Between v2.79 and v4.2.23 the only change that does anything is
+ in the maths of SHARP mode (where a corner is put when its fit is loose: the cut-off is 0.1 of the largest value, before it was a tiny one). No table, no loop and no order changed.
+ Also known: everything in analysis/blender-remesh/ and analysis/point-order/, so the order of the tail and every LOCUS number below.
+
+INPUT. The same three shapes (ball, tilted head, pushed-out drawing), now as closed meshes, because Blender takes no formulas: a fine net (depth 8 in a turned, shifted cube, so that it
+ does not line up with the cube tested), every corner moved onto the true surface. Remesh: Scale 0.9, Remove Disconnected as Blender sets it, depth 5, 6, 7, Blocks, Smooth, Sharp.
+
+1. SAME AS remesh.py? In every one of the 27 runs:
+   a) remesh.py on the formula, in the cube of the mesh. Counts: corners and faces in both, only in Blender, only in remesh.py. (A corner is named by its box, a face by the four boxes it joins.)
+      ORDER of those in both: how many stand at the same place in the list of shared ones.
+   b) remesh.py given inside/outside read from the same mesh by rays. Then the two lists should be equal item by item. Count of equal places out of all.
+   MARK: "remesh.py is right" = b) gives 100% of corners and faces in the same place, in all 27. Under that: give the counts and say what differs.
+
+2. WHICH OUTPUTS HAVE THE PATTERN. Scored with score.py as it stands (box order at 8 halvings under 0.05; a tail that exists, table under 0.10, 2637 before 2367).
+   MARK: "Blender's real output has this order" = both, in all three shapes, at one mode and one depth. Depth 5, 6 and 7 are all planned this time. Which depth passes is part of the answer.
+   Outputs: corners as kept; face centres; files written by Blender's own OBJ, PLY, STL writers and read back; the 2016 writers' rules (Python add-ons, v2.79) used on the real mesh;
+   particles set to emit from faces, "Random" order ticked (Blender's own setting) and not ticked, 262,144 of them; the same from the inside ("Volume"); hair; Distribute Points on Faces (random, Poisson);
+   a copy of an object on every face; Subdivision once, then corners, face centres; a 512 x 512 picture with each point's position baked into it (Lightmap Pack), read row by row.
+   For each: was it in Blender in 2016 (2.76 to 2.78)?
+   If a program using the same code would do the same, "can't be told apart" is the most that can be said.
+
+3. LOCUS. Real outputs put in LOCUS's cube (158.1 levels), with no blur and with 0.3 level (one video's 0.85 averaged over eight copies). Marks, all from numbers already published for LOCUS:
+   L1 wrong pairs, plain boxes: 0.030 to 0.050 (LOCUS 0.041)
+   L2 "insides, then walls" at five halvings: under 0.014, and better than faces at seven halvings (LOCUS 0.0093 against 0.015)
+   L3 tail 2.0 to 4.5% (3.1%)     L4 near the walls of the 32 boxes: 0.35 to 0.45 (0.40)
+   L5 clumps: repeats at 32 boxes to a side at 0.10 or more in all three directions (0.176, 0.155, 0.228)
+   LOOKS LIKE LOCUS = all five in all three shapes. EXPLAINS THE CLUMPS = L4 and L5 in all three shapes. Otherwise: the nearest is the one with most marks; ties are ties.
+   Tried, fixed now: points on faces after depth 5 and depth 7, each mode; from the inside of depth 5; corners, face centres and flat PLY at depth 7;
+   and causes for the clumps: depth 5 then depth 7 (two Remeshes); depth 5 then Wireframe, with and without depth 7 after it; depth 5 then Subdivision three times (64 small faces a face);
+   a small object of 62 corners copied to every corner of depth 5; broken input (a third of the faces missing) at depth 7; and a fourth shape, coral-like, holes all through, at depth 5 and 7.
+   Nothing is fitted to LOCUS: no size, no turn, no count, but for the cube, which is LOCUS's own.
+
+FIRST ADDITION, while the runs of the plan were going and before any of their LOCUS marks were seen. One more plain cause for the clumps: THE SAME SMALL OBJECT PUT IN EVERY BOX, always written in its own order.
+ cells.py: boxes of LOCUS with 30 points or more, points in posting order. Each point's place in its box against how far through the box's own list it comes (20 steps).
+ Share of the spread explained by the step, over all three directions. 0.5 or more = the same object. Under 0.2 = not that. Between: can't tell.
+ Controls: "small ball on every corner" from Blender with blur 0.3 must give over 0.5; depth 7 Smooth, points on faces, shows what box order alone gives.
+
+FAULTS FOUND IN THE FIRST SCORING, mended before the scores were read, except where said: locus_like.py and cells.py looked in the wrong folder (a name used twice), so only LOCUS itself was scored.
+ score_real.py stopped where the 512 x 512 picture came out empty (62,574 faces are too many for it); an empty output now counts as a fail.
+SECOND ADDITION, after seeing 1. Seen: with inside/outside read by rays, 2 of the 9 shape-and-depth pairs (head and drawing at depth 7) differ from Blender by 1 to 4 corners or faces, so 1b's 100% mark is missed there.
+ The order of everything shared was the same. To see whether that is the order or the rays: c) remesh.py given Blender's own inside/outside, worked out from which grid edges Blender put a face on.
+ The SET of faces is then the same by construction; only the ORDER is tested. Mark: 100% in the same place, all 27.
+CELLS CONTROL FAILED (0.07, needed over 0.5): on Smooth corners the small balls stick out of their boxes. Control mended: the same ball on the Blocks corners, which are the middles of the boxes. LOCUS's number (0.055) was already seen.
+
+THIRD ADDITION, after seeing all scores of the plan. Seen: TWO REMESHES IN A ROW, Blocks at depth 5 and then depth 7, meet more marks than anything else (face centres: 5 of 5 in head and drawing, 4 in the ball,
+ where plain boxes give 0.029 and L1 asks for 0.030). Blocks turns the shape into little cubes, 32 to a side, whose flat sides run through the middles of the boxes. That would be a plain cause for the clumps.
+ It must then survive a check it was not chosen by. If it is right, nearly every point lies on such a flat side, so in at least one direction it sits near the middle of its box.
+ middle.py: share of points within 0.1 box of the thickest place in 0, 1, 2, 3 directions. LOCUS's numbers are published (analysis/locus-grid: 0.409, 0.392, 0.167, 0.032; even spread 0.512, 0.384, 0.096, 0.008).
+ MARK, fixed now: the double Remesh survives if its share of points near the middle in NO direction is within 0.10 of LOCUS's at a blur of 0.3, or 0.6 at most (0.85 is the blur of a single video, too much).
+ Also the coral shape through both Remeshes: how many face centres a box, against LOCUS's 55? No mark: it depends on the shape.
+
+RESULT.
+1. Planned mark (b, inside/outside by rays): MISSED at depth 7 in two shapes, where the rays and Blender disagree about 1 to 4 corners or faces. The order of everything shared was the same in all 27 runs, against the formula too.
+   c) with Blender's own inside/outside: 521,742 of 521,742 corners and 521,748 of 521,748 faces at the same place. ORDER CONFIRMED. One slip in remesh.py: it lists each face's four corners in the opposite direction
+   (all 521,748). That changes nothing in the order of faces, only the order of corners inside one face (flat PLY, STL).
+2. "Blender's real output has this order" is MET AT DEPTH 7, every mode, by: face centres, particles from faces with Random off, hair, Distribute Points (random), a copy on every face, STL; and after one Subdivision by face centres, the 2016 STL rule and the 2016 smooth PLY rule;
+   2016 PLY rule with flat faces in Smooth and Sharp (Blocks: 2 shapes of 3). At depth 6 by the 2016 smooth PLY rule after one Subdivision (all modes) and with flat faces in Blocks. At depth 5 by nothing.
+   NOT MET by corners, OBJ, today's PLY, smooth PLY: no tail. Nor by particles as Blender sets them (Random ticked): shuffled, 0.50. Nor from inside, Poisson (it fills gaps in its list from the end), or a baked picture.
+   Any program with the same tables would do the same.
+3. No output meets L1 to L5 in all three shapes. Nearest: two Remeshes, Blocks at 5 then 7: four of five in all three (face centres: all five in two shapes; the ball misses L1 by 0.001). Depth 5 alone fails on order (0.10 wrong
+   and a tail of 9 to 14%); depth 7 alone has no clumps (0.01 at 32 boxes in ball and head).
+   Third addition: the double Remesh does NOT survive cleanly. No-direction share at blur 0.3: 0.08 to 0.28, LOCUS 0.41. At 0.6, Blocks then Blocks comes within 0.10 in head, drawing and coral (0.33 to 0.34), not in the ball (0.30);
+   Blocks then Smooth never does. And at 0.6 the repeat at 128 that LOCUS has should be gone (not run: worked out from the blur). It gives 15 to 17 face centres a box, LOCUS has 55.
+   In the picture (by eye, no mark) LOCUS's boxes are not crossed by flat sides. Its points gather at the middle, at places about a quarter in from the corners, and on the walls, with thin gaps between.
+   First addition: not the same small object in every box, 0.055 explained against 0.66 in the mended control.
+   So: seven halvings explains the order, blocks explain some clumping, and nothing tried explains LOCUS's own clumps.
+NOT DONE: Blender of 2016 itself; its OBJ, PLY and STL writers were copied as rules from the v2.79 add-ons, not run. Skin modifier not tried.
+SLIPS: shape 2 was started twice (the second stopped by hand); for the first four minutes Blender used about 2.8 processors, then it was held to one for each run.
+ run.sh was put together from the commands used and has not been run from start to end.

@@ -1,0 +1,91 @@
+FORGERY TEST: could someone without the originals have made the pictures posted in June 2022?
+Written 23 December 2026, before anything was scored. Later additions go at the end, marked ADDED LATER.
+Known beforehand: the numbers in analysis/june-2022/lock_missing.txt, analysis/lock-frames/followup.txt and the wiki pages, and one look
+at the three posted pictures side by side. In LOCK neighbouring pixels differ a lot (heavy grain).
+
+Words. P = the account's LOCK. V = what the video shows. Shown pixel of frame t = floor(t*19/15 + 0.35). Phase = pixel number mod 19.
+The video drops 4 of the 19 phases (U). The 15 others are shown (S). 250 mod 19 = 3, so each phase is spread evenly over the picture.
+The forger uses only V. P is never used to make a fill, only to run the same checks on it.
+
+0. WHAT THE FORGER CAN WORK OUT FROM PUBLIC MATERIAL
+ size: assume a square picture. Frames / width^2 with the public width 197.36.
+ dropped pixels: number 62,500 frames, save at 38 a second, convert to 30 with ffmpeg's defaults, read the numbers left.
+ Mark: right if it names exactly the 13,158 pixels.
+
+1. FAIR SCORE OF A FILL (truth known)
+ Hidden set: phases U + s, with s the smallest shift from 1 up for which none of them is in U. Same spacing as the real gaps.
+ They are hidden along with the real gaps; the fill is made from what is left; scored on the hidden set against V.
+ Scores: correlation of brightness, mean error, right about lit or dark (lit = brightness over 40).
+ Baseline: the average brightness of the shown pixels around, and guessing always dark.
+
+ Fills:  N nearest shown pixel in the row.   I weighted mean of the shown pixels around (Gaussian, sigma 1).
+  G grain copy: take a shown pixel at random from the 20 whose surroundings (blur, spread, place) are most alike.
+  M model: boosted trees trained on shown pixels only, the average they predict.
+  D model draw: a shown pixel at random from the 40 with the most similar model prediction.  G and D: 20 seeds each; seed 1 is the example.
+
+2. CHECKS, on P and on every fill. Each number is worked out per phase; the 4 U phases are compared with the 15 S phases (t test, 13+ d.f.).
+ The page's own: a share lit; b fit with the video's pixels around; c lit pixels within 8 of a neighbour; d within 8 of the mean of both;
+  e median difference from the nearer neighbour; f colour spread of lit pixels.
+ Ours: g spread of brightness (grain); h fit with all pixels around; i brightness histogram (8 bins, worst bin times 8);
+  j colour likeness to the pixel on the right (red minus green).
+ A picture FAILS a check if p < 0.001. (10 checks, so a true picture fails one by luck 1 time in 100.)
+ k links between unseen pixels: residual (brightness minus blur of the shown pixels) of unseen pairs one down and one right, one down,
+   and two down one left or right where both are unseen; against the same offsets between shown pairs. Fail if p < 0.001 (Fisher z).
+ l learned test: boosted trees try to tell U pixels from S pixels by their colour and the 24 around them; blocks of 25 rows held out.
+   Controls: the same with U+s for every s that is all shown. Fails if its AUC is above every control and above 0.52.
+ m precision: a colour taken from a video can only take values that some whole-number (Y,U,V) decodes to. Share of lit shown pixels
+   that are exactly such a value, under four usual decoders. Taken from the video: near 100%. An RGB original: about what random colours give.
+   And the check on it: P must turn back into the video's Y, U, V within rounding (already known for Y).
+   Same for GOLDEN's pixels outside the 994. This check does not need the unseen pixels at all.
+ Reading: if a fill passes a to f, the page's table does not by itself show an original. Whether the main argument stands is then decided by k, l, m
+  and by whether anyone could check the unseen values. If no check tells P from D, say so.
+
+3. PUBLIC COPIES. LOCK composites made by others (tomasf.se 2017, wiki LOCK_composite*.png) and RELOCK: does any hold a colour run that our frames lack?
+  Compared frame by frame with V. Also: can a lower-rate YouTube format show other frames? Simulated with ffmpeg at 15, 25, 12, 60 a second.
+  Mark: a public copy could explain P only if it shows pixels in U, and all of them.
+
+4. GOLDEN. What the video has at the 994 pixels and around; make the ink from the video alone by the rule "fill what the outline encloses, using the
+  commonest colour of the marks around"; score against P's 994. Precision check m on the rest.
+5. BRILL. Which of its 1000 x 1000 pixels any public video shows (BRILL, BRILL 49999, BRINE). Fill the rest of the top 160 rows and check
+  against P there. Hidden test with real truth: fill the pixels BRILL 49999 drops, using only BRILL 49999; score with the BRILL series (rows 0 to 29).
+  Below row 160: extend the picture by copying texture. Checks: brightness at the seam at row 160, and the 17.65 pixel grid (same period and phase above
+  and below).
+
+6. PART 2, THE VIDEO. Rule: from the first table of true-sizes, sizes we are sure of, made faster than 30 a second (so pixels were dropped),
+  and no full version posted by anyone. LOCK and RELOCK, BRILL 49999 and BRINE are in the posted pictures. That leaves CLEAN (31 a second, 512 x 512).
+  Same fills, same hidden set idea, checks a to l with its own phases, m.
+
+7. PART 3. For each claim: could a fan have known by 9 June 2022, with source and date. Grades: public / could be worked out / not known to be public /
+  can't be checked. No counting of odds.
+
+ADDED LATER (1), after drops.txt: ffmpeg's defaults give the right number of frames but a pattern two fifteenths out of step, so by itself that does not name
+ the dropped pixels. Two more routes open to a forger: (a) BRILL 49999 was saved the same way, and the BRILL videos (public since 2016) show every pixel of
+ its first rows, so its pattern can be read off exactly; (b) try all 15 offsets on LOCK itself and take the one where rows agree best. Mark as before: exactly right or not.
+ADDED LATER (2), after precision.txt: (i) GOLDEN has many pure colours (0 or 255), which any video can give, so check m is repeated on lit pixels with no channel under 6 or over 249.
+ (ii) A forger who knows of check m could nudge every colour at random inside its rounding. Look for fine structure in LOCK's levels that such nudging lacks:
+ how uneven neighbouring levels are in the histogram of each channel, P against 200 nudged forgeries; and whether the unseen pixels share it.
+ADDED LATER (3), after a first look at GOLDEN's colours: (iii) list the commonest colours in the posted GOLDEN and in the video's version; (iv) are the 994 pixels
+ simply every pixel of rows 364 to 366 of the top right panel that is not already a mark in the video? (v) does the wiki's older copy (GOLDEN.png) have anything there?
+ADDED LATER (4), before any Part 3 grading, at the project owner's request passed on by the coordinator: Part 3 gets two separate columns, (a) publicly known by June 2022, with source and
+ date, and (b) could a skilled hobbyist with 2022 tools have worked it out from the public videos, and roughly how much work, judged by how it was found here (test log).
+ Then a separate list of what no public video can give, and what the account left out, weighed both ways.
+ADDED LATER (5), after the first run of lock.py: check k is unfair as written, and the account's own picture "fails" it. The surroundings of a shown pixel contain its shown partner,
+ which pushes the link down; the surroundings of an unseen pixel never contain an unseen partner. Its result is not used. In its place k2: treat each of the 19 shifts of the
+ dropped pattern in turn as "unseen", work out surroundings from all the other pixels of the same picture, and compare the real pattern (shift 0) with the shifts that are wholly
+ shown. Same geometry for all. Mark: fails if shift 0 lies outside all of them AND more than 4 of their standard deviations from their mean.
+ Also a stronger forger, J (joint draw): start from D, then redraw every filled pixel 6 times over, each time from shown pixels whose model prediction, made from ALL
+ the pixels around including the filled ones, is most alike. Same checks, 5 seeds.
+ADDED LATER (6), after copies.py: the oldest public LOCK composite (tomasf.se, also the wiki's LOCK_composite.full.png) has 253 rows, more than our 49,342 frames fill, and follows
+ our frames only loosely. copies2.py lines each run of its pixels up with the posted picture itself and asks which posted pixels it shows, and whether any of them are in U.
+
+ADDED LATER (7), precision.py, golden.py, golden2.py and copies2.py answer the added questions above. The offset for CLEAN (23/30) was picked by how well rows agree; 24/30 is nearly as good.
+ Part 3's grades were made by reading, not by a script.
+ The learned test on CLEAN was stopped before it gave a result.
+
+BETTER FAKE (23 December 2026, asked for by the project's owner, written before making it). Take the joint-draw forger and fix every known tell:
+ 1 dark shown pixels become exact greys where the video's rounding allows it; 2 invented lit pixels are not exact copies of a shown colour; 3 hue is tied less to the neighbours' hue.
+ Three strengths of 3 and two seeds each = 6 tries. The one kept is chosen with the forger's own checks (e, k2 colour), never by comparing with the account.
+ PASS = it fails none of: the page's table (0.001), k2 brightness and colour, learned test l, exact brightness in all shown pixels, share of colours a video could give under 0.35,
+ share of exact greys among dark pixels within 0.1 of the account's, share of unseen lit colours that occur exactly among the shown within 0.02 of the account's.
+ HELD BACK, run once on the kept fake and on the account: random forest on the 7 x 7 brightness and hue around each pixel, unseen against shown, against 8 shifted controls. Fail = above every control.
+ If everything passes: "nothing we have tells it from the account's by looking for signs of forgery". It would still not be the true pixels.

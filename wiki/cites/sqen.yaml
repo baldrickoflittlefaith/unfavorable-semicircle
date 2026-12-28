@@ -1,0 +1,22 @@
+inputs:
+  "SQEN": {file: "one-offs/second-channel/SQEN.mp4", sha256: 101568b888973933dd764afc7809f5db848f24aaa9fc392328c9c67aad2204fd}
+  "RESQEN": {file: "one-offs/second-channel/RESQEN-GG5xjCIIaEE.webm", sha256: 4f493ad495db51626fe27a5b97985474c6215f2646a803afd1ad98a0968130b9}
+runs:
+  halves:
+    program: checks/sqen/sqen_halves.py
+    program_sha256: c9c284b8d479817c9c3fa7091c5a210beaf668c41cb452be297130f787f43f0b
+    command: "python3 -B checks/sqen/sqen_halves.py SQEN.mp4"
+    inputs: ["SQEN"]
+    output: analysis/sqen-page/cites/sqen_halves.txt
+    date: 2026-12-25
+  levels:
+    program: analysis/mnat-repo/pictures/levels.py
+    program_sha256: 0e19b5e273a1b9e9b212613c296112c2096cab06a3f3b1517d75f827cca6b38f
+    command: "python3 -B analysis/mnat-repo/pictures/levels.py"
+    inputs: ["SQEN", "RESQEN"]
+    output: analysis/mnat-repo/pictures/levels.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#are-sqen-resqen-wingset-and-lanyard-sums-of-two-overloaded-sounds
+cites:
+  1: {run: halves, says: "Across the middle neighboring rows of SQEN agree at −0.12, between the lowest and the highest row at 0.22, and usually at 0.85"}
+  2: {run: levels, says: "The wave of SQEN and of RESQEN rests at five heights", place: "the lines SQEN and RESQEN"}

@@ -1,0 +1,45 @@
+FILE HABITS: the list and the scoring, written 23 December 2026 before any new measurement of a disputed video.
+
+What was already known when this was written (from the wiki and older scripts): frame counts and true speeds of RUN, NODE, NEO, AZO 0-1, ROOT,
+LOYAL and CULLET; true sizes of PORT, RUN, NODE, COEF, CFO and GEN; which soundtracks are silent. So habits 2 to 4 were not chosen blind.
+Everything else was.
+
+LEFT OUT, because YouTube, Twitter or the person who saved the file makes them:
+  codec, container, bit rate, encoder names, colour labels, sound rate (always 44.1 or 48 kHz after upload), keyframe spacing, sizes other than the largest
+  offered, dates inside files, compression noise, faint clipping, anything about the account pages.
+
+KEPT AS POSSIBLE MAKER'S MARKS, and how each is scored:
+  0 size        the maker's own pixel size. Added after probing the accepted files, before looking at the disputed ones: these videos are so small
+                (16 to 128 across) that YouTube and Twitter never shrank them, so the largest size offered is the maker's
+  1 shape       picture shape: square, 16:9, or other (width/height; 2% allowed)
+  2 speed       true pictures a second behind the saved speed. Found from frames that never change on a beat (as frame-speed/speeds.py).
+                "own" = no beat found, "25" = 25 saved as 30, "other" = any other beat. Needs 300 colour changes, else not scored
+  3 beat place  for speed 25: which of each six frames is the repeat (0-5, counted from the first frame)
+  4 size sum    true pictures against a whole rectangle found by row width: exact, +1, other. Scored only where the width is independently known
+  5 first/last  first picture held longer than the rest, blank first, blank last, last picture doubled: none / which
+  6 matrix      BT.601 or BT.709 at the RGB-to-video step: the rule that puts fewer strong colours outside 0-255. Scored only if one rule puts
+                at least 1% of frames more than 6 levels outside and the other puts under a third as many
+  7 range       darkest and brightest brightness: studio (16-235) or full (goes under 10 or over 241 for over 0.5% of frames)
+  8 sound       none, all silent, or present
+  9 channels    one or two in the file; and if two, identical, partly alike, unrelated (|r| over .99, .2 to .99, under .2)
+ 10 lengths     sound length minus picture length: within 0.1 s, sound longer, sound shorter
+ 11 padding     share of the track that is digital silence at the end (over 5 s counts as padded)
+ 12 cut-off     highest frequency with sound within 60 dB of the loudest band: under 10, 10-14.5, 14.5-17, over 17 kHz.
+                YouTube's AAC cuts at about 16 kHz itself, so only a cut under 14.5 counts as the maker's
+ 13 off-centre  mean of either channel over 1% of full scale
+ 14 clipped     over 0.1% of samples within 1% of the track's own peak, and the peak over 0.9
+ 15 title       archer sign; joined to the name; capitals only; number after a space, from 0
+ 16 hour        posting hour in UTC, and spacing within a series
+Twitter is compared only with Twitter, on 1, 2, 3, 7, 8, 9, 10, 12, 13, 14, 15, 16.
+
+SAMPLE. Up to 12 videos per series. Colours: first 40,000 frames and last 12 seconds. Sound: first 600 seconds, five 30-second windows spread
+over the rest, last 30 seconds. Frame counts and lengths: every packet.
+
+UNITS. A series counts once (its commonest value), because its videos are not independent.
+STEADY. A habit is steady if one value covers at least 80% of the accepted works that can be scored, with at least 8 scored.
+TELLING. A steady habit is telling only if that value is in at most half of the videos by other people. If there are too few of those,
+it is tested against the software default instead, and called "common default" if a plain run of ffmpeg gives it.
+VERDICT per account, on telling habits only:
+  same = agrees with at least 80% of them, on at least 3; different = disagrees with at least half, on at least 3; otherwise "can't tell".
+CHANCE. Report habits x accounts as the number of comparisons. For each comparison give Fisher's exact test, accepted against disputed works,
+and compare with 0.05 divided by the number of comparisons.

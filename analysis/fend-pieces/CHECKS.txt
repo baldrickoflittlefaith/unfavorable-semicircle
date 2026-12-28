@@ -1,0 +1,54 @@
+FEND: which of the loose pieces that Remesh drops from chart 3 are in the sent list? Written December 26, 2026, before any planted case was made and before FEND's list was opened here.
+Known before writing: the published figures of the page FEND and of the log entry "Why has FEND more squares than the calculated list?" (analysis/fend-page/walk: pieces.txt, stop.txt; analysis/dual-faces: match.txt, control-fend.txt), the lesson of analysis/fond-closed/second
+  (a place given by its number is no evidence by itself, the colors must fit), and one new calculation without FEND's list: Remesh of Blender 2.79b on chart 3 gives 545,044 squares with the option "Remove Disconnected Pieces" off and 525,836 with it on; the 19,208 dropped ones
+  form, in the five boxes that FEND completes, 248 pieces (squares less than 1.7 levels apart), as published. 95 of them have 20 squares or more, 38 have 50 or more.
+
+QUESTION
+  For each of the 248 pieces: is it in FEND's list or not? Decided from the running number of the squares alone, then compared with the colors.
+DATA
+  viewer/composites/series/fend-0.rgb to fend-19.rgb, frames 2 to 50,001 of each: 303,930 squares after the charts. analysis/dual-faces/chart3.npy. Blender 2.79b.
+RULE
+  A piece that is present moves the number of every later square up by its own size. Main list: the squares kept with the option on. For a square of FEND with number i that is paired with square m of the main list, the surplus is D = i - m. Between two pairs D grows by the squares of the pieces present there.
+METHOD
+  Pairs: the longest chain of analysis/remesh-order/rule.py (tolerance one box), FEND against the main list alone. A pair is used only if its calculated square lies more than 2.2 levels from every square of every piece, so that no color at a piece is used. Pairs are taken in groups of 25 that follow each other; each group gives one D (the middle value).
+  Decision: D is explained by least squares as: sum over the pieces of x times the number of the piece's squares that come before the place, plus a general slope, plus a drift. The drift is a random walk whose variance grows with the number of main squares: it is the price of every correction for errors of chart 3.
+  x starts at 0.5 with a standard deviation of 0.5. Present if x is over 0.5. "Sure" if x is at least 1.64 of its standard errors away from 0.5.
+  Pieces of the sixth box and later are left out of the count of pieces but kept in the calculation as unknowns.
+FREE CHOICES
+  248 answers of yes or no. Two numbers for the drift (variance for each main square, error of a group) and one for the slope: the first two are fixed on the practice case and then never changed; the slope is fitted anew in each list with a standard deviation of 0.01. Three shifts of the grid by quarter boxes, as in match.py (27 choices, by the number of pairs).
+COLORS, used second
+  A piece's own squares are those more than 1.5 levels from every main square; a piece needs 5 of them to be decided by color. Share: how many of them have a square of FEND within one box (1.107 levels). Present if the share is over a limit; the limit is chosen on the practice case and then fixed. The running number is not used in it.
+PLANTED CASES
+  A true chart goes through Remesh; pieces are taken away; chart and list are sent through a video made here (VP8, as analysis/dual-faces/ourvideo.py, 14.8 kbit/s); chart 3 is read back from the video and put through Remesh again, and only this second calculation and the video's colors are given to the method.
+  Loss: noise is added to the read colors until the share of squares that can be paired is that of FEND (0.417, published), on the practice case only.
+  practice, A1, A2, A3: half of the pieces, at random, are in the list. B1, B2: none of them is (option on), so that a piece of the second calculation is present only if it hung on the main body in the first. B is what Blender would really do.
+  The true chart is chart 3 for practice, and for the others chart 3 as read back from an earlier made video, so that no two have the same pieces.
+  Truth for a piece of the second calculation: the share of its squares whose nearest square in the first calculation (nothing dropped) was sent. Present at 0.5 or more.
+GATE
+  G0, count of pieces: a piece is larger than the usual miss if its size is larger than the standard error, in squares, with which the numbers alone fix it (the other pieces unknown). In A1 to A3 at least 40 of the pieces in the five boxes must be so (mean of the three). Fewer: stop.
+  G1: in A1, A2 and A3 together at least 80% of the pieces with 20 squares or more are right, from the numbers alone.
+  If G0 or G1 fails, FEND is not decided and the failure is reported. B1 and B2 are reported beside them; they have no mark, because it is not known how many pieces will be present there.
+MARKS FOR FEND (only after the gate)
+  M1: number and colors agree for at least 80% of the pieces of 20 squares or more that both can decide.
+  M2: with the sizes of the pieces exchanged at random (200 times) the mean agreement is at most 60%.
+  M3: the agreement is higher than in 95% of 1,000 exchanges of the answers among the pieces (what the mere share of present pieces would give).
+  Reported without a mark: the number of squares in the five boxes predicted from the main list and the pieces found by color (FEND has 299,537), and the number of the sixth box at which the list stops (4,290).
+  "Decided" pieces are named only if M1 to M3 are met.
+CANNOT SEE
+  Pieces that hug the main body, for the colors. Pieces smaller than the drift, for the numbers. Another program with the same method. Whether a present piece hung on the main body in the maker's calculation or was kept as a loose piece. What the shape represents is not asked.
+
+SETTINGS AND CHANGES, December 26, 2026, on the practice case only, before any other case was judged and before FEND's list was opened here
+  Added noise: 0.5 levels (0.4197 of the squares paired; FEND 0.417). The first search for the drift ended at the edge of its table (variance 3 for a main square, 1 for a group), so the table was widened.
+  Tried on the practice case and not taken: a second, larger variance for main squares within 2.2 levels of a piece (it is 33 there against 1.3 elsewhere), and a rule that gives less weight to large jumps. Neither is better for pieces of 20 squares or more (0.58 to 0.68 against 0.69).
+  The practice case itself is far below the mark: 0.686 of 105 pieces right, where 0.676 of them are present, so that the answer "present" for every piece would be as good. The marks are not changed. A1 to A3, B1 and B2 are run as planned.
+  ADDED, a test of the program: "perfect", the practice list decided with the true chart 3 in place of the chart read back. Only the errors of the squares' colors remain. If at least 95% of the pieces of 20 squares or more are right there, a failure of the gate is due to the errors of chart 3 and not to the program.
+  ADDED, a comparison of loss: two uses of one point of chart 3 differ by 3.35 levels in blue in FEND (root of the mean square) and by 2.10 in the practice case. The made cases are therefore easier than FEND.
+  ADDED, [time], before A1 to A3, B1 and B2 were judged: counts.py compares, without a mark, the number of squares in the five boxes in the first and in the second calculation of each made case (option on in both). It shows how far errors of chart 3 alone move the calculated number.
+
+RESULT, December 26, 2026
+  "perfect": 92 of 95 pieces of 20 squares or more right (0.968; limit 0.95). The program works when chart 3 is without error.
+  G0 met: 59, 62 and 68 pieces are larger than the usual miss, mean 63 (mark 40).
+  G1 not met: 205 of 274 pieces of 20 squares or more right in A1 to A3 (0.748; mark 0.80); A1 0.828, A2 0.621, A3 0.804. One answer for all pieces would give 0.679.
+  FEND is therefore not decided. Its second list was not opened in this test, and M1 to M3 were not measured. The marks were not changed. The higher shares for pieces of 50 or 100 squares were not a mark and do not open the gate.
+
+ADDED, December 26, 2026: B1 and B2 (no mark): 72 of 84 and 57 of 75 pieces of 20 squares or more right. 27 of the 84 and 34 of the 75 are present although Remesh had dropped every loose piece from the first list. counts.txt: errors of chart 3 alone change the number of squares in the five boxes by -1.48 to +0.29%.

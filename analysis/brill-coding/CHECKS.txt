@@ -1,0 +1,54 @@
+CHECKS, written 23 December 2026 before anything below was measured.
+
+Already seen: 13 file sizes and profiles in ../brill-dots/lead_check.txt (the change at 21002); ../brill-dots/CHECKS.txt (quality steps 17 before,
+9 to 21 after; dot shades jump 3 levels). ../video-structure/summary.txt: of 28,955 BRILL files, 20,920 have track names written by YouTube
+("IsoMedia File Produced by Google, 5-11-2011") and 8,035 have names that ffmpeg writes ("SoundHandler"); of 46,466 older clips, 46,073 have ffmpeg's names.
+So the files were not all saved in the same way, and the dull explanation (another download format) is likely before I start.
+
+WHAT EACH OUTCOME WOULD MEAN
+1 FIELDS. For all 29,158 BRILL files: size, brand, track names, profile, level, picture size, entropy coding, reference frames, B-frames, keyframes, first quality step,
+  frames, frame rate, video length and bitrate, sound type, rate, channels, length and bitrate, creation time, tags. "Clean step": every file up to 21001
+  has one value and every file from 21002 another. Exceptions are listed by number. A field that changes elsewhere is listed too.
+  YouTube served several copies ("formats", numbered by itag) of each video. 18 = picture and sound in one MP4, 360p or less, H.264 Baseline, AAC about 96 kbit/s.
+  160/133 = H.264 Main, picture only, needing a separate sound file (139, 140 or 141; AAC 48, 128, 256 kbit/s), which a download program joins with ffmpeg.
+  Known marks: YouTube's own names on an 18; ffmpeg's names, ffmpeg's encoder tag and the 'isom iso2 avc1 mp41' brand on a joined file.
+  a) one side is 18 and the other a joined pair: the person who saved them, or their program, took another format. Neither YouTube nor the creator need have changed anything.
+     Then the change says nothing about the uploads. This is the dull explanation.
+  b) the same format on both sides, but other encoder settings: YouTube changed its encoder, or the creator's uploads changed. Step 3 decides.
+  c) a mix of formats without a clean step: the downloads were made in several rounds.
+2 TIME. Upload times come from videos.csv. If the step falls at a pause over 5 minutes (typical gap 21 s), a restart by the creator or a new download round is possible.
+  With no pause, the creator can still have changed something, but a change by YouTube or by the downloader is likelier. If the times are the
+  times of the files (when YouTube finished each copy), they may themselves depend on the format: check for a jump in the gap at the step.
+3 OTHER VIDEOS. The same fields for every first-channel video in the same collection, by series and date, and for the second channel.
+  Same step at the same moment in other series: YouTube or the downloader. Only BRILL: creator or downloader.
+  If 21002+ files have the coding of files known to be a given format from another date, that format is the answer.
+4 CONTENT. 1,000 videos on each side of 21001/21002, and of five other splits fixed now: 4500/4501, 8500/8501, 12500/12501, 16500/16501, 25000/25001.
+  Eight measures: dots found (rule of ../brill-dots/dots.py), background brightness, its spread (standard deviation), background colour (U and V),
+  length of sound, loudness (RMS in dB), noise (level of the quietest 50 ms in dB), clip timing (first 10 ms over a tenth of the peak).
+  Loudness, noise and timing are compared letter by letter (mean over the 37 sounds), because letters differ. Lengths also.
+  A measure "changes" at 21001 if the difference of means is more than 3 times the largest of the other five. If both formats are different copies of one upload, a change in dots, noise or timing can come
+  from the coding alone, so it only counts for the creator if coding cannot make it. A change in letter clips by more than coding can do (over 1 dB in loudness, over 50 ms in timing) = creator.
+5 PICTURE. Rows 21 to 29 drawn from the files, beside the first half drawn the same way and the 2022 picture, with colour strengthened by one fixed factor (4) in all. "Something new is
+  visible" only if I can point at a shape in the later part that is absent from the brightness picture and from the 2022 picture. The colours are compared
+  with the 2022 picture as a number (correlation of U and V, by row), early and late.
+6 ERROR. Backgrounds: the true colours are unknown. Two yardsticks, both named in the table: (i) the scatter of the video minus the 2022 picture after one straight-line fit for each side, which includes the picture's own JPEG
+  or other loss, so it is an upper limit; (ii) labelled controls: flat backgrounds with ten random dots of known colour, coded by x264 with the settings and quality steps found in each sort
+  of file, once from the known picture. Dots: only (ii), plus the share of strong real dots with no colour left. Median and 90% of the absolute error, in levels out of 255, for Y, U, V.
+
+ADDED AFTER STEPS 1 TO 3, before any picture or sound was decoded for steps 4 to 6
+ Format 18 lies before the step and a joined pair after it (outcome a). BRILL 49999 to 50099, posted 9 March 2016, exist in the project in format 18 (saved by somebody else) and VP8.
+ They are uploads from after the step in the format from before it, so they are a control: if their dots, sound level, noise and timing match the early files, the
+ change of step 4 is the format and not the uploads. Same eight measures, no limit set beforehand.
+
+CHANGED AFTER THE FIRST RUN OF STEPS 4 AND 6
+ content.py read the wrong column for the letters of the last hundred, so their sound could not be compared; put right and run again. The dots found depend on the background, so the
+ last hundred are also compared with 50 files of like background from each part.
+ The controls of step 6 do NOT lose colour as the real files do (23% of strong dots without colour against 78.5% real before the step; 20% against 7.3% after). They are not used for the colour of dots.
+ survive.py was added to measure that on real files instead. The controls stand for backgrounds and, with the setting fitted in ../brill-dots, for dot brightness.
+
+HOW IT ENDED
+ Outcome a: another download format. 18 up to 21001, a joined pair from 21002. The creator's uploads did not change in anything measured: 100 later uploads in format 18 match the early files.
+ Comparisons with a limit: 9 (the eight measures, background colour counted as two). 5 passed it: dots, sound length, loudness (by 0.002 dB), quietest 50 ms, clip start (by 0.5 ms). The format explains all five.
+ The limit "3 times the other splits" was poor for sound: inside one format every copy of a clip is the same to the last digit, so any difference passes.
+ The two sorts of evidence on WHY the format changed (the date edges and the downloader's own Reddit comments) were read afterwards. No test was fixed for them.
+ The steps were run one at a time, not through run.sh.

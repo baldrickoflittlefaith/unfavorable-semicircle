@@ -1,0 +1,30 @@
+Three of the five do: 5, 7b and, by a small margin, 17. Season 4 fails the mark, and season 16 stays undecided. Only the middle 1,800 videos of each season were tested.
+
+**Question:** in [[test-log-sizes#can-the-pictures-of-the-original-series-be-straightened|an earlier test]] the rows of these seasons agreed better than those of ten scrambled copies. Seasons 9 and 10 [[test-log-sizes#do-seasons-3-9-and-10-carry-a-picture|later failed]] against copies that keep the slow change of colour. Do the five accepted seasons stand above such copies?
+
+- **Date:** 25 December 2026. **Status:** run once. The marks and the number of copies were written down before any of these seasons was run.
+- **Inputs:** the colours and upload order of the 1,800 videos in the middle of each season, and five public-domain pictures not used in the design of the program.
+- **Method:** the program of the test before, unchanged, at the widths of the pictures shown: 92 for season 4 and 100 for the others. One fifth of the videos is hidden, in the true order and in every copy alike. The score states how much closer their colours are to the video above than to those beside it. Each season has 36 copies: 20 with rows as posted, each turned round by a random amount; 10 in pieces of 20 to 60 videos in random order; and 6 with every video moved by up to half a row.
+- **Marks:** a season fails if any copy scores as high as the true order. It passes if, in addition, a second measure is higher than in all 20 copies with turned rows. That measure compares each hidden video with the blurred colours 2 to 8 rows above it, and so asks whether large shapes continue over many rows. If only the second mark is missed, the season is undecided.
+- **Run:** `python analysis/straighten4/run4.py known season:17 widths:17 season:7b season:4 season:5 season:16`, then the same with `spread:` and each season, then `report4.py`. About three hours on a shared graphics card.
+
+| Middle 1,800 videos | Season 17 | Season 7b | Season 4 | Season 5 | Season 16 |
+| --- | --- | --- | --- | --- | --- |
+| Score, true order | 0.547 | 0.488 | 0.494 | 0.252 | 0.455 |
+| Highest copy with turned rows (of 20) | 0.403 | 0.347 | 0.541 | 0.160 | 0.331 |
+| Highest copy in pieces (of 10) | 0.529 | 0.246 | 0.473 | 0.129 | 0.170 |
+| Highest copy with moved videos (of 6) | 0.107 | 0.032 | 0.051 | 0.068 | 0.055 |
+| Copies as high as the true order | 0 of 36 | 0 of 36 | 2 of 36 | 0 of 36 | 0 of 36 |
+| Large shapes, true order | 0.386 | 0.552 | 0.478 | 0.271 | 0.045 |
+| Large shapes, highest copy with turned rows | 0.179 | 0.293 | 0.276 | 0.129 | 0.053 |
+| Result | passes | passes | fails | passes | undecided |
+
+- **Result, season 4:** the first mark is missed. Two of the 20 copies with turned rows score as high as the true order (0.494), the higher one 0.541. The second measure is clearly above every copy, but by the rule fixed beforehand this does not change the result.
+- **Result, season 16:** the score is above every copy. The second mark is missed, because one of the 20 copies with turned rows reaches 0.053 against 0.045.
+- **Row width:** the widths were first chosen on the true order, which favours it. In season 17 each copy with turned rows was therefore also allowed the best of eight widths from 76 to 132, chosen in the same way. This raises the copies by 0.118 on average and the highest to 0.537, still below 0.547. By the same rule the true order takes 92 and scores 0.617.
+- **Spread:** with each of the five fifths hidden in turn, the true orders score 0.516 to 0.567 (season 17), 0.459 to 0.547 (7b), 0.457 to 0.587 (4), 0.204 to 0.266 (5) and 0.438 to 0.470 (16). These figures were not used for the marks. The lowest of season 17 is below its best copy, so its pass is a narrow one.
+- **Check on known pictures:** with 25% of the pixels lost, the true order scores above both of its copies with turned rows in 4 of 5 pictures, and in the second measure in 5 of 5. The missed one has 0.492 against 0.522. A real picture can therefore fail the first mark.
+- **Agreement of the layouts:** five runs of the whole season, each without another fifth of the videos, were compared with the full run. The share of neighbours kept within one column is 0.80 in season 17, 0.71 in 7b, 0.66 in 4, 0.68 in 5 and 0.90 in 16. The longest stretches of rows in which at least half are kept are rows 34 to 70 of season 17, 39 to 84 of 7b, 19 to 46 of 4, 1 to 29 of 5 and 26 to 81 of 16, counted from 0.
+- **Limits:** the first and last parts of the seasons were not tested. Copies were allowed a width of their own only in season 17. The average gain there is larger than season 5's lead over its best copy (0.092), and close to those of season 16 (0.124) and 7b (0.141). A copy with turned rows still holds parts of a real picture, which the program can partly put back. Agreement of the layouts shows that the program is steady, not that it is right. With five seasons, the chance that at least one passes the first mark without a picture is about 1 in 8.
+- **Could not see:** what any of the pictures shows, the true widths, and whether season 4 carries a picture.
+- **Raw results:** `CHECKS.txt`, `report.txt`, `runs.tsv`, `shapes.tsv`, `widths.tsv` and `steady.txt` in `analysis/straighten4/`

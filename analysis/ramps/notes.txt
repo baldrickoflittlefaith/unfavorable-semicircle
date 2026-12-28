@@ -1,0 +1,25 @@
+RAMPS, SOLIDS AND GOLDEN'S TEXT  (23 December 2026)
+To repeat everything, from the project folder:  sh analysis/ramps/run.sh   (add "quick" to leave out the 6-minute word test)
+Printed results: results/*.txt. Raw scores: results/*.tsv. Settings are at the top of each script; random draws use fixed seeds.
+Inputs: analysis/inputs/ramps-*.tsv. data/ holds what viewer/composites lacks: reduced videos, the word list, the fonts and the frozen file lists.
+The reduced videos in data/ were made with  python3 analysis/pictures-study/reduce_yuv.py OUTDIR STEP VIDEO  (STEP 2 for .s2, 1 for .s1), not remade since.
+work/ holds arrays the scripts pass to each other and can be deleted. All was run a second time from these copies on 23 December 2026.
+
+MOTH      One 99 x 99 colour chart read forwards and backwards at five speeds (model.py). 52 of 55 videos checked (52-54 were not reduced yet; their lengths match).
+          Round = 7,527,168 colours of 2 frames = 139.39 h = 768 readings of the chart at one-colour-each speed; 3.71 rounds in all.
+          The timing only fits if a full-length MOTH 46 existed between 45 and 47. With it the total is 55,890,000 frames = 517.5 h exactly.
+          MOTH 47 ends 1,668 frames early, and MOTH 48 opens with 1,668 black frames in their place; then the pattern resumes on time (moth48.py).
+          Residual (moth-chart-and-residuals.png): at most 1.6 levels, in the two edge columns; otherwise 0.1-0.3. No picture.
+FEND      10 colours a second, 3 frames each. 3 charts (99 x 99), then 303,930 colours in tree order (box.py: +R+G+B in their own box).
+          Put back at x=red, y=green, blue is the same silhouette (fend_silhouette.py, r .963 with the chart; 200 shuffles, max .015).
+          The series stops at 1,000,000 frames with red above 176 never reached, and the right half mostly missing.
+DUAL      Colours are x,y,z points on the surface of a solid, in tree order: red, then green, then blue high-to-low, in the solid's own box.
+          48 orders tried: 4.5% of random pairs wrong for this one, next best 14.7%, shuffled 50%. Tuned box 3.8%. The last 3.8% is not explained.
+          histmatch.py: 622 pictures x 48 channel orders/flips. Nothing but DUAL itself (next: LOCUS .35 plain, .40 flipped; DUAL's two halves .99).
+LOCUS     One piece (two videos) drawn 8 times, turned or mirrored: misfit 1.4-1.5 levels each (locus_pieces.py).
+BREADTH   A list of x,y,z points going round rings of about 85 frames. Red leads/lags green by a quarter turn (16 or 21). Not sound.
+GOLDEN    2022 picture = video, except 994 pixels in rows 364-366, x 387-768, where the ink is. Period 51 px (r .97; other shifts below 0).
+          golden_text.py whole phrase, golden_words.py word by word (output: golden-words.txt).
+Failed    treeorder.py's box search (kept because cube.py uses its key function): the box drifts. Use box.py. Hilbert order fits worse than tree order.
+          cube.py used the 0-255 cube; box.py replaces it.
+          Words, against every English word of the same length or one letter longer/shorter: THERE 3rd of 10,122; IS 1st of 149; ALWAYS 1st of 13,515; MORE 13th of 6,187.

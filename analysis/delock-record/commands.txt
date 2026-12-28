@@ -1,0 +1,10 @@
+From the project folder:
+python3 tools/log_entry.py soundtracks "Do DELOCK and REDLOC play this recording of Homesick, or only the same song?" --before "Is QUOT's sound a file or text played as sound?" --text analysis/delock-record/entry.txt --answer "This recording: 11 of 13 and 18 of 21 pieces keep its timing, and none for 20 other candidates"
+
+The test again (PY = a Python with numpy and scipy; SOUNDS = a folder with h1 to h4 and r1 to r16 as .wav, named as in analysis/mnat-sounds/rivals.txt; WORK = a scratch folder with an empty folder "made"; ffmpeg and Rubber Band 4.0 installed):
+sh analysis/delock-record/run_controls.sh PY SOUNDS WORK D     (about 45 minutes; then R, about 45 minutes)
+PY -B analysis/delock-record/real.py SOUNDS one-offs/first-channel/*DELOCK-*.mp4 D > analysis/delock-record/real-D.tsv     (about 9 minutes)
+PY -B analysis/delock-record/real.py SOUNDS one-offs/second-channel/REDLOC-*.webm R > analysis/delock-record/real-R.tsv
+PY -B analysis/delock-record/measure.py SOUNDS DELOCK D > analysis/delock-record/measure-D.txt     (and REDLOC R > measure-R.txt)
+PY -B analysis/delock-record/weak.py SOUNDS DELOCK REDLOC 0.99762,4.592,-4.35 1.5200,2.54,-12.75 > analysis/delock-record/weak.txt
+PY -B analysis/delock-record/ends.py SOUNDS DELOCK REDLOC > analysis/delock-record/ends.txt

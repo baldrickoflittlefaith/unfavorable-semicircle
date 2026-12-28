@@ -1,0 +1,50 @@
+CAN THE TWO ADDED SOUNDS OF WINGSET AND SQEN BE PULLED APART?
+Written December 26, 2026, before the gate below was run and before WINGSET or SQEN was opened for this test. What was known of them comes from the log entry "Are SQEN, RESQEN, WINGSET and LANYARD sums of two overloaded sounds?".
+
+QUESTION. Each soundtrack is very likely a sum of two overloaded sounds of the same height. Where the sum stands at full height both sounds are known. Where it stands at 0 one is up and the other down, and it is open which. Can a model say which?
+
+DATA. Gate: ten sums planted by this project (sources.py, plant.py). Then, only if the gate passes, WINGSET (one sound alone before 1:16 and after 2:08), and SQEN only if WINGSET passes its marks.
+
+MODEL (model.py). A network learns from up to 55 seconds of sound A alone. For its lessons A is laid over other known sounds and made noises, never over the second sound of the sum in question nor another sound of the same video. The lessons are stored as MP3 and then Opus, as the sums are. The network reads the wave (heights, slopes of the edges, about 0.18 s around each place) and says for each place at 0 whether A is up.
+ First answer: 1,200 steps.
+ Final answer: twice, the two sounds as separated so far are used as further lessons (400 steps each). Nothing of the truth is used. The gate is judged on the final answer; the first answer is printed beside it.
+
+UNIT. A "choice" is one change of the sum into or out of a stretch at 0: did A change there, or B? Only changes where the true sides of both sounds are known are counted.
+ALWAYS NAMING ONE SOUND: the share of the choices that belongs to the sound that changes more often.
+
+THE TEN SUMS (sound A + sound B; 30 seconds each), fixed beforehand. Their share for always naming one sound was computed before the choice, so that none is above 0.85, where the mark could not be reached. No answer of the model on them was seen.
+ 1 JALVINSACH's sound A + its sound B         2 LOVE's louder sound + its quieter sound
+ 3 LOYAL + BRILL 49999                        4 BRING + LOVE's louder sound
+ 5 JALVINSACH's sound B + LOYAL               6 CRIMP + JALVINSACH's sound A
+ 7 RETIO + RELOCK                             8 BRILL 49999 + RETIO
+ 9 LOCK + BRING                              10 LOVE's quieter sound + JALVINSACH's sound B
+
+GATE. At least 0.90 of the choices right AND at least 0.15 above always naming one sound, in at least 8 of the 10 sums. If it fails, one second version may be built on other planted sums and run once on the same ten. If that fails too, WINGSET and SQEN are not measured.
+
+MARKS FOR WINGSET (only after a passed gate)
+ M1 A tenth of the wave, in pieces of 2 to 20 ms, is hidden by setting it to 0. Where the hidden wave was at full height, the side of A is known. The model must name it at least 0.15 above always naming the more common side, and within the range of the ten planted sums treated in the same way.
+ M2 The second sound must not contain the first: the loudness of the separated second sound from 300 to 3,000 Hz at the marks of the first sound's beat (1.911 s) must not be lower than at 95% of the other positions of the marks.
+ M3 The share of places at 0 where the model is unsure (under 0.8) is published with any sound.
+MARKS FOR SQEN: as M1. In the 4.8 seconds that can be read without a choice, at least 0.90 right.
+
+CONTROLS. Always naming one sound (above). The first answer beside the final one. The true sides fed to the count must give 1.000.
+
+WHAT THE TEST CANNOT SEE. Two sounds that change sides at the same instant while the sum is at 0. Sounds unlike those planted: a failed gate says only that this method cannot do it, a passed one that it can do it for sums like these. In the planted sums the known sound is the same recording a few seconds earlier; if WINGSET's first sound changed its character at 1:16, the gate would not show it. What the sounds are.
+
+BUILT ON (other planted sums, before this file; share right in the first answer, final answer, always naming one sound):
+ REDLOC + video Zi-uLgHqHm0           0.880  0.892  0.632
+ video 9tj_mZ8aAaE + CULLET           0.819  0.869  0.774
+ CULLET + video ti-dVW442Q4           0.382  not run  0.748   (the network learned CULLET's steady tone by heart and failed on a later part)
+ Earlier forms of the lessons (each sound stored by itself) gave 0.798 for 9tj + CULLET, 0.325 for CULLET + ti-d, 0.956 against 0.940 for r9Fsa2TjMXA + HOLDOUT and 0.905 against 0.864 for DELOCK + 9tj.
+ None of these reaches the mark. The gate is run nevertheless, since it is what decides.
+
+ADDED December 26, 2026, after sums 1, 2, 9 and 10 of the first version. Three of the four miss the mark (0.666, 0.863 and 0.746 right), so 8 of 10 can no longer be reached and the first version has failed. Its sums 6, 7 and 8 were therefore not run; 3, 4 and 5 were left to finish.
+SECOND VERSION (model2.py), built on other planted sums. The reason for it: in the three failed sums one sound or both change slowly, and the first network sees only 0.18 s. The second sees about 1.5 s, gets slowed sounds among its lessons, and repeats the last stage four times. Same ten sums, same gate, one run. If it fails, WINGSET and SQEN are not measured.
+ADDED [time], before the second version was run on any of the ten sums. Sums 4 and 5 of the first version were stopped too, to free the processor; sum 3 had finished (0.562 right against 0.699). The first version was thus run on five of the ten: 1 met, 4 not met.
+ Why the first version fails was looked at on CULLET + ti-dVW442Q4 only: with the learned 20 seconds of CULLET in the sum it names 1.000 right, with other 20 seconds 0.39. It learns the recording by heart and then takes the second sound for the first.
+ The second version as it will be run: 1,400 steps, the known sound played up to 10% faster or slower in the lessons, and NO use of its own answers as lessons, because on the sums it was built on these made it worse (table). All ten sums are run.
+   yvO slowed 14 times + REDLOC slowed 10 times (always naming one sound 0.554): speeds within 3%: 0.830, after one round of own answers 0.790. Speeds within 20%: 0.810, then 0.752 and 0.775.
+   CULLET + ti-dVW442Q4 (0.748): 0.328, then 0.352 and 0.225.
+
+RESULT, December 26, 2026 (gate.txt, gate2.txt). First version: 1 of the 5 sums that were run meets the mark. Second version: 3 of 10 (sums 5, 7 and 9: 0.940, 0.904 and 0.995), required 8. THE GATE HAS FAILED TWICE. As fixed above, WINGSET and SQEN were not measured, and no mark was changed. M1, M2, M3 and the mark for SQEN were not tried.
+CORRECTION of the same time: the stretch that the network sees was given wrongly above. By its layers it is about 0.09 s around each place in the first version (not 0.18 s) and about 1.0 s in the second (not 1.5 s, which is the length of a lesson). The runs are not affected.

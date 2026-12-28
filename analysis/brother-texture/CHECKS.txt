@@ -1,0 +1,47 @@
+IS BROTHER AN EDGE-FILTERED COPY OF A PUBLISHED TEXTURE?     Marks written 24 December 2026, before any texture was compared with BROTHER.
+
+WHAT BROTHER ITSELF SHOWS (measure.txt, levels.txt; no texture looked at)
+ one grey picture in the main: 94% of colour variation on one axis, but R, G and B differ on some lines (likeness 0.90 to 0.93), as when each channel is filtered alone
+ a hard floor: 83% of frames at 0-3 in each channel; crowding at 66, 127 and 221, so the picture was cut to few levels or clipped
+ thin lines, about 2 pixels wide, bright on black; the next line is 3 to 6 pixels away, no fixed distance, so no proof of doubled lines and no grey halo
+ repeats left out: 262,160 colours, the first 262,144 used as 512 x 512
+CHOSEN FROM THAT: every filter result is cut off below its 83rd percentile and above its 97th, as BROTHER is
+ plain | Sobel strength | size of Laplacian | positive Laplacian | negative Laplacian | size of (blur 1 - blur 2) | 3x3 local range          (first without the cut)
+ negatives are covered by reading the lowest likeness too
+
+COMPARISON. Both pictures: spectrum flattened (each ring of waves brought to the same strength), waves 6 to 100 per picture kept (coarse) or 6 to 220 (fine).
+ score = likeness (correlation) at the best of all cyclic shifts, times the square root of the number of free values; so 1 = usual luck at ONE place
+ A  whole texture = whole BROTHER, or repeated 2, 3, 4 times each way. R, G, B, alpha, grey. 7 filters. 8 orientations. Coarse and fine
+ B  any size from 1/4 to 4 in steps of 1.5%, coarse. Below 1 the texture is tiled. Above 1 BROTHER is a crop of the tiled texture.  Filters: plain, Sobel, Laplacian size.  Above 1: grey and alpha, plain and Sobel only
+
+LUCK. The suggested decoys "rows reversed" and "quarters exchanged" cannot be used: rows reversed is one of the 8 orientations, and exchanging quarters crosswise is a cyclic shift, so
+ both would match a true source fully. Used instead: 8 cut-up BROTHERs (4 cut in 16 bands of 32 rows, 4 in 16 bands of 32 columns; bands reordered and each slid by a random amount; seeds 1-8).
+ The strongest score of any texture with any of the 8 (4 in B) is the line. Other composites are run too and reported, but do not set the line.
+
+A HIT needs all of: (1) score above the line of its stage; (2) at that same place, filter and orientation, left half, right half, top half and bottom half each give at least half the whole
+ likeness and at least 4 times usual luck for a half; (3) the same place found by a second script on the processor. Anything else is "no match". Marks are not moved after looking.
+
+CONTROL (ours, never finds). 24 textures drawn by seed 100 from the set, turned, slid, edge-filtered per channel by a program that is not the search's (ffmpeg or Pillow, three filters in turn), cut to BROTHER's
+ floor and steps, one pixel per frame at 23 a second saved as 30, H.264, read back as BROTHER was. Three kinds: plain; layered (a second texture's edges on top in equal amount); resized by a random 0.25 to 4 (for B).
+ Recovered = passes (1) and (2) and the texture itself, or another file of the same picture, comes first. A miss for BROTHER means something only for kinds with at least half recovered.
+DATES: only files published before 23 September 2016 count as candidates; files from public projects whose date is unknown are run and named as such.
+
+ADDED 24 December, after trying the programs on three controls of our own and before BROTHER was compared with anything:
+ - a texture repeated k times each way has k*k times fewer free values, so its score is divided by k (in B, below size 1, multiplied by the size). Without this, small tiled textures scored high by luck.
+ - a few textures with little in them score high with everything. A second, separate list therefore names every texture whose score with BROTHER is at least 1.5 times its own best with the cut-up BROTHERs.
+   These are leads to be checked by (2) and (3), and are reported even if below the line. Also reported: in how many textures BROTHER beats all 8 cut-ups (luck: 1 in 9).
+ - B took 10 s a texture, over five hours in all. Cut before any run on BROTHER: grey and alpha only at every size, and 2 cut-ups (seeds 1 and 5) instead of 4. A is unchanged.
+ - still before any run on BROTHER: in B, sizes above 2 are tried only for files of 1,000 pixels a side or more. A smaller file blown up more than twice has no lines 2 pixels wide.
+
+CHANGED AFTER THE FIRST FULL RUN OF A AND B (24 December). The first run used the first 262,144 of 262,160 colours. Its scores had been seen (A: highest 16.2, line 15.8; no copy). A check of the seams then
+ showed that this layout leans 16 pixels from top to bottom (joins.py), which would weaken a true match. Corrected by layout.py and everything run again: BROTHER, cut-ups, controls. The marks did not move.
+ The controls now get the same fault, one colour doubled at 16 joins drawn at random, and the same correction. Results of the first run are kept beside the new ones.
+
+SECOND CHANGE OF LAYOUT (24 December, written before the third run). The scores of the second run had been seen (A: highest 16.25, line 16.13; no copy). The lead then found where the 16 surplus colours lie: in videos 16 to 31.
+ Checked with a separate method (surplus.py): all 15 joins between videos 0 and 15 fit best with no colour too many, all 16 joins from 15-16 to 30-31 with exactly one. Join 15-16 has one too, so it is the FIRST
+ colour of videos 16 to 31 that is dropped, not the last. (The left-right likeness that favoured the last depends on which pair of columns is cut and varies from 0.25 to 0.44 by moving the cut a pixel or two.)
+ The second run's layout was therefore up to 8 pixels out in the middle, and its controls, with faults at random joins, were out by less. Everything is run again on the exact layout: BROTHER, 8 and 2 cut-ups made from it
+ with the same seeds, the same 24 x 3 controls with the surplus where BROTHER has it and the exact correction. The marks, textures, filters and seeds do not change. Not run again: O (other composites).
+ Also run, to measure how blind the second run was: the same controls with BROTHER's surplus and the second run's correction, against the second run's lines. The second run is kept as results/*-second-layout.
+DONE. Third run finished 24 December: no match (result.txt). One lead by the 1.5 rule, T_TableRound_N of the starter content, in B at size 4: it is below the line and fails marks 2 and 3. The same rule names 17 textures
+ for the first cut-up BROTHER and none for the second.

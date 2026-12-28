@@ -1,0 +1,10 @@
+RUNNING THE TESTS (from the project folder; PY = python with numpy and matplotlib; OMP_NUM_THREADS=1, nice; ARCHIVE = new empty folder with the unpacked LOCK.extracted.zip; PICTURES = folder of the ten pictures; both from the community's Discord, not kept in the project)
+PY -I -B analysis/lock-fingerprints/reproduce.py LOCK.mkv ARCHIVE > analysis/lock-fingerprints/reproduce.txt
+PY -I -B analysis/lock-fingerprints/compare.py . > analysis/lock-fingerprints/compare.txt      (about 6 minutes)
+python3 -I -B analysis/lock-fingerprints/real_places.py ARCHIVE/LOCK.log Hearthstone.exe DOOM3.exe > analysis/lock-fingerprints/real_places.txt      (build 9166: analysis/lock-ico/sources.txt; version 1.3.1: analysis/lock-icons/sources.txt)
+python3 -I -B analysis/lock-fingerprints/real_kinds.py ARCHIVE/LOCK.log Hearthstone.exe DOOM3.exe analysis/lock-fingerprints/real_places.py > analysis/lock-fingerprints/real_kinds.txt
+python3 -I -B analysis/lock-fingerprints/groups.py ARCHIVE/LOCK.log > analysis/lock-fingerprints/groups.txt ; python3 -I -B analysis/lock-fingerprints/hum.py > analysis/lock-fingerprints/hum.txt
+PY -I -B analysis/lock-fingerprints/pictures.py ARCHIVE PICTURES analysis/lock-fingerprints/portions.png > analysis/lock-fingerprints/pictures.txt
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py files "Do the file marks in LOCK's sound show hidden files?" --before "Is Doom 3's program under Hearthstone's icon at 2:10 in LOCK?" --text analysis/lock-fingerprints/entry.txt --answer "No. tukkek's marks return at 75 of 80 places, but patterns without a meaning are as frequent, and none lies at a file of its kind. That LOCK holds icons from a program was right"

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Solving UnfavorableSemicircle</title>
+
+    <!-- Viewport mobile tag for sensible mobile support -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+    <!--STYLES-->
+    <link rel="stylesheet" href="/min/production.min.css">
+    <!--STYLES END-->
+
+    <!--SCRIPTS-->
+    <script src="/min/production.min.js"></script>
+    <!--SCRIPTS END-->
+
+  </head>
+
+  <body>
+      <div class="container">
+        <h1>Solving UnfavorableSemicircle <img src="/icon.png"></h1>
+        <nav class="navbar navbar-default">
+          <div class="container-fluid">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+            </div>
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                <ul class="nav navbar-nav">
+                <li><a href="/">Home</a></li>
+                <li><a href="/database">Video Database</a></li>
+                <li><a href="/transcribe">Transcribe</a></li>
+                <li><a href="http://www.reddit.com/r/UnfavorableSemicircle/">Discussion Subreddit</a></li>
+                <li><a href="http://www.youtube.com/channel/UClZgZSNNQkhncRVj6lmNpWw/feed">YouTube Channel</a></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+    </div>
+    <div class="container">
+	<header>
+		<h2>Search Database</h2>
+	</header>
+
+	<div class="row" style="padding-bottom: 5px;">
+		<div class="col-md-12">
+		<button class="btn btn-primary" style="display: none;" id='editsrch'>Edit Search</button>
+			<form action="/database/search/results" method="get" class="form-horizontal" id="sform">
+				<fieldset>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="title">Title</label>  
+				  <div class="col-md-4">
+				  <input id="input-title" name="title" type="text" placeholder="BRILL" class="form-control input-md">
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_min">Date min</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_min" name="date_min" type="text" placeholder="2016-02-14 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_max">Date max</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_max" name="date_max" type="text" placeholder="2016-02-15 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="signif">Is significant</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="signif-0">
+				      <input type="checkbox" name="signif" id="signif-0" value="1">
+				    </label>
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="abnorm">Is abnormal</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="abnorm-0">
+				      <input type="checkbox" name="abnorm" id="abnorm-0" value="1">
+				    </label>
+				  </div>
+				</div>
+							
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="has_t">Has transcription</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="has_t-0">
+				      <input type="checkbox" name="has_t" id="has_t-0" value="1">
+				    </label>
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="has_d">Has Youtube description</label>
+				  <div class="col-md-4">
+				    <label class="checkbox-inline" for="has_d-0">
+				      <input type="checkbox" name="has_d" id="has_d-0" value="1">
+				    </label>
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="sortby">Sort By</label>
+				  <div class="col-md-4">
+				    <select id="sortby" name="sortby" class="form-control">
+				      <option value="date">Date</option>
+				      <option value="title">Title</option>
+				      <option value="length">Duration</option>
+				    </select>
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-asc" value="asc">
+				      Ascending
+				    </label> 
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-desc" value="desc" checked="checked">
+				      Descending
+				    </label> 
+				  </div>
+				</div>
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="page">Start At</label>  
+				  <div class="col-md-4">
+				  <input id="input-page" name="page" type="text" placeholder="0" value='0' class="form-control input-xs">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="thumbs">Show thumbnails</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="thumbs-0">
+				      <input type="radio" name="thumbs" id="thumbs-0" value="0" checked="checked">
+				      No
+				    </label> 
+				    <label class="radio-inline" for="thumbs-0">
+				      <input type="radio" name="thumbs" id="thumbs-1" value="1">
+				      Yes
+				    </label> 
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="view">View mode</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="view-0">
+				      <input type="radio" name="view" id="view-0" value="normal" checked="checked">
+				      Normal
+				    </label> 
+				    <label class="radio-inline" for="view-0">
+				      <input type="radio" name="view" id="view-1" value="scribe">
+				      Transcription
+				    </label> 
+				  </div>
+				</div>
+
+
+				</fieldset>
+				<button type="submit" class="btn btn-default">Search</button>
+			</form>
+			<script type="text/javascript">
+				function realURIdec(argument) {
+					argument = argument.replace(/\+/g, '%20');
+					return decodeURIComponent(argument);
+				}
+				var QueryString = function () {
+					// This function is anonymous, is executed immediately and 
+					// the return value is assigned to QueryString!
+					var query_string = {};
+					var query = window.location.search.substring(1);
+					var vars = query.split("&");
+					for (var i=0;i<vars.length;i++) {
+						var pair = vars[i].split("=");
+						// If first entry with this name
+						if (typeof query_string[pair[0]] === "undefined") {
+							query_string[pair[0]] = realURIdec(pair[1]);
+						// If second entry with this name
+						} else if (typeof query_string[pair[0]] === "string") {
+							var arr = [ query_string[pair[0]],realURIdec(pair[1]) ];
+							query_string[pair[0]] = arr;
+						// If third or later entry with this name
+						} else {
+							query_string[pair[0]].push(realURIdec(pair[1]));
+						}
+					} 
+					return query_string;
+				}();
+
+				$('#input-title').val(QueryString.title);
+				$('#input-date_min').val(QueryString.date_min);
+				$('#input-date_max').val(QueryString.date_max);
+				$('#input-page').val(QueryString.page);
+				$('#sortby').val(QueryString.sortby);
+
+				if (QueryString.signif) {
+					$('#signif-0').prop('checked', true);
+				}
+
+				if (QueryString.abnorm) {
+					$('#abnorm-0').prop('checked', true);
+				}
+
+				if (QueryString.has_t) {
+					$('#has_t-0').prop('checked', true);
+				}
+
+				if (QueryString.has_d) {
+					$('#has_d-0').prop('checked', true);
+				}
+
+				if (QueryString.sortway=='asc') {
+					$('#sortway-asc').prop('checked', true);
+				}else{
+					$('#sortway-desc').prop('checked', true);
+				}
+
+				if (QueryString.thumbs=='0') {
+					$('#thumbs-0').prop('checked', true);
+				}else{
+					$('#thumbs-1').prop('checked', true);
+				}
+
+				if (QueryString.view=='scribe') {
+					$('#view-1').prop('checked', true);
+				}else{
+					$('#view-0').prop('checked', true);
+				}
+
+				if(true){
+					$('#sform').hide()
+					$('#editsrch').show()
+				}
+
+				$('#editsrch').click(function () {
+					$('#sform').show()
+					$('#editsrch').hide()
+				})
+			</script>
+		</div>
+	</div>
+</div>
+
+	<div class="container-fluid">
+		<div class="row" style="padding-bottom: 5px;">
+			<div class="col-md-12">
+				
+
+				<table class="table table-hover">
+					<thead>
+					
+					
+						<th>Thumb</th>
+						<th>Name</th>
+						<th>Youtube ID</th>
+						<th>Youtube Description</th>
+						<th>Length</th>
+						<th>Upload Date</th>
+						<th>Has Transcription</th>
+						<th>In Archive</th>
+						<th>Is significant</th>
+						<th>Is abnormal</th>
+						<th>More info</th>
+					
+					</thead>
+					<tbody>
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Aey4USDJFQk/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 39000</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Aey4USDJFQk" target='_blank'>Aey4USDJFQk</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Thu Feb 25 2016 08:16:47 GMT-0500 (EST)</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/Aey4USDJFQk">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/SWfcCT6tUE8/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 370</td>
+				        		<td><a href="http://www.youtube.com/watch?v=SWfcCT6tUE8" target='_blank'>SWfcCT6tUE8</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 03:59:41 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/SWfcCT6tUE8">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/V47DunCw6QI/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 228</td>
+				        		<td><a href="http://www.youtube.com/watch?v=V47DunCw6QI" target='_blank'>V47DunCw6QI</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 03:19:08 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/V47DunCw6QI">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/bzBGckGqdcM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 187</td>
+				        		<td><a href="http://www.youtube.com/watch?v=bzBGckGqdcM" target='_blank'>bzBGckGqdcM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 03:06:42 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/bzBGckGqdcM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/2mM5UoH3JAg/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 166</td>
+				        		<td><a href="http://www.youtube.com/watch?v=2mM5UoH3JAg" target='_blank'>2mM5UoH3JAg</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 03:00:22 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/2mM5UoH3JAg">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/xiZrBpE5auM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 154</td>
+				        		<td><a href="http://www.youtube.com/watch?v=xiZrBpE5auM" target='_blank'>xiZrBpE5auM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 02:56:18 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/xiZrBpE5auM">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/Tfm9ZVJFNA0/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 47</td>
+				        		<td><a href="http://www.youtube.com/watch?v=Tfm9ZVJFNA0" target='_blank'>Tfm9ZVJFNA0</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 02:26:20 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/Tfm9ZVJFNA0">More Info</a></td>
+							</tr>
+						
+						
+						
+						
+							<tr>
+				        		<td>
+					        		
+					        			<img src="http://img.youtube.com/vi/F50L6102edM/default.jpg" class="img-responsive ufsc-v-thumb" style="max-height:20px;">
+					        		
+				        		</td>
+				        		<td>♐BRILL 10</td>
+				        		<td><a href="http://www.youtube.com/watch?v=F50L6102edM" target='_blank'>F50L6102edM</a></td>
+				        		<td></td>
+				        		<td>6</td>
+				        		<td>Sun Feb 14 2016 02:15:27 GMT-0500 (EST)</td>
+				        		<td>Yes</td>
+				        		<td>Yes</td>
+				        		<td>No</td>
+				        		<td>Yes</td>
+				        		<td><a href="/database/video/F50L6102edM">More Info</a></td>
+							</tr>
+						
+						
+					</tbody>
+				</table>
+
+				
+			</div>
+		</div>
+	</div>
+
+    <nav class="navbar navbar-inverse">
+      <div class="container">
+        <p class="navbar-text">Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0.</p>
+        <p class="navbar-text">Site contact: Reddit user - its_safer_indoors</p>
+      </div>
+    </nav>
+  
+  <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-74312747-1', 'auto');
+  ga('send', 'pageview');
+
+  </script>
+  
+  </body>
+</html>

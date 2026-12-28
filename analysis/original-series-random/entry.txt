@@ -1,0 +1,22 @@
+No seed was found in the settings searched. This does not show that no generator was used: the search sees a generator only in the forms listed below, and only as far as planted series were found there.
+
+**Question:** did .NET's `Random`, which [[posting-machine#random-numbers|chose the sounds of eight Twitter series]], or another common generator, started from any seed, pick the letters (the 37 sounds) or the number titles of the [[original-series|original series]]?
+
+- **Date:** December 25 and 26, 2026. **Status:** run once in each order of the videos; marks, controls and numbers of trials written before each run. Only part of the possible forms was searched.
+- **Inputs:** the 48,259 videos of `analysis/videos.csv`, in the old order (one upload clock) and in the [[test-log-original#which-order-is-right-within-a-season|new order]] (both clocks).
+- **Method:** every seed of .NET's `Random` from 0 to 2,147,483,647, and every start that is a step of the Windows clock. For each seed, counts of matching letters and titles in windows of about 2,000 draws, up to 8,250 draws deep (65,536 for clock steps), at 1 to 8 draws a video, with one lost video allowed between neighbors at 1 to 4 draws. Five other orders of the 37 sounds. Seven generators with a one-number state (Microsoft C, ANSI C, Borland, Delphi, two forms of minstd, Visual Basic 6) through every state. Each screen hit then goes to a second stage: the longest run of a season's letters matched in order, with up to 5 lost videos between neighbors. A hit counts at 25 videos or more, and only if it also predicts the next 40 videos.
+- **Reach:** series made with a known seed and put into the real file were found. In the new order, with order errors at near ties, the screen found 6 of 6 with up to 55% of the videos lost at 1 to 4 draws a video, and at 6 draws with up to 35% lost. The second stage gave runs of 33 to 918 for 162 planted series with up to 35% lost; random seeds give 9 to 11.
+- **Run:** the commands in `analysis/original-series-random/commands.txt`
+
+| Search | Seeds or states | Screen hits | Longest run in the second stage | Mark |
+| --- | --- | --- | --- | --- |
+| All seeds, new order | 2,147,483,648 | 3 | 11 | 25 |
+| Clock steps, 65,536 draws, new order | 137,438,953 | 3 | 10 | 25 |
+| Five other orders of the sounds, clock steps, new order | 5 × 137,438,953 | 1,107 | 14 | 25 |
+| Seven one-number generators, new order | every state | 0 | – | – |
+| Old order: seeds 0 to 1,073,741,823, clock steps, five orders | 1,073,741,824; 137,438,953; 5 × 137,438,953 | 5; 4; 1,193 | 10 for the clock steps, 13 for the orders; no saved second stage for the 5 hits of all seeds | 25 |
+
+- **Control:** the same seed ranges without planted series give no hit; the planted seeds are found again with the same programs just before the last runs.
+- **Chance:** about 3 billion seeds were screened, each with 8 letter settings, titles and digits. The screen passes about 1,100 of them in either order of the videos, most in the orders that put letters first. Their runs of 8 to 14 are what chance gives: unselected random seeds give 9 to 11, and the highest among about 2,300 screen hits of both orders is 15.
+- **Could not see:** more than 8 draws a video; a generator that drew more than about 8,000 numbers before a season began (65,536 for clock steps); a new generator for each video beyond 12 draws; seeds from the system's own randomness; letters of the seasons with only 0 and 1; the colors of the videos. The Mersenne Twister was searched only as one running stream and in its first 64 draws per seed.
+- **Raw results:** `results_g.txt`, `chains_g.txt` and `CHECKS.txt` in the same folder

@@ -1,0 +1,137 @@
+inputs:
+  "RELOCK": {file: "one-offs/second-channel/RELOCK-9pV9mwnaeVA.webm", sha256: ecd4c04e4e0823a3689f59ccfe8f0fc88a7b026f458ec6b18556cd5874fe9024}
+  "LOCK": {file: "one-offs/first-channel/♐LOCK-P5VLrA8M-Y8.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "LOCK 2022": {file: "sources/community-wiki/docs/june_22_LOCK_version.png", sha256: e967337549cc5939e47b50a857f88690e22f373640c48b582c6b0e5d874e55e1}
+  "sound.py": {file: "analysis/relock-page/v2/sound.py", sha256: d4c9756b8f1f217b9f091bc65d58fee7392a5305b7c804ae6ac2fb9178fda983}
+  "gate.txt": {file: "analysis/relock-page/gate.txt", sha256: 13bc5e624ab1415a3c798628a61dfd1e62c038b89e84091bda5411ad70f1563e}
+  "common.py": {file: "analysis/lock-frames/common.py", sha256: 611d8fb6bb64add55d059a61415fa10484938293445fd5348facf881369796f7}
+runs:
+  picture:
+    program: analysis/relock-page/video.py
+    program_sha256: b3571c023560bab36a8c22655528f469b7a3eeb5bc67f8983c862e262dcffbe8
+    command: "python3 -B analysis/relock-page/video.py"
+    inputs: ["RELOCK", "LOCK"]
+    output: analysis/relock-page/video.txt
+    date: 2026-12-25
+  picture2:
+    program: analysis/relock-page/v2/picture.py
+    program_sha256: 3dad6a2f56e56aa9304e6b1288664e1f99019048e2ab4b0829d7ed844612faab
+    command: "python3 -B analysis/relock-page/v2/picture.py"
+    inputs: ["RELOCK", "LOCK", "LOCK 2022"]
+    output: analysis/relock-page/v2/picture.txt
+    date: 2026-12-25
+  gate:
+    program: analysis/relock-page/gate.py
+    program_sha256: cf21828c1f2f4c5b9d50f9776152a92d5a81db27045d1cfc7c0126dc221d34f2
+    command: "python3 -B analysis/relock-page/gate.py"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/gate.txt
+    date: 2026-12-25
+    log: test-log-sound#how-often-is-relocks-sound-switched-off
+  sound2:
+    program: analysis/relock-page/v2/sound.py
+    program_sha256: d4c9756b8f1f217b9f091bc65d58fee7392a5305b7c804ae6ac2fb9178fda983
+    command: "python3 -B analysis/relock-page/v2/sound.py"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/v2/sound.txt
+    date: 2026-12-25
+    log: test-log-sound#were-relocks-silences-inserted-into-its-sound
+  control:
+    program: analysis/relock-page/v2/control.py
+    program_sha256: be16e3a569734ec5e9abc54d6e50e35e45282368f99fd372587ac0774e2c2770
+    command: "python3 -B analysis/relock-page/v2/control.py WORK"
+    inputs: ["RELOCK", "sound.py"]
+    output: analysis/relock-page/v2/control.txt
+    date: 2026-12-25
+    log: test-log-sound#were-relocks-silences-inserted-into-its-sound
+  breaks:
+    program: analysis/relock-page/breaks.py
+    program_sha256: fc9e358499f23a2f2798bbe0b99fcf8e5b1aaa29abd5d1190457a2becfa12758
+    command: "python3 -B analysis/relock-page/breaks.py"
+    inputs: ["gate.txt"]
+    output: analysis/relock-page/breaks.txt
+    date: 2026-12-25
+    log: test-log-sound#how-often-is-relocks-sound-switched-off
+  lines:
+    program: analysis/relock-page/lines.py
+    program_sha256: f470fb4c6110ccd24825dc20c4de8318e406a9280c43a4b8c4c3cdcd227dee22
+    command: "python3 -B analysis/relock-page/lines.py"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/lines.txt
+    date: 2026-12-25
+    log: test-log-sound#how-often-is-relocks-sound-switched-off
+  inserted:
+    program: analysis/relock-inside/restore.py
+    program_sha256: 224b1067fbce1f3f76114723fbd219ad872822459dcb54e1d90af16788d35f3e
+    command: "python3 -B analysis/relock-inside/restore.py WORK RELOCK.webm"
+    inputs: ["RELOCK"]
+    output: analysis/relock-inside/restore.txt
+    date: 2026-12-26
+    log: test-log-sound#were-relocks-silences-inserted-into-its-sound
+  file:
+    program: analysis/relock-file/run.sh
+    command: "sh analysis/relock-file/run.sh SCRATCH PYTHON RELOCK.webm PROGRAM CORPUS LIST"
+    inputs_said: "the sound with the silences removed, and 10.0 GB of files held: 1,020 programs and data files, 10,521 packages of the Unreal Engine and 289 others."
+    date: 2026-12-24
+    log: test-log-sound#which-file-is-relocks-sound-and-does-it-hold-pictures
+  speeds:
+    program: analysis/speed-matches/all_run.sh
+    command: "bash analysis/speed-matches/all_run.sh WORK PY_TORCH PY_PLOT"
+    inputs_said: "588 soundtracks, 21 of them silent: left, right and their difference. Three copies of MOTH were left out. Controls: known soundtracks slowed 2 to 20 times by this project, alone and under other sounds."
+    date: 2026-12-24
+    log: test-log-soundtracks#which-soundtracks-share-a-recording-at-another-speed
+  dots:
+    program: analysis/lock-frames/dots.py
+    program_sha256: 4a0e54908f99a97904252bf5286cc78b480b7a7414b99ced911b8baeba658735
+    command: "python3 -B analysis/lock-frames/dots.py"
+    inputs: ["RELOCK", "LOCK", "LOCK 2022", "common.py"]
+    output: analysis/lock-frames/dots.txt
+    date: 2026-12-25
+    log: test-log-single-videos#is-anything-left-in-locks-frames-besides-the-picture
+  gaps:
+    program: analysis/relock-inside/coordinator_check2.py
+    program_sha256: 6c824e9801c57e130d9fd0ad479a00a0e78d3f40b701a5149f2571dfe135b621
+    command: "python3 -B analysis/relock-inside/coordinator_check2.py"
+    inputs: ["RELOCK"]
+    output: analysis/relock-inside/coordinator_check2.txt
+    date: 2026-12-26
+    log:     test-log-sound#were-relocks-silences-inserted-into-its-sound
+  size:
+    program: checks/true-sizes/picture_size.py
+    program_sha256: 18d45bd3f4402e2d8fa4a1d7414a1f88083f5fb38eeb80ae1895b50a04d7d0eb
+    command: "python3 -B checks/true-sizes/picture_size.py LOCK RELOCK-9pV9mwnaeVA.webm"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/cites/size.txt
+    date: 2026-12-26
+  silences:
+    program: checks/relock/relock_silences.py
+    program_sha256: 2299df07e200a0544bff12633da5fd6aed94918377ced0d76de35f2dffab4dda
+    command: "env PYTHONPATH=checks/shared python3 -B checks/relock/relock_silences.py RELOCK-9pV9mwnaeVA.webm"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/cites/silences.txt
+    date: 2026-12-26
+  tones:
+    program: checks/relock/relock_tones.py
+    program_sha256: 3210b736de88081d953fa05cfe0e9a93b8986232342f91375d2f1ed6a0935ded
+    command: "env PYTHONPATH=checks/shared python3 -B checks/relock/relock_tones.py RELOCK-9pV9mwnaeVA.webm"
+    inputs: ["RELOCK"]
+    output: analysis/relock-page/cites/tones.txt
+    date: 2026-12-26
+cites:
+  1: {run: picture, says: "RELOCK's frames have the colors of LOCK's frames of the same number, with a likeness of 0.998, and leave out the same pixels"}
+  2: {run: picture2, says: "Both videos fit the same one of the 15 possible patterns of missing pixels in the copy of 2022, RELOCK at 0.9984 and LOCK at 0.9999", place: "from \"which pixel of the 2022 copy\" on"}
+  3: {run: dots, says: "None of 874 frames has its dot in the same place in LOCK and RELOCK"}
+  4: {run: gate, says: "The sound is interrupted 61.0 times a second, on one beat through the whole video"}
+  5: {run: inserted, says: "The silences were inserted and 1,251.6 seconds of sound remain; the rule of the breaks, the rate of the values and the comparison with other soundtracks"}
+  6: {run: breaks, says: "The breaks grow steadily, by 1.7 silent periods a minute"}
+  7: {run: sound2, says: "In 28 of 30 parts the values after a cut fit inserted silence better than replaced sound", place: "part 2"}
+  8: {run: control, says: "From 15:00 to 17:30 RELOCK's error is close to that of a control with inserted silences"}
+  9: {run: file, says: "Two passages occur twice, their distance jumps by steps of 1/3,050 second, and none of 10.0 GB of files matches", why: "The finding rests on several outputs in `analysis/relock-file/` together: `selfmap.txt`, `unit.txt`, `search.txt` and `coordinator_check.txt`. `run.sh` lists the steps and was written afterward. The files searched were not listed with SHA-256."}
+  10: {run: speeds, says: "No recording shared with another of 588 soundtracks was found", why: "The finding rests on several outputs in `analysis/speed-matches/` together, which the test log names. `all_run.sh` lists the steps and was put together afterward. No list of the 588 soundtracks with SHA-256 was made."}
+  11: {says: "ANSWERS calls RELOCK \"same as LOCK\" and gives the reason why it was posted", author: "@unfavorablesem", published: 2022-06-09, address: "https://twitter.com/unfavorablesem/status/1534873756119736321", copy: "https://web.archive.org/web/20220609122354/https://twitter.com/unfavorablesem/status/1534873756119736321"}
+  12: {says: "The first composite of RELOCK, by tomasfra. In the discussion beauejaculat suggests that RELOCK was made for a crisper rendering", author: "tomasfra and beauejaculat", published: 2016-04-22, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4g0gwt/", copy: "https://web.archive.org/web/20230606004255/https://www.reddit.com/r/UnfavorableSemicircle/comments/4g0gwt/relock_bitmap/"}
+  13: {run: lines, says: "Tones at multiples of 61 hertz stand out in 630 of the 1,650 seconds"}
+  14: {run: gaps, says: "The wave goes on after a gap of 8 values in 18 of the 20 parts that can be judged, and of 32 in the two others"}
+  15: {run: size, says: "The 49,342 frames and 13,157 missing pixels make 62,499, one less than 250 × 250; the program counts to the last pixel sent"}
+  16: {run: silences, says: "At 61.0 a second one sixth of the period is quiet, and at 60.9 and 61.1 no part; a gap of 8 values in 17 of the 20 stretches that can be judged, and of 48 from 15:00 to 17:30"}
+  17: {run: tones, says: "28 of 36 level tones are 1/8, 2/8, 3/8 or 1/3 of one rate, 2,775 to 2,776 values a second; other rates fit 14 at most"}

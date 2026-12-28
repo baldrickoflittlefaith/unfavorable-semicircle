@@ -1,0 +1,40 @@
+They line up better than in all 36 scrambled copies, also when the runs are repeated, so a picture is likely. The width is not settled: 116 scores highest, but 112, 124 and 156 score almost the same. At their true widths none of 24 known pictures reaches the score of the best copy, so the test misses most real pictures.
+
+**Question:** [[season-17|season 17]] has 5,367 videos, one color to a video, and its rows repeat at about 95 as posted. When a program leaves places empty for missing videos, do the rows line up better than in scrambled copies, if the season and every copy may each take the best of the same row widths?
+
+- **Date:** December 25 and 26, 2026. **Status:** this test was run once, with one change of plan. The marks, widths and copies were written down before the first run. **The repeated runs, and a shorter test of the known pictures, were decided after provisional scores at 13 of the 26 widths had been seen.** The marks for the repeated runs were written before those runs.
+- **Earlier work:** Lukidot, a member of the community, shared an alignment of this season made by hand on May 30, 2026. This project had aligned the season on December 23, 24 and 25, 2026, with earlier programs. This test used none of these layouts.
+- **Inputs:** the colors and upload order of all 5,367 videos, and eight public-domain pictures. The pictures were not used to train or design the program, but had been used in its own final test.
+- **Method:** the program of [[test-log-sizes#does-a-trained-model-of-pictures-place-the-videos-better|the trained model]], with the same weights and steps, compiled to run faster. One fifth of the videos is hidden. The score states how much closer their colors are to the video above than to those beside it. Every list was placed at the 26 widths 60, 64 ... 160 and counts with its highest score.
+- **Copies:** 36. In 20 the rows are turned around by a random amount, with row lengths drawn from 60 to 160; 10 are in pieces of 20 to 60 videos in random order; in 6 every video is moved by up to 50 places.
+- **Slow lists:** eight lists with exactly the season's colors and no rows. Four drift slowly. Four have a color cycle about 95 videos long whose length and pattern change.
+- **Marks:** the season must score above all 36 copies. It counts toward a picture only if it also scores above all slow lists, and its large shapes continue better than in all 20 turned copies. For the repeated runs, the lead holds if the season's mean is above that of each of its three closest copies by more than two standard errors.
+- **Run:** `run.py` from a list of 1,333 runs, then `report.py`, `starts.py` and `draw.py`, in `analysis/season-17-width/`. About 11 hours on a graphics card.
+
+| Best of 26 widths | Score | Its width | Large shapes |
+| --- | --- | --- | --- |
+| Season 17 | 0.685 | 116 | 0.582 |
+| Highest copy in pieces (of 10) | 0.663 | 128 | 0.052 |
+| Highest copy with turned rows (of 20) | 0.605 | 120 | 0.417 |
+| Highest copy with moved videos (of 6) | 0.095 | 64 | 0.002 |
+| Highest list with a color cycle (of 4) | 0.285 | 120 | 0.432 |
+| Highest list with slow drift (of 4) | 0.162 | 132 | 0.054 |
+
+The large shapes are the highest of each kind, not always those of the list with the highest score.
+
+| Eight more runs each, other random starts | Mean score | Lowest to highest | Same video above in two runs |
+| --- | --- | --- | --- |
+| Season 17, 116 wide | 0.653 | 0.636 to 0.673 | 62% |
+| Turned copy 20, 120 wide | 0.547 | 0.518 to 0.582 | 42% |
+| Copy in pieces 1, 116 wide | 0.391 | 0.206 to 0.542 | 25% |
+| Copy in pieces 2, 128 wide | 0.267 | 0.159 to 0.349 | 19% |
+
+- **Result:** all marks are met. The first lead, 0.022, is smaller than the usual difference between two runs. In the repeated runs the season leads the closest copy by 0.105, which is 12 standard errors. The copy that came nearest at first, 0.663, had been lucky: its mean is 0.267.
+- **Width:** the season scores 0.685 at 116, 0.681 at 112, 0.680 at 156 and 0.678 at 124. Compared with the mean of the turned copies at each width, 124 is best. At the widths from 113 to 119, tried afterwards and not judged, it scores 0.613 to 0.691, the highest at 117.
+- **Gaps from run to run:** by the mark set beforehand, a mean of 50% or more, the season's gaps land in the same places. Between videos 2,100 and 2,330 they do not: the eight runs leave 96 to 250 places empty there, and disagree on how far the lower part lies to the side.
+- **Known pictures:** eight pictures with the season's colors and length, each with 10, 25 and 40% of the pixels removed, were placed at their true widths. None of the 24 scores above 0.663; the highest has 0.601. The bar is a single run of one copy, and a lucky one. A miss therefore says little against a picture.
+- **Finding the width:** four of the pictures, picked by a fixed rule, were also placed at all 26 widths. The best width is right within 4 in one of them (88 for 84). In the others it is 136 for 95, 132 for 108 and 148 for 120. The best width of the season is therefore weak evidence for the true one. With its choice of widths one of the four, 0.674 at the wrong width, also scores above the best copy.
+- **Moving parts of the picture:** after the drawing had been seen, two further steps were tried on seasons 17, 4 and 5, with marks set beforehand. One looked for the picture's own left and right edge, the other moved everything below a break to the side. Neither was shown to help: 27, 26 and 9 of 36 copies gained as much from the second step. The files are in `frame-slide/`.
+- **Limits:** one hidden fifth. Only three of the 36 copies were repeated, and they were chosen by their scores. Copies in pieces and with turned rows still hold parts of the real order. Without a picture, the first mark is met by chance in about 1 of 37 such tests.
+- **Could not see:** the true width, what the picture shows, the place of single gaps, and widths above 160. A cycle of colors that changes a little on each round is not fully excluded.
+- **Raw results:** `CHECKS.txt`, `report-final.txt`, `starts.txt` and the `runs-2-*.tsv` files in `analysis/season-17-width/`. The layouts that part B of `starts.txt` and `draw.py` need are in `layouts/`

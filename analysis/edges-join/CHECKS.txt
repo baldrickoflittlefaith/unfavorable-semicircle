@@ -1,0 +1,37 @@
+DO OTHER FLAT PICTURES JOIN UP WITH COPIES OF THEMSELVES AT THE EDGES, AS BROTHER DOES?   Marks written December 25, 2026, before the first run.
+Known before: analysis/brother-texture/seams.txt, a first pass without a control on 48 pictures and parts (best of five shifts), and the figures for BROTHER, REDLOC, CFO and SQEN on their pages.
+
+Pictures. Every video or series with a known row length whose frames or clips are the pixels of a picture, at its true size (list and reasons in pictures.py): whole pictures, the panels of GOLDEN and HARVEST, the
+  quarters of LOYAL, and the first 416 columns of FORM, which the first pass named. Also the still pictures of SQEN, RESQEN, REDLOC (brightest value of all frames) and DELOCK (opening frame, which does not move).
+Left out: lists of 3D points or faces, which have no picture edge (STEM, MOTH, CULLET, POINT, FEND, BREADTH, LOCUS, ROOT, DIAGONAL); the numbered seasons, where missing videos leave the first column unknown; STRAND
+  (pieces of two pictures); second copies of a picture in the list. For FORM and COEF the lower end is unknown: their bottom row is only where the video stops.
+
+Measure. A line is one row or column. Values: log(1 + level) of red, green, blue; likeness of two lines = correlation, each color less its own average on that line, all three together; pixels never shown are left out.
+  SEAM  likeness of the last line with the first, without a shift.
+  NEAR  middle likeness of neighboring lines inside (two apart where only every second pixel is known).
+  FAR   likeness of all pairs of lines at least a quarter of the picture apart in both directions round. This is what two unrelated lines of the same picture give, and it takes care of slow shading and of bands.
+  JOIN = (SEAM - middle FAR) / (NEAR - middle FAR): 1 as inside, 0 as unrelated lines.   p = share of FAR pairs that are at least as alike as the seam, (1 + number) / (1 + pairs).
+Rival for left and right: in a video the last pixel of a row and the first of the NEXT row follow each other in time, and compression, or a wrong first pixel, makes these two alike. So the seam must be more alike
+  in the same row than one row on (LATE), for pictures sent pixel by pixel.
+Correction: all pairs of edges of all pictures are one family (controls not counted). Holm at 0.05.
+JOINS: p passes Holm, JOIN is 0.5 or more, and not LATE.   CANDIDATE: passes only at a false discovery rate of 5% (Benjamini and Hochberg), or JOIN is 0.25 to 0.5 with p passing Holm; stays open.
+Controls inside each picture. POWER: every pair of neighboring lines inside is judged as if it were the seam; the share that passes with the same p limit (0.05 / number of tests), JOIN mark and LATE rule.
+  FALSE: 200 random windows of 40 to 90% of the size, whose edges cannot join; the share that passes.
+DOES NOT JOIN: POWER is 80% or more, and p is over 0.05 or JOIN under 0.25.   Else UNDECIDED (with POWER under 80% the picture cannot be judged by this test).   EMPTY EDGE: an edge line varies by less than a tenth of the usual line.
+Controls on known pictures. Must join: BROTHER (both), REDLOC and CFO (left-right).   Must not: BRINE and BRILL 49999 top to bottom and NIL top to bottom, which are strips of the BRILL picture, and DEPTH top to bottom,
+  a strip of HARVEST.   The test is accepted if BROTHER and at least one of the other two pass, no strip does, and FALSE is at most 1% over all pictures.
+For every pair that JOINS or is a CANDIDATE: likeness by eighths of the edge, and a drawing of the seam. No statement on what is shown. A join does not say that it was made on purpose.
+RESULT OF THE FIRST RUN (join.py, result.txt), December 25, 2026: THE TEST IS NOT ACCEPTED by its own mark. BROTHER passes on both sides and no strip does, but neither REDLOC (seam 0.14) nor CFO (0.12, p 0.054) passes left to right.
+  Two causes can be read from the table without the seams: POWER is under 80% in 71 of 98 cases, since single lines of fine pictures are little alike even inside; and log(1 + level) enlarges the noise of dark places.
+  HARVEST left-right passes, but by eighths of the edge it is alike in three parts only, so black gaps and borders between panels at the same heights on both sides may be the cause. The first version does not exclude this.
+SECOND VERSION, written December 25, 2026, after the first run and before join2.py was run. It is a later addition: the seams of the first version had been seen. Its settings are therefore chosen WITHOUT the seam.
+  Slow shading and blocks: from every line its own running average over a quarter of the line is taken off, color by color.
+  Scale and depth: log, plain levels or ranks; and 1, 2 or 4 lines on each side (average likeness of the last d with the first d lines, all pairs at most d apart). For each side of each picture the setting with the
+  highest POWER on neighboring lines inside is taken; at equal POWER the first in this order. Seam, FAR, NEAR and LATE are then calculated in that setting only, so one test is counted for each side.
+  Marks, correction, controls and acceptance as before. In addition BORDER: if the first line is not like the second, or the last not like the one before it (under 0.25 on the JOIN scale), the edge is a drawn border or a
+  flat line, and a passing seam is called "border", not a join. JOIN by eighths must be 0.25 or more in at least 5 of 8 parts for "JOINS on the whole edge"; otherwise "JOINS in parts".
+  If this version is not accepted either, no list of pictures that do not join is given.
+RESULT OF THE SECOND RUN (join2.py, result2.txt), December 25, 2026: NOT ACCEPTED EITHER. BROTHER passes on both sides, no strip does, FALSE is 0.20%, but REDLOC (p 0.56) and CFO (p 0.025) do not pass. By the rule above no list of pictures that
+  do not join is given. HARVEST's pass of the first run is gone. One other pair passes in both runs, the top and bottom of the picture of the Stabilitory Newing series BROTHER.
+LATER ADDITION, December 25, 2026, chosen after both runs; it explains the failure and decides nothing (after.py, after.txt): the seams of REDLOC and CFO in the measure of their own pages (plain gray), against all shifts, as there, and
+  against pairs of distant columns, as here; and the Stabilitory Newing picture from the bar heights alone, without the estimated colors.

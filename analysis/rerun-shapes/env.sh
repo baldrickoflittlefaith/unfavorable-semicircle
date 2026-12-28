@@ -1,0 +1,2 @@
+# sourced by every run: one thread, 6 GB address space. From the project folder. PY = Python with numpy, scipy, Pillow, numba; WORK = a large folder; OLDWORK = the folder that holds the work folders of the older studies
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-4} WORK OLDWORK SLIM_CACHE=$WORK/numba; ulimit -v 6000000; R=analysis/rerun-shapes; P="nice $PY -B"; mkdir -p $WORK

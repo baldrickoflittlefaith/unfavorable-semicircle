@@ -1,0 +1,11 @@
+PYTHON is a Python with numpy and torch; ffmpeg is needed. Run from the project folder. Working files go to work/voice-speeds, which is not kept. The practice words have seed 1, the gate's words seed 2.
+PYTHON -B analysis/voice-speeds/backward.py few 1 5240 work/voice-speeds/back-few.jsonl; PYTHON -B analysis/voice-speeds/backward.py rest 1 5800 work/voice-speeds/back-rest.jsonl
+PYTHON -B analysis/voice-speeds/limit.py 1e7 work/voice-speeds/back-few.jsonl; the same for back-rest.jsonl; both together are limit.txt. That file was made before the last change of the rule, so a new run gives equal or lower values.
+PYTHON -B analysis/voice-speeds/plant.py 2 100 0,-6 work/voice-speeds/gate.jsonl; PYTHON -B analysis/voice-speeds/judge.py .62 .62 work/voice-speeds/gate.jsonl > analysis/voice-speeds/gate.txt   (15 minutes)
+PYTHON -B analysis/voice-speeds/controls.py work/voice-speeds/controls; PYTHON -B analysis/voice-speeds/hits.py .62 work/voice-speeds/controls > analysis/voice-speeds/controls.txt
+sh analysis/voice-speeds/card_free.sh && PYTHON -B analysis/voice-speeds/search.py cuda analysis/voice-speeds/order.txt work/voice-speeds/out   (about 700 windows a second on the card, 6 to 16 on one processor core; finished sounds are skipped, so it can be stopped and continued)
+PYTHON -B analysis/voice-speeds/hits.py .62 work/voice-speeds/out analysis/voice-speeds/results.tsv > analysis/voice-speeds/hits.txt
+
+Log entry, from the project folder (log_entry):
+python3 -B tools/log_entry.py sound "Does the usual voice speak in a long soundtrack at another speed?" --before "Letters in HARVEST's slowed-down pattern, or in BRINE" --text analysis/voice-speeds/entry.txt --answer "No new words in 164 soundtracks at a quarter to double speed"
+Then the sentences of sentences.txt, and coverage-rows.tsv, whose rows replace the ones there.

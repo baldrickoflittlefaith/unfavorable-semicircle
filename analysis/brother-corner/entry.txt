@@ -1,0 +1,18 @@
+Not by itself. The method can give the shape of the tile, if it is read as a copy with straight borders and no softening. It does not give the two different states of the square, so a further step would be needed.
+
+**Question:** [[brother|BROTHER]] holds one square twice, in the middle and over the corners. mnat named the method "Corner" of Paint Shop Pro's Seamless Tiling as untested. Does it give the measured marks of that tile?
+
+- **Date:** December 25, 2026. **Status:** run once, after a calibration on other pictures.
+- **Inputs:** the published 512 × 512 picture of BROTHER; twelve line pictures and four textures drawn by the program. Paint Shop Pro was not run.
+- **What is published:** the [help](https://help.corel.com/paintshop-pro/v21/en/official-help/Corel_PaintShop_Pro/Applying_Image_effects.html) says that Corner "blends the image at the corners", with a "linear" or "curved" corner. The [scripting reference](https://help.corel.com/paintshop-pro/v22/en/api/S/SeamlessTiling.html) gives Width and Transition from 0 to 100, both 50 by default. A [tutorial](http://psp.anotherjo.com/seamless_tiles.htm) uses Corner with Transition 0. No source found gives a formula, a size in pixels, or the part that is copied.
+- **Method:** the reading tested is that the picture, moved by half its size, is laid over the corners up to a straight or round border. Sizes and softening are free: 264 settings were tried. Edge blending, mirroring, moving by half, a diamond mask by hand, and a turned picture with filled corners were compared. Seven marks were measured by the same code on BROTHER and on every tile.
+- **Result, shape:** 5 of the 264 settings give the place, the size, the hard edge, the copy on top and the partly joined edges in at least 9 of 12 pictures. All five have straight borders, no softening, and a half diagonal of 148 to 154 pixels (150 in BROTHER). Every softening of 5% or more fails, and so do round borders, edge blending, mirroring and moving by half.
+- **Result, two states:** in those five, at least 99% of the lit places in the two squares are equal, against 31.6% in BROTHER. The eight brightnesses then stand in both squares, or in neither if the picture was changed before or after. No setting passes all seven marks in any picture.
+- **What follows:** a command that reads one picture copies its present state. The corners of BROTHER must have come from an older state, or have been spared by a later change. The sources describe neither for Corner.
+- **Rivals:** a diamond mask by hand gives the same marks as Corner and cannot be told from it. The turned picture gives the place, size, hard edge and copy on top in 12 of 12, but the partly joined edges in 7.
+- **Control:** a diamond taken from an unchanged picture and laid over a changed one passes all seven marks in 10 of 12, where 9 were asked. The change was tuned to BROTHER's 31.6%, so that mark is no evidence for this way of making it.
+- **Compression:** H.264 and then VP8 changed no mark, in one picture made in two ways.
+- **Changed after the calibration:** the drawings, the rule for the size of the square, the smallest move counted, and the number of pictures (twelve instead of six, 9 of 12 instead of 5 of 6). The control had been too weak before.
+- **Could not see:** what the program really does. Its default Width of 50 gives half diagonals of 128, 181 or 256 pixels in the three units tried, not 150. A Width of 59 gives 151 in one unit, but in that unit some Width comes as near to any size.
+- **Run:** `measure.py`, `run.py` and `compress.py` in `analysis/brother-corner/`
+- **Raw results:** `CHECKS.txt`, `brother.txt`, `run.txt` and `compress.txt` in the same folder

@@ -1,0 +1,48 @@
+inputs:
+  "LOVE": {file: "one-offs/second-channel/LOVE-y7FTAXLzWzg.webm", sha256: 187e17212d34670bd4949ff0cfe195975a19ba754f773cf4e5ee3a063469ba3a}
+runs:
+  returns:
+    program: analysis/love-sound/lead_check.py
+    program_sha256: 436247f0c9b9a262cfb0638249f64c4e871190fa10b54ef81501091722240d07
+    command: "python3 -B analysis/love-sound/lead_check.py LOVE-y7FTAXLzWzg.webm"
+    inputs: ["LOVE"]
+    output: analysis/love-sound/lead_check.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#is-love-a-very-loud-song-broken-by-an-mp3-program
+  levels:
+    program: analysis/mnat-repo/pictures/levels.py
+    program_sha256: 0e19b5e273a1b9e9b212613c296112c2096cab06a3f3b1517d75f827cca6b38f
+    command: "python3 -B analysis/mnat-repo/pictures/levels.py"
+    inputs: ["LOVE"]
+    output: analysis/mnat-repo/pictures/levels.txt
+    date: 2026-12-25
+  two:
+    program: analysis/mnat-repo/pictures/love.py
+    output: analysis/mnat-repo/pictures/love.txt
+  loud:
+    program: analysis/love-sound/gain.py
+    command: "python3 -I analysis/love-sound/gain.py WORK"
+    output: analysis/love-sound/gain.txt
+  mp3:
+    program: analysis/love-sound/others.py
+    program_sha256: 8b33f48e25d66d6318dbf2d9471b1757485986254b3040a8a4faed55f702246f
+    command: "python3 -I analysis/love-sound/others.py"
+    output: analysis/love-sound/others.tsv
+    log: test-log-soundtracks#is-love-a-very-loud-song-broken-by-an-mp3-program
+  scene:
+    program: analysis/mnat-round12/love_steps.py
+    program_sha256: 966d986afc90af24c3c6569ec2d9ef1dc92d7b7de2b60e18d1f661fb1b0f4676
+    command: "python3 -B analysis/mnat-round12/love_steps.py RAR"
+    inputs_said: "both copies of LOVE; HULL, LANYARD, UPRIGHT, DELOCK, CREM, RECOVER, WINGSET and RETIO for comparison."
+    output: analysis/mnat-round12/love_steps.txt
+    date: 2026-12-25
+    log: test-log-pictures#do-loves-pictures-come-from-one-source
+cites:
+  1: {says: "The picture of LOVE stops at 22 seconds", author: "Fiddlerblue", published: "June 2016", address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4nmsfg/", copy: "https://web.archive.org/web/20230606151940/https://old.reddit.com/r/UnfavorableSemicircle/comments/4nmsfg/love/"}
+  2: {run: scene, says: "Frames 73 to 435 very likely show one running scene"}
+  3: {run: mp3, says: "The block edges of an MP3 stand out by 30.3 times the usual variation", place: "the line LOVE"}
+  4: {run: loud, says: "In the undamaged blocks 1.1% of the samples lie between the two levels"}
+  5: {run: levels, says: "The wave rests at −0.59, −0.41, −0.11 and 0.07"}
+  6: {run: two, says: "The quieter sound is up for 21.4% of the time while the louder is up, and for 21.6% while it is down"}
+  7: {run: returns, says: "The opening passage returns at 0:27.3 and 1:08.3"}
+  8: {says: "The soundtrack is the sum of two overloaded sounds (entry yt2_love_2bit_audio_split_and_cross_corpus_amplitude_lattice)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}

@@ -1,0 +1,104 @@
+inputs:
+  "HARVEST": {file: "♐HARVEST-Zi0Xvn2AeFc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90HARVEST-Zi0Xvn2AeFc.webm", sha256: c8247b7fcda9c0fd550d04321f78be3c8a02ab6fd3663355ab822007537263cc}
+  "REDLOC": {file: "one-offs/second-channel/REDLOC-xYmtkMeqjxk.webm", sha256: 50780dd466fa0702311f109a3b9872ccc5719ddb1f1645d6e50746b3e6d66554}
+  "vox.py": {file: "analysis/harvest-bytes/vox.py", note: "Helper program", sha256: ff4952b4f16a924fe543a755b2e1f7323f674743ab1d74500b9889df550b70b1}
+  "p.i16": {file: "p.i16", note: "The soundtrack of HARVEST, read as 5,000 points a second by analysis/harvest-bytes/points5k.py. Not kept", sha256: b59fdd1e40a54dc2511317460b39666f7124841c043ca23372aac0348ef4ac9b}
+  "avg_early.npz": {file: "avg_early.npz", note: "The average of the plays of the first tones, made by analysis/harvest-map. Not kept", sha256: 81ae660266054aca1e186eb9d59d22ba2626fb10ef977b71bc0f0d070fac242b}
+  "avg_late.npz": {file: "avg_late.npz", note: "The average of the plays of the second tones, made by analysis/harvest-map. Not kept", sha256: de3d296027f1b9b155931f3e446d2fa5de93949475a216a91a547e85961c78ed}
+  "adpcm.c": {file: "analysis/harvest-bytes/adpcm.c", note: "Helper program", sha256: a7c2a5dbc627c9b7bc626958234a6f6492565805c488a810939fbb3c5b6e8f7c}
+  "shapes_vox.py": {file: "analysis/harvest-shapes/shapes_vox.py", note: "Helper program", sha256: 1dd13f12d009e303088a276cb2aa1a66347d660e63b8fd187c0462179dd08d92}
+  "num.npy": {file: "num.npy", note: "The numbers read from the points by analysis/harvest-bytes/decode_all.py. Not kept", sha256: 9d33842d66c3405a16183558c8ba9c076f4bdacde46717ec6b2f6b4636c78509}
+  "err.npy": {file: "err.npy", note: "The errors of these numbers, from analysis/harvest-bytes/decode_all.py. Not kept", sha256: 89771780435b0c27d4e77e003dee03b2f6cf6dfadb6ed3b565d209d4a0b3c8d9}
+  "lib.py": {file: "analysis/harvest-elsewhere/lib.py", note: "Helper program", sha256: ce6676d47eca16492b010bc588a13d9f068003db4effd91a50a43d570854a10a}
+  "f37feab9.f32": {file: "f37feab9.f32", note: "The soundtrack of HARVEST at 2,000 samples a second, made by ffmpeg. Not kept", sha256: cd9a10bd4fff2612e322e1ee25cf61aa9d3fae623d155542ed2e388a0536e714}
+  "read.npy": {file: "read.npy", note: "The slowest layer, read as numbers by analysis/harvest-middle/reader.py. Not kept", sha256: f4bd58902eb648e61ba9035d1ccc94c57d2833c081755e99b41913b7cb613cba}
+runs:
+  slow:
+    program: analysis/harvest-sound-page/walk/harvest_slow_short.py
+    program_sha256: 626e28d0e8f9b962c61328d7b236557e80dca88af6e994cbef88d1d5527baa03
+    command: "python3 harvest_slow_short.py HARVEST"
+    inputs: ["HARVEST"]
+    output: analysis/harvest-sound-page/walk/harvest_slow_short.txt
+    date: 2026-12-25
+  layers:
+    program: analysis/harvest-sound-page/harvest_layers.py
+    program_sha256: cea497749a674b34cbd865307db2a4eb1987f78c14b5d48fbdfb7d7af58480a1
+    command: "python3 harvest_layers.py HARVEST REDLOC"
+    inputs: ["HARVEST", "REDLOC"]
+    output: analysis/harvest-sound-page/harvest_layers.txt
+    date: 2026-12-25
+  vox:
+    program: analysis/harvest-shapes/harvest_vox.py
+    program_sha256: 5bf66130bf5f772cda93be3ded65280fb91402257b9d327f5560a72bbc18912e
+    command: "python3 harvest_vox.py HARVEST"
+    inputs: ["HARVEST"]
+    output: analysis/harvest-sound-page/harvest_vox.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#do-harvests-four-pointed-shapes-follow-from-the-telephone-format
+  voice:
+    program: analysis/harvest-sound-page/v3/voice.py
+    program_sha256: 783e9ebc80f006844d32498a0f55407ddb267072426827dd9951efe67d87a4e2
+    command: "python3 -B analysis/harvest-sound-page/v3/voice.py"
+    inputs: ["HARVEST"]
+    output: analysis/harvest-sound-page/v3/voice.txt
+    date: 2026-12-25
+  gap:
+    program: analysis/harvest-sound-page/v3/quiet_gap.py
+    program_sha256: 28a41c01c6593b17f4386b8c6ed8e462ba1fb8c60da2c32ef72ded10d0dfbec6
+    command: "python3 -B analysis/harvest-sound-page/v3/quiet_gap.py"
+    inputs: ["HARVEST"]
+    output: analysis/harvest-sound-page/v3/quiet_gap.txt
+    date: 2026-12-26
+  copies:
+    program: analysis/harvest-map/runs.py
+    program_sha256: 25436b89099e885a5cbe11517cf1426ea4a1680cc031d787253f8aab22eff962
+    command: "python3 -B runs.py WORK map.tsv"
+    inputs_said: "[[harvest|HARVEST]]. For comparison, the 67-second [[unknown-voice|voice]] reading and a public speech, both slowed."
+    output: analysis/harvest-map/runs.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#how-do-harvests-tones-go-on-and-what-makes-them
+  middle:
+    program: analysis/harvest-middle/follow.py
+    program_sha256: dbd9ba4d68e7a2a499735b3cea7b48bfe091e1bb70f381da090ef16dfe70f89b
+    command: "HE=WORK/ python3 -B analysis/harvest-middle/follow.py 7958.6185 10544.0740 11354.4410 4506.119"
+    inputs: ["lib.py", "f37feab9.f32", "read.npy"]
+    output: analysis/harvest-middle/follow.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#what-is-the-middle-of-harvests-slowed-sound
+  format:
+    program: analysis/harvest-bytes/levels.py
+    program_sha256: 0d11c0441ab3f5cb60a67bcde5c0ab574bac265879764f5d5bfbfeeed1cbb5cd
+    command: "cd WORK; python3 -B PROJECT/analysis/harvest-bytes/levels.py"
+    inputs: ["vox.py", "p.i16"]
+    output: analysis/harvest-bytes/levels.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#in-what-number-format-is-harvests-slowed-sound-file
+  shapes:
+    program: analysis/harvest-shapes/shapes_low.py
+    program_sha256: 7fa89e2c7ac11a7357d6209aacb29783e53fa4bfa2086d4e5735de7ba09c8eae
+    command: "cd WORK; python3 -B PROJECT/analysis/harvest-shapes/shapes_low.py"
+    inputs: ["shapes_vox.py", "vox.py", "p.i16", "num.npy", "err.npy"]
+    output: analysis/harvest-shapes/shapes_low.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-harvests-four-pointed-shapes-follow-from-the-telephone-format
+  largest:
+    program: analysis/harvest-bytes/known_test2.py
+    program_sha256: 84a81f689264e182bafd8c05aac66295449a76747828530c0b39382d6d6cc1c7
+    command: "cd WORK; python3 -B PROJECT/analysis/harvest-bytes/known_test2.py HARVESTMAP"
+    inputs: ["vox.py", "p.i16", "avg_early.npz", "avg_late.npz", "adpcm.c"]
+    output: analysis/harvest-bytes/known_test2.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#in-what-number-format-is-harvests-slowed-sound-file
+cites:
+  1: {run: copies, says: "30.4% of the sound has a copy elsewhere in the video, and most of it is three recordings of 549, 175 and 175 seconds", why: "The program reads the pairs of like places in the sound, which an earlier step on a graphics card found. They are not kept, and their SHA-256 was not noted."}
+  2: {run: gap, says: "The quiet stretch lasts from 6:44:32.85 to 6:48:16.55. The sound in it is about 20 times weaker than outside, except in 11 louder passages of 63.7 seconds together, where the hiss above 800 Hz does not return"}
+  3: {run: layers, says: "27 of 27 pieces are found at one place in REDLOC slowed 2.0503 times, and 1, 2 and 3 of 27 at 2.00, 2.04 and 2.06 times", place: "part 1"}
+  4: {run: slow, says: "16 of 17 pieces of the first tones lie in one line in the soundtrack played 70.56 times as fast, and 1 of 17 at 70.2 and at 72 times"}
+  5: {run: middle, says: "18 of 27 pieces of the 200 Hz tone beat 99% of random places in the excerpt from 2:12:09, 17 of them within 0.5 milliseconds", place: "the first of the four parts, lines with a star"}
+  6: {run: format, says: "The point after 32,767 takes heights 9.26 to 9.53% apart. VOX requires 9.47%, IMA 12.50%"}
+  7: {says: "The slow layer is played 70.56 times too slow and is read as a 4-bit format (entry harvest_sound_four_bit_reading)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  8: {run: shapes, says: "The calculated tone predicts three later shapes at 0.614, 0.618 and 0.622; moved by 7 rows it gives 0.10 to 0.14, and without a new start −0.02"}
+  9: {run: voice, says: "C scores highest at twelve places, with 0.59 to 0.82, and the next character 0.38 to 0.56"}
+  10: {says: "A part of the alphabet read by the voice is heard in HARVEST", author: "mbowl10", published: "October 2016", address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/56s10e/", copy: "https://web.archive.org/web/20230606011445/https://old.reddit.com/r/UnfavorableSemicircle/comments/56s10e/harvest/"}
+  11: {run: vox, says: "A separate program finds jumps limited to 71% of full height, and predicts three of the shapes at 0.59, 0.56 and 0.57"}
+  12: {run: largest, says: "The number 32,767 gives a point at 70.0 to 71.1% of full height. VOX requires 71.0%, IMA 93.7%", place: "the lines beginning \"test 5\""}

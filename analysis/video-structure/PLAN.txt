@@ -1,0 +1,20 @@
+Written 23 December 2026, before any counting. Nothing below was changed to fit a result.
+
+Question: does a player skip data in our H.264 files? (FesterCluck, 12 December 2019: type 14 units
+in every video parsed, "over half the data in the video, in most cases, never gets decoded".)
+
+Counted for each distinct file (by MD5):
+1. Every NAL unit inside the video track's samples, by type and size. Categories:
+   picture (1-5), extra layers (14, 20), notes (6), padding (12), anything else (by type),
+   and the length numbers in front of each unit. Sizes must add up to the sample size exactly.
+2. Where every byte of the MP4 lies: video samples, audio samples, other tracks, header boxes,
+   media-box bytes no track points to, bytes after the last box.
+3. Type 6 notes: payload type, and readable text. The different ones are counted.
+4. A careless scan of the whole file for "00 00 01 + type 14", which is what a tool would see if it
+   took an MP4 for a raw H.264 stream. Says where such hits fall. Only an illustration of one way to
+   get type 14 without there being any; we don't know what FesterCluck ran.
+
+Control: YouTube downloads not made by the project.
+
+Claim holds if type 14 units are present and type 14 + 20 (and what follows them) is a large share.
+It fails for these files if there are no type 14 or 20 units and the picture units make up almost all.

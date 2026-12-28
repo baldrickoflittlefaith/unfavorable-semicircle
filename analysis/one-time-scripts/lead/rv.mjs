@@ -1,0 +1,27 @@
+import {spawn} from 'node:child_process'; import fs from 'node:fs';
+const S=process.argv[2],base='http://127.0.0.1:8793';const c=spawn('google-chrome-stable',['--headless=new','--remote-debugging-port=9378','--user-data-dir='+S+'/chrome-rv'+Date.now(),'--autoplay-policy=no-user-gesture-required','--mute-audio','--no-first-run','about:blank'],{stdio:'ignore'});
+const sleep=t=>new Promise(r=>setTimeout(r,t));let t;for(let i=0;i<60&&!t;i++){await sleep(200);try{t=(await(await fetch('http://127.0.0.1:9378/json')).json()).find(x=>x.type=='page')}catch{}}
+const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P=new Map,errs=[];
+ws.onmessage=m=>{m=JSON.parse(m.data);if(m.id)P.get(m.id)(m.result);else if(m.method=='Runtime.exceptionThrown'||m.method=='Log.entryAdded')errs.push(JSON.stringify(m.params).slice(0,300))};
+const cmd=(method,params={})=>new Promise(r=>{P.set(++id,r);ws.send(JSON.stringify({id,method,params}))});
+const T=async(n,e)=>{const r=await cmd('Runtime.evaluate',{expression:`(async()=>{const $=i=>document.getElementById(i),sl=t=>new Promise(r=>setTimeout(r,t)),B=(t,r=document)=>[...r.querySelectorAll('button')].filter(b=>b.textContent==t);${e}})()`,awaitPromise:true,returnByValue:true});console.log(n,JSON.stringify(r.exceptionDetails?r.exceptionDetails.exception?.description:r.result.value))};
+const shot=async(n,w,h,mobile)=>{await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile});await sleep(300);fs.writeFileSync(`${S}/${n}.png`,Buffer.from((await cmd('Page.captureScreenshot')).data,'base64'))};
+for(const m of['Runtime','Log','Page'])await cmd(m+'.enable');
+await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`const A=window.Audio;window.log=[];window.Audio=function(){const a=new A();window.pl=a;for(const e of['playing','ended','error'])a.addEventListener(e,()=>log.push([e,a.src.split('/').pop().split('?')[0],a.playbackRate]));return a}`});
+await cmd('Emulation.setDeviceMetricsOverride',{width:1100,height:1000,deviceScaleFactor:1,mobile:false});
+await cmd('Page.navigate',{url:base+'/review'});await sleep(900);
+await T('leak before answering','return [$("verdict").textContent,$("out").value.split("\\n")[0],$("title").textContent]');
+await T('play','$("play").click();await sl(2500);return log');
+await T('example then mystery','log.length=0;B("Hear it")[0].click();await sl(3800);return log');
+await T('sequence','log.length=0;$("context").click();await sl(700);return [log,$("seq").textContent]');
+await T('half speed','log.length=0;$("slow").click();$("play").click();await sl(500);$("slow").click();return log');
+await T('pick each','const r=[];for(let i=0;i<10;i++){$("steps").children[i].click();r.push([...document.querySelectorAll(".choice b")].map(b=>b.textContent).join(""));B("It\\u0027s this",$("choices"))[0].click()}return [r,$("verdict").textContent,$("count").textContent]');
+await T('odd','log.length=0;const r=[];for(const b of B("Play",$("odd"))){b.click();await sl(500)}const i=$("odd").querySelector("input");i.value="test";i.oninput();return [log,$("out").value.split("\\n").pop()]');
+await T('all example urls ok','const d=JSON.parse($("data").textContent),u=[...Object.values(d.examples),...d.items.flatMap(x=>[x.src,x.context]),...d.odd.map(o=>o.src),d.whole];const w=await Promise.all(u.map(x=>new Promise(r=>{const a=document.createElement("audio");a.preload="metadata";a.onloadedmetadata=()=>r(a.duration>0);a.onerror=()=>r(false);a.src=x})));return [w.length,w.filter(x=>!x).length]');
+await cmd('Page.reload');await sleep(800);await T('kept after reload','return [$("count").textContent.slice(0,18)]');
+await T('clear','localStorage.clear();return 1');await cmd('Page.reload');await sleep(700);await shot('rv1',1100,1000,false);
+await shot('rv2',390,844,true);await T('phone overflow','B("It\\u0027s this",$("choices"))[1].click();return document.documentElement.scrollWidth-innerWidth');await T('s','$("verdict").scrollIntoView({block:"end"});return 1');await shot('rv3',390,844,true);
+await T('clear','localStorage.clear();return 1');await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:860,deviceScaleFactor:1,mobile:false});await cmd('Page.navigate',{url:base+'/'});await sleep(1200);
+await T('viewer tabs','return [[...$("tabs").querySelectorAll("button")].map(b=>{b.click();return [b.textContent,document.querySelectorAll(".tile").length]}),$("tabs").querySelector("a").href]');await shot('rv4',1280,860,false);
+await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await T('viewer phone overflow','return document.documentElement.scrollWidth-innerWidth');
+console.log('errors',errs);ws.close();c.kill();process.exit();

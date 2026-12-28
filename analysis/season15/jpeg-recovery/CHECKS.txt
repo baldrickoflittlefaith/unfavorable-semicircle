@@ -1,0 +1,14 @@
+Written before the DC scan was decoded (23 Dec 2026).
+C1 blind decode (does not use the refinement bit): at least 80% of the non-zero brightness codes fall where the refinement bit changes, with the sign that makes the step one level.
+C2 final decode (uses the refinement bit only along rows): at least 98% of vertically neighbouring blocks differ by one level or less. Vertical agreement is not used by the decoder.
+C3 caf5ccfe and d7eb3980 levels agree, up to one constant, in at least 95% of blocks.
+C4 the decode is counted back from the end of the scan; the number of file bytes missing at the start (known to be 448) minus the bytes the missing blocks need must leave a possible JPEG header (200 to 330 bytes).
+Control: the same decode with the refinement map moved down by 40 rows should fail C2.
+Added after the first two decodes and before the next (23 Dec 2026): C1 failed (0 to 5% instead of 80%), because weak codes are missed and each miss shifts the count.
+C2 failed too (75 to 83%, needed 98%). Next: a decoder that also uses the block below as a prior. C2 is then no longer independent, so it is replaced by:
+C5 forcing any large region (over 60 blocks) one step up or down must lower the score by at least 20 (natural log).
+C6 the same decoder given the refinement map of another clip, or this map moved, must score far lower.
+C3 and C4 stay as they were.
+Added before reading the raw-bit scans of 425f50ca and a77b5c54:
+C7 the scan's length must be a whole picture (rows x bytes a row) for one standard layout, with headers or a clear change at both ends.
+C8 for 58d1586a/425f50ca (one file, two formats) the bits read from one must agree with the other sound better than chance.

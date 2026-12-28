@@ -1,0 +1,32 @@
+inputs:
+runs:
+  size:
+    program: analysis/newing-page/measure.py
+    command: "python3 -I analysis/newing-page/measure.py"
+    output: analysis/newing-page/measure.txt
+    log: test-log-colours#do-stabilitory-newings-videos-fill-a-square-and-is-the-row-length-right
+  notes:
+    program: analysis/brother-notes/align.py
+    program_sha256: 56511fcedcd0f853c3ed2f76d9479c1cb24657719baf2d513fa8e03348359b29
+    command: "cd analysis/brother-notes; python3 -B align.py WORK/notes-16-0.40.tsv RENAMED.tsv 20 0.8 2.8"
+    inputs_said: "both sides of the 11 different soundtracks (WebM), [[rate|⊕RATE]], and 11 soundtracks of [[belt|⊕BELT]] (MP4) as the known case for the joins."
+    output: analysis/brother-notes/align-16-RATE-whole.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#is-the-music-of-brother-one-score
+  same:
+    command: "bash analysis/speed-matches/all_run.sh WORK PY_TORCH PY_PLOT"
+    inputs_said: "588 soundtracks, 21 of them silent: left, right and their difference. Three copies of MOTH were left out. Controls: known soundtracks slowed 2 to 20 times by this project, alone and under other sounds."
+    log: test-log-soundtracks#which-soundtracks-share-a-recording-at-another-speed
+  index:
+    program: analysis/belt-text/manager.py
+    program_sha256: 5fddb7e40df84f455dcdb1e67d9e238bfa2ee303ea4fba2bd1f3d4b71f1df9e4
+    command: "python3 -B analysis/belt-text/manager.py WORK"
+    inputs_said: "815 sounds with a steady rate from `analysis/sn-clock/`; 200 public words fixed beforehand; 94 names used by the engine, chosen after the first result; 10,767 public Unreal packages."
+    output: analysis/belt-text/manager.txt
+    date: 2026-12-24
+    log: test-log-files#what-are-the-sounds-of-belt-and-rate-in-which-every-second-value-is-constant
+cites:
+  1: {run: size, says: "The video has 16,384 frames, and heights 128 frames apart are alike at 0.45, the best of all lengths from 20 to 600"}
+  2: {run: notes, says: "The notes of BROTHER 16 are played again at a tempo 1.144 times slower"}
+  3: {run: same, says: "396 of 400 pieces of RATE's left channel are found in BROTHER 16, 1.132 times slower", why: "No saved output holds the count. The search is listed in `analysis/speed-matches/all_run.sh` and takes about five hours. `lead_rate.txt` there is a second check with 40 pieces."}
+  4: {run: index, says: "The wave spells FindInBlueprintManager"}

@@ -1,0 +1,15 @@
+Not decided. A method that partly undoes the overload works on the handshake, but it did not make recorded speech in noise like LONE's any clearer. The passage was therefore not treated.
+
+**Question:** is the passage at 9.1 to 11.2 s of [[lone|LONE]] speech, once the overload is partly undone?
+
+- **Date:** December 26, 2026. **Status:** run once with fixed settings. The marks were written first.
+- **Inputs:** LONE's WebM file; ZUFCHO's handshake, right side, 2.81 to 3.79 s; two undamaged LibriVox passages of 16 s kept in the project.
+- **Method:** the added tone, the gain and the limit are known, so a program looks for the sound of least power, with high pitches counted as more costly, that gives LONE's wave after the same steps. Samples under the limit fix a value, and samples at the limit only a minimum. The settings were chosen on the opening handshake alone, from 75 tried.
+- **Run:** in `analysis/lone-declip/`: `gate.py FOLDER`, `planted.py FOLDER`, `why.py FOLDER`, from the project folder
+- **Result, usable samples:** 34% of the samples in LONE's noise lie clearly under the limit. In an imitation, only 68% of such samples had truly been under it.
+- **Result, handshake:** the likeness of the closing handshake to ZUFCHO's rises from 0.892 to 0.974 (0.95 required). With a wrong tone of 1,194 or 1,394 Hz it reaches 0.902 at most.
+- **Failed check, speech:** ten stretches of 2.1 s of recorded speech were laid in imitated noise, overloaded and compressed. None gained the 4 decibels required of eight, and all lost between 0.0 and 1.4.
+- **Failed check, noise:** all ten bursts of plain noise passed the test for the buzz of a voice, before the treatment and after it. One was allowed.
+- **Added afterwards:** on six other stretches, with the true average spectrum given and no errors from compression, the gain was 2.9 decibels on average. With compression, it was a loss of 2.7.
+- **Could not see:** what another method, for example one trained on speech, would recover. The stretches came from two recordings and were not whole sentences. The imitation is milder than LONE, whose wave heights spread by 0.38 of the limit, against 0.27.
+- **Raw results:** `CHECKS.txt`, `gate.txt`, `planted.txt` and `why.txt` in `analysis/lone-declip/`

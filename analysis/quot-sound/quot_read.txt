@@ -1,0 +1,37 @@
+== 1a. The poem page's step 3: what is left over at each delay (441 samples a character)
+  FEND 12, 600 s on: least 0.46 at 0, middle 0.96, ratio 0.47
+  QUOT: least 127.90 at 21, middle 271.25, ratio 0.47
+  QUOT, filter undone: least 8.04 at 252, middle 10.82, ratio 0.74
+  noise, OURS: least 899.97 at 273, middle 1549.70, ratio 0.58
+== The filter undone (constant published, not fitted). Level of the clipped tops, second by second: [1.001 1.003 1.014 1.017 1.009 1.016 1.009 1.063 1.124 1.171 1.203]
+== 1b. Lumpiness by rate, 20 to 2,000 a second
+  QUOT, filter undone: best [(np.float64(50.0), np.float64(-2.183)), (np.float64(200.0), np.float64(-2.185)), (np.float64(100.0), np.float64(-2.194)), (np.float64(20.0), np.float64(-2.205)), (np.float64(233.34), np.float64(-2.325))] | middle -3.516 | at 100: -2.194
+  QUOT as saved: best [(np.float64(233.34), np.float64(-2.853)), (np.float64(200.0), np.float64(-2.905)), (np.float64(100.0), np.float64(-2.905)), (np.float64(133.32), np.float64(-3.0)), (np.float64(33.33), np.float64(-3.016))] | middle -3.634 | at 100: -2.905
+  FEND 12: best [(np.float64(100.0), np.float64(-0.552)), (np.float64(33.33), np.float64(-0.569)), (np.float64(63.57), np.float64(-0.604)), (np.float64(47.48), np.float64(-0.611)), (np.float64(20.0), np.float64(-0.614))] | middle -0.81 | at 100: -0.552
+  noise, OURS: best [(np.float64(54.28), np.float64(-3.313)), (np.float64(120.4), np.float64(-3.326)), (np.float64(22.73), np.float64(-3.327)), (np.float64(27.16), np.float64(-3.341)), (np.float64(45.85), np.float64(-3.342))] | middle -3.478 | at 100: -3.427
+  highest of 20 noises, any rate (every 20th rate, 8 delays): -3.349
+== 1c. Repeats
+  QUOT, as marked: 53 different distances [0.27   0.33   0.5214 0.54   0.5513 0.5814 0.6113 0.6414 0.6713 0.7014
+ 0.81   0.83  ]
+   rate, typical miss: [(np.float64(100.0), np.float64(0.08)), (np.float64(100.02), np.float64(0.091)), (np.float64(99.98), np.float64(0.102)), (np.float64(799.96), np.float64(0.118)), (np.float64(100.04), np.float64(0.128)), (np.float64(1299.99), np.float64(0.128))] | at 100: 0.0799 worst 0.142
+  QUOT, steady tones left out from 0.8: 34 different distances [0.27 0.33 0.54 0.81 0.83 1.08 1.1  1.35 1.37 1.62 1.64 1.89]
+   rate, typical miss: [(np.float64(100.0), np.float64(0.003)), (np.float64(200.0), np.float64(0.007)), (np.float64(500.0), np.float64(0.014)), (np.float64(1299.99), np.float64(0.017)), (np.float64(999.99), np.float64(0.031)), (np.float64(399.99), np.float64(0.035))] | at 100: 0.0022 worst 0.005
+  noise, OURS: 0 different distances []
+== 2. Values, one every 480 samples from sample 0, times 128
+  delay -240: lumpiness -3.326  delay -120: lumpiness -3.383  delay -48: lumpiness -3.365  delay -5: lumpiness -2.384  delay 0: lumpiness -2.282  delay 5: lumpiness -2.321  delay 48: lumpiness -3.050  delay 120: lumpiness -3.533
+  1038 values, 9.5 to 125.2 | more than 0.8 from a listed character: 37
+  share 10, 13 or 32 to 126: 0.966
+  most common: [(165, 's'), (112, 'c'), (108, ' '), (85, 'i'), (81, 'n'), (76, 'a'), (68, 'b'), (67, 't'), (66, 'E'), (65, 'o'), (60, '\n'), (59, 'D'), (26, '\r')]
+  rows: same value again after [(np.float64(0.3), 27), (np.float64(0.29), 54), (np.float64(0.26), 3), (np.float64(0.23), 108), (np.float64(0.23), 10), (np.float64(0.18), 81)]
+== Fractions, and the controls (OURS)
+  QUOT: agreement with 16-bit joined 0.36 (mark 0.80), spread 0.112 | '\n' 0.17 '\r' 0.50 ' ' 0.48 't' 0.51 'D' 0.21 'o' 0.42 'E' 0.39 'b' 0.35 's after n or c' 0.41 's after b' 0.43 'a' 0.53 'i' 0.32 'n' 0.54 'c' 0.56 | error 0.034
+  characters given back: 0.912
+  a 8-bit: agreement with 16-bit joined 0.19 (mark 0.75), spread 0.087 | '\n' 0.15 '\r' -0.17 ' ' 0.10 't' -0.05 'D' -0.09 'o' -0.04 'E' 0.01 'b' 0.10 's after n or c' 0.02 's after b' 0.02 'a' 0.10 'i' 0.16 'n' 0.12 'c' 0.17 | error 0.043
+  characters given back: 0.914
+  b 16-bit joined: agreement with 16-bit joined 0.64 (mark 0.74), spread 0.086 | '\n' 0.22 '\r' 0.24 ' ' 0.47 't' 0.24 'D' 0.23 'o' 0.32 'E' 0.32 'b' 0.36 's after n or c' 0.31 's after b' 0.23 'a' 0.38 'i' 0.40 'n' 0.38 'c' 0.46 | error 0.044
+  characters given back: 0.925
+  c 24-bit: agreement with 16-bit joined 0.22 (mark 0.73), spread 0.130 | '\n' 0.27 '\r' 0.27 ' ' 0.51 't' 0.29 'D' 0.03 'o' 0.24 'E' 0.22 'b' 0.26 's after n or c' 0.38 's after b' 0.20 'a' 0.41 'i' 0.45 'n' 0.42 'c' 0.50 | error 0.043
+== 4. PER
+  wave: best shift 1.821375 0.324 | twice, three times: 0.18 0.128 | next best elsewhere 0.225
+  at that shift, by half-second: [-0.3, 0.05, 0.1, 0.42, 0.48, 0.03, 0.04, 0.29, 0.01, 0.1, 0.45, 0.54, 0.03, -0.01, 0.23, 0.01, 0.14, 0.51, 0.03, 0.21, 0.06, 0.58, 0.19, 0.04, 0.41, 0.64, 0.13]
+  loudness (10 ms): best shifts [(np.float64(1.71), np.float64(0.65)), (np.float64(1.72), np.float64(0.65)), (np.float64(3.43), np.float64(0.6)), (np.float64(1.7), np.float64(0.59)), (np.float64(1.73), np.float64(0.59))] | at the wave's shift 0.29

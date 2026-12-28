@@ -1,0 +1,68 @@
+WHAT KIND OF TEXT IS THE POEM? PLAN AND MARKS
+Written 24 December 2026, before any measurement of the poem was made for this study. The poem itself had been read by the author of this plan.
+Looked at before writing: the library catalogue, the sizes of the downloaded books, and the text of ANSWERS (its slips "the way that hard to", "what your looking for", "done basically done" were noticed).
+
+TEXTS
+ POEM = the 19 lines of FEND, FOND and MAX TEND, 133 words, spelling as stored. LONG = the same with "bureaucracy belated" and "at a cost and" (HOLDOUT), reported second.
+ Books: public-domain texts of Project Gutenberg, at most 40 requests, plus six already held here. No book is of 2016. This is a weakness of every comparison with "human verse", fixed by nothing below.
+ Unit: 133 words in a row from the start of a line, line ends kept, headings and licence text removed. Lower case, letters and apostrophes only.
+ Classes  HV metrical verse (Kipling, Hardy, Emerson, Wilde, Chesterton); HF free verse (Crane, Imagists 1915 and 1916, Stevens, Cummings, Fletcher, American Poetry 1922);
+          HA amateur verse (a child, students, prisoners, soldiers)
+          M1 M2 M3 word chains of order 1, 2, 3, line end as a word; C letter network (2 layers of 128 LSTM cells, the default size of the program char-rnn of 2015), under 30 minutes on one core,
+          half of the texts at temperature 0.7, half at 1.0; T template: 6 lines of verse as frames, function words kept, content words exchanged for others of the same distributional class.
+ Probes, never used for training: S = Stein, Tender Buttons (nonsense written by a person); K = curated: 19 lines picked as the best by the grammar measures from 190 lines of M3 or C.
+ Generators are trained on corpus A (Home Book of Verse 1, 2) and separately on B (Whitman, Masters, Aiken, Lawrence). The reference for word counts, REF, holds neither, nor any class text.
+
+1 ASSEMBLED FROM KNOWN TEXTS?
+ Every run of 3, 4, 5 words of POEM (across line ends too) looked up in ALL books; a human text is looked up in all books but its own, and dropped if it shares a run of 8 words with another (reprints).
+ Common = 10 times or more. Given: how many of each are common, how many occur nowhere, longest run found, against HV, HF, HA.
+ Planted: 20 cut-ups, each line from another book of the collection; and 20 cut-ups from books outside it (taken out of the look-up).
+ Predicts: assembly from texts in the collection = most 5-word runs inside lines found; own writing = as in the human classes; assembly from texts that are not here = as own writing.
+ Mark: "assembled from these books" if the share of 5-word runs found is above every human text; "not from these books" if inside their middle 90%. In neither case is assembly from other texts excluded.
+
+2 GENERATED?
+ Measures, fixed now, one number per text:
+  1 new2, 2 new3: share of runs of 2 and 3 words inside lines that REF lacks. 3 nonword: share of words not in a list of 49,568. 4 slips: doubled words + a/an before the wrong sound.
+  5 newclass: share of 3-word runs, as word classes (function words themselves, others by 40 distributional classes), that REF lacks (grammar). 6 lp: mean log2 probability of a word (interpolated 3-word model of REF).
+  7 lpworst: mean of the worst tenth (words rare for their place). 8 cohline: likeness in meaning (vectors from REF) of content words of one line 3 or more words apart, less that of all pairs of the text (agreement over distance).
+  9 cohtext: likeness of all pairs of content words. 10 reuse: share of content words that repeat an earlier one. 11 func: share of function words. 12 lenmean, 13 lensd: words per line.
+  14 allit: share of neighbouring content words of a line with the same first sound (letter), less the mean after shuffling the content words of the text. 15 frames: mean likeness of the function-word skeletons of all pairs of lines.
+  16 endfunc: share of lines that end in a function word.
+ Per measure: median and middle 90% of each class; the place of POEM in each class. A measure "separates" two classes if a single threshold errs in at most 10% of texts.
+ Procedure: regularised logistic regression on the 16 measures, human (HV HF HA) against generated (M1 M2 M3 C T); trained on 60 texts of each class; tested on 20 unseen of each class from other books (human)
+  and from generators trained on the other corpus. Second opinion: linear discriminant analysis. The error rate is that of the 160 unseen texts, by class.
+ Marks: the procedure is usable if at most 10% of unseen human and 10% of unseen generated texts are put wrong. POEM is "human" or "generated" only if the procedure is usable, gives 0.95 or more, both methods agree,
+  AND POEM is no stranger to the class: its distance from the class centre is not above that of 95% of the class's unseen texts. Otherwise "cannot be decided". The probes S and K are put through the same procedure;
+  if K passes as human in more than 10%, only uncurated generators can be excluded.
+
+3 SPELLING ERRORS: "tommorow", "the the", "a answer" (against one correct "an ocean").
+ Predictions: TYPIST: common misspellings, doubled short words, a/an slips left by a changed word, few errors, all words otherwise real. DICTATION: only words of its dictionary, so no "tommorow"; doubled words possible.
+ WORD CHAIN: "tommorow" only if it stands in the training text; "the the" and "a answer" only if there. LETTER NETWORK: many nonwords, mostly nobody's misspelling. TEMPLATE: "a" before every vowel or never wrong; no misspelling unless in its word list.
+ Counted: these three kinds of error in 200 texts of each generator, and in ANSWERS. No verdict beyond "excluded", "possible".
+
+4 SAME AUTHOR AS ANSWERS?
+ Eight writers with a verse and a prose book. 133 words of verse against 2,150 words of prose, same writer or not. Two scores: (a) function words (150 commonest, z-scores, cosine), (b) letter 4-grams (cosine).
+ Error rate: equal-error rate, writer left out when the threshold is set. Mark: above 25% error no statement is made about the author.
+ Wording: number of content words (stems) that POEM shares with ANSWERS, against the human texts of 133 words with ANSWERS, and against POEM with pieces of 2,150 words of the community's wiki (no writer named). Mark: p < 0.05/2.
+  The same with the one-word titles of the videos.
+ The third channel is not used. No person is compared or searched for.
+
+5 STRUCTURE. 10,000 shuffles of the 19 lines, seed 1; for forms inside a line, shuffles of words. Sounds and syllables from espeak-ng, checked by hand for this poem. Forms, 18:
+  1 syllables alike in lines 1-2, 3-4 ... 2 the same from line 2 on. 3 words alike in pairs. 4 rhyme AABB. 5 rhyme at distance 2. 6 rhyme at distance 3. 7 any rhyme within 3 lines (near rhyme: same last vowel). 8 one syllable
+  count for all lines (against line ends put at random). 9 stress alternates (shuffled words). 10 alliteration (shuffled content words). 11-14 words of 4 or more letters in the first letters down, up, last letters down, up.
+  15 diagonal letters. 16 first words read as text. 17 last words read as text. 18 villanelle (19 lines, with lines 1 and 3 coming back).
+ Mark: p < 0.05/18 = 0.0028. Planted: a pair-rhymed poem, and an acrostic of six letters.
+
+LIMITS KNOWN NOW: 133 words; no human verse of 2016; no training text of an unknown generator; a person can edit what a program writes, and imitate a program.
+CHANGES AFTER THIS LINE ARE DATED AND LISTED BELOW.
+
+CHANGES
+ 24 December 2026, before any result was read: licence text removed from the six held books; a word chain of the reference that ended a paragraph gave probability 0, which stopped measure.py (corrected).
+ AFTER THE FIRST RESULTS (kept in first-run/):
+ a Measure 3 was broken: the word list has base forms only, so "is" and "gives" counted as nonwords. A word is now known if it or its form without s, es, ed, ing, er, est, ly is in the list, or if REF has it twice.
+ b Form 8 passes for every text with line ends set on purpose; free verse and word chains were put through forms 8 and 9 as controls.
+ c Procedure repeated with the ten measures that do not depend on the vocabulary of about 1900.
+ d Lines with the same skeleton of function words counted (pairs), as a direct test of a template with few patterns.
+ e "the the" and "a" before a vowel counted in all output of the letter network, not only in the 160 texts.
+ f POEM compared with the community's wiki in the letter score, since both are modern; form 19 (runs of three lines with one syllable count).
+ g In author.py the order of equally frequent letter groups depended on the run (differences of one unit in the last digit); now sorted.

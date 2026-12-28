@@ -1,0 +1,37 @@
+inputs:
+  "lengths.txt": {file: "analysis/joining/lengths.txt", sha256: c180d2a3a57d73a80171ce5de28b009dd48c08b16480cfd342e9f99db25dcb5e}
+  "BRILL 49999": {file: "♐BRILL 49999-D9X9r2QYFlc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BRILL%2049999-D9X9r2QYFlc.webm", sha256: fd2995cac535245154e4f3dda6ed244a3017f7a5465e0fcf73728a591d3f4032}
+  "♐150399-asCwB_I-1r0.mp4": {file: "archive-org/first-channel-clips/original/♐150399-asCwB_I-1r0.mp4", sha256: b6a159ebb40879bfbf259b4c1ce6f10cffbeb7048f517f5c9d15a9e7a9a5b336}
+  "♐809259-dUPdCbG1qS4.mp4": {file: "archive-org/first-channel-clips/original/♐809259-dUPdCbG1qS4.mp4", sha256: 9236c938a676fdaa4dd37e090b3f07ce61754d7e55dab43fe73838b6484f9dfb}
+  "analysis/compared-page/series.csv": {file: "analysis/compared-page/series.csv", sha256: 93b91cce2c0b098a9a84cd71b3555fe683e97c22ff3075bc74f33aa1c9b55ef2}
+  "viewer/timeline/uploads.json": {file: "viewer/timeline/uploads.json", sha256: 338678e1d1ae2a758f04669dc3b5b0118a66b43f40d3296b306d5951e98e8037}
+  "table.html": {file: "analysis/soundtracks-page/table.html", sha256: e459eabb5226f26116e79a56390a10fbca2ad09a954a934bef00ee7288382ac7}
+runs:
+  counts:
+    program: analysis/second-channel-page/table.py
+    program_sha256: 330438926b7c5acc1475a0027d0621066b72b06838448ce35ac05a67d6a930df
+    command: "python3 -B analysis/second-channel-page/table.py"
+    inputs: ["analysis/compared-page/series.csv", "viewer/timeline/uploads.json", "table.html", "lengths.txt"]
+    output: analysis/second-channel-page/counts.txt
+    date: 2026-12-26
+  dates:
+    program: analysis/second-channel-page/measure.py
+    program_sha256: 149e8a575f9069c3649facd9b1de6487573eeba00261311cc33c059def69a6e3
+    reworded: fbc56fe655be7f15fd0280dec20b673dcc0cbd8a70f8d570cc08adb7ca0022ab
+    command: "python3 -B analysis/second-channel-page/measure.py"
+    inputs_said: "saved pages of the first channel and of Google+ (`sources/web-finds/youtube-wayback/`, `google-plus-wayback/`), the saved Reddit threads, and the dates on the wiki's pages."
+    output: analysis/second-channel-page/measure.txt
+    date: 2026-12-26
+    log: test-log-files#the-second-channels-dates-and-its-link-to-the-first
+  unreal:
+    program: analysis/brill49999-package/lead_check.py
+    program_sha256: e3d7ce366e8705def1e6eb6c0fd4bd3fc614078b79634e584c9c113644cd07fb
+    command: "python3 -B analysis/brill49999-package/lead_check.py"
+    inputs: ["BRILL 49999", "♐150399-asCwB_I-1r0.mp4", "♐809259-dUPdCbG1qS4.mp4"]
+    output: analysis/brill49999-package/lead_check.txt
+    date: 2026-12-26
+    log: test-log-files#which-unreal-files-are-played-in-brill-49999
+cites:
+  1: {run: unreal, says: "BRILL 49999 plays the file of ♐150399 from 0:00.3 to about 1:48.9"}
+  2: {run: dates, says: "Names shuffled among the dates 20,000 times: 11 series follow a single video in 0.18% of the tries"}
+  3: {run: counts, says: "Counts of the entries by picture, sound and state"}

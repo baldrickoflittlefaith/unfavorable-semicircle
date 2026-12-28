@@ -1,0 +1,29 @@
+inputs:
+  "LOCK": {file: "♐LOCK-P5VLrA8M-Y8.mkv", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90LOCK.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "RELOCK": {file: "RELOCK-9pV9mwnaeVA.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/RELOCK-9pV9mwnaeVA.webm", sha256: ecd4c04e4e0823a3689f59ccfe8f0fc88a7b026f458ec6b18556cd5874fe9024}
+  "DELOCK": {file: "♐DELOCK-NtbGMcq_dbo.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+  "REDLOC": {file: "REDLOC-xYmtkMeqjxk.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/REDLOC-xYmtkMeqjxk.webm", sha256: 50780dd466fa0702311f109a3b9872ccc5719ddb1f1645d6e50746b3e6d66554}
+  "CRIMP": {file: "♐CRIMP-Oh5MZWl2S8o.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90CRIMP-Oh5MZWl2S8o.webm", sha256: e0e492bd04b7938f2b686135051722d541a1d7d3612ae91ccddf0e51c9cfe71d}
+  "BRILL B": {file: "♐BRILL B-mfcsGt2BZs8.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90BRILL%20B.mp4", sha256: 930bed5cb0ff4c3c8968b4236c443706597ae2b638a72d463230597415250b61}
+  "BRILL 49999": {file: "♐BRILL 49999-D9X9r2QYFlc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BRILL%2049999-D9X9r2QYFlc.webm", sha256: fd2995cac535245154e4f3dda6ed244a3017f7a5465e0fcf73728a591d3f4032}
+  "N* BRILL": {file: "♐N_ BRILL-gqPFPw7g_QE.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90N_%20BRILL-gqPFPw7g_QE.webm", sha256: 7a6fe00bee62c5620e5e9b7bab94556f3c6021a947412f6228777b6186b46dec}
+  "N-BRILL, frame colors": {file: "viewer/composites/one-offs/n-brill.rgb", sha256: 4c5a022a6b4d1a09b346b1862c2967ebcc29d7ef4dbb5498eaf5b9967dc248d3}
+  "analysis/layout/tab.npz": {file: "analysis/layout/tab.npz", sha256: e76844cbbb0270fc49fa58acdbf704791e9466190f8058bac46d3f1361fbe4a6}
+  "sources/community-wiki/docs/june_22_brill_composite.jpg": {file: "sources/community-wiki/docs/june_22_brill_composite.jpg", sha256: e0b8d4f3b9cb00f1e1adb2c98bf4b6938e786b4e89a45ac971de414081bfa349}
+  "one-offs/lock.rgb": {file: "viewer/composites/one-offs/lock.rgb", sha256: dc551cba18f0baaa089a5f7edbd6dcc16fa389d69075073bce9c8427e1fdcea5}
+  "one-offs/relock.rgb": {file: "viewer/composites/one-offs/relock.rgb", sha256: 65ba71d4515562c848fd7132e1c4a389e925bd9ddf82d71272a7d9c793ef2559}
+runs:
+  rings:
+    inputs_said: "BRILL B, all 1,500 frames; first frames of 200 clips each of [[brill|BRILL]] and the original series, of 100 each of CAB, EL, LEE, MUL, NIL and RIA, and of 28 single videos of 50 × 50 pixels."
+    date: 2026-12-25
+    log: test-log-dots#are-the-rings-around-brill-bs-dots-an-effect-of-compression
+  frame:
+    program: analysis/family-pages/family_checks.py
+    program_sha256: 1df57d06982aaf5e5eadbfe3cf3fdc0601b0b5ad06a5829751222e4e2a3e0035
+    command: "python3 -B analysis/family-pages/family_checks.py"
+    inputs: ["LOCK", "RELOCK", "DELOCK", "REDLOC", "CRIMP", "BRILL B", "BRILL 49999", "N* BRILL", "N-BRILL, frame colors", "analysis/layout/tab.npz", "sources/community-wiki/docs/june_22_brill_composite.jpg", "one-offs/lock.rgb", "one-offs/relock.rgb"]
+    output: analysis/family-pages/family_checks.txt
+    date: 2026-12-26
+cites:
+  1: {run: rings, says: "Compression does not make the rings of BRILL B's dots", why: "The finding rests on two programs together, `rings.py` and `rings2.py` in `analysis/mnat-round2/links/`: one measures the rings in several series, the other fits an outline filter."}
+  2: {run: frame, says: "The largest of the 2,205,696 samples on each side is 0", place: "block BRILL B"}

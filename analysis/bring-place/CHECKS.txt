@@ -1,0 +1,44 @@
+CHECKS: CAN BRING'S PLACE BE FOUND, AND DOES ANOTHER PICTURE SHOW THE COUNTRY ROUND LA GRANDE 4?
+Written 24 December 2026, before any map was compared with BRING, GOLDEN, HARVEST's top left panel or JALVINSACH.
+Looked at before: BRING itself, plain and smoothed; its likeness with itself at small distances (one pixel down and one across 0.31 and 0.27, two across 0.33, 14 to 20 pixels 0.15 to 0.2, 60 pixels under 0.05).
+Therefore at least 65% of BRING's grey variance is new at every pixel (noise), and terrain can hold at most about 35%; the white block, the lines and the streaks are inside that 35%.
+
+PICTURES  BRING at 147 x 147, every second place empty. GOLDEN bottom right (first picture) and top left, HARVEST top left first and second picture, JALVINSACH with rows moved back: arrays and masks of analysis/undither/panels.py.
+          Grey = mean of the three channels. Both signs count (bright terrain may be dark in the picture).
+MAPS      Brightness: Sentinel-2 cloudless 2020 (EOX), mean of the channels. Water: JRC occurrence 50% or more. Web Mercator; "m a pixel" is ground at 54 N.
+LIKENESS  Pearson correlation over the picture's usable places, after both sides are smoothed (Gauss, LO pixels) and less their average over HI pixels; the map's variance never counted below a tenth of its usual value.
+          LO and HI are chosen on made pictures only.
+POSES     every place on a grid of 2 pixels, turns of 3 degrees, mirrored and not, scales in steps of 4%.
+STEP 1    MADE PICTURES: terrain of another year (Sentinel-2 cloudless 2016) cut at BRING's size, mixed with BRING's own grey, moved round and turned so that its real place cannot be found, terrain holding a share v of the variance;
+          every second pixel lost. v = 0.02 to 0.5. Second kind: the difference of terrain and BRING (a blend that turns the brightness round in places).
+          Threshold at each scale: the highest likeness anywhere in the search area for the moved BRING without terrain.
+          LIMIT = the smallest v at which 8 of 10 made pictures pass the threshold at their true place. If LIMIT is above 0.35 at every scale: stop, the method cannot answer. Scales with LIMIT above 0.35 are "not seen".
+          REAL CONTROL: HARVEST's bottom panel through the same program must come out first at its known place; also cut to 147 x 147 with every second pixel lost.
+STEP 2    AREA A: 300 x 300 km round 54.0 N 73.2 W, 5 to 250 m a pixel. AREA B: 50 to 70 N, 60 to 141 W as far as the data go, coarser scales only (range fixed by the cost, stated in the result).
+VERDICT   Areas = squares of 25 km (144 in area A). Every score is set against the other areas at the same scale (median and spread of their best scores).
+          M1 one area's best whole-picture score is above all others and above every score of the moved BRING.
+          M2 HELD OUT: fitted on the left half, scored on the right (shift of at most 4 pixels) and the reverse; the 20 best fits of each half in each area; the area's best held-out score is above that of every other area (at least 100) and 5 spreads above their middle.
+          M3 the likeness at the place is above that at 400 wrong shifts of 40 to 150 pixels.
+          M4 on dry land only (water ever seen, plus 90 m, left out), again above 400 wrong shifts, best shift within 3 pixels of zero.
+          PROVEN: all four. LIKELY: M1 to M3. LEAD: M1 or M2 alone; it is then tested once with other imagery (another year). NOT FOUND: none; the report then says which strengths and scales are ruled out.
+STEP 3    The same for the other pictures in area A, with the same marks. Six pictures are tried in all, so a lead must also be above the best of every other picture's areas.
+CHANGES
+24 December 2026, after the made pictures at 16 and 64 m (made-filters.txt; stopped after 24 of 32 lines) and before any search with a real picture: LO 1.5, HI 6 pixels for all pictures.
+25 December 2026, after BRING's search of area A by brightness (no area stands out) and before area B: area B is 60 to 120 W, 50 to 65 N by brightness (120 to 250 m, one tile pixel = 180 m) and 50 to 70 N by water (45 to 250 m). The limits come from cost and from the data.
+  STEP 3 uses brightness only and 7 to 250 m; the pictures are first made smaller, 2 pixels to one (JALVINSACH 3), because their fine dots are dithering and steps of 3 degrees are too coarse for larger pictures. HARVEST's bottom panel goes the same way as a check.
+25 December 2026, to keep the whole within about two hours, before any of these runs was made: dropped are the moved BRING on water and in area B, BRING at 5 to 7 m, the other pictures at 7 to 10 m, and area B by water at 45 to 90 m. The moved BRING by brightness stays for mark M1.
+25 December 2026, after marks.txt was read. HARVEST's bottom panel, made smaller 2 to 1: found, 31.0 spreads whole (next area 5.1), 18.4 held out. Every other search gives a best area of 6 to 10 spreads whole; the moved BRING, which has no place, gives 9.5.
+  By the letter there are two leads: JALVINSACH (M1: 9.9 spreads; 54.0 m, turn 123) and HARVEST top left, second picture (M2: 5.1 spreads held out; 18.7 m, turn 210).
+  Added by choice, because both halves and the whole choose it with north up, near the place of the bottom panel: HARVEST top left, first picture, 12.7 m, turn 0. It does not pass M1 or M2.
+  TEST OF THE LEADS (leads.py), written before it is run. For each picture, BRING too, the best fit of every area, whole and held out (up to 288), is refined in the same way: turns 0.75 degrees and sizes 1% apart, places 1 grid step (2 pixels). A true place gains by this and must then come out first by a clear gap.
+    L1 the lead's refined likeness (whole picture) is the highest of all areas and at least 1.2 times that of the best other place.
+    L2 with another year's imagery (Sentinel-2 cloudless 2016, finer zoom, likewise refined within 4 pixels) it is above the likeness at 400 wrong shifts of 40 to 150 pixels, for each half.
+  The same is run for HARVEST's bottom panel as a check. A lead that fails L1 or L2 is dropped.
+25 December 2026, after leads.txt: BRING on water has a best place of 0.261 at 56.2 m, above the thresholds of made-limits.txt at 32 and 64 m (0.226, 0.223). Because the moved BRING was not run on water, water_lead.py asks, before it is dropped or kept: (1) the best place of 8 moved BRINGs on water, 40 to 80 m; (2) the place refined, and against another year's brightness refined likewise. It is kept only if it is above all 8 and its refined likeness is 1.2 times that of the best other place.
+RESULTS (25 December 2026)
+ STEP 1  By brightness 8 or more of 10 made pictures are found from v = 0.10 at every scale tried (8 to 225 m); by water from 0.10 at 32 m and more, from 0.35 at 16 m, not at 8 m. The method can answer, except for a difference blend (at most 5 of 10).
+ STEP 2  M1: BRING 7.5 spreads by brightness (the moved BRING: 9.5), 8.1 by water: not passed. M2: 4.2 and 3.8 spreads: not passed. Area B: 6.5 and 4.4 whole, 2.3 and 2.3 held out: not passed. NOT FOUND. M3 and M4 were not run, because no place came so far.
+ WATER LEAD: 0.261, but the 5th of 8 moved BRINGs reaches 0.264; refined it is not among the best six. Dropped.
+ STEP 3  Leads: all fail L1 (gap to the best other place at most 1.06, where 1.2 is asked). NOT FOUND. L2 is also passed by many fits that are not leads, so it proves nothing by itself.
+ CHECK   HARVEST's bottom panel: 54.1336 N 73.1284 W, 15.70 m, turn 0.0; 0.390 against 0.198 elsewhere.
+ NOT DONE  made pictures for GOLDEN, HARVEST's top left and JALVINSACH; made pictures in area B; water for the pictures of STEP 3.

@@ -1,0 +1,77 @@
+IS SLIM'S RECOVERED SURFACE THE REMESHED FORM OF A KNOWN 3D MODEL, AND DOES IT HOLD A SPHERE IN A SPHERE?
+Written 24 December 2026, before any comparison.
+
+SEEN BEFOREHAND. analysis/slim-mesh/ (CHECKS.txt, surface.png, the three CSV files) and ten flat sections of inside.csv. The sections show full rounded lumps and, between them, thin and ragged parts. The marks below were
+ therefore not set blind to the look of the solid. No score had been calculated.
+READ BEFOREHAND: Blender's Remesh (octree.cpp, dualcon_c_api.cpp, MOD_remesh.c, v2.77 to v2.79, on disk). (1) the middle of the model's box is put in the middle of the cube; the longest side is Scale x 2^Depth boxes; Scale is 0.9 unless changed.
+ (2) with "Remove Disconnected", on unless changed, and its threshold 1, only the largest connected piece of the surface is kept. (3) A grid edge crossed an even number of times counts as not crossed, so where two closed parts overlap the overlap is
+ hollow. (4) holes in an open surface are patched.
+
+TARGET. T = the 2,711 grid points inside. Overlap (IoU) = points in both / points in either.
+
+TEST 1, settings (settings.py). Is the place in the cube fixed? The solid moved by every step that fits must be written in the order of the list by remesh.py only at the recorded place; if several places do, all are possible.
+ With the place known: the middle of the model's box is at grid line 16 in each direction. If the solid's own middle is not there, parts of the source model are missing from the solid (pieces removed, or parts thinner than a box).
+ Then the least Scale that a complete model needs, for each depth.
+TEST 2, calibration (calib.py). LABEL: PLANTED BY US. 24 models drawn at random (seed 1) from the collection are turned into a solid by the rule of Remesh (parity on grid points, largest piece kept) at Scales 0.78 to 0.95 with a random shift
+ below one box and one of the 48 right-angle positions, and 12 of them turned freely. Each is then searched for among all others by the program used for SLIM.
+ MARK: the right model comes first in at least 20 of 24 (right angles) and 9 of 12 (free), and its IoU is above 0.70. If not, a negative result for SLIM says less, and that is reported.
+TEST 3, SLIM against the collection (search.py). Right-angle positions first, then free turns. Fills tried for every model alike: parity, and all inside filled.
+ MATCH = the best model leads the second different model by more than 0.10 IoU AND reaches 0.70. POSSIBLE = lead over 0.05 and at least 0.60. Otherwise NO MATCH. Copies of one model count as one. Large counts of models raise the best chance
+ value; hence the comparison with the distribution, and with the best scores of the planted models against wrong models.
+TEST 4, geometry (geometry.py). (a) mirror planes: IoU of T with its mirror image for 2,000 directions, each at the best shift, against the same number for 200 models. "Symmetric" = 0.80 or more and above the 95th percentile of unsymmetric directions.
+ (b) round parts: full lumps left after opening with a ball of radius 2, each fitted with a sphere and an ellipsoid; residual in boxes. "Fitted" = residual under 0.5 box over at least 60% of the directions. (c) flat parts: largest flat patch
+ of the surface in each axis direction, and in free directions, against the models. (d) hollows: share of outside points that are hit by the solid in all six directions, against the models by parity and by full fill.
+TEST 5, the statement of 2022 (eye.py). The words: "3D scene of eyeball shaped object/half sphere within a sphere".
+ WHAT IT PREDICTS IN A SOLID. A sphere with something round inside: at one common centre c there are
+   A an outer surface curving outwards (normals away from c) at radius R1;
+   B a surface curving inwards (normals towards c) at R2 < R1, the wall of the hollow;
+   C a surface curving outwards at R3 < R2, the ball or half ball in it.
+  Each counts as present if its squares, within 0.75 box of the radius and with normals within 35 degrees of the radius, cover at least this share of all directions: A 0.50, B 0.40, C 0.35 (a half ball covers 0.50), with R3 of at least 3 boxes.
+  The strict reading needs A, B and C. The weak reading "an eyeball-shaped object" needs only a ball: A at 0.70 or more with R1 of at least 4 boxes.
+ WHAT COUNTS. FOR: A, B and C at one centre (within 1 box), and at most 5% of other models show the same. AGAINST: B under 0.25 at every centre with A of 0.50 or more, while a planted sphere in a sphere joined by a stalk, remeshed at the same
+  size, is found. CANNOT BE TOLD: anything between, or the planted one not found.
+ KNOWN LIMIT, written beforehand: with "Remove Disconnected" on, a ball lying loose in a hollow sphere is deleted and a sphere without a gap in its wall leaves no trace of what is in it but its own inner wall. Then B alone would remain. A ball is also
+  a very common part: the weak reading would be met by many models, so it is judged by the share of models that meet it.
+ WHAT WAS PUBLIC. Tomas F's 3D composite (SLIM_composite3D.stl, listed with 4 February 2017) is a cloud made of the colours. The colours do not show the surface found today, so nothing measured here could be read off it.
+ WHAT THE RESULT WOULD MEAN. FOR would support that the writer of 2022 knew the source. AGAINST would not show that he did not: he may describe the source model, the cloud of colours or his memory.
+CHANGES BEFORE ANY SCORE WAS SEEN, 24 December 2026:
+ Test 1 has been run (settings.txt): one place of 384 in the cube of 32; the solid lacks at least 3 boxes on the high side of x.
+ Test 2: each planted model is searched among 400 others drawn at random, not all; 36 planted (24 at right angles, 12 free), drawn from a fixed random share (hash of the file) of the models with triangles, those under 500 inside points left out.
+  The 1,958 models of the earlier test are kept on disk only as points on their surfaces. The Unreal ones enter in that form (full fill). The planted models are therefore also scored in that form.
+ Test 5: A, B and C are read along rays from the centre and not from normals: A = the ray leaves the solid at R1, B = enters it at R2, C = leaves it at R3; share of 300 even directions with such a crossing within 0.75 box of the radius. The normals of
+  a surface of steps point along the axes only and cannot be used as planned. The shares asked stay as written.
+AFTER THE FIRST RUN of eye.py on SLIM and the planted solids only (no other models), 24 December 2026: it printed the strict score as met by SLIM (1.25), with A at radius 23.8. That radius cannot be: crossings nearer than 0.75 box to the centre were
+ counted at the largest radii (an index below zero). Corrected and run again; marks unchanged.
+AFTER THE SECOND RUN of eye.py (SLIM and planted solids only), 24 December 2026: SLIM meets the three shares: A 0.59, B 0.48, C 0.46, but at radii 5.5, 4.0 and 3.0, that is with a wall of 1.5 boxes, a gap of 1 box and the least ball allowed. In a grid this
+ coarse a ragged lump full of small holes has crossings of both kinds at nearly every radius. RIVAL, added before the other models were scored: such a lump by chance.
+ TEST 5b (eye.py, second part): 200 solids PLANTED BY US without any sphere: smoothed random numbers above a level, inside a lumpy outline, with SLIM's number of points and its surface (squares) to within 10%, one piece. FOR now also asks that SLIM's score lies above 95%
+ of these. The first condition (at most 5% of other models meet the three shares) stays. If SLIM passes against models but not against 5b: CANNOT BE TOLD.
+AFTER TEST 5b, 24 December 2026, other models not yet scored: SLIM 1.19; the 200 lumps with holes median 0.82, 95% 0.93, best 1.06, met by 3. SLIM lies above all of them. The lumps give the same median radii as SLIM (5.5, 4.0, 3.0), the least the test allows, so
+ the radii are set by the test and not by SLIM. The holes of the lumps are spread evenly, those of SLIM lie in some parts only, so the lumps may be too mild a rival. The comparison with other models decides, as marked.
+24 December 2026: the download stopped answering after 764 files of the CGAL collection. Stopped, and resumed with other collections first, one file a second. 124 more frames of one deformed cactus of CGAL are left out as near copies.
+24 December 2026: the cause was a limit on requests by GitHub's file server (answer 429). No further requests there until it lifts; the collections kept elsewhere are fetched meanwhile.
+24 December 2026: calib.py stopped after 3 planted models: one overlap came out above 1 (1.113). The points of the model had been estimated from its volume, which fails for plates thinner than a box. The final value now counts them one by one. Planted models are compared with 250 others, not 400, for time. SLIM's own scores had not been seen.
+AFTER TEST 2, first full run (calib-two-fills.txt), 24 December 2026: right angles PASS (first in 22 of 24, over 0.70 in 21; 20 asked). Free turns: first in 10 of 12 (9 asked) but over 0.70 in only 8: MARK MISSED. The failures (0.13, 0.31, 0.36, 0.46) looked like models of many loose parts,
+ of which Remesh keeps only the largest piece while the search compared the whole model.
+CHANGE before SLIM was scored: a third fill, "piece" = the largest connected piece that the rule of Remesh leaves at Depth 5, Scale 0.9, tried for each model with triangles in which it differs. Collection rebuilt; tests 2 and 3 run with it; the marks stay.
+ The two fills give a model known only as points on its surface 0.55 (median), first in 13 of 36: for the 1,373 models known in that form a negative result says little.
+24 December 2026: GitHub answers again. 118 files of three more collections (odedstein/meshes, common-3d-test-models, libigl-tutorial-data) are fetched at one file every two seconds and scored by extra.py.
+AFTER TESTS 2 AND 3, 24 December 2026: TEST 2: right model first in 22 of 24 and 11 of 12 (asked 20 and 9, PASS); over 0.70 in 19 and 9 (right angles MISSED by one, free passed). TEST 3: best of 4,224 models 0.448, second different model 0.446: NO MATCH. A right model gave 0.92 (right angles) and 0.88 (free) in the middle.
+AFTER TEST 5, 24 December 2026: SLIM meets the three shares (score 1.19); 7 of 176 other models meet them too (4.0%, asked at most 5%); SLIM lies above 97.7% of the models and above all 200 lumps with holes. BY THE LETTER OF THE MARKS THIS IS "FOR". The weak reading: ball 0.72 (asked 0.70), met by 39% of models, so it says nothing.
+ WHY IT IS NOT TAKEN AS SETTLED: the radii (5.5, 4.0, 3.0) are the smallest the test allows, the gap is one box, and two of the seven models that pass are sets of random polygons, without any sphere. SLIM is among the 5% most pierced solids; most of the 176 have no holes at all and cannot pass.
+TEST 6 (eye2.py), ADDED AFTER SEEING THIS and so weaker than a mark set beforehand:
+ (a) the same score for models as pierced as SLIM (30 to 120 tunnels, squares/points^(2/3) of 18 to 32), up to 150. If more than 5% of them meet the three shares, or SLIM does not lie above 95% of them, the pass is explained by raggedness.
+ (b) SLIM's second best centre, at least 5 boxes from the first. If it scores 1.00 or more, the solid has several such "centres", which the statement does not predict.
+ (c) the inside of the place (radius 4.75) is replaced 200 times by the inside of other places of SLIM, with points inside and squares within 25%, in random right-angle positions; the outer edge stays. A sphere in a sphere must score above 95% of these at that place.
+ FOR stands only if (a), (b) and (c) all go its way. Otherwise CANNOT BE TOLD.
+TEST 4e (source.py): tunnels and hollows of closed single models, models of several parts, and models with open edges, remeshed by this project. Exploratory, no mark.
+TEST 6d (eye3.py), exploratory, 24 December 2026, no mark: the same score when the hollow must have a radius of at least 6 boxes, for SLIM and the planted spheres: is the solid AS A WHOLE a sphere in a sphere?
+AFTER TEST 6, 24 December 2026: (a) of 77 models as pierced as SLIM 27 meet the three shares (35%); SLIM lies above 90.9% (asked 95%): AGAINST the pass. (b) a second place, 11 boxes away, scores 1.09: AGAINST. (c) with the inside of other places of SLIM put there, 91.5% still meet the shares;
+ SLIM higher than 78% (asked 95%): AGAINST. All three fail, so the pass of test 5 is explained by raggedness. RESULT FOR THE STATEMENT: CANNOT BE TOLD. (d) large spheres only: SLIM 0.81, planted 1.60 and 1.67, 20 lumps at most 0.77: the solid as a whole is not a sphere in a sphere.
+TEST 4: no mirror plane (best 0.39, asked 0.80). Three of four lumps fitted by an ellipsoid under the mark (rms 0.47, 0.42, 0.37 box over 0.87, 0.77, 0.69 of the directions); the fourth covers 0.39. No sphere fit passes. TEST 4e: 3 of 21 models with open edges have 40 or more tunnels, 0 of 22 closed single ones, 0 of 3 of several closed parts.
+extra.py: 109 more models, best 0.445. Same result as test 3.
+NOT AS PLANNED: extra.py read downloaded files without the -I switch (from the project folder; the files were only parsed). The three spheres of BREADTH and some flat pieces of DUAL came out as almost empty solids (overlap 0.00 to 0.09) and were not really tested. Blender's fixed shapes other than the monkey were made by formula.
+
+ORDER OF THE RUNS. PY = the Python with numpy, scipy, numba; S = an empty scratch folder; from the project folder, each PY call as  nice bash -c "ulimit -v 6000000; SLIM_CACHE=S/numba PY -B analysis/slim-model/NAME.py ARGUMENTS" > analysis/slim-model/NAME.txt
+ settings; fetch.sh LIST S/dl downloads-files.tsv (the addresses are in downloads-files.tsv; three collections went to S/dl2); selftest; collect S/col.pkl UNREAL_POINTS.pkl BLENDER_SOURCES S/dl (UNREAL_POINTS = all.pkl of analysis/unreal/README.txt, step 5; BLENDER_SOURCES holds v2.79b-bmo_primitive.c);
+ calib S/col.pkl; search S/col.pkl; geometry S/col.pkl; eye S/col.pkl; source S/col.pkl; extra S/dl2; eye2 S/col.pkl; eye3; figure (refuses to overwrite overlap.png). One model: PY -I -B analysis/slim-model/compare.py MODEL

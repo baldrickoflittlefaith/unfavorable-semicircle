@@ -1,0 +1,13 @@
+BLENDER is the unpacked folder of blender-2.79b-linux-glibc219-x86_64.tar.bz2, WORK an empty scratch folder outside the project, PYTHON a Python with numpy, scipy and numba. Run with sh from the folder analysis/fend-colors. Each made list takes six to seventeen minutes.
+cp ../dual-faces/chart3.npy WORK/fend-chart.npy
+PYTHON -B plant.py true WORK fend P1; sh ../fend-pieces/remesh.sh BLENDER WORK P1t; PYTHON -B plant.py video WORK fend P1 101 half
+PYTHON -B noise.py WORK > noise.txt; sh ../fend-pieces/remesh.sh BLENDER WORK P1
+PYTHON -B plant.py true WORK P1 P2; sh ../fend-pieces/remesh.sh BLENDER WORK P2t; PYTHON -B plant.py video WORK P1 P2 102 none; sh ../fend-pieces/remesh.sh BLENDER WORK P2
+PYTHON -B practice.py WORK > practice.txt
+PYTHON -B -c "import numpy as np; np.save('WORK/noise.npy', [1.39, .83, 1.90])"
+As for P2, each from the list before it: H1 from P2 (103 half), N1 from H1 (104 none), H2 from N1 (105 half), N2 from H2 (106 none), H3 from N2 (107 half), N3 from H3 (108 none).
+PYTHON -B judge.py WORK H1 H2 H3 N1 N2 N3; PYTHON -B gate.py WORK > gate.txt; PYTHON -B wrong.py WORK > wrong.txt
+lists.txt holds what plant.py and remesh.sh printed. The branch FEND of judge.py was never run.
+
+Log entry, from the project folder:
+python3 -B tools/log_entry.py colours "Can the colors alone show which loose pieces are in FEND's second list?" --before "Which loose pieces are in FEND's second list?" --text analysis/fend-colors/entry.txt --answer "Not reliably enough: 91.2% of the decided pieces right on made lists, but 21.6% of the absent ones called present, where 15% was allowed"

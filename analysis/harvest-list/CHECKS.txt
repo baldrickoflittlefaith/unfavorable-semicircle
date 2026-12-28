@@ -1,0 +1,73 @@
+HOW LARGE IS THE LIST BEHIND THE DARK BANDS OF HARVEST?  26 December 2026. Written before anything was measured.
+
+THE TWO RANGES IN THE RECORDS (settled first, by reading the raw output only)
+ analysis/harvest-bands/CHECKS.txt, line 35, "about 6,300 to 8,400": this is the estimate from the AREA a row covers (rows.txt: K = 9 to 12 times 700). It is the earlier of the two.
+ The page, "about 5,900 to 6,400": this is the later, direct fit of every row on the list of a flat slab (model_fit.txt: 6,318, 95% 6,225 to 6,418; lower sheet alone 5,938, upper 5,935).
+ Both are copied correctly from their raw output. The page has the later and finer one. It holds for a full flat square only; that condition is missing on the page.
+
+QUESTION. Do all rows follow from one flat sheet and one whole number, the distance in the list from the start of one row to the start of the next?
+DATA. viewer/composites/one-offs/harvest.rgb, rows 630 to 699, read by analysis/harvest-bands/squares.py; the order of Remesh from analysis/remesh-order/rule.py, 8 halvings.
+MODEL. Pixel x of row r is point start + r x step + x; six points are one square; step = 6n + 1. n from 983 to 1,400 (5,899 to 8,401 points: both ranges above): 418 values.
+SEEN BEFOREHAND
+ All of analysis/harvest-bands. Above all: (a) the lower sheet sends no square in the two corner boxes at high red (corners.txt), so a full rectangle is already unlikely to be its outline;
+ (b) the places fitted there on a slab give steps between neighboring rows from about 570 to over 2,000 squares, partly from errors of place. The design's own probe was on made sheets only.
+FREE NUMBERS OF THE RECTANGLE (test 1): n; start; four borders in whole boxes; height of the sides below the middle plane (0 to 4 boxes); origin of red and of green, side of the cube. Ten numbers. The halvings are fixed at 8 (7 fits worse, model_fit.txt; 9 does not fit into memory).
+
+TEST 1, THE RECTANGLE (design 5, test 1)
+ FIT on rows 630, 632 ... 674 (23 rows). HIDDEN: rows 631, 633 ... 673 (22 rows). Then exchanged. Miss = mean squared difference in red and green between a pixel and its predicted square.
+ Second sheet: rows 676 to 699, same n; start, borders and sides fitted on every second row, the others hidden.
+ PLANTED: 20 flat slabs with unknown borders, step, start and sides, listed in Remesh's order, cut in the same way and sent through the VP8 imitation of analysis/harvest-bands/sim.py at quality 16.
+ GATE: the exact n in at least 18 of 20. Ten lists cut with a step that varies by up to 60 points either way from row to row must be refused by the mark below (first two parts).
+ MARK: one n is best on both halves of the rows and in both sheets; the hidden rows miss by at most 1.3 times the middle planted miss; every other n misses the hidden rows by at least twice as much. 200 orders of HARVEST's rows that keep the boxes must fail (run only if the first three parts hold).
+TEST 2, WITHOUT AN OUTLINE (added by me before measuring, because of (a))
+ A step between two neighboring rows that crosses no border must be n squares in the list of the FULL plane too, whatever the outline is. Parts outside the outline make it longer, sides and relief make it shorter.
+ Each row is laid on the full list (65,025 places) by itself; no row number is used. The differences of neighboring rows are counted: hits(n) = pairs within 6 squares of n, less one square for the corner phase.
+ Only origin and side of the cube are fitted (on all rows; three numbers, no n in them).
+ MARK: the n with the most hits among pairs that start in an even row is, within 6, also the best among pairs that start in an odd row; it holds at least 40% of the 44 pairs of the lower sheet, and at least twice as many as the best n more than 12 away.
+ GATE: the mark is met, with n right to 6, in 8 of 10 sheets with an irregular outline (a smooth closed line with 3 to 6 bays, up to a quarter of the radius deep) and in 18 of 20 slabs; and refused in the ten lists with a varying step.
+ Forecast of hidden rows: from the place of a row and n alone, the next row; miss compared with the planted sheets. Reported, no mark.
+IF A TEST'S GATE FAILS, HARVEST is not judged by that test.
+RIVALS. A list of the same kind with a constant step in a sheet that is not flat (extra squares) would fail both tests although its step is constant: a failure therefore says "no flat sheet", not "no constant step". Any program with the same nesting gives nearly the same order.
+BLIND SPOTS. The imitation of the video is not HARVEST's own video. The free outline cannot be proven by itself: any missing part can be paid for by a border. Nothing here says anything about ground.
+
+CHANGE 1, 26 December 2026, after four planted slabs and before any test on HARVEST. Two of the four failed (steps 2 and 3 of the first planting: 1,155 for 1,161 and 1,063 for 1,079).
+ Cause, a fault of the planting: borders under corner 21 of the cube mean colors below 0, which a video cannot hold. In HARVEST red is 0 in 3 of 49,000 pixels and 1 in 25, green never 0. The borders are now drawn so that every color is at least 1 (corners 23 to 30 and 230 to 250), and all sheets are planted anew.
+ Also added: a start before the first square of the list is not allowed. Before this, the programs were tried on one made sheet with plain errors (not video); the search was improved there. A row holds 115 whole squares in every phase, not 116.
+
+CHANGE 2, 26 December 2026, before the gate was counted and before any test on HARVEST. In slab 1 of the new planting the search for borders stopped at a wrong place (1,037 for 1,017), although the right borders fit far better.
+ The search now begins on a grid that reaches 26 boxes beyond the rows, with every height of the sides, and works by counting: with the right borders most pieces of 29 squares lie exactly on one line. The marks and the measure (miss of hidden rows) are unchanged. The gate is counted over all 20 slabs with this search.
+
+ADDITION 1, 26 December 2026, before test 2 was run on anything planted by video and before any test on HARVEST. Seen: on the planted slabs most pieces of 29 squares are placed to the very square, and on one made sheet with plain errors test 2 had 16 of 44 hits, under its mark.
+ TEST 2b, SEAMS. For every row r: gap(r) = place in the full list of the FIRST piece of row r + 1, less that of the LAST piece of row r, corrected by their distance in the list for n = 0. If no border lies in the unseen stretch, gap = n exactly.
+  seams(n) = number of the 44 gaps equal to n (tolerance 1). No outline, no start, no sides.
+  MARK: the best n of the even rows is within 1 the best of the odd rows; it has at least 6 seams in all and at least three times those of the best n more than 2 away.
+  GATE: met with the right n (within 1) in 16 of the 20 slabs and 7 of the 10 outlines; never met with a wrong n; and in at most 1 of the 10 varied lists. If it fails, 2b does not judge HARVEST.
+ Test 2 as first written is run as well and reported.
+
+GATE OF TEST 1: PASSED, 26 December 2026 (rect-planted.txt): exact n in 20 of 20 slabs, from both halves of the rows, with all four borders, sides and start exact; middle hidden miss 1.20 (1.13 to 1.25). Ten varied lists: hidden miss 6.9 or more, all refused. The ten irregular outlines are also refused by the rectangle: 25 or more.
+
+RESULT OF TEST 1 ON HARVEST, 7:34 (rect-harvest.txt): MARK MISSED in every part. The two halves of the lower sheet give different n (1,019 and 994), the upper sheet two others (1,054 and 1,022). Hidden miss 226 and 159, planted slabs 1.2. Other n miss no more than the best one.
+ A flat rectangle with a constant step does not give HARVEST's rows. The planted irregular outlines fail in the same way (25 to 432), so this alone does not speak against a constant step. The 200 shuffled orders are not run, as laid down.
+
+GATES OF TESTS 2 AND 2b: PASSED, 7:39 (inside-planted.txt). Test 2: 20 of 20 slabs, 8 of 10 outlines, none of 10 varied lists. 2b: 20 of 20, 10 of 10, none of 10; the right n has 17 to 25 seams of 44, the best n elsewhere 1 to 3.
+RESULT ON HARVEST, 7:40 (inside-harvest.txt): BOTH MARKS MISSED. Test 2: at most 3 hits of 44. 2b: at most 2 seams of 44. No step is repeated in the list of a flat sheet of any outline. By the sentence on rivals above this says "no flat sheet"; it does not say "no constant step".
+
+ADDITION 2, 26 December 2026, AFTER THE RESULT AND BECAUSE OF IT. Seen: in the lower sheet the places of the four pieces of a row, less their distance, fall in nearly every row (for example 3,182, 3,166, 3,158, 3,138), by 0 to 45 squares in 86. In a flat sheet they are equal.
+ Reading to be tested: the rows hold squares that a flat sheet does not have, as steps in height do. The upper sheet (rows 676 to 699) has not been looked at in this way and serves as the hidden part.
+ TEST 3, EXTRA SQUARES (extra.py). fall(r) = place of the first piece less that of the last piece, each less its distance in the row. A row FALLS if fall is 4 to 60, RISES if it is -60 to -4, is LEVEL if within 3, otherwise it crosses a border and is left out.
+  Cube: fitted on the lower sheet of the same video.
+  MARK: in the upper sheet at least half of the counted rows fall, and at least four times as many as rise; in planted flat sheets (30 slabs and outlines, both sheets) at most 15% fall.
+  RIVAL, WORSE VIDEO: ten of the flat sheets with added errors, slow (14 pixels) and strong enough that the miss of the rows on the full list equals HARVEST's (5.6 squared boxes) or more. They must not meet the mark.
+  PLANTED RELIEF: six slabs whose two sheets are smooth random surfaces with a spread of 0.3 level (three) and 0.6 level (three), through the same video: at least five of six must meet the mark in the upper sheet.
+ This test cannot give the step. It says nothing about what the relief would be.
+CORRECTION, 7:46: "5.6 squared boxes" above is a slip of units. HARVEST's miss is 5.58 squared LEVELS, which is 19.76 squared boxes. The limit for the added errors is therefore 19.76 squared boxes, which is stricter for the reading tested. Seen before the correction: HARVEST's own line and the first three planted lines.
+
+RESULT OF TEST 3 SO FAR, 7:49. HARVEST: 33 of 35 counted rows fall in the lower sheet, 15 of 18 in the upper one (3 rise): mark met. PLANTED RELIEF: 4 of 6 (all three of 0.6 level, one of three of 0.3): GATE MISSED (5 needed). Test 3 is therefore support, not proof. Flat sheets: see extra-flat.txt.
+
+ADDITION 3, 26 December 2026, a control after the results. Seen: HARVEST's rows lie less well on the full list (19.76 squared boxes) than the planted ones (7 to 11). The gates of tests 1 and 2b used planted sheets with the smaller error, so a worse video might by itself explain HARVEST's failure.
+ noisy.py: ten flat sheets (slabs 0 to 7, outlines 20 and 21) with slow errors added until the miss is 19.76 or more. 2b on each; the rectangle (even rows fitted) on slabs 0 to 3.
+ If 2b still meets its mark with the right n in at least 8 of 10 and the rectangle still finds the exact n in 4 of 4, the failure of HARVEST is not explained by error of this size. Otherwise the exclusion of the flat sheet rests only on the test that passes here, or on none.
+RESULT OF ADDITION 3, 7:54 (noisy.txt): with errors as large as HARVEST's the rectangle finds the exact n in 4 of 4 (hidden miss 4.4 to 9.1, HARVEST 159 and 226). 2b finds n within 1 in 10 of 10, with 7 to 12 seams, but meets its full mark in 3 of 10 only: MISSED (8 needed).
+ So the flat RECTANGLE is excluded also for errors of this size. A flat sheet of ANOTHER outline is not excluded by the rule written above: HARVEST's 2 seams are fewer than in any of the ten, which speaks against it and no more.
+RESULT OF TEST 3, COMPLETE, 7:59 (extra-flat.txt, extra-relief.txt): 30 flat sheets: 39 of 1,877 counted rows fall (2.1%, limit 15%). Ten with errors as large as HARVEST's: none meets the mark. HARVEST meets it. Only the gate of the planted relief is missed (4 of 6, where 5 were asked), because a relief of 0.3 level is too weak to be noticed each time.
+ Final: rectangle excluded; other flat outline unlikely; extra squares supported, not proven; step, size of the list and visible share unknown.

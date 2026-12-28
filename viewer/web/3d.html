@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="16x16" href="/wiki/assets/icon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/wiki/assets/icon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/wiki/assets/icon-48.png"><link rel="apple-touch-icon" href="/wiki/assets/icon-180.png">
+<title>3D viewer · Unfavorable Semicircle</title>
+<meta name="description" content="Draws the colors of an Unfavorable Semicircle video as points in space: red, green and blue give the three positions. Some videos form solid shapes in this way.">
+<link rel="stylesheet" href="/3d/shared.css">
+<style>
+:root { color-scheme: dark; --bg: #0c0c0c; --panel: #19191b; --ink: #f3f3f1; --dim: #a5a5a2; --line: #343437; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+a { color: inherit; } p { margin: 0; } .dim { color: var(--dim); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; min-height: 44px; padding: 0 14px; cursor: pointer; }
+#menu { display: none; margin-left: auto; } @media (max-width: 820px) { #menu { display: block; } }
+#hits { position: absolute; z-index: 12; inset: 48px 0 auto; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); max-height: 70vh; overflow: auto; overscroll-behavior: contain; } #hits a { display: block; padding: 8px 10px; } #hits a:hover, #hits a:focus { background: #303033; } #hits b { font-weight: 600; } #hits small { color: var(--dim); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } #hits .kind { float: right; margin-left: 12px; color: var(--dim); font-size: 13px; line-height: 1.9; } #hits .line { padding: 8px 10px; color: var(--dim); font-size: 15px; line-height: 1.4; } @media (min-width: 821px) { #hits { width: max(100%, 620px); } }
+.v-main { grid-column: 1; } .v-main > * + * { margin-top: 8px; }
+/* The picture. cloud.js puts the canvas, and the names of the axes, into .space */
+#stage { height: clamp(320px, calc(100dvh - 292px), 1000px); position: relative; background: #17171a; display: flex; gap: 2px; }
+.pane { flex: 1; position: relative; overflow: hidden; } .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; } .pane canvas:active { cursor: grabbing; } .pane canvas:focus-visible { outline-offset: -2px; }
+.space > button { position: absolute; inset: 0; margin: auto; width: max-content; height: 44px; }
+.cover { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 16px; text-align: center; background: #17171af5; }
+.chips { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; z-index: 1; font-size: 14px; } .chips span { background: #0c0c0cd0; border-radius: 3px; padding: 2px 8px; } .chips .ours { background: #5a4310; }
+#stage.drop { outline: 3px dashed var(--ink); outline-offset: -10px; }
+.tag3d { position: absolute; transform: translate(10px, -50%); padding: 0 5px; border-radius: 3px; background: #0c0c0cc0; font-size: 14px; pointer-events: none; white-space: nowrap; }
+.mark3d { color: #fff; font-weight: 600; } .mark3d::before { content: ""; position: absolute; left: -17px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.dab { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--dim); vertical-align: -.15em; margin-right: .4em; }
+.large { overflow: hidden; } .large #frame { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .large #stage { flex: 1; height: auto; min-height: 0; } .large .parts { max-height: 25dvh; overflow: auto; }
+.v-deck { padding-top: 4px; } .parts { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px 4px; } .parts:empty { display: none; } .viewer .parts button { font-size: 14px; padding: 0 10px; background: var(--bg); } .viewer .parts [aria-pressed=true] { background: var(--ink); }
+#read { color: var(--dim); font-size: 14px; } #note { grid-column: 1 / -1; padding: 8px 14px; border: 1px solid var(--line); border-radius: 4px; }
+#p-point { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; } #points { flex-basis: 100%; }
+/* The settings under the picture */
+.v-file { display: inline-flex; align-items: center; } .v-file input { position: absolute; opacity: 0; width: 1px; height: 1px; } .v-file:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+#open { gap: 0; } #open button { border-radius: 0; margin-left: -1px; } #open button:first-child { margin-left: 0; }
+.panel { min-height: 112px; align-content: flex-start; } .panel .dim { flex-basis: 100%; max-width: 90ch; } .panel input[type=number] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; min-height: 44px; width: 7.2em; padding: 0 8px; }
+input[type=range] { accent-color: var(--ink); width: 150px; } .wide { flex: 1 1 300px; max-width: 560px; } .wide input[type=range] { flex: 1; width: auto; } .beside { display: flex; align-items: center; gap: 8px; flex: 1 1 420px; }
+@media (max-width: 1060px) { .v-main { display: contents; } .v-main > * + * { margin-top: 0; } }
+@media (max-width: 760px) {
+  #stage { height: max(300px, 50dvh); } #stage.two { flex-direction: column; height: 72dvh; } #bar .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #bar { flex-wrap: nowrap; } .viewer #bar button { padding: 0 9px; }
+  .beside { flex-wrap: wrap; } .beside .combo { flex: 1 1 100%; } #open { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; } #open button { margin: 0; padding: 0 6px; }
+}
+</style>
+<link id="everything" rel="preload" as="fetch" crossorigin href="/3d.json">
+</head>
+<body>
+<header class="top"><a class="home" href="/wiki/">Unfavorable Semicircle</a>
+<form role="search"><input type="search" id="asked" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" enterkeyhint="search"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="asked">Search</button>
+<nav id="site" aria-label="Site"><a href="/viewer">Player</a><a href="/viewer#composites">Composite maker</a><a href="/3d">3D viewer</a><a href="/wiki/sound-viewer">Sound viewer</a></nav></header>
+<main class="viewer">
+<h1 class="unseen">3D viewer</h1>
+<div class="v-head"><label for="find" class="unseen">Item</label><div class="combo" id="itemlist"></div><button id="prev">Previous</button><button id="next">Next</button></div>
+<p id="note" role="alert" hidden></p>
+<div class="v-main">
+<section class="v-panel" id="frame" aria-label="3D picture">
+  <div id="stage"></div>
+  <div class="v-deck">
+    <div class="v-line" id="bar" role="group" aria-label="View">
+      <button id="spin" aria-pressed="false" title="Turn on its own, once round in 25 seconds">Turn</button>
+      <button id="out" class="v-sign" aria-label="Zoom out" title="Zoom out">−</button><button id="in" class="v-sign" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="reset" title="Go back to the plain view and undo every setting" hidden>Reset</button>
+      <button id="save" class="v-end" title="Save the picture as shown, with the names of the axes">Save PNG</button>
+      <button id="large" class="v-sign" aria-label="Enlarge" title="Fill the window. Escape goes back"></button>
+    </div>
+    <div class="parts" id="parts" role="group" aria-label="Parts to show"></div>
+    <div class="parts" id="parts2" role="group" aria-label="Parts to show in the second"></div>
+  </div>
+</section>
+<p id="read" role="status"></p>
+<div class="v-row" id="p-point" role="group" aria-label="The point pressed" hidden>
+  <p id="points" role="status"></p>
+  <label><input type="checkbox" id="second">Measure the distance to a second point</label>
+  <button id="before">◀ One earlier</button><button id="after">One later ▶</button><button id="forget">Clear</button>
+</div>
+<div class="v-row" id="quick"><label>Side views <select id="view"></select></label></div>
+<div class="v-row panel" id="p-slice" data-name="Slice" hidden>
+  <label>Cut across <select id="axis"><option value="">nothing: show everything</option><option value="red">red (left to right)</option><option value="green">green (bottom to top)</option><option value="blue">blue (back to front)</option><option value="view">the present direction of view</option></select></label>
+  <label class="wide">Middle <input type="range" id="mid" min="0" max="255" step="1" value="128"><output id="midn"></output></label>
+  <label class="wide">Thickness <input type="range" id="thick" min="1" max="255" step="1" value="20"><output id="thickn"></output></label>
+  <p class="dim">Only the points inside the slice are drawn. The numbers are levels of color from 0 to 255. For the direction of view, 127.5 is the middle of the cube and higher is nearer.</p>
+</div>
+<details class="v-more" id="more"><summary><span>More: order sent, two at once, appearance, your own picture<span id="changed" hidden> (changed)</span></span></summary>
+<div class="v-row"><label class="v-file">Open a picture from this device<input type="file" id="file" accept="image/*"></label></div>
+<div class="v-row" id="open" role="group" aria-label="Tools"></div>
+<div class="v-row panel" id="p-order" data-name="Order sent" hidden>
+  <button id="play">Play</button>
+  <label>Speed <select id="speed"><option value="0">whole stretch in 12 seconds</option><option value="10">10 a second</option><option value="30">30 a second</option><option value="100">100 a second</option><option value="1000">1,000 a second</option><option value="10000">10,000 a second</option></select></label>
+  <label class="wide">Start <input type="range" id="from" min="0" max="1000" value="0" aria-label="Start"><input type="number" id="fromn" min="0" aria-label="Start, as a number"></label>
+  <label class="wide">Length <input type="range" id="length" min="0" max="1000" value="1000" aria-label="Length"><input type="number" id="lengthn" min="1" aria-label="Length, as a number"></label>
+  <label id="stretchbox">Known length <select id="stretch"></select></label>
+  <button id="back1" title="Go back by one length">◀ Previous stretch</button><button id="on1" title="Go on by one length">Next stretch ▶</button>
+  <label><input type="checkbox" id="line">Join by a line</label>
+  <label><input type="checkbox" id="ghost" checked>Show the rest faintly</label>
+  <button id="everything1">Show everything</button>
+  <p class="dim" id="ordernote"></p>
+</div>
+<div class="v-row panel" id="p-noise" data-name="Reduce noise" hidden>
+  <label>Average each point with its neighbors in the list <select id="mean"><option value="1">off</option><option value="3">3 in a row</option><option value="5">5 in a row</option><option value="9">9 in a row</option><option value="17">17 in a row</option><option value="33">33 in a row</option></select></label>
+  <label id="copybox"><input type="checkbox" id="copies"><span id="copyname"></span></label>
+  <p class="dim" id="noisenote"></p>
+</div>
+<div class="v-row panel" id="p-beside" data-name="Side by side" hidden>
+  <div class="beside"><label for="find2">Show beside it</label><div class="combo" id="itemlist2"></div></div>
+  <label><input type="checkbox" id="together" checked>Turn together</label><button id="alone">Close the second</button>
+  <p class="dim">Slices, averages and the stretch under “Order sent” apply to both.</p>
+</div>
+<div class="v-row panel" id="p-look" data-name="Appearance" hidden>
+  <label>Dot size <input type="range" id="size" min="1" max="12" step=".5"></label>
+  <label id="drawbox">Draw <select id="draw"><option value="faces">filled faces</option><option value="both">faces and their corners</option><option value="points">corners only, as points</option></select></label>
+  <label title="Colors that occur often get larger dots"><input type="checkbox" id="counts">Bigger dots for common colors</label>
+  <label title="Fill the view with the colors that are used, when they cover only a small part of the cube"><input type="checkbox" id="fit">Zoom to the dots</label>
+  <label title="Light the dots like the surface of an object, instead of showing their colors"><input type="checkbox" id="solid">Shade as a surface</label>
+  <label>Shape <select id="shape"><option value="cube">Red, green, blue cube</option><option value="cylinder">Hue wheel, bright at the top</option></select></label>
+  <label>Background <select id="back"><option value="dark">Dark</option><option value="grey">Gray</option><option value="white">White</option></select></label>
+</div>
+<dl class="v-keys">
+<dt>Turn</dt><dd>Drag with the mouse or one finger, or use the arrow keys. The key 0 restores the angle.</dd>
+<dt>Zoom</dt><dd>Scroll, pinch, or use the + and − keys.</dd>
+<dt>Move</dt><dd>Drag with two fingers on a touch screen, with the right button, or with Shift held; or Shift and the arrow keys.</dd>
+<dt>Read</dt><dd>Press a point for its color, its number and its time in the video.</dd>
+<dt>P and N</dt><dd>Previous or next item. The key / opens the list.</dd>
+<dt>Share</dt><dd>The address of the page keeps the item, the angle and the settings.</dd>
+<dt>Own picture</dt><dd>Any picture can be opened or dropped here. It stays on the device.</dd>
+</dl></details>
+</div>
+<section class="v-facts" aria-label="About the item">
+  <p id="said" hidden></p>
+  <p class="dim" id="what"></p>
+  <ul class="v-links" id="links"></ul>
+  <details id="samebox" hidden><summary></summary><ul class="v-links" id="same"></ul></details>
+</section>
+</main>
+<noscript><p>The 3D viewer needs JavaScript.</p></noscript>
+<script src="/3d/shared.js"></script>
+<script src="/3d/cloud.js"></script>
+<script src="/3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# ms mode: 18 seasons, 64818000 distinct seeds, K=200
+glibc | rand%1e6 | best: season 6 hits 10/200 (chance mean 0.82) seed 1428892807594 | expected seeds >= that: 0.0531 | season16 best 11 (mean 1.5)
+glibc | rand scaled (=php rand) | best: season 17 hits 11/200 (chance mean 1.07) seed 1439383760947 | expected seeds >= that: 0.0569 | season16 best 10 (mean 1.5)
+glibc | %1000 pair | best: season 5 hits 11/200 (chance mean 1.06) seed 1428600049163 | expected seeds >= that: 0.0503 | season16 best 11 (mean 1.5)
+# glibc 77 s
+msvc | ab%1e6 | best: season 6 hits 9/200 (chance mean 0.82) seed 1428891765454 | expected seeds >= that: 0.682 | season16 best 10 (mean 1.5)
+msvc | ba%1e6 | best: season 2 hits 4/200 (chance mean 0.03) seed 1428374598472 | expected seeds >= that: 0.115 | season16 best 11 (mean 1.5)
+msvc | ab scaled | best: season 2 hits 4/200 (chance mean 0.03) seed 1428374703240 | expected seeds >= that: 0.115 | season16 best 10 (mean 1.5)
+msvc | ba scaled | best: season 9 hits 7/200 (chance mean 0.28) seed 1432698807435 | expected seeds >= that: 0.0768 | season16 best 10 (mean 1.5)
+msvc | a*b%1e6 | best: season 12 hits 5/200 (chance mean 0.06) seed 1434117351152 | expected seeds >= that: 0.0218 | season16 best 10 (mean 1.5)
+msvc | a,b %1000 | best: season 14 hits 5/200 (chance mean 0.12) seed 1434598969629 | expected seeds >= that: 0.618 | season16 best 11 (mean 1.5)
+msvc | b,a %1000 | best: season 5 hits 11/200 (chance mean 1.06) seed 1428598547035 | expected seeds >= that: 0.0503 | season16 best 10 (mean 1.5)
+# msvc 87 s
+mt | %1e6 (php7 mt_rand) | best: season 20 hits 4/200 (chance mean 0.03) seed 1451164108800 | expected seeds >= that: 0.203 | season16 best 10 (mean 1.5)
+mt | >>1 %1e6 | best: season 2 hits 4/200 (chance mean 0.03) seed 1428373421842 | expected seeds >= that: 0.115 | season16 best 11 (mean 1.5)
+mt | scaled32 | best: season 2 hits 4/200 (chance mean 0.03) seed 1428372783838 | expected seeds >= that: 0.115 | season16 best 10 (mean 1.5)
+mt | masked20 (numpy randint) | best: season 16 hits 12/200 (chance mean 1.50) seed 1439257035084 | expected seeds >= that: 0.185 | season16 best 12 (mean 1.5)
+mt | 53bit (numpy random) | best: season 2 hits 3/200 (chance mean 0.03) seed 1428372531092 | expected seeds >= that: 15.6 | season16 best 8 (mean 1.5)
+# mt 122 s
+phplegacy | mt_rand scaled | best: season 2 hits 4/200 (chance mean 0.03) seed 1428372783838 | expected seeds >= that: 0.115 | season16 best 11 (mean 1.5)
+phplegacy | mt_rand %1e6 | best: season 5 hits 11/200 (chance mean 1.06) seed 1428598599969 | expected seeds >= that: 0.0503 | season16 best 10 (mean 1.5)
+# phplegacy 96 s
+python | randint (bits20) | best: season 17 hits 11/200 (chance mean 1.07) seed 1439382989541 | expected seeds >= that: 0.0569 | season16 best 11 (mean 1.5)
+python | masked low20 (ruby) | best: season 10 hits 11/200 (chance mean 1.18) seed 1432822573663 | expected seeds >= that: 0.147 | season16 best 10 (mean 1.5)
+python | int(random()*1e6) | best: season 3 hits 4/200 (chance mean 0.11) seed 1428407852290 | expected seeds >= that: 21.7 | season16 best 8 (mean 1.5)
+# python 137 s
+dotnet | Next(1000000) | best: season 12 hits 5/200 (chance mean 0.06) seed 1434117736706 | expected seeds >= that: 0.0218 | season16 best 11 (mean 1.5)
+dotnet | Next()%1e6 | best: season 3 hits 5/200 (chance mean 0.11) seed 1428407615865 | expected seeds >= that: 0.48 | season16 best 10 (mean 1.5)
+# dotnet 56 s
+java | nextInt(1000000) | best: season 16 hits 13/200 (chance mean 1.50) seed 1439254900478 | expected seeds >= that: 0.0199 | season16 best 13 (mean 1.5)
+java | nextDouble*1e6 | best: season 1 hits 6/200 (chance mean 0.25) seed 1428207516254 | expected seeds >= that: 0.903 | season16 best 8 (mean 1.5)
+# java 24 s
+drand48 | drand48*1e6 | best: season 4 hits 12/200 (chance mean 1.22) seed 1428461791601 | expected seeds >= that: 0.021 | season16 best 11 (mean 1.5)
+drand48 | lrand48%1e6 | best: season 16 hits 12/200 (chance mean 1.50) seed 1439255361335 | expected seeds >= that: 0.185 | season16 best 12 (mean 1.5)
+# drand48 22 s

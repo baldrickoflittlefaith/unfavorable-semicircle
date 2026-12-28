@@ -1,0 +1,36 @@
+No. BROTHER and very likely CLEAN were laid out wrongly in the shared set of pictures, but every older test repeated without the fault gave the same answer. No word was read in the bars of BROTHER.
+
+**Question:** many tests read the pictures from one file, `analysis/shared-sources/set.npz`. In it [[brother|BROTHER]] still held 16 surplus colours, so that its lower half slid by up to 16 columns. Are other pictures in it laid out wrongly, and which older answers change?
+
+- **Date:** 25 December 2026. **Status:** marks written before calculating; later additions are marked in `CHECKS.txt`. The older tests were run again with their own scripts and marks.
+- **Inputs:** `set.npz`; the best other layout held for 37 of its 60 pictures and parts; BROTHER in [[test-log-sizes#where-do-brothers-16-surplus-colours-lie|its exact layout]].
+- **Method, layouts:** blocks of 8 rows or fewer are compared with the other layout at shifts of up to 40 places.
+- **Method, older tests:** `run_on_exact.py` runs an old script unchanged and gives it the corrected BROTHER and CLEAN. Searches of all pairs were repeated only for pairs with one of the two.
+- **Run:** `fix.py`, `layouts.py`, `clean2.py`, `band.py` and `run.sh` in `analysis/leaning/`; each names its command.
+- **Result, BROTHER:** rows 0 to 255 are right. From row 256 on the shift grows by one column every 16 rows, from 1 to 16.
+- **Result, CLEAN:** laid out with 32,771 colours a video in place of 32,768. From row 64 on it slides by 3 columns more at every video, to 21 at the end. The joins themselves show 2.75 surplus colours a video (90% range 1.50 to 3.25). The picture on [[clean|CLEAN's page]] does not have this fault.
+- **Result, others:** [[rapid|RAPID]] and [[loyal|LOYAL]] are one column late from the first row to the last, because their first frame is shown twice. This changes no comparison inside the picture. The other 33 pictures and parts with a second layout agree with it wherever they could be compared.
+- **Result, bars of BROTHER:** the complete bars in the middle were read at both 45-degree directions. The best real word scores 4.22 against 4.01 for shuffled words, and 4.08 against 6.00. A lead of 0.5 and the same word in both halves were asked, so no reading passes. Only 2 of 6 planted words were read rightly, where 4 were asked.
+- **Result, older tests:** the table gives BROTHER's figures.
+
+| Test | Before | Corrected | Answer |
+| --- | --- | --- | --- |
+| Drawn letters: place that looks most like text, above its copies | 1.35 | 1.01 | No word, both times |
+| Drawn letters: real word against shuffled | 5.37 against 4.47 | 4.79 against 5.38 | No word |
+| Known words above all others (3.7 expected) | 3 | 4 | Chance |
+| Rows moved: found shifts against a smooth path (5.0 asked) | −9.5 | −10.0 | Not moved |
+| JALVINSACH's marks against shuffled ones (a lead of a tenth asked) | 5.06, 4.89 | 5.09, 5.05 | Not found |
+| JALVINSACH, share of dim dots (best control 59.9) | 41.6 | 42.2 | Not found |
+| Shared source, fine detail, highest raw score | 21.95 | 22.59 | Not above the controls |
+| Similar shapes, highest score (99% of all pairs: 31.4) | 22.5 | 22.5 | None |
+| LOCK among 66 pictures laid on BROTHER | 31st | 28th | No link |
+| BREADTH's hidden picture (0.10 asked) | 0.039 | 0.039 | Not found |
+| DELOCK's picture (0.3 asked) | 0.115 | 0.118 | Not found |
+
+- **Steps that changed without changing an answer:** BROTHER is no longer a candidate for a turned copy of one of its parts, which had failed the second check before. The one sign of JALVINSACH's list of shifts in CLEAN, already refuted by its own second check, no longer passes the first mark (5.5 against 4.8, a lead of a fifth asked).
+- **Control:** `fix.py` makes the faulty BROTHER again exactly, and the corrected one equals the exact picture at every pixel, once brightened in the same way. The comparison of joins finds the surplus colour at 16 of 16 known places.
+- **Failed checks:** a test for slipped rows without a second layout called 34 slips in the corrected BROTHER and was not used. A first test of CLEAN's joins said nothing. The second met its control at the limit, 80 of 100.
+- **Against the correction of CLEAN:** its neighbouring rows fit slightly less well after it (0.164, before 0.173). The correction is therefore likely, not proven.
+- **Could not see:** the layout of 23 pictures and parts without a second one, among them FORM, FMI, REVI, STRAND, SECOND, LEE, EL and RIA. Only 22 of 88 blocks of HARVEST and 7 of 125 of BRILL could be compared.
+- **Not repeated:** the test of repeated sharpening, whose photographs are no longer held and which compares neighbouring pixels only, and the comparison with standard test images.
+- **Raw results:** `layouts.tsv`, `band.txt` and the folder `exact` in `analysis/leaning/`

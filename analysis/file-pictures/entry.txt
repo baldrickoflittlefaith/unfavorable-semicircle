@@ -1,0 +1,41 @@
+BROAD does: two uncompressed icons of Microsoft Silverlight, 48 × 48 and 16 × 16 pixels, are played at 29:29. None was found in HULL, BRINE and the readable sounds of ⊕BELT. For BRILL 49999 and the unidentified third of BROAD the question stays open.
+
+**Question:** do the files played in [[hull|HULL]], [[broad|BROAD]], the long [[brill-49999|BRILL 49999]], [[brine|BRINE]] and [[belt|⊕BELT]] contain pictures stored without compression, as [[lock-sound|LOCK's]] do? [[test-log-files#are-there-uncompressed-pictures-in-the-files-played-in-hull-broad-brill-49999-brine-and-belt|An earlier test]] had recognised none and left undrawn places undecided.
+
+- **Date:** 25 December 2026. **Status:** run once. The marks were written first; the rule was changed twice on training and control material, before any place in the five videos was judged. The icons in BROAD: proven.
+- **Inputs:** the soundtracks; the genuine files already identified in BROAD, BRINE and BRILL 49999; LOCK; programs, icons and photographs for training and controls (`sources.txt`). No program was run.
+- **Method, files:** the bytes that are played were compared with the places at which the genuine files store pictures.
+- **Method, sound:** in windows of 1,024 to 262,144 values, for 1 to 4 values a pixel, the row lengths at which neighbouring rows are most alike were sought, up to 8,192 values. A rule learned from genuine programs and pictures then separated pictures from tables. Its limit lets one place in 2 million values of code and tables pass.
+- **Run:** `run.sh` in `analysis/file-pictures/` lists the commands. Written afterwards; not run from start to finish.
+- **Result, BROAD:** `Silverlight.ConfigurationUI.dll` stores two icons of 32 bits. The larger is heard from 29:29.1 to 29:31.2, the smaller from 29:31.3 to 29:31.5. Their place was calculated from the bytes before and after them.
+
+| Compared with the sound at the calculated place | 48 × 48 | 16 × 16 |
+| --- | --- | --- |
+| The genuine icon | 0.696 | 0.710 |
+| The same in the MP4 of BROAD 5, compressed separately | 0.695 | 0.712 |
+| Upside down; mirrored | 0.431; 0.451 | 0.449; 0.504 |
+| Rows in 1,000 other orders, best | 0.386 | 0.493 |
+| The icon at 2,000 other places of the sound, best | 0.162 | 0.348 |
+
+- **The picture:** the drawing from the sound alone shows the blue Silverlight emblem with its opening and its light ribbons. At 16 pixels only the outline is clear.
+- **Result, genuine bytes:** 25.3 million different bytes of eight files are played. Apart from the two icons and one bitmap of a single pixel, none belongs to an uncompressed picture that the files list. The rule, which does not know the lists, passes two places in them: the 48-pixel icon and a table of addresses in `agcore.dll`.
+- **Result, sound:**
+
+| Sound | Values read | Smallest picture that would be found, at 4, 3, 2 and 1 values a pixel | Places over the limit |
+| --- | --- | --- | --- |
+| BRINE, 16 videos | 14.5 million | 24, 32, 64, none | 0 |
+| HULL, both sides | 74,430 | 24, 32, 64, 64 (loud end: 24, 64, 64, 64) | 0 |
+| ⊕BELT, 313 sounds with a steady rate | 1.56 million | 24, 32, 64, 64 | 0 |
+| BROAD | 14.7 million | none at its usual quality | 46 |
+| BROAD above 520 Hz | the same | none at its usual quality | 4 |
+| BRILL 49999, two sides, two rates | 19.6 million | none at its usual quality | 93 |
+
+- **The 143 places** were all drawn. They are steady tones, slanted lines and tables. None shows a form.
+- **Usual quality:** the values heard resemble the known bytes at 0.99 in BRINE, 0.51 in BROAD, and 0.47 and 0.05 on the two sides of BRILL 49999 (middle values).
+- **Control, code and tables:** 1 place in 26.3 million clean values of nine other programs, a table; none in 12.2 million played and compressed as in BRINE.
+- **Failed checks:** five marks were missed. In BRILL 49999, 93 places passed where at most 60 were allowed. In LOCK 4 of 9 icons were named (256, 96, 32 and 24 pixels), where five and the one of 192 were asked. In `DOOM3.exe` all 6 icons of 32 bits from 32 pixels on were named, but none of 30 pictures with 1, 4, 8 or 24 bits. BROAD's 48-pixel icon was missed in the sound, and again above 520 Hz. The rule found it only in the genuine bytes.
+- **Changed on the way:** the first rule could not separate icons from tables. The second used two numbers that mean nothing in sound. The reading above 520 Hz was added after the icon had been missed. LOCK and `DOOM3.exe` served to find these faults and are not fully independent.
+- **Could not see:** compressed pictures, of which Qt5WebKit.dll in BRINE holds many (133 headers of PNG files are played); pictures with numbered colours or under 8 bits; pictures under the sizes stated; the ⊕BELT sounds without a steady rate, and 26 shorter than 1,100 values. Only 39 of the 313 are long enough for a whole picture of 48 × 48 at 4 values.
+- **Raw results:** `CHECKS.txt`, `played.txt`, `broad_icon.txt`, `broad_icon_mp4.txt`, `k1.txt` to `k4.txt`, `quality.txt`, `training.txt` and the `pass-` files in the same folder
+
+::image analysis/file-pictures/broad-icons.png | The two icons in BROAD's sound, each above the same icon in the genuine file. The first four columns are the four values of a pixel

@@ -1,0 +1,34 @@
+This cannot be decided. No spiral was established, but the criterion also rejected almost every spiral that was planted as a control.
+
+**Question:** the [[answers|2022 answers]] say that [[broad|BROAD]] "started from spiral shape looking a bit like the Golden Record". Do the lines of its picture run along a spiral?
+
+- **Date:** December 25 and 26, 2026. **Status:** run once. The criteria were written first. Two additions to them are dated in `CHECKS.txt`; the second, the test of planted halves, was made after BROAD had been scored.
+- **Inputs:** the 1,000 × 1,000 pixels of BROAD 0 to 9, the brightest color channel. 441 empty rows and 31 empty columns were filled from the nearest row or column, and gaps of up to 4 pixels were closed.
+- **Method:** the main direction of the lines was taken in 50 × 50 cells, then in 100 × 100. It was compared with circles, straight rays, evenly spaced spirals (30 to 1,500 pixels gained in a turn) and logarithmic spirals (4 to 80 degrees), in both senses, with one stretch between width and height from 0.5 to 2. Centers lay inside the picture and up to half a width outside. The score is a correlation, where 1 is full agreement.
+- **Criterion:** the best spiral above 500 controls and clearly above the best circle, and the same center (within 20 pixels) and pitch (within 5%) in two separate halves.
+
+| Curve | BROAD | Highest of 500 controls |
+| --- | --- | --- |
+| Spiral | 0.181 | 0.135 |
+| Circle | 0.157 | 0.122 |
+| Straight rays | 0.158 | 0.128 |
+
+- **Result, whole picture:** the best spiral is above all controls, but so are the best circle and the best rays. The controls are BROAD with blocks of 100 × 100 pixels exchanged, which removes every large arrangement of lines and not only a spiral. The best spiral lies at the limit of the allowed stretch (0.50).
+- **Result, halves:** they disagree. The best centers are 288 pixels apart for left and right, and 260 for top and bottom, and the pitches differ. The criterion is missed.
+- **Other pictures:** in 17 of 27 other flat pictures and panels the best spiral is above all of 100 exchanged copies. A score above the controls therefore does not show a spiral. LOCK, a distorted disc, gives a spiral and a circle of the same score, 0.183.
+- **Control, planted spirals:** 40 were drawn over exchanged blocks of BROAD, with its empty rows and columns. The last column counts those that also met the criterion for the halves.
+
+| Brightness of the lines, of 255 | Center found and above the controls, of 40 | Halves agree as well |
+| --- | --- | --- |
+| 255 | 35 | 0 |
+| 160 | 33 | 0 |
+| 80 | 29 | 1 |
+| 40 | 26 | 0 |
+| 20 | 6 | not run |
+| 10 | 0 | not run |
+
+- **Control, planted circles:** at a brightness of 40 or more, the best spiral exceeds the best circle by at most 0.008 in 95% of cases. BROAD's lead is 0.024. At 20 and 10 the limits are 0.046 and 0.063, so faint circles are not excluded.
+- **Failed checks:** the criterion for the halves was too strict. Of the 123 planted spirals that were found in the whole picture, one met it.
+- **Could not see:** in the whole picture, 80% of planted spirals are found only from a brightness of 160; evenly spaced ones from 80, logarithmic ones at none. A groove as narrow as a record's has nearly the directions of circles. The number of arms cannot be read from directions and was not counted. A spiral changed beyond recognition by later layers would be missed.
+- **Run:** `spiral.py SCRATCH broad`, then `controls`, `halves` and `others`; `planted.py SCRATCH spiral 255` and the other values, also with `circle`; `planted_halves.py SCRATCH spiral 255` and so on, all in `analysis/stated-shapes/`
+- **Raw results:** `broad.txt`, `controls.txt`, `halves.txt`, `others.txt`, `planted.txt` and `planted-halves.txt` in the same folder

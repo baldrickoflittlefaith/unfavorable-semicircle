@@ -1,0 +1,44 @@
+inputs:
+  "retranscribed.csv": {file: "transcripts/retranscribed.csv", sha256: 318c58890afced8f8515ef5f57ae19a6155957b0eac1f98776534b218341feef}
+  "segments.json": {file: "viewer/review/segments.json", sha256: 41cb975c0663e5bfa5ad195d651c740c7df8731a71e778446c5c638eec56f157}
+runs:
+  places:
+    program: analysis/unknown-voice-page/check.py
+    program_sha256: c25371befbf04df545c022c25a3d8367051c81eb6e8fa814f0594e9109229cdf
+    reworded: 5dd6e108d36762fb73d6565bb4a4c8da8a471804cb28474463110cce2d19f647
+    command: "python3 -B analysis/unknown-voice-page/check.py"
+    inputs_said: "the commonest clip of each of the 36 characters in the original series and in [[brill|BRILL]], and the full reading from ♐100453."
+    output: analysis/unknown-voice-page/check.txt
+    date: 2026-12-25
+    log: test-log-letters#how-the-clips-were-cut-from-the-reading
+  transcript:
+    inputs_said: "short videos. The recording is ♐100453, in `viewer/review/source/`, with its cuts in `viewer/review/segments.json`."
+    output: transcripts/retranscribed.csv
+    log: test-log-letters#one-recording-36-characters
+  gaps:
+    program: analysis/mnat-round11/gaps.py
+    program_sha256: 97311e58ba0975f6105eea17e9dc94a75a5eba72762072e8e18f018e459c1801
+    command: "python3 -B analysis/mnat-round11/gaps.py"
+    inputs_said: "152 soundtracks of long videos, 88 hours, each side and the difference of the sides. In a first run also BRILL 50000 to 50099, BROAD, BROTHER, CLEAN, DUAL, FEND, FOND and LOCUS 0 to 3."
+    output: analysis/mnat-round11/gaps.txt
+    date: 2026-12-25
+    log: test-log-sound#which-other-soundtracks-have-the-voices-gap
+  long:
+    inputs_said: "138 files, 55.1 hours. List `voice-in-long-videos`."
+    date: 2026-12-23
+    log: test-log-sound#the-voice-in-other-long-videos
+  labels:
+    program: analysis/letters-pages/check_labels.py
+    program_sha256: cf441a5df543da0936533c318f0869881b7eab22efca59da1305e5abfb04153e
+    reworded: b21c5c81c07c548c3c30bea974d93b8a2827a44dc7a27bbe6bd84bf4726f2693
+    command: "python3 analysis/letters-pages/check_labels.py"
+    inputs: ["retranscribed.csv", "segments.json"]
+    output: analysis/letters-pages/check_labels.txt
+    date: 2026-12-25
+    log: test-log-letters#one-recording-36-characters
+cites:
+  1: {run: labels, says: "All 162 sound files with one character fit the reading best at the place of the character in the transcript, at 0.996 or more"}
+  2: {run: places, says: "Neighboring clips share the same noise at 0.81 to 1.00, and the edges of the missing band of pitches"}
+  3: {run: transcript, says: "The transcript of every short video, with the old label beside the new one", why: "The transcript was made in three steps and then corrected by hand for eight sounds. The test log gives the commands."}
+  4: {run: gaps, says: "No other speech with the gap was found in 152 long soundtracks"}
+  5: {run: long, says: "The other long soundtracks searched for the 36 characters", why: "The search is a chain of programs in `analysis/speech/`, and the test log gives its commands. The decoded sound of 55 hours is not kept here."}

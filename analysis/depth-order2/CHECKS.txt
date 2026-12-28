@@ -1,0 +1,42 @@
+DEPTH order, second try: checks, written 23 December 2026 before any join was scored.
+
+Seen before writing this: everything in analysis/depth-order/ and analysis/depth-elsewhere/ (the 21 known joins, the first try's failure, the exact cut length and step), and the pages.
+Of the known joins, the nine of 574016 were already used and looked at in the first try. No sound's edges at the BRINE joins have been looked at by me.
+
+1. SPLIT, whole runs kept together.
+   Tuning (11): 36>45 45>51 51>52 52>95 95>26 26>71 71>48 48>6 6>1 (574016), 11>47, 56>64.
+   Test (10): 18>82 82>30 30>97 97>13 13>68, 76>54 54>39 39>34, 38>60 60>50.
+   Nothing is printed or plotted about the test joins until the score is frozen here. Averages over all 100 sounds or all pairs may be looked at, without naming pairs.
+2. SCORE. Taken from the DEPTH sounds only (edges.npz, edges_left.npz and a right-side version), never from 574016 or BRINE. Every setting tried is logged.
+   Picked = lowest mean log rank of the true next sound on the tuning joins.
+3. PASS MARK. On the test joins, scored once: the true next sound is first of 99 in at least 7 of 10. The rank of the true previous sound is reported beside it.
+   Under 7: no new join is accepted from the score, whatever it says, and steps 4 and 5 are not done.
+4. NEW JOINS, only on a pass. A>B is accepted if B is A's best next, A is B's best previous, and its lead over the runner-up, in the row and in the column, is larger than the largest lead
+   any wrong pair has over the runner-up in the rows and columns of the known joins (true pair taken out of its row and column before looking). Known joins are not counted as new.
+   A result with two nexts for one sound, or a loop, counts against the method and is reported.
+5. ONE RECORDING? Reported from what can be measured: whether one set of steady tones, with one steady drift, fits all runs and all sounds.
+6. LEFT AND RIGHT. Differ = after the best single gain, more than 1% of the energy (60 to 4,000 Hz) is left, against what two halves of the copies of one side leave.
+7. MORE OF BRINE. All BRINE soundtracks, hiss removed over short stretches (about 10, 20 and 40 s) as well as over the whole file.
+   Control: the same 100 sounds played backwards in the same files. A stretch counts only if it beats every backwards score of its own length in every file, and its neighbours sit on the 101,529-sample grid,
+   within 12 samples. A join from BRINE counts as known-certain only if both sides of the cut pass that.
+
+FROZEN before the test joins were scored. How the score came about:
+- Parts. net: two small networks that learn what follows what from 13,600 cuts made inside the sounds themselves, where the answer is known (real sound, cut and faded exactly as DEPTH's clips are;
+  no made-up sound). pitch: the gliding tone and its overtones fitted on both sides of the cut. hum and rhythm: from the first try (score2.py).
+- The first pitch fit left the 55 Hz hum in, so it found the pitch line too seldom (pitch_first.txt). It was mended before any tuning.
+- First tuning run (tune_ties_wrong.txt) counted ties as wins and gave the pitch part, which is 0 for nearly every pair, a false perfect score. Ties now count against the true sound (tune.txt).
+- 510 settings on the 11 tuning joins. Lowest mean log rank, 1.574 (luck 3.6): 2 x net + 0.5 x hum + 2 x rhythm, pitch weight 0, balanced so that every sound is used once. True next sounds rank
+  1 1 9 5 3 54 4 1 54 7 3.
+- Inside the sounds, the network puts the true continuation first in about 5% of cuts. So a pass is not expected.
+
+RESULT of the test joins (heldout.txt): first in 2 of 10. FAIL. Step 4 is not done and no join is accepted from the score.
+8. ADDED after that, before looking: the known stretch in BRINE 3 runs on about 0.07 s past the start of whatever follows sound 64 (133.90 to 133.96 s); earlier searches skipped slots under 0.15 s.
+   Compare that end with the start of each sound on the exact grid, allowing for the coder's fade. The same length of BRINE at the start of slots where the answer is known is the check (30, 97, 13, 68, 39, 34, 50, 47).
+   Counts only if the check picks the true sound first in at least 7 of these 8, and the best sound for BRINE 3 beats every other place in all 100 sounds.
+RESULT of 8: the check picks 8 of 8. For BRINE 3 the best is 38 (0.942 over 45 ms; next sound 0.628; best of 48,000 other places 0.896). Joins 56 64 to 38 60 50. A second script agrees (after64_check.txt).
+9. ADDED, before looking: the recording's hum is about ten times louder than the hiss left at 40 to 200 Hz, so even a tenth of a second of it should show. List every moment in all BRINE files where that hum
+   passes a quarter of its level in the known stretches. Any new place is then compared with all sounds. This is a list, not a test.
+RESULT of 7 and 9: nothing new. brine_short.py was stopped by the shell after 7 of 16 files and run again on the other 9; brine_short.txt holds both parts. hum_places.txt: the hum is on in the eight known stretches
+ (and in BRINE 14, the same soundtrack as BRINE 8), and nowhere else for 0.05 s or more.
+RESULT of 6: 0.09% is left between left and right (middle of 100), under the 1% mark, so they count as the same. What is left is the same in both halves of the copies, so it is in the files. Averages of both sides were used.
+wrong.py was written after the test failed. It describes the failure; nothing is accepted from it.

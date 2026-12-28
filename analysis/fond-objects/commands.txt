@@ -1,0 +1,17 @@
+WORK is an empty scratch folder outside the project, PYTHON a Python with numpy, scipy, numba and matplotlib. Run from the project folder, with SLIM_CACHE=WORK/numba, NUMBA_NUM_THREADS=1, OMP_NUM_THREADS=1.
+OLD holds slim-model/ (col.pkl, col.pkl.keep, dl, dl2: see analysis/slim-model/CHECKS.txt) and ps/ (the .npz files of analysis/point-source/run.sh). These collections are not in the project.
+PYTHON -B analysis/fond-objects/describe.py > describe.txt      and outer.py > outer.txt
+PYTHON -B analysis/fond-objects/compare.py WORK OLD cases       first draw; "plain 0 2" and "plain 1 2" searched it (compare-first.txt, stopped after 12)
+PYTHON -B analysis/fond-objects/compare.py WORK OLD remeshed
+PYTHON -B analysis/fond-objects/compare.py WORK OLD cases-two   third draw. The second draw (compare-second.txt) was made with the older loss, which is no longer in body.py; its cases, WORK/cases-two.pkl, are read to leave out its objects
+PYTHON -B analysis/fond-objects/compare.py WORK OLD plain-two 0 2      and 1 2: compare-third.txt
+PYTHON -B analysis/fond-objects/compare.py WORK OLD absent-two         replaces seven public models; then plain-two 0 2 33 and 1 2 33: compare-absent.txt
+PYTHON -B analysis/fond-objects/compare.py WORK OLD fond-two 0 1 plain 600      then 0 2 plain 99999, 1 2 plain 99999, 0 1 more 99999: fond.txt, in this order
+PYTHON -B analysis/fond-objects/compare.py WORK OLD deformed-two 0 1   deformed.txt
+PYTHON -B analysis/fond-objects/compare.py WORK OLD half-two 0 1       half.txt
+PYTHON -B analysis/fond-objects/symmetry.py WORK > symmetry.txt
+PYTHON -B analysis/fond-objects/simple.py WORK rays OLD                rays.txt; pieces OLD: pieces.txt; standard and standard-arms: standard-second.txt (standard-first.txt is from an earlier form of the same step, see CHECKS.txt)
+PYTHON -B analysis/fond-objects/figure.py
+
+Log entry:
+python3 -B tools/log_entry.py colours "Is FOND's closed body one of the 3D objects held here?" --before "What is the lower layer in FEND's second list?" --text analysis/fond-objects/entry.txt --answer "None of 4,224 objects: best overlap 0.49, where 20 known objects reach 0.73 to 0.97 and all come first"

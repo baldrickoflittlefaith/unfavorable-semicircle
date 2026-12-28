@@ -1,0 +1,15 @@
+inputs:
+  "coverage.tsv": {file: "analysis/coverage/coverage.tsv", sha256: f5f82fb5c7d9a8ddcc48b935e12d7a40c91b960c34323e5093b4c351ed24d42a}
+  "techniques.tsv": {file: "analysis/coverage/techniques.tsv", sha256: 6eff42bfb23b969281fc32209bb973f87c0306a2f55476212c344a69cd90fbb3}
+  "videos.tsv": {file: "analysis/coverage/videos.tsv", sha256: 1c96bffc77e077974b8bff0719301446eab68e0b764f3b077a6d0dffe80c1bbf}
+  "promising.tsv": {file: "analysis/coverage/promising.tsv", sha256: e33e8ab683c9ba4888cf3a3b729d805a9b83b54a456235b30da5bc8c2a6da015}
+runs:
+  table:
+    program: analysis/coverage/make.py
+    program_sha256: 39af869cc7f87e5df8ca5dd578f141f45a729335e34e2a799aecd660b8a10aaf
+    command: "python3 analysis/coverage/make.py"
+    inputs: ["coverage.tsv", "techniques.tsv", "videos.tsv", "promising.tsv"]
+    output: analysis/coverage/counts.txt
+    date: 2026-12-27
+cites:
+  1: {run: table, says: "The number of pairs in each state, and the pairs without a recorded test, counted from the hand-kept lists of tests, techniques and videos"}

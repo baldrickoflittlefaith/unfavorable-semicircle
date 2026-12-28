@@ -1,0 +1,69 @@
+SHORT TEXTS OF 15 TO 200 CHARACTERS IN THE SOUNDTRACKS.   Written 25 December 2026, before any soundtrack was searched.
+
+QUESTION: does a soundtrack hold a short text, or one word without spaces, played as sound (character number = height of the wave), standing by itself: at a start, an end, in a pause, in one channel, in the difference of the channels?
+
+SEEN BEFORE THIS WAS WRITTEN: the wiki pages and entries on the known texts. Own trials on known text only:
+ a a text alone in silence at gain 1, compressed by this computer, true rate and place given: one value is off by 0.00 to 0.2 (AAC), 0.3 to 0.6, at times 1.7 (Vorbis), 0.3 to over 9 (Opus, which takes out the offset; not undone in this trial).
+ b CLEAN 0, 1, 2 (Vorbis, right channel, text known, one pass, neighbours given): off by 0.77 to 0.79 with 15 unknown characters, 1.2 with 30, 6 with 60. Noise under the text 1.33.
+ CONSEQUENCE, stated beforehand: values of random size lie 0.289 from a whole number on average (RMS). An error of 0.77 cannot be told from random size. So in Vorbis and Opus copies whole-number spacing CANNOT be passed by one short text, even a true one. There only the letters can speak, and a passage that passes
+ on letters alone is a LEAD, not a hit. An AAC copy is used wherever one of the same video is held.
+INPUTS: the 387 rows of analysis/sound-files/items.tsv (one row for each distinct sound, noise clips of the first channel and one of each distinct Twitter sound included; spoken letters are not). Sounds over 2.5 hours: first and last 5 minutes, 40 stretches of 32 s drawn evenly, and all pauses found (level under a tenth of the middle level),
+ at most 40. Sides: left, right, left minus right (at full height, both signs). Equal sides count once.
+SEARCH. Stretches of 32 s. Rates 15 to 12,000 a second in steps of 1.5 %, four starting places a character.
+ Three ways to set the scale: ABS, gain 1 and silence = 128 (or silence = 0, signed); OFF, gain 1 and offset free; FREE, gain 0.2 to 1 and offset free, from 32 characters and up to 1,500 a second. OFF up to 3,000 a second.
+ Gate: order of letter pairs in English with an error of 2 steps, windows of 16, 32 and 64. The best few of each octave go on.
+ Then the rate and place are set finely and the values are solved JOINTLY with the pulse of the rate (smooth: sinc cut at 0.9545; stepped: middle of each step), with the wave before and after either at rest or free; what the pulse cannot tell is filled in from the letters.
+TWO MEASURES of the best run of 12 to 200 characters
+ A, SPACING: C = how sharply the values gather on whole numbers = mean of cos(2 pi v) (ABS), length of the mean of exp(2 pi i v) (OFF, FREE). 1 = all whole, 0 = random.
+ L, LETTERS: bits by which English letters in English order (table of triples) explain the values better than evenly spread characters.
+ Beside them: O = L less the best L of 8 random orders of the same values.
+CONTROLS, run BEFORE the marks are fixed and before the survey
+ POSITIVE: the known texts (CLEAN's right side, DUAL's sentence, the poem as HOLDOUT spells it) cut to 15, 30, 60, 100, 200 characters, played again at seven rates, smooth and stepped, alone in a quiet stretch, other side loud, through AAC, Vorbis and Opus; through the same blind search. And the real sounds: CLEAN 1, DUAL, FEND 12.
+ HOLDOUT itself spells each character by a second of noise, not by a height; this search cannot read it as it stands, and only its text is used. That is a missed positive of the task's list, known beforehand.
+ NEGATIVE: spoken letters of the first channel, music and hum, and files of this computer that are not text, opened as sound at 8 rates; and all values in another order (O).
+MARKS: rule, fixed now; numbers follow from the controls and are written below before the survey.
+ mark A = the highest C that 1 in 1,000 random value lists of the same length reach through the same fit, but at least 0.5.
+ mark L = the highest L of all negative controls, for the length class (12-20, 21-45, 46-200).
+ HIT = A and L and O > 0. LEAD = L and O > 0 without A, Vorbis or Opus copy only. A text counts as "would be found" at a length and rate if at least 80 % of the positives there pass (hit), and are read with 80 % of the letters right.
+ If a hit is unreadable as plain text, its statistics are recorded and nothing more. Nothing is quoted that looks like a name of a computer, user, project or path.
+RIVALS of a hit, to be asked each time: chance over many places; a wave of few fixed levels; a tone whose heights repeat; a computer file that is not text or is already known; text that belongs to such a file.
+Changes and results go below, dated.
+----
+25 December 2026, building the program, on known texts made here only; no soundtrack searched yet. What changed against the plan above, all before the marks:
+ - Stretches of 16 s (2 s shared) instead of 32. Sounds over 2.5 hours: first and last 5 minutes, 30 stretches of 16 s, up to 25 pauses, to save time (one shared graphics card).
+ - The joint solution became simpler. Checked on soxr, the resampler of Audacity: read at one place a character, the heights are wrong only by a term that changes sign from character to character and varies slowly (up to 9 steps in texts with blanks). With ffmpeg's own resampler they are exact.
+   So that term (4, 6 or 8 numbers), the clock and the characters are fitted together; silence round the text helps to fix it. A pulse solved with an exact edge of the band failed: an error of 0.4 % in the edge gives 0.9 steps.
+ - Heights that return after 1 to 10 characters count as a tone and against a text; otherwise flat and swinging waves read as "eded", "ONON", "then then". So a text that repeats a word of up to 7 characters without end is NOT found here (loops: analysis/text-levels).
+ - Rates of the gate in steps of 2.5 %, the refinement looks 10 to 20 % to both sides.
+ - 12 characters are the shortest run counted.
+RANDOM VALUE LISTS (controls.py random; heights drawn evenly between 96.5 and 122.5, 15 to 60 values, rate and place given): run before the last change of speed in the program, to be repeated with the final one.
+25 December 2026, FIRST CONTROLS (seed 7; 420 known texts, 181 negatives, 10,800 random lists). No soundtrack searched yet.
+ The result files held 22 and 24 rows of older, stopped runs of the program in front; they were dropped before counting.
+ Mark A by the rule (12-20, 21-45, 46+ characters): ABS 0.87 0.60 0.50; OFF 0.96 0.50 0.50; FREE 0.96 0.54 0.50.
+ Mark L by the rule as written (highest L of ALL negatives): 56.0, 78.3, 231.6. FAILED: with both marks 0 of the 420 known texts pass. The rule asked each mark to stop every negative alone; a hum alone reaches 231.6.
+ TWO FAULTS OF THE CONTROL: decoded Vorbis and Opus copies are shifted by 128 to 882 samples, so right readings were counted as wrong; and the low cut of this computer's libopus (one stage of 6.3 Hz) was undone with the filter for YouTube's older one.
+ A TRUE LIMIT, measured: error in AAC 0.03 to 0.06 steps if the other side is silent or alike; 0.2 to 0.5 beside a quiet unrelated sound; 0.35 to 1.1 beside a loud one. Vorbis 0.3 at 100 a second, 2 to 4 at 1,000 and more. Opus 0.1 to 0.6, at 1,000 beside another sound 2.3.
+REVISED RULE, set AFTER seeing these controls and before any soundtrack: mark A as above. For a HIT, mark L = highest L of those negatives of seed 7 that pass A, at least 30: 12-20: 30 (none passed A); 21-45: 59.2; 46+: 59.5. For a LEAD (letters without spacing, Vorbis and Opus copies) the first, strict marks 56.0, 78.3, 231.6 stay.
+ Because the rule was changed after a look, it is judged only on NEW controls: seed 8, new texts' cuts, other speech clips, music, hum and files, faults mended, and half of the known texts with the other side alike, half with a loud one. A negative of seed 8 that counts as a hit is reported as a false hit; the marks are not moved again.
+NEW CONTROLS (seed 8), see controls.txt: 0 false hits in 185 negatives (67 speech, 6 hum, 16 music, 96 files), 3 false LEADS (2 music, 1 file): so a lead by itself is weak. Marks frozen; the survey starts after this line.
+ First count of these controls was wrong by half a character for soxr texts (my own list of the true places); mended in validate.py, no mark changed. One run stopped for lack of graphics memory and was repeated whole.
+ Known texts: one trial a cell, so 80 % at a length and rate cannot be shown cell by cell; shares over groups of cells are given instead. In the survey a hit at a wrong rate (doubled letters) still marks the right place.
+25 December 2026. CRASH in the survey: half 1 stopped after 182 soundtracks ("index can't contain negative values", survey.py line 42). In sounds over 2.5 hours a stretch is decoded by itself, and the decoder can give a few samples more than 16 s; filling up to 16 s then failed.
+ REPAIR: cut to 16 s first, then fill. Checked: the same result for stretches of the right length or shorter. A longer one always stopped the program, so no finished soundtrack is touched. Half 1 started again where it had stopped. Half 0 still ran the old program and was followed by the repaired one. No mark changed.
+A GAP FOUND WHILE THE SURVEY RAN: of each soundtrack at most 260 readings were kept (the 60 with most letters, 200 more with C over 0.45). In soundtracks where the last one kept has L over 30, a hit of 12 to 20 characters with L between 30 and about 34 could have been dropped. The program now keeps every hit; those soundtracks are done again at the end (survey_again).
+SURVEY DONE: 387 of 387 soundtracks, each once. Two readings pass both marks, both in PORT (third channel): 992.75 s right side, 21.1 a second, C 0.503; 1,261.52 s left minus right, 106.3 a second, C 0.516 (mark 0.50).
+ TEST, set before it is run (port_test.py): PORT plays one passage of 715.354 s six times. A text in the sound reads the same in every playing: at least 80 % of the characters alike in at least half of the other playings. Chance and noise predict different readings.
+ RESULT port_test.txt: BOTH REFUTED. The sound of the other playings is the same (likeness 0.98), the readings are not: 14 to 36 % and 17 to 40 % of the characters alike (80 % asked); only the same place fitted again gives 61 and 80 %. One playing could not be compared for the second reading (likeness 0.02, the passage is cut there). Chance.
+REACH, further trials after the survey, marks unchanged (controls.py reach, seed 9): AAC, other side alike, five trials for each length, rate and way.
+ALSO DONE: the nine soundtracks with the cap gap were searched again: no new hit, only PORT's two. The results of REACH are in reach.txt.
+LABEL WRONG: the copies called "raw" in inputs.tsv (91 noise clips of the first channel) are not uncompressed. They are the decoded sound of MP4 files (90) and one MKV. The search treated raw and AAC alike, so nothing changes for the 90; the MKV clip (thumping, 423804) counts as an unknown compression.
+A DEPARTURE FROM THE PLAN, found while the results were written up, after the first survey was seen: the plan says an AAC copy is used wherever one is held. The packed 2023 archive holds YouTube's MP4 (AAC) of 125 of the 140 soundtracks that were searched as Vorbis or Opus. They had been overlooked.
+ SECOND PASS, written before it is run: the same program and the same marks, unchanged, over these 125 MP4 files (inputs_mp4.tsv). A HIT is judged as before; a hit in an MP4 is then looked for at the same place in the Vorbis copy and in repeated passages, as PORT's were.
+ KNOWN TEXTS in it: CLEAN 0, 1, 2 right side at 300 a second (dots, "stabilitory"), left side 100 and 200 a second; DUAL 0 at 17.64; FEND, FOND, MAX TEND at 100 (page order, not expected). The first pass read CLEAN without passing the marks. If CLEAN passes here, that is the first real text the rule finds; if not, it is reported as missed again.
+SECOND PASS DONE 25 December 2026: 125 of 125 MP4 files, each once, 5,782 stretches, 7,120 rows. CLEAN 0, 1, 2 pass both marks (right side, 300 a second, C up to 0.87): the first real text the rule finds, read blindly.
+ Three other single readings pass, all in sounds that are known computer files and all close to a mark: LOCUS 12 (25,767.79 s, 50.0 a second, 32 characters, C 0.502, mark 0.50), GOLDEN (3,185.59 s, 441.1, 46 characters, C 0.523, mark 0.50), LOCUS 6 (14,107.23 s, 359.8, 16 characters, C 0.968, mark 0.96; L 30.2, mark 30). Their readings are not printed.
+ TEST, set before it is run (again.py): the blind search is run again on the MP4 with the stretch started 3, 7 and 10 s before the place, and on the Vorbis copy. A text must come back at the same place and rate (within 2 %) with at least 80 % of the characters alike in at least two of the three MP4 stretches. The Vorbis copy is reported but not judged, as Vorbis blurs true texts too.
+ The same is done with eight readings of CLEAN, drawn at random among its hits; if fewer than six of them pass, the test itself is worth nothing.
+ RESULT again.txt: THE TEST FAILED ITS OWN CONTROL: only 5 of the 8 readings of CLEAN pass it, 6 were asked. So it proves nothing by itself. None of the three readings passes it either: LOCUS 12 comes back with 22 to 31 % of its characters, GOLDEN with 76 to 93 % (one of three over 80 %), LOCUS 6 with 69 %.
+ WHAT STANDS: the three are unconfirmed and are what chance allows. Without CLEAN, 17,522 kept readings of AAC copies passed mark L in both passes, and 5 of them mark A, which lets through 1 in 1,000 random lists (fewer where the floor of 0.5 holds). They are single readings; CLEAN gives 3,125.
+ KNOWN TEXTS, both passes in known.txt: CLEAN 0, 1, 2 found in AAC, missed in Vorbis. MISSED in AAC too: DUAL's sentence (17.64 a second, three copies), CLEAN's left side (its list), the poem of FEND, FOND and MAX TEND (runs down the page, foretold), CULLET (digits), HOLDOUT (foretold), QUOT (Opus only).

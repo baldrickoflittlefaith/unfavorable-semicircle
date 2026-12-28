@@ -1,0 +1,65 @@
+Written on December 25, 2026, before any program of this folder was run.
+Two statements of the 2022 answers are compared with the videos:
+  BROAD    "layered noise/patterns, started from spiral shape looking a bit like the Golden Record"
+  Season 2 "Arecibo-looking image of orange/blue pixels"
+
+A. DOES BROAD'S PICTURE HOLD A SPIRAL?  (spiral.py, planted.py)
+Picture: 1,000 x 1,000, the brightest of the three color channels. A pixel is lit above 12 of 255.
+Filling: a row with under 0.2% lit pixels is empty and takes the nearest row that is not, up to 3 rows away; the same for
+  columns; then gaps of up to 4 pixels along a row or a column are closed (grey closing).
+Directions: the picture is cut into 50 x 50 cells (25 x 25 to 100 x 100 for refining: 100). Each cell has the main direction of its
+  brightness steps (structure tensor), as a vector of doubled angle; its length is the clearness of the direction (0 to 1), times the
+  strength of the steps up to the median strength, so that the white streaks do not count more than faint lines.
+Curves: circles; evenly spaced spirals with a lead (advance in one turn, all arms together) of 40 to 1,280 pixels; logarithmic
+  spirals with an angle to the circle of 5 to 75 degrees; straight rays. Both senses. Stretch 0.6, 0.77, 1, 1.3, 1.67.
+  Centers every 100 pixels from -500 to 1,500 in both directions.
+Arms: the direction of an evenly spaced spiral depends on the lead only: 1 arm 120 pixels apart and 3 arms 40 apart have the same
+  directions. The lead is therefore searched, up to 6 arms 213 pixels apart. The number of arms is counted from the brightness
+  along the arms only if a spiral passes.
+Score: the correlation, over the cells, of the two sets of vectors after each set's mean is taken away. A picture in which the same
+  directions stand everywhere (rows, columns) scores 0. The five best are refined: center to 5 pixels, lead and angle to 2%, stretch to 2%.
+MARK, all of:
+  1. The best spiral is above the highest of 500 controls (each control: its own best spiral of the whole search).
+  2. In two separate halves (left and right, or top and bottom), each searched alone, the best centers agree within 20 pixels and the
+     leads (or angles) within 5%.
+  3. The best spiral is above the best circle of the same picture by more than 95% of planted circles show. Otherwise: "circles".
+Controls: BROAD's filled picture cut into 100 x 100 blocks, exchanged at random, BROAD's own empty rows and columns put back, filled
+  again. The highest of the 500 for circles is noted as well.
+Other pictures: the other flat pictures of analysis/shared-sources/set.npz with both sides of at least 200 pixels, enlarged to 1,000 on
+  the longer side, 100 controls each. A picture that passes 1 is reported without saying what it shows. LOCK is named in the answers
+  as a disc made from the same record; nothing is asked of it.
+Planted: 40 spirals at each contrast (half evenly spaced, half logarithmic, 1 to 6 arms, lines 6 pixels wide, center inside the picture)
+  and 40 sets of plain circles, laid over a control (layered noise) at 10, 20, 40, 80, 160 and 255 of 255, then BROAD's empty rows and
+  columns and the filling. Found: above the highest of the 500 controls, and center within 20 pixels of the planted one.
+  The limit is the weakest contrast found in at least 80%. If no contrast reaches 80%, a failure says nothing about BROAD.
+Rival: real circles, or lines that fan out, would also score above the controls. Mark 3 and the angle separate them. A groove as
+  narrow as a record's has directions within a degree of circles and cannot be told from them by this method.
+
+B. DOES SEASON 2 HAVE A ROW WIDTH AT WHICH THE ORANGE PIXELS FORM SHAPES?  (width2.py)
+Orders: by the file's clock, and by both clocks (analysis/straighten/st.py, season(2,'file') and season(2,'best')).
+Orange: red above 200. 35 are expected.
+Score at width W (5 to 50): pairs of orange pixels in neighboring rows that touch, by a side or a corner; the largest number over all
+  ways to leave up to 3 empty places, each at one of every fifth place. Minus the mean of the controls at that width, divided by
+  their standard deviation. The width with the highest value is the best; that value is the score of the order.
+Controls: 2,000 orders in which the runs of orange and the runs of dark blue keep their lengths and change places.
+  Corrected chance: the share of controls whose own best width scores at least as high.
+PLANTED CONTROL FIRST: 40 drawings of 150 pixels, 35 lit (disc, ring, frame, cross, letter shapes, bars, stairs, block figures), widths 6 to 30,
+  with 0 to 3 pixels missing. The two clocks are imitated with the delays and pauses seen in season 2. Found: corrected chance under 1% in both orders, the same
+  best width in both, and that width within 1 of the true one.
+  If fewer than 20 of 40 are found: "cannot be decided". Season 2 is then not scored at all.
+  The same 40 without errors of order are scored too, to show what the uncertain order costs. This decides nothing.
+MARK for season 2, only if the control passes: corrected chance under 1% and the same width best in both orders.
+Rival: any drawing with connected shapes would pass, not only one like the Arecibo message.
+
+For both: a failure does not refute the statement.
+
+Added on December 25, 2026, after the program for part A was written and before it was run:
+  - The correlation is weighted by clearness times strength. A curve whose directions hardly vary over the picture (a center so far
+    away that it draws nearly straight lines; variance under 0.05 of 1) is left out, as its correlation would rest on tiny differences.
+  - The first search uses 50 x 50 cells, the refining 100 x 100.
+
+Added on December 26, 2026, after BROAD, the 500 controls and the planted spirals at 255 and 160 had been scored:
+  BROAD passes marks 1 and 3 and fails mark 2. But its best circle and its best fan of rays are above the 500 controls too, so that
+  exchanging blocks removes any large order, not only a spiral. The planted spirals show errors of the lead above 5%. It must therefore be known how
+  often a planted spiral passes mark 2. planted_halves.py searches the halves of the same 40 pictures at 255, 160, 80 and 40 and notes
+  mark 2 as written, and the distance of the two centers. This does not change the mark; it tells what its failure is worth.

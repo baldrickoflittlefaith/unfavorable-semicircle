@@ -1,0 +1,67 @@
+inputs:
+  "FOLD": {file: "one-offs/second-channel/♐FOLD-C2a46R3xjVQ.webm", sha256: 7b6ec77da683d54ea4b91c7254a512136df73c7350453a79654fac8d72aecb63}
+  "one-offs/rapid.rgb": {file: "viewer/composites/one-offs/rapid.rgb", sha256: 6cb661108c7b586b39e6f49db2097375870a7305196a764139adfaf534412e67}
+  "fold.rgb": {file: "viewer/composites/one-offs/fold.rgb", sha256: 02774628a6bb55468dff8cba0ecc38ed058ff808bee0097b188da83caa8a0ef2}
+  "LANYARD": {file: "♐LANYARD-s-H9-8YWU9c.mp4", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90LANYARD-s-H9-8YWU9c.mp4", sha256: 43e39faebca2fed7ebc188ff0534ea916a1eb585c1f1891f1c901f51215ee179}
+  "BRING": {file: "♐BRING-XmpxptOVfi4.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BRING-XmpxptOVfi4.webm", sha256: c8c8415796a11f53fa8d3dc51c409f7aa68d1594e59ad06d3f8f149b76cb15a0}
+  "BRING (MP4)": {file: "♐BRING-XmpxptOVfi4.mp4", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90BRING-XmpxptOVfi4.mp4", sha256: 9f27cdab20f4d1e75743c3b4170e85f69cea6b10e3249312be0216ea06e70e01}
+  "RAPID": {file: "♐RAPID-kvNPLt9dp_8.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90RAPID-kvNPLt9dp_8.webm", sha256: 08a3c3c77150100116da7b672de863ed01938cb62e9f5374a5df4a2d40cc6690}
+  "HARVEST": {file: "♐HARVEST-Zi0Xvn2AeFc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90HARVEST-Zi0Xvn2AeFc.webm", sha256: c8247b7fcda9c0fd550d04321f78be3c8a02ab6fd3663355ab822007537263cc}
+  "DUAL 0": {file: "♐DUAL 0-cmcweRQdj1w.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90DUAL%200-cmcweRQdj1w.webm", sha256: 626ab7bca400e469600efd9478a79d1da741f92ac987151ef6cb20d299ca536d}
+  "ZUFCHO": {file: "ZUFCHO-VVUJIxHRHUU.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/ZUFCHO-VVUJIxHRHUU.webm", sha256: c048868742644970ef333132d82a68cdb430603230d342dfaf383eeb8b2da178}
+runs:
+  frames:
+    program: analysis/fold-page/measure.py
+    program_sha256: ae26b5a45d77ad0bacf8ec250bd42d204b66699f63d8748853ed520f200aad5e
+    command: "python3 -B analysis/fold-page/measure.py"
+    inputs: ["FOLD"]
+    output: analysis/fold-page/measure.txt
+    date: 2026-12-25
+  rows:
+    program: analysis/fold-page/rows.py
+    program_sha256: 9edef01ed55dbda87de96724ea980511bc263b877694e93f0a425b7bd2b85202
+    command: "python3 -B analysis/fold-page/rows.py"
+    inputs: ["FOLD"]
+    output: analysis/fold-page/rows.txt
+    date: 2026-12-25
+    log: test-log-sizes#does-fold-have-a-row-length
+  sound:
+    program: analysis/fold-page/sound.py
+    program_sha256: d38c1e06f49cb740488b606fda22d127105bbbf0bcd3845f95fed8b9fa2ebe6a
+    command: "python3 -B analysis/fold-page/sound.py"
+    inputs: ["FOLD"]
+    output: analysis/fold-page/sound.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#when-do-the-pulses-in-folds-sound-come
+  layers:
+    program: analysis/overloaded-layers/second_route.py
+    program_sha256: 7762e9659348ea0bcd3e68dafa1a7d7c7d21ebfeece67d9d74f560b32fcfddfc
+    command: "python3 -B analysis/overloaded-layers/second_route.py"
+    inputs: ["FOLD", "RAPID", "HARVEST", "DUAL 0", "ZUFCHO"]
+    inputs_said: "the soundtracks of RAPID, FOLD, HARVEST, DUAL 0 and DUAL 9, with JALVINSACH as the known case. The handshake was taken from ZUFCHO, DUAL 0 and HARVEST."
+    output: analysis/overloaded-layers/second_route.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#are-rapid-fold-harvest-and-dual-overloaded-sounds-laid-over-each-other
+  rhythm:
+    program: analysis/mnat-repo/pictures/small.py
+    program_sha256: 7ec927eeca60cbbd0bd2217240bb8edde0affd807a61a24fa6ee52b105ca77dd
+    command: "python3 -B analysis/mnat-repo/pictures/small.py"
+    inputs: ["one-offs/rapid.rgb", "fold.rgb", "LANYARD", "BRING", "BRING (MP4)"]
+    output: analysis/mnat-repo/pictures/small.txt
+    date: 2026-12-26
+  handshake:
+    program: analysis/handshake-page/spans.py
+    program_sha256: b1ff1dc0ff08adb713fb62d3c36e16c93f0b34f78d15d1e8349dc341b8fff0c4
+    reworded: ce113b50f148624e6257e93563e3369ac6fe155834293a1c77a8ce3e4f14661e
+    command: "python3 -B analysis/handshake-page/spans.py"
+    inputs_said: "one file for each different sound in `analysis/sound-files/items.tsv` over 0.6 s, and DEPTH's two joined files: 386 names, 233 hours, silent ones included."
+    output: analysis/handshake-page/spans.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#every-copy-of-the-handshake-and-which-part-it-holds
+cites:
+  1: {run: frames, says: "The shade changes at 661 of the 1,109 steps, and frames 0 and 1 differ by at most 3 levels"}
+  2: {run: rows, says: "No row length from 5 to 554 stands out: more than 90% of the random orders have a best score at least as high", place: "the lines \"chance\""}
+  3: {run: rhythm, says: "196 frames that are neither black nor white return about every 34.7 frames, which none of 500 shuffled orders equals", place: "the line FOLD"}
+  4: {run: sound, says: "The noise repeats after 1.11 seconds, and 12 of the 15 intervals between the pulses are 1.111 seconds"}
+  5: {run: handshake, says: "The first 0.42 seconds of the handshake score 0.73, and the piece at the end 0.80", place: "the two lines FOLD"}
+  6: {run: layers, says: "Handshake and buzz added and cut off give the right height at 95.8% of 10,631 samples", place: "the line \"buzz moved by 0.00 of a turn\""}

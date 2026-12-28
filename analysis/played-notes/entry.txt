@@ -1,0 +1,27 @@
+Not decided. The method failed its test on known music, so no unexplained soundtrack was measured. It recognized 30 of 40 made pieces of music, where 32 were required, and one of five known pieces in the videos, where three were required. It took none of 157 other sounds for music.
+
+**Question:** do the pitches of an [[soundtracks#unidentified-sounds|unexplained soundtrack]] lie on the 12 even steps of the musical scale, and do they come and go as played notes do? A change of speed moves all notes alike, so the steps survive it.
+
+- **Date:** December 26, 2026. **Status:** the test on known sounds was run once, with the criteria and settings written down before it. It stopped once at an empty made sound and was continued after a repair; no sound was measured twice.
+- **Inputs:** for building the method: [[delock|DELOCK]], [[redloc|REDLOC]], [[retio|RETIO]], BRINE 347862, [[holdout|HOLDOUT]], [[golden|GOLDEN]], [[hull|HULL]], BROAD 0 and made sounds. For the test: 160 further made sounds and 42 sounds of the videos, listed in `inputs.tsv`. The sounds of all 30 unexplained entries are held (`unexplained-held.tsv`) and were left unmeasured, except [[node|NODE]]'s melody, whose scale was already known.
+- **Method:** steady tones are found with windows of 45, 60 and 80 cycles, and the 40 pitches to which they return most clearly are kept. Rows of multiples of one tone, as computer files give, are removed. L states how much better 12 steps to the octave explain the pitches than no steps do, on a logarithmic scale. Pairs of pitches an octave, a fifth or a fourth apart are added with a small weight.
+- **Chance:** every pitch is moved at random 20,000 times. Overtones are moved together with their note, because they are not separate notes.
+- **Criterion for played notes:** a chance of at most 0.001, or 0.0003 for a third of a sound; L of at least 3 and no smaller than for 8 to 16 other steps; at least four steps in use; the same tuning in both halves within a quarter of a semitone; and pitches that sound for at most half of the time.
+- **Weaknesses removed while building:** a simple measure of the steps had accepted BRINE and HOLDOUT, which are data, and a stricter one had missed DELOCK. The final settings accept DELOCK (chance 0.00045), REDLOC (0.0003) and RETIO (0.00005), and refuse BRINE, HOLDOUT, GOLDEN, HULL and BROAD (0.048 or more).
+- **Run:** `bash analysis/played-notes/run.sh WORK PYTHON SOUNDFONT TALK`, about an hour with two processes. The file was written afterward and has not been run from start to finish.
+
+| Known sounds | Recognized as played notes | Required |
+| --- | --- | --- |
+| Made music, slowed 0.7 to 32 times, overloaded, with noise or as MP3 | **30 of 40** | at least 32 |
+| Known music in videos not used for building | **1 of 5:** [[loyal|LOYAL]] | at least 3 |
+| Made sounds without a scale of 12 steps: files, text, talk, hum, noise, glides, tones at free pitches, music in 10 and 14 steps | 0 of 120 | 0 |
+| Sounds of the videos that are files, text or the voice | 0 of 37 | 0 |
+
+- **Result, known music:** LOYAL is recognized whole and in each third (L 29.2, chance 0.00005). [[love|LOVE]] has L 5.4 and a chance of 0.019, and NODE's melody 25.8 and 0.00195. [[rate|⊕RATE]] and ⊕BROTHER 16 show no steps (0.096 or more), although their samples are played at steps of the scale.
+- **Reason for the failure, found afterward:** seven of the ten missed made pieces, and NODE's melody, fit 12 steps with L from 19 to 26, where no whole sound without such a scale exceeds 13.2. They are refused by the calculation of chance. In clear music with chords it takes notes that sound together for overtones, so that too few separate notes remain. No criterion was changed.
+- **Limit of the control:** 101 of the 157 other sounds have enough separate pitches to be compared with the steps. The rest were refused at once.
+- **Failed checks:** the first two rows of the table.
+- **Could not see:** nothing is known from this test about any unexplained sound. The method would also miss drums, singing, gliding notes, other scales, fewer than six returning pitches and music under a louder sound.
+- **Raw results:** `CHECKS.txt`, `gate-made.tsv`, `gate-real.tsv`, `building-real.tsv` and `building-compare.txt` in `analysis/played-notes/`
+
+::image analysis/played-notes/gate.png | The known sounds of the test, each measured whole. Music lies far to the right, where 12 steps fit well, but part of it stays below the dashed line because its chance was calculated too high

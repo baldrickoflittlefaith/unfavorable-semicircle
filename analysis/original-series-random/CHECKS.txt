@@ -1,0 +1,86 @@
+CHECKS for the order repair (seed-order work), 25 December 2026, written before the runs.
+
+Orders.  Old: real.txt (prep.py, column `order`, one clock).  New: real_best.txt (prep_best.py, st.season(), both clocks).
+  Same videos and same letters in both; only the order within a season differs.  Check: the multisets per season are equal.
+
+Error model for planted tests (order_plant.py).
+  Truth: the new order, further disturbed at near ties (adjacent videos whose best keys differ by <= 1 s are swapped with
+  probability 1/2) -- the new order's own uncertainty.  A second, harsher truth: ties up to 2 s.
+  The search then sees the planted letters arranged in the old order or in the new order.
+  Loss: each generated video is dropped with probability 0.10, 0.25 or 0.35 before posting.
+  Seeds planted: 1,000,101 upwards, independent of all earlier plants.
+
+Pass marks (unchanged from the programs, not tuned on these plants):
+  clock_steps.c / all_seeds.c: letters EL order thE (printed "marks"), titles thT, digits thG, per-test tail p < 1e-11 / 1e-12.
+  gpu_search marks file marks_deep.txt (letters gap 52, letters 15, titles 395, digits 19), as used by the deep runs;
+    measured here with cpu_score.c, a processor copy of gpu_search.cu's count (checked against gpu_planted.txt values).
+  chain_check / chain_check_deep: chain >= 25.
+  lcg.cu marks marks_lcg.txt (50 / 14 / 390), measured with a processor copy where needed.
+Controls: the same seed run on the unplanted real file; an unplanted random seed on the planted file.
+Number of trials: 8 planted seeds per (season, step, loss, order, truth) cell where runtime allows; stated per table.
+A negative stands for a season/order only as far as planted series are found there under the new-order truth.
+
+Run A done (order_trials.py, order_summary.txt): 6 trials per cell (fewer than the 8 written above; set in the program before the run), cells as listed in order_trials.py.
+
+Added later, before run B (second stage under order errors, order_chain.py):
+  build/chain_deep (chain_check_deep.c, unchanged), mark 25 as before.  Planted letters, seasons 4, 7, 16; steps 1, 2, 4;
+  loss 0.10, 0.25, 0.35; truth tau 1; old and new view of the same plant; 3 trials per cell (162 runs).
+  Control: 6 random unplanted seeds on real.txt and real_best.txt (earlier random starts gave chains 9 to 11).
+  From here on at most 2 processes, nice -n 19 (machine overloaded).
+Run B done: order_chain_0.txt, order_chain_1.txt.
+
+Added later, before run C (seedless programs under order errors, order_seedless.py):
+  js.c family 2 (minstd 16807), every 25th start, chain cap 40: planted titles seasons 4 and 16, 1 and 2 draws a video, loss 0.10
+  and 0.25, 2 trials, old and new view.  Pass: longest chain >= 5 (real titles gave at most 2).
+  lag_scan.py: planted letters, one draw a video, one generator per full season (2,3,4,5,7,8,11,13,14,16), loss 0.10 and 0.25,
+  2 trials, old and new view.  Pass: (55,34) z >= 5 and the top pair (real data: no such pair; see earlier logs).
+  Controls: real.txt and real_best.txt unplanted.
+Run C done: order_seedless.txt.  Note: the pass rule written for lag_scan.py, (55,34) z >= 5, was wrong for lossy plants: loss
+shifts the lags (planted peaks at about (51,31) with 10% lost, (42,26) with 25%).  Reported both by the rule (0 of 8 in both
+orders) and by the top pair's z against the real top pair (3.4 old, 3.5 new); the second is a judgment made after seeing results.
+
+Added later, before run D (cheap reruns on real_best.txt, processor, 2 processes, nice -n 19):
+  js.c families 0-3, every 25th start: pass chain >= 5.  season_lag.py 16 37 and 17 10 (z of the top pair, against a shuffled
+  copy).  reuse.py: identical runs against chance.  stream_test.c glibc/mt, mod/scale: marks as in marks_deep.txt (52 / 15).
+  build/chain_deep on the 1,193 old screen hits of orders_hits.txt, now with real_best.txt: mark 25.
+  Trials: one run each; these are searches, not plants.
+Added later, before run E: noise of cpu_score's counts on real.txt and real_best.txt, raw seeds 20,000,000 to 20,009,999 (10,000
+seeds, 8250 draws; corrected before the run from 20,000), to check that marks_deep.txt still sits at the same distance from chance with the new order.
+Run D done: stream_best.txt, js_best.txt, season_lag_best.txt, reuse_best.txt, orders_chains_best.txt.  Run E done (noise in the report).
+
+Added later, before run F: the season-start screen (season_start.cu) used each season's first 8 videos, which are the same in
+both orders; its confirmation (season_confirm.c, first 300 videos, CONFIRMED if more than a third agree) is repeated on
+s16_letters_best.txt and s17_letters_best.txt (new order) for all saved candidates.  NFILES 10 for season 17.
+
+Added later, 26 December 2026, before run G (the graphics-card runs of gpu_commands_best.txt on real_best.txt; written before any of them):
+  Commands: the 28 lines of gpu_commands_best.txt, items 1-5 (4 + 4 raw parts, 8 clock-step parts at 65,536 draws, 5 letter orders,
+  7 one-number generators).  Item 6 (mt.cu) was not prepared and is not run.  One process on the card, one after another.
+  Pass marks (unchanged): screen = marks_deep.txt (gpu_search) and marks_lcg.txt (lcg); every HIT line then goes to
+  build/chain_deep real_best.txt [ORDER] with "seed step window"; a hit counts only with chain >= 25 (CONFIRMED).
+  Hold-out rule for any CONFIRMED chain (none needed so far): the seed and phase are fixed by the chain; the season's next 40
+  videos after the chain's last video, not used in it, must match the generator's letters (same step, up to 5 lost between
+  neighbours) in at least 10 places, where chance (1/37 per video) gives about 1; a hit also needs this.
+  Titles or digit HITs (none so far): screen value over the mark, then the same hold-out on the season's next 40 titles (+-1).
+  Planted check before the run (run G0), on the card with the same binary:
+    P1 letters, season 16, seed 1,000,301, loss 0.25, step 2, offset 3,000 draws, tau 1, new view; raw seeds 1,000,000 + 1,048,576.
+    P2 as P1, old view (file in the old order while the generator ran in the new order with swaps).
+    P3 letters, season 4, seed 1,000,311, loss 0.35, step 4, offset 0, tau 2, new view; raw seeds 1,000,000 + 1,048,576.
+    P4 titles, season 16, seed 1,000,321, loss 0.25, step 1, offset 2,000, tau 1, new view; raw seeds 1,000,000 + 1,048,576.
+    P5 letters, season 7, clock-step seed 125,000,046 (q = 8,000,003), loss 0.25, step 1, offset 30,000, tau 1, new view;
+       clock steps 8,000,000 + 16,384, 65,536 draws.
+    P6 one-number generator msvc, map B, state 123,456,789, loss 0.25, 1 draw a video, season 16 (plant_lcg_best.py, new order).
+  Pass for the plants: the planted seed is a HIT and chain_deep gives >= 25 (P1-P3, P5); P4 HIT on titles; P6 lcg reports over the marks.
+  Controls: the same seed ranges on unplanted real_best.txt (planted seed must not be a HIT), and the unplanted real run itself.
+  Trials: one per plant (6), as a check that the binary still works, not a measure of reach; reach under loss and order
+  errors comes from runs A-C and gpu_planted.txt.
+  Chance: the screen marks sit near 1e-7 per seed and count; earlier runs gave about 1,200 letter screen hits over all seeds,
+  none with a chain over 11.  At most 2 processor helpers (nice 10, under 3 GB) for chain_deep.
+Run G0 done (planted_g0.txt): all 6 plants found by the screen (P1-P3, P5 letters; P4 titles 1,658 against mark 395; P6 msvc
+  over the marks); chains 180, 116, 124, 189 (P1, P2, P3, P5); controls on real_best.txt: no hit in the same ranges, chains 9.
+Run G done (results_g.txt).  All 28 commands ran; mt.cu (item 6) was not run.  Another session's processes shared the card
+  during most of the run, so the times are longer than those in gpu_commands_best.txt; the counts do not depend on it.
+  Screen: 1,113 letter hits (raw seeds 3, clock steps at 65,536 draws 3, the five letter orders 1, 16, 361, 360, 369), no title,
+  digit or one-number-generator hit.  Second stage: longest chain 8 to 14 for all 1,113, none at the mark of 25.
+  Hold-out: not reached.  Result by the rule written above: no hit.
+  Later correction to the "Chance" line written before run G: earlier screen hits had chains up to 13 (orders_chains.txt) and
+  up to 15 (orders_chains_best.txt), not 11; 9 to 11 is the range for unselected random seeds.  The mark of 25 is unchanged.

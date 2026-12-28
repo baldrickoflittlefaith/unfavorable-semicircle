@@ -1,0 +1,49 @@
+Marks for "can the bytes of the original file be read out of 621998 and 781246, and what files are they?" Written 23 December 2026, before any frame was decoded.
+
+Known beforehand (../season15/files/gsm.txt, ../wobble/): 621998 has 4,483 blocks of 160, 279 of them new; 781246 has 5,142 blocks, 367 new. Both: AAC, one channel, 44,100 a second, about 94 kbit/s. One clip sample = one old sample.
+Test files: a real Windows program, a real Unreal asset, a real JPEG (621998 may be one); decoded by libsndfile as raw GSM, coded once with ffmpeg's AAC encoder, one channel, 44,100, 94 kbit/s.
+NOT GSM control: the same decoded test sound with each held block replaced by noise of the same spectrum and loudness (phases drawn at random), coded the same way. It repeats every 160 samples too.
+
+STEP 1. Is it GSM? Measured on the test files, on the control and on the clips by the same program.
+ a. Truncation to multiples of 8: survives if the coding noise is under 8/32768. Expected: no.
+ b. The model: each held block (3 repeats or more, averaged) is fitted by the exact GSM decoder. "Power left" = part of the block's power (below 15 kHz) the best frame doesn't explain.
+    The clip is GSM if its median power left is nearer the test files' than the control's, and at least 70% of its blocks are under the 5th percentile of the control's.
+ c. Pulse grid, lag and de-emphasis are inside b. Each is tested by itself by taking it out of the decoder (pulses moved to all 40 places in turn is not GSM; lag off; de-emphasis 0): on GSM the true decoder must fit better.
+ Rival: any other coder with 160-sample blocks and an order-8 filter. b's control doesn't exclude it; c does.
+STEP 2. Calibration. Truth: the 256 bits of each good frame after its first half-byte (76 numbers). Read frame after frame, carrying the decoder's state as READ, never as known.
+ Counted: bits right, per number and per frame. PASS: at least 80% of the bits right in at least half of the good frames, on the program and on the Unreal file, each. Chance is 50%.
+ Lag bits that cannot be heard (lag outside 40 to 120, or silence) are counted against us all the same; their share is reported.
+ If it fails: find the reason, one better idea, one more go. Then stop.
+STEP 3. Only after a pass. Each good frame gives 33 bytes at 33 x its number.
+ a. Agreement with 318834 (same file, one value a byte): correlation of the read bytes with its level at those places, against the same bytes laid at 2,000 wrong shifts. Counts at 5 times the usual spread. First half-byte left out (known already).
+ b. Confidence per frame by power left, with the table from step 2 (power left against bits right), fixed before the clips are read.
+ c. Only then strings, headers, comparison with files. A file is named only if at least 95% of the bits in the frames counted as sure agree with it at one single place, and shuffled files do not.
+Whatever is changed after seeing a result is noted below.
+
+NOTES (added while working)
+- The JPEG was used for building and tuning the search (its good frames 30 to 53). The marks of step 2 are judged only on the program and the Unreal file, which were not used for tuning.
+- First idea: change numbers at random and cool down slowly. Tuning frames: median about 63% of bits, 5 of 24 frames solved. Reason of the failure: search, not the sound (the true numbers fit far better than what was found).
+  Better idea (the one allowed): work out lag, gain, grid, size and pulses of a sub-block by least squares, in turn with the random changes; cool only as fast as the candidates allow. Median 71%, 14 of 24 solved.
+- To keep the run short, the marks are judged on good frames 0 to 49 of each file (fixed before the run), state carried as read from frame 0.
+- Correction: a frame has 260 bits after the first half-byte, not 256.
+- About a dozen settings of the search were compared on the tuning frames. There the true decoder state before each frame was given, which is easier than step 2.
+- Step 1 used good frames 0 to 23 of each sound, those with 3 repeats or more, half as many search steps as step 2. Pulse places: sub-blocks 2 and 4 only.
+- Added after step 2 had failed, as a diagnosis: the same 50 frames with the true state before each frame given ("help").
+- bound.py: started at the true numbers, stopped after 17 of its 24 frames: at most 85% of bits in the middle frame, 13 of 17 frames with 80% (bound.txt). An earlier run with too few steps gave 1.000 and was thrown away.
+
+RESULTS AGAINST THE MARKS
+1a no: after averaging, the error left is 232 to 456 of 32768; the steps of GSM output are 8.
+1b 781246 passes: median power left 0.41%, 78% of blocks under the control's 5th percentile (mark 70%). 621998 half: median 0.81%, nearer the tests (0.27%, 0.43%) than the control (4.73%), but 52% of blocks. The test files: 76% and 89%.
+1c lag: the true decoder is better on 81% and 89% of blocks (test 90%). De-emphasis: 71% and 72% (test 62%). Pulse places: 67% and 83% (test 81%). For 781246 the medians without de-emphasis or with wrong places are no higher, so only the lag is clear in both clips.
+2  FAIL. Program: median 55.0% of bits, 0 of 50 frames with 80% (mark 25). Unreal: 58.7%, 2 of 50. With help: 4 and 12 of 50, still under the mark.
+   The error of the best frame doesn't tell right from wrong: of 31 frames with a small error (E under 240) 2 had 80% of the bits.
+3  Not started, as laid down. No byte of either clip has been read and nothing was compared with 318834 or with files.
+
+COMMANDS (project folder; W: an empty folder with program.bin, unreal.bin, jpeg.bin, see sources.txt; PY: Python 3 with numpy, soundfile, matplotlib; OMP_NUM_THREADS=1)
+g++ -O3 -march=native -ffast-math -shared -fPIC -o W/solve.so analysis/gsm-bytes/solve.cpp
+PY -I -B analysis/gsm-bytes/mk.py W; PY -I -B analysis/gsm-bytes/mk_not.py W unreal; PY -I -B analysis/gsm-bytes/noise.py W > analysis/gsm-bytes/noise.txt
+step 1, SOUND = clip:f47ccf3f (621998), clip:5e1085c4 (781246), unreal, jpeg, not_unreal; OPT = 0 to 3 (jpeg and not_unreal only 0); NAME = SOUND with _ for the colon:
+  PY -I -B analysis/gsm-bytes/read.py W solve.so SOUND W/s1_NAME_OPT.npz 0 24 512 2500,2500,2500,5000 150 3e-2 OPT; then PY -I -B analysis/gsm-bytes/isgsm.py W > analysis/gsm-bytes/isgsm.txt
+step 2, for program and unreal: PY -I -B analysis/gsm-bytes/read.py W solve.so NAME W/r_NAME.npz 0 50 512 5000,5000,5000,10000 150 3e-2
+  with help: the same with W/r_NAME_help.npz and "0 truestate" at the end; then PY -I -B analysis/gsm-bytes/judge.py W program unreal (and program_help unreal_help)
+PY -I -B analysis/gsm-bytes/bound.py W jpeg 30 54 3000; PY -I -B analysis/gsm-bytes/figure.py W

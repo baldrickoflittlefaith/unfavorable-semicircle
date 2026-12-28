@@ -1,0 +1,18 @@
+glibc: equals native rand() for 20000 seeds incl >2^31
+msvc srand(1): 41 18467 6334 26500 19169 (ref 41 18467 6334 26500 19169)
+mt19937(5489) 10000th 4123659995 (ref 4123659995)
+init_by_array first 1067595299 (ref 1067595299)
+php7 mt_srand(1): 895547922 (ref 895547922)
+php5 mt_srand(1): 1244335972 (ref 1244335972)
+dotnet Random(0): 1649316166 1755192844 1559595546 (ref 1559595546 1755192844 1649316166)
+java(42) nextInt: 431130 392763 211248; nextDouble*1e6: 727563 683223 308719
+py seed 42 randint: 670487 116739 26225; int(random*1e6): 639426 25010 275029
+numpy seed 42 masked: 121958 671155 131932; 53bit: 374540 950714 731993
+drand48(42) native 744525 ours 744525
+# sec mode: 20 seasons, 14762662 distinct seeds, K=1000
+java | nextInt(1000000) | best: season 16 hits 26/1000 (chance mean 7.48) seed 1438329104 | expected seeds >= that: 0.223 | season16 best 26 (mean 7.5)
+java | nextDouble*1e6 | best: season 20 hits 5/1000 (chance mean 0.17) seed 1450392716 | expected seeds >= that: 2.87 | season16 best 17 (mean 7.5)
+# java 48 s
+drand48 | drand48*1e6 | best: season 13 hits 11/1000 (chance mean 0.81) seed 1432199198 | expected seeds >= that: 0.00276 | season16 best 25 (mean 7.5)
+drand48 | lrand48%1e6 | best: season 17 hits 22/1000 (chance mean 5.35) seed 1437624812 | expected seeds >= that: 0.131 | season16 best 25 (mean 7.5)
+# drand48 47 s

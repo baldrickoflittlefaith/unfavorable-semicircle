@@ -1,0 +1,5 @@
+"""Added after the gate, no mark: what the pieces wrongly called present are.  PYTHON -B wrong.py WORK > wrong.txt"""
+import sys, numpy as np; Z = [np.load(f"{sys.argv[1]}/{n}-result.npz") for n in ("H1", "H2", "H3", "N1", "N2", "N3")]; g = lambda k: np.concatenate([z[k][z["p"]] for z in Z]); a, t, n, s, h = (g(k) for k in ("a", "t", "n", "size", "h")); T = t >= .5
+for lab, w in (("wrongly present", (a == 1) & ~T), ("rightly absent", (a == 0) & ~T), ("rightly present", (a == 1) & T)): print("%-16s %3d pieces | squares %d, own squares %d (middle values) | none of the piece was sent (under 5%%): %d, a part of it (5 to 50%%): %d" % (lab, w.sum(), np.median(s[w]), np.median(n[w]), (t[w] < .05).sum(), ((t[w] >= .05) & (t[w] < .5)).sum()))
+print("of the pieces called present %.3f are, of those called absent %.3f are" % (T[a == 1].mean(), (~T)[a == 0].mean()))
+for lo, hi in ((20, 50), (50, 100), (100, 1e9)): w = (s >= lo) & (s < hi) & (a >= 0); print("%d squares or more, under %g: %d decided, right %.3f, wrong 'present' %d of %d absent" % (lo, hi, w.sum(), ((a == 1) == T)[w].mean(), ((a == 1) & ~T & w).sum(), (~T & w).sum()))

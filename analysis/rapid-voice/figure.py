@@ -1,0 +1,10 @@
+"""PY -B analysis/rapid-voice/figure.py : scores.png, from held2.txt, rapid2.txt, controls2.txt"""
+import re,numpy as np,matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; A="analysis/rapid-voice/"
+t=[l.rstrip("\n").split("\t") for l in open(A+"held2.txt") if re.match(r"[+-]\d",l)]; lim=float(open(A+"held2.txt").readline().split()[-1]); rap=float(re.search(r"counts\): ([+-][\d.]+)",open(A+"rapid2.txt").read())[1]); c=dict((m[0].replace("BELT","⊕BELT"),float(m[1])) for m in re.findall(r"^(CREM|BELT 2)[^:]*: ([+-][\d.]+)",open(A+"controls2.txt").read(),re.M))
+O=["reading","list","computer voice","singing","drums","noise with a beat","channel music","channel noise","engine or machine","computer tune","record"]; N=["Readings aloud","Words as a list","Computer voices","Singing, made here","Drums","Noise with a beat","Music of the channel","Noises of the channel","Engines, machines","Computer tunes","Dance records"]
+f,a=plt.subplots(figsize=(7.7,7.2),dpi=130,facecolor="#fcfcfb"); a.set_facecolor("#fcfcfb"); r=np.random.default_rng(1)
+for i,k in enumerate(O): v=[float(q[0]) for q in t if q[1]==k]; a.scatter(v,-i+r.uniform(-.2,.2,len(v)),s=66,color="#2a78d6" if i<3 else "#898781",ec="#fcfcfb",lw=1.3,zorder=3)
+for i,(k,v) in enumerate(c.items()): a.scatter([v],[-11-i],s=80,marker="D",color="#2a78d6" if k=="CREM" else "#898781",ec="#fcfcfb",lw=1.3,zorder=3)
+a.axvline(lim,color="#0b0b0b",lw=1.2,zorder=2); a.axvline(rap,color="#eb6834",lw=2.5,zorder=2); a.set_yticks([-i for i in range(13)],N+["Control: "+k for k in c],fontsize=13,color="#0b0b0b"); a.set_ylim(-12.6,1.6)
+s=rap<lim; a.text(rap+(-.12 if s else .12),1.0,"RAPID",ha="right" if s else "left",fontsize=14,weight="bold",color="#0b0b0b"); a.text(lim+(.12 if s else -.12),1.0,"Limit: speech to the right",ha="left" if s else "right",fontsize=13,color="#0b0b0b")
+a.set_xlabel("Score of the rule",fontsize=13,color="#52514e"); a.tick_params(axis="x",labelsize=12,colors="#52514e"); a.tick_params(length=0); a.grid(axis="x",color="#e1e0d9",lw=.7,zorder=0); [q.set_visible(False) for q in a.spines.values()]; plt.tight_layout(); plt.savefig(A+"scores.png")

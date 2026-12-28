@@ -1,0 +1,19 @@
+RUNNING THE TESTS (from analysis/mnat-round20; PY = python with numpy, scipy, matplotlib; for voice20.py also onnxruntime; OMP_NUM_THREADS=1, nice)
+REPO = the project folder. WORK = empty folder. TUNES = folder with fdr, alsavoice, saints, joy, greensleeves .npy at 44,100 a second (analysis/stretching/make.py). SILERO = the ONNX model of silero-vad 6.3.
+The preview and Unity's player lie in sources/reference-files, which is never committed. No program from there is run.
+WORK needs: gen.wav (GEN's sound, 11,025 a second, two sides), gen44a.raw (its first 1,000 s at 44,100, 32-bit float), DELOCK.wav, REDLOC.wav, RELOCK.wav, UPRIGHT.wav (22,050), riv/ with joy.wav, saints.wav, greensleeves.wav, preview-backwards.wav (30 s). All with ffmpeg -nostdin, 32-bit float.
+mnat's program: copy of sources/mnat-github/repo, cargo build --release --offline, then without network (unshare -rn), RAYON_NUM_THREADS=1:
+  ufsc verify loyal-duet --ref PREVIEW --rival riv/*.wav (one --rival each) --input loyal=REPO/one-offs/ot-channel/LOYAL.webm --json
+1: PY -B look20.py WORK > look20.txt ; PY -B look20b.py WORK > look20b.txt ; PY -B gen20a.py WORK > gen20a.txt ; PY -B gen20b.py WORK > gen20b.txt ; PY -B gen20c.py WORK > gen20c.txt ; PY -B coursefig2.py WORK
+   gen20b-first.txt and gen20b-second.txt come from earlier forms of gen20b.py (see CHECKS.txt)
+2: PY -B voice20.py WORK TUNES SILERO > voice20.txt
+3: PY -B up20.py WORK known > up20-known.txt ; the same with real, luck, and plants LINE (LINE = highest value of up20-luck.txt)
+4: PY -B loyal20.py REPO WORK TUNES > loyal20.txt ; the same with loyal20b, c, d, e, f ; PY -B loyal20g.py REPO WORK TUNES grid > loyal20g-grid.txt ; the same with rest > loyal20g-rest.txt ; PY -B waves.py REPO WORK TUNES ; PY -B figures.py WORK
+5: PY -B lock20.py REPO > lock20.txt
+python3 -B sentences_check.py
+
+ADDING THE ENTRIES TO THE LOG (from the project folder; tried on a copy with --root)
+python3 tools/log_entry.py soundtracks "Is LOYAL the duet of Taylor Davis and Lara de Wit?" --before "Is ROOT's sound made from LOCUS's?" --text analysis/mnat-round20/entry-1.txt --answer "Yes, proven for the sixth that the public preview covers. The rest was not covered"
+python3 tools/log_entry.py files "Is Unity's player in LOCK's left side?" --before "Which file is LOCK's right channel?" --text analysis/mnat-round20/entry-2.txt --answer "Yes, version 4.6.5f1: 457 of 465 blocks. Other versions were not tested"
+python3 tools/log_entry.py soundtracks "Is UPRIGHT's sound taken from DELOCK, REDLOC or RELOCK?" --before "Do WINGSET, LANYARD, UPRIGHT and BRING have a steady beat, and does it follow the picture?" --text analysis/mnat-round20/entry-3.txt --answer "Not found. A copy as distorted as REDLOC could be missed"
+python3 tools/log_entry.py soundtracks "Does GEN's pitch return, or stand on a scale?" --before "Do mnat's results on the third channel hold?" --text analysis/mnat-round20/entry-4.txt --answer "Neither shown; the controls were narrowly missed. A slowed voice is undecided"

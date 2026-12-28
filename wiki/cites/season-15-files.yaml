@@ -1,0 +1,119 @@
+inputs:
+  "917263": {file: "archive-org/first-channel-clips/original/♐917263-4kixnzQ9wFQ.mp4", sha256: 483c8222d619159ae44a625383dc2252b4df097ced24229f51d9c4c3f1b831ca}
+  "Blueprint_Effect_Fire.uasset": {file: "analysis/season15/ue4/genuine/Blueprint_Effect_Fire.uasset", sha256: c99bd79d86e4469eb1f3a335fcb784b9b06267365a63e2343e86a242a4cef813}
+  "970558": {file: "archive-org/first-channel-clips/original/♐970558-_Rv6XkYkos0.mp4", sha256: 238e7e78c90c02ed8dbbccfd137b1c1c0c9301d2524f08d8222c7672c27ce166}
+  "noises": {file: "analysis/season15/inputs/noise.pkl", sha256: fb46e28142a22105ca6d88d9e06f6cc072bbf7d654bda4ca9e35c25c1c7f7743}
+  "N25_CT13's picture": {file: "sources/community-wiki/docs/original_970558_colorized_audio_composite.full.png", sha256: 0bc40f87eb5914b050402e88d0c93fc11fc850660c6fd460e47b5b8be1bffbb7}
+  "videos.csv": {file: "analysis/videos.csv", sha256: 7db9e0a1e05198c8db6410f25681bdd2b19b54914e28f06b600b112e2d55e7c6}
+  "183263": {file: "archive-org/first-channel-clips/original/♐183263-W_EX5PBCG_Q.mp4", sha256: 5b4a7e5b27bc1a9619a70a06725cb0d8e165411f9e4eea07a5c962995d1e23f3}
+  "657683": {file: "archive-org/first-channel-clips/original/♐657683-f4tlvF7YOxQ.mp4", sha256: 34a0136c925695d4fc066351f548b64defae166448c3ddee1b8060d369fe497c}
+  "183263, second video": {file: "archive-org/first-channel-clips/original/♐183263-ZL8VYTFRaFE.mp4", sha256: fd45d42e398029eacb81f35da7a9966d57a57fa0429363723c3446d2363c53b3}
+  "192733": {file: "archive-org/first-channel-clips/original/♐192733-ObPdT2ecmcg.mp4", sha256: 90b968ec412186ba66c46a12de5ddf6663d79ce4c232e708351f5f768bb8fd34}
+  "86016": {file: "archive-org/first-channel-clips/original/♐86016-3UG8Nv3j7MQ.mp4", sha256: d8fe58498dd3875eb2c97c1ff8f47e8b523fe556dddcc8cd7b96ed1dbe59340d}
+  "958540": {file: "archive-org/first-channel-clips/original/♐958540-t9fgx8yDDeA.mp4", sha256: ddba6f3403619afa752fe1ff37a98a679f62feacbcec285f8697fb8ea0b3b2be}
+runs:
+  fire:
+    program: checks/season-15-files/fire_effect.py
+    program_sha256: e77acff2a34c63044b36848cbd546ff424f8bc3c13fee22735439d3db6c0ab34
+    command: "python3 -B fire_effect.py"
+    inputs: ["917263", "Blueprint_Effect_Fire.uasset"]
+    output: analysis/season15-page/cites/fire_effect.txt
+    date: 2026-12-25
+    log: test-log-files#one-season-15-noise-is-an-unreal-file
+  jpeg:
+    program: checks/season-15-files/jpeg_labels.py
+    program_sha256: ad28bf8c6d8a6259789fb58a0f481e84a47527428f8570e31e02b47e6c4f224a
+    command: "python3 -B jpeg_labels.py"
+    inputs: ["970558"]
+    output: analysis/season15-page/cites/jpeg_labels.txt
+    date: 2026-12-25
+  formats:
+    program: analysis/season-15-page/rules.py
+    program_sha256: c367f2eb4c5da23826a795c42e2aa174b846374845786e5bb29a73d8e1f58214
+    command: "python3 -I analysis/season-15-page/rules.py"
+    inputs: ["noises"]
+    output: analysis/season-15-page/rules.txt
+    date: 2026-12-25
+    log: test-log-files#in-which-number-formats-were-the-season-15-files-played
+  controls:
+    program: analysis/season-15-page/controls.py
+    program_sha256: a60ac99c37dab938ab164bfa0f6a9a0c1ea594b6b58d9e17976c210f28254bc7
+    command: "python3 -I analysis/season-15-page/controls.py"
+    inputs: ["noises"]
+    output: analysis/season-15-page/controls.txt
+    date: 2026-12-25
+    log: test-log-files#do-the-tests-on-the-season-15-noises-hold-against-controls
+  shared:
+    program: analysis/season-15-page/gsm_same_file.py
+    program_sha256: e8b8ddec597e7d44fde55ae4c5a4570eba500a575345997c566be7485b49f75f
+    command: "python3 -I analysis/season-15-page/gsm_same_file.py"
+    inputs: ["noises"]
+    output: analysis/season-15-page/gsm_same_file.txt
+    date: 2026-12-25
+    log: test-log-files#do-the-tests-on-the-season-15-noises-hold-against-controls
+  blocks:
+    program: analysis/season15/files/gsm_check.py
+    program_sha256: 55ca045327364165167624f136385011d2cfa1279a9fa04b5f714455eb0a47c3
+    command: "python3 gsm_check.py"
+    inputs: ["noises"]
+    output: analysis/season15/files/gsm_check.txt
+    date: 2026-12-25
+    log: test-log-files#are-three-season-15-clips-gsm-sound
+  picture:
+    program: analysis/season-15-page/worked.py
+    program_sha256: f37674020fa7dfdd7711646e1456fc3889c9d8415901686ff2d40deabdd6b1ab
+    reworded: 01244184fae28cf4c4c72548d3b0dce0f3dc7422c4c920bf778dc382a8fd2a22
+    command: "python3 -B analysis/season-15-page/worked.py"
+    inputs: ["970558", "N25_CT13's picture"]
+    output: analysis/season-15-page/worked.txt
+    date: 2026-12-26
+    log: test-log-files#do-the-tests-on-the-season-15-noises-hold-against-controls
+  pong:
+    program: analysis/pong-others/nametable.py
+    program_sha256: f62220024cc621812b65a5438cef0123da33f84758e953bb0152da1c5d94ea13
+    command: "python3 -B analysis/pong-others/nametable.py PATHLIST OUT.pkl OUT.txt"
+    inputs_said: "five noises of season 15; HULL's first piece; the tutorial's 25 files; 22 other projects of pong and breakout games; 5,336 different name tables of public Unreal files."
+    output: analysis/pong-others/nametable.txt
+    date: 2026-12-25
+    log: test-log-files#do-season-15s-unreal-files-come-from-the-same-pong-game-as-hulls
+  twice:
+    program: analysis/season15/files/same_file.py
+    program_sha256: 231f6f1f10687dc0470bc591f45f518f4107ab270b4cd4c84d1b2120205f7427
+    command: "python3 -B same_file.py ../inputs/noise.pkl"
+    inputs: ["noises"]
+    output: analysis/season15-page/cites/same_file.txt
+    date: 2026-12-25
+  hand:
+    program: analysis/season15-page/v2/check.py
+    program_sha256: 8f4bac3eb712eca0190158e74bc58f7e1434ce423ba630f061287ef7cd975f69
+    command: "python3 -B analysis/season15-page/v2/check.py"
+    inputs: ["videos.csv", "970558"]
+    output: analysis/season15-page/v2/check.txt
+    date: 2026-12-26
+  engine:
+    program: analysis/mnat-repo/files/finder.py
+    program_sha256: 7751bd42d898aae74a316308bb23df8f218985264d11640cff867526f715e9c8
+    command: "python3 -B analysis/mnat-repo/files/finder.py"
+    inputs: ["noises"]
+    output: analysis/mnat-repo/files/finder.txt
+    date: 2026-12-26
+  rows:
+    program: checks/season-15-files/jpeg_rows.py
+    program_sha256: c39b2be81f9d85ea97947a8d7c91ec4cc7028e0093fb6f664ecf77ba1925526c
+    command: "env PYTHONPATH=checks/shared python3 -B checks/season-15-files/jpeg_rows.py '♐970558-_Rv6XkYkos0.mp4' '♐192733-ObPdT2ecmcg.mp4' '♐958540-t9fgx8yDDeA.mp4' '♐86016-3UG8Nv3j7MQ.mp4' '♐657683-f4tlvF7YOxQ.mp4' '♐183263-W_EX5PBCG_Q.mp4' '♐183263-ZL8VYTFRaFE.mp4'"
+    inputs: ["183263", "183263, second video", "192733", "657683", "86016", "958540", "970558"]
+    output: analysis/season15-page/cites/rows.txt
+    date: 2026-12-26
+cites:
+  1: {run: jpeg, says: "The labels of a JPEG fit at one place with a likeness of 0.85, and at most 0.30 more than 200 heights away. The first bits agree 48 bytes later in 98% of the cases"}
+  2: {run: picture, says: "The picture of 2024 has a likeness of 0.994 to the heights of the sound"}
+  3: {run: formats, says: "The number formats of the five JPEGs, and rows of 68 bytes in the five Unreal noises"}
+  4: {run: fire, says: "The noise of ♐917263 follows the genuine file with a likeness of 0.990, against 0.226 backward"}
+  5: {run: pong, says: "Each of the five noises is most like a different file of one tutorial project, at 0.699 to 0.851", why: "The public Unreal files that were compared are not kept as one list, and their SHA-256 was not noted. `sources.txt` in `analysis/pong-others/` says where they are from."}
+  6: {run: twice, says: "♐657683 predicts every second step of ♐456844 at a shift of 224 bytes"}
+  7: {run: blocks, says: "How often the three noises move on to a new block"}
+  8: {run: shared, says: "♐318834 has an average level of 0.25 at the 279 places where ♐621998 starts a new block, and −0.02 at the 4,190 others", place: "the line \"level where the phone sound moved on\""}
+  9: {run: controls, says: "The controls: rows of 28 and 68 in the other noises, and the labels of pictures 1 to 3 in shuffled order"}
+  10: {run: hand, says: "The 14 heights from 7,748 on as bytes, and the first row of panel 3, 0110000000000000"}
+  11: {run: engine, says: "The name FindInBlueprintManager returns about 2,100 times on the right side of ♐809259 and is off by 5.1 of 255 levels; the best of 5,000 other orders of its letters by 7.6"}
+  12: {run: rows, says: "The labels fit pictures 1 to 3 at 0.85, 0.79 and 0.72, and the bits behind them agree 48 bytes later in 98%, 95% and 88% of the cases"}

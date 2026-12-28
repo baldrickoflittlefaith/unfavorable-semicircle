@@ -1,0 +1,14 @@
+FOLD's colours need the older colour rule, as mnat says, but show no picture with either rule. That RETIO and RECOVER use the full range of brightness is not supported.
+
+**Question:** by which rule are the stored colours of [[fold|FOLD]], [[retio|RETIO]] and [[recover|RECOVER]] to be read, and does another rule show a picture?
+
+- **Date:** 25 December 2026. **Status:** run once. The tests by single pixels were added after the first result.
+- **Inputs:** the WebM and MP4 copies of FOLD, RETIO and RECOVER, the MP4 of GEN, and two grids of coloured squares made here.
+- **Method:** a video stores brightness and two colour differences. Two rules, BT.601 (older) and BT.709, turn them into red, green and blue, with a narrow or a full range of brightness. A wrong rule gives impossible colours, more than 10 levels outside 0 to 255.
+- **Run:** `colour_rule.py`, `colour_pixels.py` and `colour_control.sh` in `analysis/mnat-round15/`
+- **Result, FOLD:** impossible in no frame by BT.601 and in 3.42% by BT.709, in both copies. The MP4 is labelled BT.709, which is therefore wrong. The best row likeness is 0.094 and 0.095. At least as high a score is reached by 77 to 84% of 200 random orders.
+- **Result, RECOVER:** the pixels lie nearest to pure colours with the narrow range (middle distance 0.4 to 2.0 levels, against 28 to 29 with the full range).
+- **Result, RETIO:** with the full range fewer pixels are impossible (13 to 26% against 41 to 59%), as mnat reports. A grid made here in the narrow range shows the same drop (from 26 and 39% to 13 and 14%), so this measure cannot tell the ranges apart. The distance to pure colours favours the narrow range, 33 to 46 against 50 to 60, less clearly than the mark asked.
+- **Failed checks:** GEN, the control for the rule, gave 0 and 0.74%, where over 1% was asked. The control with AZO was not run. For FOLD 200 random orders were used, not the 1,000 announced. No mark was met for RETIO, or between the two rules for RECOVER.
+- **Could not see:** which of the two rules RETIO and RECOVER need. In both, BT.709 gives fewer impossible colours, which was noticed afterwards and not tested.
+- **Raw results:** `CHECKS.txt`, `colour_rule.txt` and `colour_pixels.txt`

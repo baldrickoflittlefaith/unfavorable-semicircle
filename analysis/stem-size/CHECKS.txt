@@ -1,0 +1,60 @@
+WRITTEN BEFORE ANY TEST WAS RUN. Question: STEM's true width and height.
+
+Already seen when this was written: the lead's numbers (best 80, 240, 320, 400), CULLET at 960, and the community's 1000-wide
+picture of STEM. That picture shows a pattern of bands that comes round about every 294 rows of 1,000 frames, in other colours.
+
+Input: viewer/composites/one-offs/{cullet,port,run,stem}.rgb, one colour per saved frame. "Pixel" = a frame left after repeats are out.
+
+0. RHYTHM. In each block of 10,000 frames, which place in six has the fewest changes (max channel, over 1 level)?
+   Good = the same place in every block with enough changes to tell. If it slips, take repeats out block by block.
+1. MAIN MEASURE, "held-out columns". An edge is a step between neighbouring pixels larger than T, where T is the 95th percentile
+   of all steps or 3 levels, whichever is larger. Cut the video in chunks of 10,007 pixels, odd and even. For every W from 20 to 2,000
+   count edges by column (place mod W) in the odd chunks, add 0.5 to each column, and ask how well that predicts the columns of the even
+   chunks, and the other way round. Score = mean bits per edge better than "every column equally likely". 0 = no upright edges.
+   Why it separates divisors and multiples: a divisor folds different columns together and loses bits if the columns really differ;
+   a multiple splits each column's counts and gains nothing, so it scores lower. The top score should be the width itself.
+2. SECOND MEASURE, "row link": likeness (correlation, slow drift over 81 pixels removed) of the picture with itself W later.
+   The true width should be a peak above its neighbours, and at least as high as every divisor and multiple.
+3. CODEC. An edge rhythm could come from the video file, not the picture. List the key frames of STEM and CULLET (ffprobe flags), and ask what
+   share of edges fall on a key frame, against the share of all frames that are key frames. If edges sit on key frames, the "width" is the file's.
+RULE. Width settled if measure 1 puts one W on top in the whole video AND in each half of it, W beats all its divisors and multiples, and
+   measure 2 has a peak there. Otherwise: not settled.
+PREDICTIONS. CULLET 960, PORT 332 and RUN 449 come top of measure 1 (RUN least sure: it may have few upright edges). STEM: some multiple of 80;
+   I give 35% to one clear winner, 35% to "80 or a file rhythm, no true width", 30% to unclear.
+"NO WIDTH AT ALL" would look like: measure 1 near 0 at all W once file rhythm is allowed for; row link falling smoothly with W, without peaks.
+
+AFTER THE FIRST RESULTS (controls.txt, stem.txt, keyframes.txt). Measure 1 FAILED on all three controls (CULLET 160, PORT 23, RUN 25), so it cannot
+decide anything. Measure 2 named all three correctly (960, 332, 449). On STEM measure 2 gives 80 (0.332) and peaks at 90, 160, 240, 320, 400.
+Everything below was chosen after seeing that, so it is exploration:
+4. Row link by part of the video, and to longer distances.
+5. The band pattern that comes round: the exact number of pixels between rounds, from where the edges fall. It must be a whole number of rows.
+
+AFTER explore.txt. Seen: the best row length changes from part to part (80 in some, 30/60/90 in others, 387/1,160 in the smooth parts), and the
+whole pattern comes round after exactly 245,160 pixels. 245,160 is not a multiple of 80. Also seen: large steps favour every fifth pixel (7,013 of 11,687).
+6. IDEA: one colour lasts five pixels (six saved frames), so STEM holds about 166,667 colours, not 833,333, and smaller changes in between are the
+   video file's own noise. Predictions if true: the larger the step, the nearer to 100% fall on the one place in five; the place never slips over the
+   video; PORT and RUN show no such place (20% each). If false: the share levels off well under 100%.
+7. IDEA: the rounds are one pattern in different colours. Prediction if true: with drift removed, round 2 matches round 1 at 245,160 far better than
+   at 5 or 10 pixels to either side, and a fixed recolouring (3 x 3 matrix) of round 1 explains most of rounds 2 and 3, fitted on odd thousands and scored on even.
+
+AFTER fives.txt. Step 6: steps of 9 to 40 levels fall on one place in five 99 to 100% of the time (even share 20%), and in PORT and RUN never. STEM's colours last
+five pixels. (The 29 steps over 40 are the vivid first frames.) CULLET does the same for its big steps. Step 7: rounds match at exactly 245,160, and the
+fitted matrices look like rotations. That suggests that STEM is a 3D shape (red, green, blue = a place), shown again turned.
+8. IDEA: rounds 2, 3 and 4 are round 1 turned in space as a solid body. Fit colour2 = M x colour1 + shift on one value per five pixels (mean of the last
+   three), odd thousands, scored on even. Predictions if true: held-out share explained over 0.9; the three singular values of M equal within 10%;
+   determinant positive; the axis is not the grey axis (1,1,1), which would be a plain hue change. A picture recoloured by a filter would normally
+   break at least one of these.
+9. If 8 holds, undo the turns, average the rounds, and draw the shape from three sides. Say what is there without naming it unless it is plain.
+
+AFTER solid.txt. Step 8 held on all counts. A first drawing shows thin, flat, round sheets around a ball. Exploration, no predictions:
+10. Slide a window of 160 values along the round and fit a plane; group neighbouring windows with the same flat plane; give each sheet's size,
+    thickness, inner and outer edge and tilt.
+
+11. MOTH, one quick look. Written before running: if MOTH also holds each colour for six saved frames, big steps fall on one place in six, and the best
+    row length in colours W gives 6 x W frames; 1,782 frames would be 297 colours = 3 x 99 and 2,673 frames would not be a whole number (445.5).
+    Measure: place of steps over 8 levels, then row link of the held colours (mean of the last frames of each six), 21 to 1,500.
+
+12. CULLET, one check that follows from step 6 (its steps over 15 levels all fall on one place in five). Written before running. Take each group of five
+    pixels, subtract the group's mean, and correlate what is left with the group 192 groups (960 pixels) later. If CULLET is really 960 wide, detail inside
+    a group carries over to the next row, so this is clearly above the same number at 191 and 193. If each colour lasts five pixels, it is the same as at 191
+    and 193, and CULLET is 192 wide. PORT is the control: its detail must carry over (row of 332; groups cut afresh for the later row). STEM: slid by 245,160.

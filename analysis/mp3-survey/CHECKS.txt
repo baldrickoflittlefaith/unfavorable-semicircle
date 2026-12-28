@@ -1,0 +1,96 @@
+WHICH SOUNDTRACKS WERE ONCE MP3s?   Written 23 December 2026, before any comparison sound was made and before the grid test
+was run on any soundtrack in this folder.
+Honest note, not blind: analysis/love-sound/others.tsv already gave results for 26 single videos of the second channel
+(first 12 minutes only). From it I knew: many sit at place 1, HOLDOUT at 48, and BRING, CREM, CRIMP, GOLDEN, HULL, MAX TEND, N BRILL,
+RECOVER, UPRIGHT, ZUFCHO and the short BRILL 49999 did not pass. LIMIT, DIAGONAL, RAPID and STEM gave no number, because the
+stretch tested was silent. No other channel, and no series, had been tested.
+
+THE TEST
+ The grid test E of analysis/love-sound/measure.py, unchanged in its sums (576 starting places, pitches 96-479, median and 64-place pattern
+ taken off). Added: it is given the 1000-block stretch with the least silence (the middle one of equals), not simply the middle.
+ Stereo: left, right and their average (mid) are tested; the best of the three counts.
+ Rates: MP3 blocks are 576 samples at the MP3's own rate. So each sound is tested at 44.1 and at 48 kHz (resampled by ffmpeg if needed);
+ the better counts. Place is given at that rate.
+ So up to 6 tries per sound. The same 6 are used on the comparison sounds, so the mark covers them.
+
+PASS MARK
+ z >= 6. Raised for a format only if a comparison sound that was never an MP3 reaches 6 there: then the mark is
+ the highest such value + 1. It is never lowered.
+ "yes"        z at or above the mark, AND (if long enough for it) a second stretch elsewhere gives the same place within 1.
+              Passing once without the second is "yes, once only".
+ "no"         under the mark, and the comparison MP3s at 128 kbit/s of that format, length and treble pass at least 9 times in 10.
+ "can't tell" everything else: too short, silent, too little sound in 3.7-18 kHz, or a format where the comparison MP3s fail.
+
+COMPARISON SOUNDS   ordinary music and speech, put through known steps; never an imitation of a UFSC video.
+ Sources never MP3: three public-domain tunes played by fluidsynth, a computer voice reading a public-domain text (espeak-ng),
+ the recorded test voice that comes with ALSA. NOT the F. D. Roosevelt speech or the 1922 record: both may have been MP3s already.
+ Before: none / MP3 at 128 / 192 / 320 kbit/s.   Loudness: as is, and 40 dB too loud and clipped.
+ After: nothing; Vorbis; AAC 128 and 96 (ffmpeg's own); Opus 128 (goes to 48 kHz); 44.1 -> 48 kHz then AAC; two in a row (Vorbis or AAC, then AAC).
+ Lengths: 1, 1.5, 2, 3, 4, 5, 8, 12, 20 s, all cut from the middle. "Works at a length" = 9 in 10 of the 128 kbit/s pieces pass.
+ Treble: the same with everything above 2, 4, 6, 8 kHz filtered out. From these: the level of 3.7-18.4 kHz against the whole
+ sound (dB) under which 128 kbit/s MP3s stop passing 9 in 10. Soundtracks under that level can't get a "no".
+ What a place means: the same MP3 a) opened as a file by ffmpeg (which trims the start), b) by a player that doesn't trim, and
+ c) as the sound inside an AVI, FLV, MKV or MP4 video. Places compared, no mark.
+
+WHAT IS TESTED
+ A soundtrack = one compressed sound stream, by fingerprint (MD5). Copies in other formats of the same video count as the same soundtrack.
+ Best copy: original WebM (YouTube, Vorbis) before MP4, for the second channel; the only copy we hold elsewhere.
+ First channel, short clips and BRILL: every distinct soundtrack in analysis/videos.csv, one file each. No sampling.
+ Twitter series and anything else with more than 40 distinct soundtracks: put the files in order of the number in the title
+   (then file name), take 12 evenly spaced: positions round(i*(n-1)/11), i = 0..11. Fixed before any is opened. No replacements.
+ Everything else: every distinct soundtrack.
+ Extra check for the short voice clips, which will probably be too short one at a time: the median z of the clips of a series against
+ the median z of comparison speech, same lengths and format, with and without MP3. "Likely MP3" only if above 95% of 1000 random
+ draws of the same number of non-MP3 speech pieces. This is a statement about the series, not about any clip.
+
+WHAT COUNTS AS A REAL GROUPING
+ Unit: a name (a series, or a single video), so that 32 alike videos count once. A unit is yes or no if at least 9 in 10 of its decidable
+ soundtracks agree, "mixed" otherwise (left out of the sums and listed).
+ By channel: chi-square of yes/no against channel, compared with 10,000 shuffles of the answers. Real if p < 0.01.
+ By date: units in order of first posting; the best single cut date (largest difference in share of yes, at least 5 units each side),
+ against the best cut in each of 10,000 shuffles. Real if p < 0.01.
+ Both need at least 5 yes and 5 no units; otherwise "too few to say". If neither passes, the answer is "doesn't sort them".
+ Grid place: if yes-units fall on a few places only (within 1), list them by date. Description only, unless both kinds have 5 or more units;
+ then the same two tests with place instead of yes/no.
+Measurement only. No data, text or codes are looked for.
+
+ADDED 23 December 2026, after the comparison sounds and BEFORE any soundtrack in this folder was tested   (numbers: known.txt)
+ The sums were rewritten in C (grid.c), nine times faster. Same answers: z within 0.01 and the same place on two comparison sounds.
+ Marks: Vorbis 6 (550 sounds never MP3, highest 5.7). AAC 10.3 (1060, highest 9.3; 20 of them reached 6). Opus 7.1 (290, highest 6.1).
+   False AAC peaks came at places 48 above a multiple of 64 (112, 240, 561), so AAC's own blocks can still show through. Place 48 is one of those; place 1 isn't.
+   An AAC sound between 6 and 10.3 is "can't tell", and is listed.
+ When a "no" is allowed (128 kbit/s MP3s pass at least 9 in 10):
+   Vorbis 8 s or longer. Opus 1 s. AAC at 120 kbit/s or more 3 s; AAC at 85-119 kbit/s 8 s; AAC under 85 kbit/s never.
+   The AAC rates are for one voice: two sides that differ share the rate, so a stereo AAC file whose sides differ counts as half its rate.
+   Treble (3.7-18.4 kHz against the whole) at least -17 dB, for every format. Vorbis at YouTube's usual setting starts to fail under that.
+ Added two comparison settings, because YouTube's files use fewer bits for mono sound than I had first allowed: Vorbis quality 4 and AAC 72.
+ A 192 kbit/s MP3 mostly fails after Vorbis (1 in 10 pass), and a 320 kbit/s one after everything. So "no" means only:
+   not an MP3 of about 128 kbit/s (one channel) or less. It never means "never an MP3".
+ No sampling was needed for Twitter: each series has 36 or fewer different sounds. All are tested.
+ Places: an MP3 file opened by a program that trims the start, or inside MP4/MKV/MOV: 48. Not trimmed, or inside AVI/FLV: 1.
+
+ADDED AFTER THE FIRST ANSWERS (survey.tsv, table.txt): a second, stronger test, for long sounds only
+ Why: 498 of 537 soundtracks came out "can't tell", most because of the format. Going through borderline cases one by one (again.py) I saw that
+ GEN, 7.9 and so "can't tell", shows place 449 again and again through the file. So this test was thought of after seeing GEN. For GEN it isn't blind.
+ For the other sounds it is: none had been looked at this way except LOCK (nothing).
+ Whole-file test: 12 stretches of 1000 blocks evenly spaced over the part with sound (fewer if short), 44.1 kHz only. The 576-place curves are
+ averaged, and z is taken from the average. Best of left, right, mid.
+ Comparison first (wholeknown.tsv): 2 minutes of the ordinary music and speech, never MP3 and 128 kbit/s MP3, low-passed at 2 and 4 kHz or not, through
+ Vorbis q4, AAC 64, 72, 96, 128.  Mark for each of Vorbis and AAC: highest never-MP3 value + 1, but at least 6.
+ Run on every soundtrack of 60 s or more of sound that was not a confirmed "yes". Passing = "yes, whole file only", kept apart from the first test's answers.
+ No new "no" answers from it. Also counted: how many single stretches put their best place within 1 of the common one.
+ Marks, set from wholeknown.tsv before the whole-file test was run on any soundtrack: AAC 9.5 (highest never-MP3 8.5), Vorbis 6.6 (5.6), Opus as Vorbis (no comparison made).
+ 128 kbit/s MP3s pass in 60 of 60 AAC comparisons and 10 of 15 Vorbis ones (the 5 with nothing above 2 kHz all fail).
+
+RESULTS
+ First test, 537 different soundtracks: 20 yes, 6 "yes, once only", 13 no, 498 can't tell (table.tsv, table.txt).
+   Of the six: MAX TEND, RESQEN and the season 15 clip 832347 stand up. LOCUS (2) and CLEAN 1 do not: barely over the mark, and the second stretch gives another place.
+ Whole-file test (whole.tsv): passes for PORT, RUN, COEF, GEN and FORM 2, all third channel. Also LOCUS 6 (8.2, but only 3 of 12 stretches agree: not believed) and MAX TEND.
+   LOCUS peaks, like the false AAC ones, sit 48 or 49 above a multiple of 64.
+ Grouping: 24 names with an answer by the first test, 21 yes and 3 no. The rule needs 5 of each, so: TOO FEW TO SAY. "By channel" and "by date" were not tested.
+   The third channel's five are a pattern seen afterwards, not a passed test.
+ Place in the MP4 copies: AAC in an MP4 without its trimming note adds 1024 samples, which moves the place by 448: 1 -> 449, 48 -> 496 (again.txt, comparison sound).
+   LIMIT is at 48 in its MP4 copy and 176 in its WebM.
+ FOND has three equal places 192 apart (176, 368, 560). SQEN and RESQEN have one main place and two weaker ones 192 apart. I guessed MP3's short blocks;
+   short.py tried to show it with a drum roll and FAILED (one place only). FOND therefore passes by the rule, but its cause is uncertain.
+ Not run: run.sh from start to finish. Its steps were run one by one, some edited in between.

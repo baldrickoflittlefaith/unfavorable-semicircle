@@ -1,0 +1,59 @@
+Which other videos hold a list of a surface's corners that was not noticed?  25 December 2026. Marks are written before each run; later changes are dated.
+
+IDEA. In a list of corners (1 2 3, or 1 2 3 4, or 1 2 3 3 4 1) the step from one colour to the next depends on the place in the group. The series of steps then has a line at exactly 1/3, 1/4 or 1/6 of a cycle a pixel.
+ If the squares face one way, the colours themselves have it too. Shuffling whole groups does not remove it, and neither does cutting the list at any place.
+
+1. scan.py. Every list of colours, first reduced to true pixels (repeated frames taken out by the rule of the page True sizes).
+ Signals: steps and values, each for red-green-blue, direction (colour divided by its length; pixels with a channel under 12 left out), each pair of channels as an angle, hue, and brightness.
+ Ways of reading: whole list; every second pixel; rows; every second row; columns; every second column. Windows: runs of blocks from one block to the whole, and in rows and columns single panels.
+ Number: in blocks (240 pixels, or 120 in rows and columns) the power at a frequency divided by the mean of its neighbours. Mean over a window of n blocks, less 1, times the root of n = score; chance gives about 1.
+ Control: the same at all other frequencies, with the same windows. CANDIDATE: score at 1/6, 1/4 or 1/3 is above the highest of all control frequencies in the same signal and reading, and at least 8.
+ Where pixels were dropped (LOCK 38, BRILL 49999 38, BRINE 55.5, CLEAN 31, BRING 60 pixels a second in 30 frames) the line is expected at rate/30 times 1/6, 1/4 or 1/3, folded back.
+ Must be found: FOND (direction, 1/6), HARVEST rows 630-699, STEM, LOCUS, CULLET (1/6), DUAL (1/3 after halving), FEND, SLIM, DIAGONAL (1/3). If two or more are missed, the method is not good enough.
+ Rivals:
+  - the video's own rhythm (B-frames every 3 or 4 frames; one repeat in 6 at 25 pixels a second): stands at a round number of FRAMES. Where pixels and frames differ, the two frequencies differ. Where they are the same, compare
+    the line in brightness and colour, the other copy of the same file, and the type of frame.
+  - a row divisible by 3, 4 or 6, with upright lines: gives lines at every whole number of cycles a row, so the neighbours are as high.
+  - dither, hatching: the line has a fixed place in the row (or on a diagonal) and only one sign of brightness; a list of corners has returns (3 = 4, 1 = 6).
+  - letters or bars of fixed width.
+2. For each candidate: the table of distances between places i and j of a group. A list 1 2 3 3 4 1 has 3 = 4 and 1 = 6; 1 2 3 4 has 4 steps, the last longer; 1 2 3 has two sides and a longer step.
+ NEW LIST: the table has the form in the half of the pixels not used to find it, and no rival predicts it. Then the order of boxes (Remesh) is tested against shuffled groups and the other orders of the axes.
+CHANGED AFTER THE FIRST RUN OF scan.py, 25 December 2026: 865 lines passed, many of them one or two blocks that reach the ceiling of 12 in single blocks. The mark was too easy for windows of one or two blocks.
+ Added: a STRONG candidate also has a window of 4 blocks or more and at least 1.5 times the highest control. Weaker ones are counted and named, not followed.
+RESULT scan.py: found HARVEST's bands, STEM, LOCUS, CULLET, POINT, DUAL, FEND, DIAGONAL, and FOND (every second pixel, direction, 1/3, which is 1/6 of the whole list). Missed: SLIM (12.0 against a control of 13.1). One miss of nine; the method is used.
+ Strong and not known: HARVEST columns 32-95, rows 0-119 (1/6 down the columns); JALVINSACH, every second pixel, columns 240-480 of 1000 (1/6 and 1/3); FORM, down the columns, every second row (1/4); GOLDEN, columns 736-768 (1/3); BROTHER, down columns 96-159 (1/4); REVI; DIFF.
+2b. follow.py, written before it was run. For each of these regions as an array rows x columns:
+ PHASE: the line's phase in every row (or column), and how well neighbouring ones agree (mean of exp(i(difference))), and all with one phase (R1). A drawing, stripes or hatching: R1 or a steady step near 1. A list running on from row to row at a width W: the step is W modulo the period.
+   A list whose rows are cut at random: neither.
+ TABLE: distances between places i and j in groups of the period, at the best start, over the distances one group further on. NEW LIST as in 2. FAILS if no pair of places returns (6) or if the values have one fixed shape in every group (stripes: place 1 of a group equals place 1 of the next as closely as its neighbours in the group).
+RESULT follow.py: none is a list. HARVEST columns: horizontal stripes 6 rows apart, one phase for all columns 0.94 (9.6 levels high): the known striped rectangle. JALVINSACH: upright lines every 12 pixels, one phase for all rows 0.83, only one of six places is bright.
+ BROTHER: phase turns by 96 degrees a column, steadiness 0.83, 1/2 in one phase: slanted lines. GOLDEN: line at 1/2, not 1/3. REVI and DIFF: one frame in six is a repeat (25 pixels a second saved at 30), the other pair does not return.
+ FORM: I looked at the wrong columns; the windows are columns 1632-1663, rows 86-205. To be repeated.
+3. coherent.py, written before it was run: SLIM was missed because each block is noisy. A list that runs without a break keeps its phase, so the whole list (and each quarter, and each sixteenth) is transformed at once.
+ Power at exactly 1/6, 1/4, 1/3 over the mean of 400 neighbours; chance gives p = exp(-ratio). CANDIDATE: ratio over 16 (p 1e-7; about 5,000 numbers are looked at) and above the highest of 400 neighbours on each side. SLIM must be found at 1/3, FOND at 1/6 in direction in the whole reading.
+   Here a pixel is compared with the 1st, 2nd and 3rd after it, so that lists mixed with other pixels show. Rivals as in 1; a video rhythm of 3 or 4 frames is the first one to exclude where one frame is one pixel.
+4. HARVEST again, scan.py's measure with the bands (rows 630-699) and the rectangle (rows 1-150) taken out, since they hide weaker places.
+5. plant.py, written before it was run: what would have been seen. A piece of a real list (CULLET's corners, no returns removed) of n pixels is put into BROAD and GOLDEN: (a) as it is, (b) every pixel's brightness multiplied by a random number from 0.4 to 1,
+   (c) as (b) and only in every second pixel, in rows of a panel 240 wide. n = 240 to 30,720. Found = the marks of scan.py (strong). The size of a square is set to 1, 2 and 4 levels (side), video error 1 level.
+RESULT HARVEST without the bands and the rectangle: one place over the marks, row 606-609 (4 rows), first 120 columns, 1/6, 17.1 against 12.9 (1.3 times): no strong candidate. The single rows are white dots on black beside the picture.
+RESULT follow2.py, FORM: every second row is brighter (one phase 0.75 at 1/2) and no pair of places returns (0.76 to 1.18): no list.
+RESULT coherent.py (first part, up to REVI): finds all nine known ones, SLIM too (97), FOND in direction two places apart (1066). New over the marks: DELOCK (1/3), JALVINSACH, LOYAL, BRILL 49999 (1/4), GEN (1/4, 1/6), CRIMP (1/6), DIFF and REVI (1/6: one frame in six repeated).
+ The neighbours did not include the other whole numbers of cycles a row, which the row rival needs. Added before it was run: rivals.py.
+ ROW RIVAL: JALVINSACH 1000, LOYAL 256, BRILL 49999 1000 and GEN 240 are all divisible by the period. The power at the line is compared with that at all other whole numbers of cycles a row. A list is excluded as the cause if the line is not over the 99th percentile of these, or if the period-4 profile keeps one phase in all rows.
+ EVENTS: DELOCK and CRIMP: where do the changes fall? If the colour is held between few changes at a regular clock, the line is the clock.
+RESULT rivals.py: every one of the new lines goes to a rival. JALVINSACH: with the 217 columns that are bright in all rows left out the line is gone (3.06 to 1.14, highest neighbour 1.10). LOYAL, GEN, BRILL 49999: not over the 99th percentile of the other whole numbers of cycles a row (0.984 at most).
+ DELOCK: 206 small changes in 5,189 frames, at 86 steps of the grid, no colour a frame. CRIMP: changes evenly over the six places (104 to 127); its line was 21 against 14.6.
+RESULT plant.py: weak. A list of 15,360 pixels with squares of 4 levels was found in 2 or 3 of 3 trials, smaller ones or smaller squares mostly not. Two causes: pieces of CULLET have squares of very different size, and the measure adds up the rows without their phases.
+CHANGED AFTER THAT, 25 December 2026: 6. panels.py, written before it was run. A list that runs on from row to row, cut or not, shifts its phase by one constant step a row, which is a whole multiple of 360/m degrees (m = 6, 4, 3).
+ For every panel (60 and 120 wide, and the whole row) and window of rows (16 to all): each row's phase at 1/6, 1/4, 1/3, then the best constant step. Score = |sum of the unit phases| squared / rows. Chance: about ln(rows).
+ A step of 0 is left out of the main score, since upright lines give it at every frequency; it is printed apart. The same for columns, and for every second row or column.
+ CANDIDATE: score of 25 or more, 1.3 times the highest of all control frequencies in the picture, and the step within 360/(4 x rows) + 2 degrees of a multiple of 360/m. HARVEST's bands (59 degrees) and FOND (200 mod 6 = 2: 120 degrees) must be found.
+ plant2.py: as plant.py, with this score, and with the side of the squares set in each piece.
+RESULT panels.py: FOND (120.0 degrees, 160 and 155) and HARVEST's bands (59.1 degrees, 51) pass, as asked. One more passes: FORM, 1/4, columns 1590-1649, all 205 rows, brightness only, 271 degrees, 53.8 against 36.6. It is the known screen of dots at the right edge, 8 rows by 8 columns, staggered; 1/4 is its second harmonic. No list. The mark let a dot screen through, so a pass needs the table of returns too (follow2.py: no return).
+ JALVINSACH, LOYAL, NODE: step 0 only (upright lines).
+RESULT plant2.py: see plant2.txt. Squares of 2 levels: seen from 64 rows of 240 on; of 4 levels: from 32 rows, also with the brightness changed. Squares of 1 level, 16 rows, and a list in every second column of a panel only: not seen.
+7. drops.py, written before it was run: CULLET, STEM and SLIM with pixels taken out as in LOCK (38 to 30), CLEAN (31 to 30) and BRINE (55.5 to 30), through coherent.py. Each must still be over 16 in the whole list or a quarter; if not, a list in those videos could not have been seen.
+RESULT coherent.py, whole run: 69,969 numbers. Over both marks: the known lists FOND, DUAL, FEND, SLIM, POINT, STEM, CULLET, DIAGONAL, LOCUS, ROOT, BREADTH, MOTH; and the lines with a rival named above. BROTHER 2b is a second copy whose repeated frames (23 a second in 30) were not taken out; the joined BROTHER without repeats has none.
+RESULT drops.py: CULLET and STEM are seen after every loss of pixels (90 or more). SLIM is not at 38 pixels a second (11, mark 16): a list as noisy as SLIM in LOCK, RELOCK or BRILL 49999 would be missed.
+ANSWER: no new list. Remesh order was not tested, because there was nothing to test it on.
+Missed marks: scan.py missed SLIM; its first mark was too easy (865 lines passed, most of one or two blocks); plant.py found too little and led to panels.py; FORM passed panels.py and is a dot screen; SLIM at 38 a second.

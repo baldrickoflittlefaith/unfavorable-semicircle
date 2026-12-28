@@ -1,0 +1,91 @@
+DIAGONAL's groups of three: marks, written 23 December 2026 before any program of this folder was run.
+Seen before writing, so not blind: analysis/second-pages/diagonal.txt; the raw colours of frames 0-47, 600-647, 20000-20047 and 40000-40047, printed. In frames 624-635, read by eye, a colour of one three seems to come again in
+ the next threes, and two shared pairs seem to run in opposite directions. So "three points with shared corners" was suspected from twelve frames before the marks. All other frames are the test. Also seen: the frames carry the small bright dots known from other videos.
+Question: are the 44,100 frames 14,700 triangles of a 3D shape? RIVALS: (H) each colour held three frames, with the encoder's late arrival; (Q) a 210 x 210 picture, 44,100 = 3 x 14,700 being a coincidence; (P) threes of related points that are not triangles.
+
+DATA. The video decoded again to its own Y, U, V. Colour of a frame = mean of the pixels within 3 of the frame's middle value, each plane, so that the dots do not count. Distances in RGB levels are made from that (BT.601, limited range).
+ "Equal" = within 1.0 in each of Y, U and V. Also given at 0.5 and 2.0; the mark is read at 1.0.
+
+1. HELD OR THREE POINTS.
+ Our own test, labelled as ours: HELD = the median colour of each three, sent three times, with the video's own dots left out, encoded VP8, 50 x 50, 30 a second, two passes, at the video's own bit rate. Also at half of that rate, for a harsher encoder.
+ Inside a three: d12, d23, d13 in RGB levels. Under H the difference is only what the encoder adds, it should be nearly gone by frame 3 (d23 < d12), and it points from the colour before to the colour after.
+ MARK three points: the share of threes with d23 over 6 levels is at least 5 times that in HELD at both rates, AND d23 is not smaller than half of d12 (medians, threes where the change into the three was over 6).
+ MARK held: share under 2 times that of HELD. Else "neither".
+2. SHARED CORNERS AND EDGES. Threes a b c from frame 0. Directed edges ab, bc, ca; only edges of 4 levels or more are used, since shorter ones cannot be told from noise.
+ A partner = an edge of another three with both ends equal. OPPOSITE: (x,y) meets (y,x). SAME WAY: (x,y) meets (x,y). In chance meetings the two are equally common, so same-way is the built-in control.
+ MARK triangles of a surface: opposite at least 3 times same-way, AND at least half of the usable edges have an opposite partner. 80% or more = a surface that is whole within the noise.
+ Rival P predicts opposite = same-way. Rival H predicts almost no usable edges. Rival Q predicts neither.
+ Controls. NO 1 and NO 2: threes counted from frame 1 and from frame 2. One edge of three then stays inside a true triangle, so the mark must be missed, not be zero. NO 3: corner 2 and corner 3 each swapped with those of another three whose first corner lies within 6 levels, so colour and size stay alike: must miss.
+ NO 4: the three corners' order turned round at random in half the threes: opposite must fall to same-way. YES: CULLET's threes (1 2 3 | 3 4 1), every second three left out, same steps: must have opposite at least 3 times same-way; half its partners are gone, so the 50% mark does not apply.
+ Shared corners by distance in the list: share of threes with a corner equal to a corner of the three k later, k = 1 to 200, against NO 3. Any k that stands out gives a row length of the mesh.
+3. THE SURFACE, only if 2 is met. Corners joined when equal and used by neighbouring triangles; edges paired one to one with their nearest opposite. Pieces; closed (no edge without partner) or open; V - E + F; volume with sign (which way the triangles face). MARK closed: 95% of edges paired AND no hole of more than 10 edges.
+ If noise prevents joining, say so and give the share only.
+4. IF HELD: 14,700 values; similarity of a value and the value one row later, slow drift removed (running mean over 50), all widths 2 to 1,000 and heights 2 to 1,000; mark 0.3 and 5 spreads over the rest. The named sizes 105 x 140, 98 x 150, 100 x 147, 120 x 122.5 are reported in any case.
+ Q itself: the same measure on 44,100 frames at 210, and on corners a, b, c taken apart.
+5. SLIM, only if 2 is met. Threes from frame 0 in the average of SLIM 0 and SLIM 3 (turned back) and in each single video; the same edge measure, equal = within 2, 4 levels RGB, and the same controls. MARK as in 2. Shown to work first: DIAGONAL with SLIM's noise added must still pass, or SLIM's answer is "cannot tell".
+
+RESULT of 1 and 2 as first written (held.txt, edges.txt). 1: d23 over 6 levels in 4.2% of threes, none in our held video; d23 no smaller than d12. Mark "three points" met as written, but the control was too kind: it had no dots, and "half the rate" gave a file of the same size, so it was not harsher.
+ 2: MISSED: opposite 3574, same-way 3290 (1.09). But CULLET, the known yes, missed it too (1.23): a search through all 14,700 threes at once meets too many strangers. The check as written can say neither yes nor no.
+
+FIRST CHANGE, 23 December 2026, after those results and before running what follows.
+1b. The held video again with DIAGONAL's own dots put back on it (every pixel more than 3 from the frame's middle keeps its difference), at the same rate, and once with the encoder's coarseness forced up (qmin 40), which is harsher than the original. Same mark.
+2b. Partners are looked for only among threes near in the list, k threes away on either side, k up to 16; any mesh list seen so far (CULLET, STEM) has neighbours near in the list. The window 16 is set from CULLET's rows of 4 and blocks of 16 faces, not from DIAGONAL. Everything else (4 levels, 1.0, the controls NO 1 to NO 4, YES) stays.
+ MARK: opposite at least 3 times same-way within 16; CULLET must meet it, the four NOs must be under 1.3. The "half of the edges" mark is kept and reported, but an edge whose neighbour comes later than 16 threes on cannot count.
+ Also given for each k alone (opposite and same-way), for the row length of the mesh; a k is said to stand out if opposite exceeds same-way by 5 times the root of their sum.
+
+RESULT of 1b: d23 over 6 levels in 4.2% of threes, against 0.1% and 0.3% in our held videos with dots: over 5 times both, and d23 as large as d12 after a change: THREE DIFFERENT POINTS, mark met.
+RESULT of 2b (near.txt): MISSED again, and again by CULLET as well (1.29). Reason seen in CULLET: a tolerance of 1 in Y, U, V is up to 3 or 4 levels in RGB, as long as the shortest edges allowed, so both ends of a turned-round edge can lie within it.
+
+SECOND CHANGE, 23 December 2026, before running. The shortest edge used is set on CULLET ALONE (DIAGONAL not looked at): of 4, 6, 8, 10, 12, 16, 20 levels, the smallest at which CULLET gives opposite at least 3 times same-way within 16, and CULLET with half its threes turned round under 1.3. That one length is then used on DIAGONAL, with the marks of 2b unchanged.
+ DIAGONAL's other lengths are printed too, but do not count for the mark. If fewer than 30 pairs are found in DIAGONAL, the answer is "cannot tell".
+
+RESULT of 2c (long.txt): CULLET set the shortest edge to 10 levels (5.50; half turned round 0.53). DIAGONAL: 60 opposite, 59 same-way = 1.02: MISSED, and not for want of pairs. So: not a surface whose triangles are all listed the same way round.
+ But edges do come again: 22% of the long edges have a partner within 16 threes in each direction, against 3% in NO 3. "Shared edges, no common way round" was no outcome foreseen above. LOOK ONLY (no mark): long-edged threes are printed and the places of shared corners tabled, before anything more is claimed.
+
+LOOK (printed threes and tables, no mark). Corners plainly come again in the next threes (208-211: A B C, A D B, E A F ...). A fault of checks 2 to 2c was seen: many threes have two corners alike (A A B). Such a three carries its long edge twice, once each way,
+ so every partner it finds counts once as opposite and once as same-way, and pulls the ratio to 1. This holds for a thin triangle and for a frame the encoder left unchanged. It weakens the test in CULLET as well.
+
+THIRD CHANGE, 23 December 2026, before running (corners.py).
+2d. Only threes with real width: smallest height of the triangle at least h levels. For two threes k apart (k up to 16): o = the smallest misfit of any edge with any edge of the other turned round, s = the same not turned round (misfit = larger of the two end distances, RGB levels).
+ The pair counts if the smaller of o and s is under a quarter of the shorter of the two edges, and the larger is at least twice the smaller. Opposite if o is the smaller, same-way if s is.
+ h is set on CULLET alone: the smallest of 0.5, 1, 1.5, 2, 3, 4 levels where CULLET gives at least 3 to 1 and half turned round under 1.3. MARK for DIAGONAL at that h: at least 3 to 1 with 30 pairs or more; the four NOs under 1.3. Under 30 pairs: "cannot tell".
+ This is the last change to check 2. If it misses, the answer to "triangles of a surface" is "not shown".
+ Second evidence, separate from direction: the share of wide threes with any counting partner (either way) within 16, against NO 3 (colour alike) and against the same threes put in random order in blocks of 50 with corners swapped between neighbours in the list (NO 5: corner 2 and 3 each from another wide three at most 8 places away). Mark: at least 2 times both.
+
+RESULT of 2d (corners.txt). CULLET set h to 1.5 levels (4.14; half turned round 1.00). DIAGONAL there: 56 opposite, 9 same-way = 6.22; NO 1 to NO 4: 0.53, 0.91, 0.92, 1.17. MARK MET, at the fourth form of the check.
+ Second evidence MISSED: 9.2% of wide threes have a partner, NO 3 15.7%, NO 5 15.3%. Both controls copy corners that exist from other threes, so they make shared edges themselves; that was not thought of. The mark stays missed.
+ A list that walks along and back (A B C | B A D) would also give opposite pairs, but then also when counted from frame 1 or 2, and there it does not.
+
+FOURTH ADDITION, 23 December 2026, before running (closed.py). Joining corners is not possible for most threes: the middle edge is 1.7 levels, about the step of the video's colours. Sums over all 14,700 threes do not need joining, since errors cancel.
+3a. VOLUME. Sum of a . (b x c) / 6, from the middle of the cloud. If all triangles face the same way round on a body, it is the body's volume, of one sign. If threes are not oriented triangles it is near 0. MARK: at least 5 spreads from 0, spread from 1,000 draws with each three turned round at random; NO 1, NO 2 and NO 3 under half of DIAGONAL's value. YES: CULLET must pass.
+3b. CLOSED. The sum of the area vectors (b - a) x (c - a) / 2 is 0 for a closed surface. MARK closed: its length under 2% of the sum of the areas and not above what turning at random gives. A sheet with an edge gives more, unless the edge is flat and small: say so.
+3c. The volume should then agree with that of the body seen in the cloud, measured without the order: voxels of 4 levels, filled from outside, walls 1 voxel. Mark: within 25%.
+3d. The result of 2d in the first and second half of the video apart (at least 2 to 1 in each), and against 1,000 random turnings.
+3e. Row length: opposite less same-way for k = 1 to 2,000, h = 1.5; stands out = 5 x root of the sum, and at least 10 pairs.
+
+RESULT of 3a to 3e (closed.txt). 3a MISSED: DIAGONAL's volume is 5.8 spreads from 0, but NO 2 gives a larger one (3.9 spreads), over the half allowed; the volume proves nothing. 3b MISSED: area vectors 15.9% of the area, far above random turning (134 to 661 against 2,569): not closed as sent. 3c MISSED: 11 to 13% of the body.
+ 3d held: 22 to 2 and 34 to 7; best of 1,000 random turnings 44, against 56. 3e: only k = 1 stands out: no row length. Also seen: 59% of threes have two corners within half a level, so most of the triangles have next to no area, which would explain 3b and 3c but does not mend them.
+
+FIFTH ADDITION, 23 December 2026, before running (rest.py).
+3f. Are the equal corners the encoder's (it leaves a frame unchanged) or thin triangles? Encoder: 1 = 2 and 2 = 3 are common, 3 = 1 with 2 different is rare. Thin triangles: all three alike. Rates at half a level, beside CULLET's. No mark; mark "encoder" if 3 = 1 (2 different) is under a third of either of the others.
+Q. The 210 x 210 picture: likeness at 210 with a running mean over 50 taken off, for all frames, against widths 2 to 1,000. Mark 0.3 and 5 spreads.
+5. SLIM as announced, by the edge measure of 2 (tolerance 2 and 4 levels RGB, edges at least 4 times the tolerance, within 16 threes) and by 2d (h = 1.5), on the average of the shared stretch and on each video. The average's first frame need not be the first of a three, so all three starts are given.
+ Control: DIAGONAL with SLIM's noise (8 levels, the middle of the 6 to 11 on the page) must still pass 2d. A fairer one, since SLIM's threes are larger: DIAGONAL enlarged until the middle edge of its wide threes equals SLIM's, then the noise. If neither passes: "cannot tell", whatever SLIM's own numbers are.
+
+RESULT of 3f, Q, 5 (rest.txt). 3f: 3=1 is 0.103 against 0.183 and 0.158: not under a third; not decided, probably both causes. Q MISSED: likeness at 210 is 0.002; nothing over 0.017 anywhere from 50 to 1,000.
+ 5. From frame 0, SLIM has no more opposite than same-way pairs (0.91 to 1.06). But from FRAME 2, edges equal within 2 levels run opposite 159:17, 162:13, 201:24, 241:33 in the four videos, 54:6 in the average (from frame 0 and 1: 0.5 to 1.7). By 2d 1.45 to 1.77 only.
+ The control DIAGONAL x 9.8 + noise missed (1.76), so by the rule as written SLIM is "cannot tell". That rule was there to stop a false No; it does not explain a 9 to 1 in four videos. Start 2 was one of three starts looked at, and the page's earlier table counts from frame 0. So: a finding made after looking, to be confirmed by things not yet looked at.
+
+SIXTH ADDITION, 23 December 2026, before running (slim_fan.py). Threes from frame 2, corners A B C.
+6a. The page's table, moved to this start, would say: next A = A, next B = C, next C = B. A fan (A B C)(A C D) gives next A = A and next B = C but NOT next C = B; two fans turning opposite ways would give both. Table for k = 1 to 6. No mark.
+6b. MARK confirmed as triangles: with corners 2 and 3 swapped between threes of like first corner (NO 3) and with half turned round, within 2 levels, under 1.3; and the pairs found in SLIM 0 must come back in SLIM 3 at the same frames (shared stretch): of the threes pairs with an opposite edge equal within 2 levels in one, at least 50% equal within 8 in the other, turned back, against under 10% for pairs of threes at the same k picked at random. (8 levels: about the page's noise.)
+ Rival: a video error that repeats a colour three or so frames later would not come back at the same frames in the other upload, whose colours are turned.
+6c. How many edges are shared: opposite less same-way within 16, for tolerance 1, 2, 3, 4, 6, 8, 12 levels, edges at least 24 long. If the number levels off, that is the number of shared edges; as a share of the edges. MARK surface: half of the edges. Under that: triangles with some shared edges, NOT a joined surface.
+6d. k by k, 1 to 200, opposite less same-way at 2 levels: any k that stands out as in 3e.
+
+RESULT of 6 (slim_fan.txt). 6a: next A = A, B = B, B = C and C = C, C = B come again, not a single fan rule. 6b: swapped 7 to 20 and half turned 98 to 246 pairs in all, ratios 0.3 to 1.1: held. The return in the other copy: 27 to 32% within 8 levels, at random 1.4 to 2.3%: far over chance, but under the 50% set: MISSED.
+ 6c: levels off between 4 and 7% of the long edges: surface mark MISSED. 6d: k = 1 to 4 stand out. So SLIM's threes, from frame 2, behave as triangles listed one way round, of which few share an edge; not confirmed by the mark, since one half of 6b missed.
+VERDICT ON DIAGONAL. Mark 2d met: threes are triangles listed one way round. Not shown: that they make a closed or whole surface (3a, 3b, 3c missed, and 91% of wide threes have no partner found).
+
+SEVENTH ADDITION, 23 December 2026, before running (held_edges.py). Could the encoder alone make the opposite pairs of 2d out of held colours? Our three held videos through 2d at h = 1.5. Mark: under 1.3 to 1, or under 10 pairs.
+RESULT of 7 (held_edges.txt): 0, 8 and 1 wide threes, no pairs: held, the encoder at our settings does not make them.

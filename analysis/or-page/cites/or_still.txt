@@ -1,0 +1,20 @@
+Shows that the videos OR are one still picture without sound, at different lengths.
+Written to be read.
+
+    python3 or_still.py           downloads OR_101 and OR_1601 (17 MB)
+    python3 or_still.py all       and OR_10001 (60 MB more)
+
+HOW. 1. The number of frames and the length of each video are counted. 2. Every frame is compared
+with the first frame of the same video, and the first minute of the videos with each other, value
+by value. 3. The highest sample of the sound is looked up.
+
+CONTROL for step 2: the still picture is compared with itself turned upside down, in the same way.
+It shows what the figures look like when two pictures differ.
+
+NOT TESTED: the fourth video, OR_110001, which is 11 hours long (661 MB).
+Needs Python 3, numpy and ffmpeg.
+
+EXPECTED. 60, 960 and 3,600 seconds. In the first minute all videos are identical at the same
+moment. No value is ever more than 30 of 255 from the first frame, which is the flicker of
+compression. The picture upside down differs by up to 255. Every sample of the sound is 0.
+

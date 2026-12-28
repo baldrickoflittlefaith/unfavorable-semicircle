@@ -1,0 +1,85 @@
+inputs:
+  "CULLET": {file: "♐♐CULLET.mp4", from: "https://archive.org/download/unfavorablesemicircle_201912/other/%E2%99%90%E2%99%90CULLET.mp4", sha256: bf16030704a468e30cfb2e6bcbe427b9079a6c7d00827b816e8c527cff545c7f}
+  "colors of CULLET": {file: "viewer/composites/one-offs/cullet.rgb", sha256: 355ff606293fda2e5c77e300aba260d8db12be06561f6daf47906eb40548c1d1}
+  "text read from the sound": {file: "cullet_C.txt", sha256: bb63b35f01195eebfbca0aee6355eec0ac415ffdfe8a93c2c7be97970c4b5c66}
+  "common.py": {file: "analysis/cullet-shape/common.py", sha256: dec7ea97090e025b7de5a3bcd07b5e34ca95848f3b12aafea946c96b59b3ea17}
+runs:
+  surface:
+    program: checks/3d-composites/shared_sides.py
+    program_sha256: 1bf896f10c56f212d045c917df13ee31e60508117a4fd2552598504dda975cb6
+    command: "python3 -B shared_sides.py ♐♐CULLET.mp4"
+    inputs: ["CULLET"]
+    output: analysis/cullet-page/cites/shared_sides.txt
+    date: 2026-12-25
+    log: test-log-colours#is-cullet-a-surface-of-faces
+  text:
+    program: checks/cullet/cullet_sound.py
+    program_sha256: 955e5b50d75321d916cc94ab2de2bca5737237eb93ca630a9d3ee6d4363d42d9
+    command: "python3 -B cullet_sound.py ♐♐CULLET.mp4"
+    inputs: ["CULLET"]
+    output: analysis/cullet-page/cites/cullet_sound.txt
+    date: 2026-12-25
+    log: test-log-sound#is-cullets-sound-its-own-picture
+  small:
+    program: checks/3d-composites/blender_squares.py
+    program_sha256: bd1e135c81080506e56a5e5c4b725912546b84a35b2b467cbe4a97935b43a1ac
+    command: "python3 -B blender_squares.py ♐♐CULLET.mp4"
+    inputs: ["CULLET"]
+    output: analysis/cullet-page/cites/blender_squares.txt
+    date: 2026-12-25
+    log: test-log-colours#does-blender-give-cullets-list-of-faces
+  numbers:
+    program: analysis/cullet-page/check.py
+    program_sha256: 2454569c8d0ea24c7efb979af50384de99b6bf7bcda15a87a695079b513360c2
+    command: "python3 -B analysis/cullet-page/check.py cullet_C.txt"
+    inputs: ["colors of CULLET", "text read from the sound"]
+    output: analysis/cullet-page/check.txt
+    date: 2026-12-25
+    log: test-log-sound#is-cullets-sound-its-own-picture
+  order:
+    program: analysis/cullet-shape/lead_check_order.py
+    program_sha256: 8cd14114ee03445ebbeec461e005f215ac74e0c848e95b95aa43296ab2b2a0b7
+    command: "python3 -B analysis/cullet-shape/lead_check_order.py"
+    inputs: ["colors of CULLET"]
+    output: analysis/cullet-shape/lead_check_order.txt
+    date: 2026-12-25
+    log: test-log-colours#what-is-cullet-built-from
+  turned:
+    program: analysis/mnat-repo/solids/cullet_boxes.py
+    program_sha256: 03dcc154fb3ff57beb865652893c3e8bb1b744a6f2061450196641948ceb824f
+    command: "python3 -B analysis/mnat-repo/solids/cullet_boxes.py"
+    inputs: ["colors of CULLET"]
+    output: analysis/mnat-repo/solids/cullet_boxes.txt
+    date: 2026-12-25
+  parts:
+    program: analysis/cullet-shape/mesh.py
+    program_sha256: aa3c854c75105b6738e2aaa4d81e975ac5416f1ec1ffbf878d1f5e012ba8f218
+    command: "python3 -B analysis/cullet-shape/mesh.py READ.txt WORK"
+    inputs: ["common.py", "colors of CULLET", "text read from the sound"]
+    inputs_said: "`viewer/composites/one-offs/cullet.rgb`, and the video's sound read as text."
+    output: analysis/cullet-shape/mesh.txt
+    date: 2026-12-26
+    log: test-log-colours#what-is-cullet-built-from
+  blender:
+    program: analysis/cullet-blender/inside.py
+    program_sha256: f46e253807479b31b5ec4c191a3dd59577ffe5d3e52fb4b0b6e9c5ced7a526b1
+    command: "cd analysis/cullet-blender; BLENDER_PYTHON -B inside.py"
+    inputs_said: "the 1,318 coarse faces from `analysis/cullet-shape/`. Blender 4.2.23 from PyPI (`bpy`). The source code of Blender 2.70 to 4.2, OpenSubdiv and Wings 3D, read only."
+    output: analysis/cullet-blender/results/inside.txt
+    date: 2026-12-23
+    log: test-log-colours#does-blender-give-cullets-list-of-faces
+  shapes:
+    inputs_said: "the 1,318 larger faces from `analysis/cullet-shape/`. Blender 2.79b, run."
+    output: analysis/cullet-parts/CHECKS.txt
+    date: 2026-12-23
+    log: test-log-colours#from-which-shapes-and-steps-do-cullets-other-parts-come
+cites:
+  1: {run: numbers, says: "Lines and frames agree within 3 levels in 96.1% of the cases, against 0.5% in random order. Frames 3 and 4 of a group, and frames 1 and 6, are nearly equal"}
+  2: {run: order, says: "The first three faces of every four in the list join the next face, and the fourth does not"}
+  3: {run: surface, says: "Of the sides shared by two triangles, 97% are passed in opposite directions, as in a surface, against 14% and 33% if the groups of three begin elsewhere"}
+  4: {run: text, says: "The sound is a list of 478,881 lines of text, whose lengths agree with the frames in 99.3% of the cases, against 44.1% in random order"}
+  5: {run: parts, says: "86,880 faces go back to 1,318 larger ones. Of the displacement of the corners, 71% is at right angles to the surface"}
+  6: {run: turned, says: "The second open box is the first, turned by 171.3 degrees and 0.96 times as large, with an error of 2.2 levels"}
+  7: {run: blender, says: "All 256 corners of the 64 faces stand at the same places in the lists of CULLET and Blender 2.79b", why: "The program reads no file. It builds both lists from rules, in the Python of Blender."}
+  8: {run: small, says: "The corners that must be equal in Blender's order of the small faces are equal in 89.9% of the cases, against 63.0% at most in six other orders"}
+  9: {run: shapes, says: "Drums, rods and blocks made in Blender 2.79b, compared with the parts of CULLET face by face", why: "The comparison is spread over several programs in `analysis/cullet-parts/`, one for each kind of part, which `run.sh` lists. The results stand in the written record of the test, `CHECKS.txt`."}

@@ -1,0 +1,150 @@
+STRAIGHTENING THE SEASONS OF THE ORIGINAL SERIES.  Written 24 December 2026, before the new program was run on anything.
+
+ALREADY SEEN: the wiki pages, the old pictures of 16 and 17, lagmap.png (distance between like rows along eight seasons), the interval and order statistics:
+ BRILL in file-time order has 90% of videos in their exact place and 98% within 2 or so; the two clocks of seasons 1 to 14 disagree by more than 3 places for about half the videos,
+ those of 16 and 17 for 8% and 15%. So 16 and 17 have a good order and the rest a poor one. Poor results are expected for 1 to 14.
+
+THE MEASURE (evidence). The colours are read in order. Before each colour is seen, the program states a probability for every possible colour, from the colours already read:
+ the one or two before it, those near the same place in the two rows above, and the season's general colours. Each possible layout (row width W, gaps so far) makes its own forecast, and
+ the forecasts are averaged with the probability of the gaps. Evidence = log2 of the probability given to the whole sequence, minus the same without rows above ("bits").
+ No forecast uses a colour not yet read, so a gap can never pay by fitting afterwards; every layout pays for its gaps; widths have the same number of settings. Settings (weights) are fitted by the same rule at every width.
+ Losses have two regimes (few, many) with their own rates, fitted.
+
+MARKS
+ A. ROWS EXIST: evidence at the best width above 50 bits AND above the best of 20 block-shuffled copies (10 with blocks of 10, 10 with blocks of 30), each given its own best width from the same scan.
+ B. WIDTH: range = all widths within T bits of the best. T is chosen on half of the controls so that the true width lies in the range in 90%, and tested on the other half.
+    "settled": range no wider than 7 (+-3), and the two halves of the season done apart each have a range that overlaps it.
+ C. PICTURE OFFERED as a result only if A holds for the season and for both of its halves done apart, AND controls of the same length, order errors, estimated loss and similar evidence per video
+    have at least 70% "upright pairs" (below), at the width found.
+    Otherwise "not possible"; no picture is offered.
+ Upright pair: a video and the one the layout puts directly above it. It is right if their true places are W apart, within 1 (also given within 3).
+ BRILL marks: better than the old program (gaps within 5 places 24%, within 25 places 67%, within one pixel 99%).
+
+CONTROLS (our own): known pictures, shrunk, videos removed at given rates singly or in bursts, order disturbed as measured. They state the reach only.
+
+SWAPS: order may be changed only between videos close in time, in a separate last step, and only kept if the held-out measure improves on the controls.
+ORDER USED: file time, listed time, or the earlier of the two: whichever gives the most evidence without rows (left neighbour only). This is a choice among three, made before any width is looked at.
+HELD-OUT CHECK: straightness (analysis/season-times/common.py) on every fifth video hidden from the fitting, against as posted and against the old layouts.
+SHUFFLED PICTURES are made at the same width with the same program and shown beside the result.
+
+SEASON 17 (added on request, still before any run). It is the first real season after the calibration, from no gaps, never from the old ones.
+ 1. Straightness by rows for 17 and 16, new and old layout. A row is called TORN if its straightness against the row above is below 0, or its videos' columns are uncertain:
+    under half of the row's videos keep the same column within 1 in at least 80% of layouts drawn from their probability.
+ 2. Widths 80 to 130 by evidence: first the lower part alone (from video 2,600, the stretch used by the older tail.py), then the upper part alone, then all.
+ 3. Three explanations for a tear and what each predicts. Lost videos: everything after the tear moves right, for good. Order: a run moves and the place it came from closes again, so later rows are
+    unmoved; the two clocks should disagree there. A real edge: no move of the row gives it a better likeness to the rows above or below.
+ 4. Rows found torn are marked in the picture.
+ The owner's impression names places: upper part to about row 28; rows 19 to 27 at the left; the step where the pale and peach area begins (old picture, 100 wide). They are reported on, not tuned to.
+
+CHANGES AND RESULTS (added afterwards)
+- Added on request, before any season was run: each offered picture is also saved with inverted colours (255 minus each channel), same scale, marks not inverted. It is never used to choose gaps or widths.
+- Program, before any season was run, tried on our own controls only:
+  1. The forward reading alone put only a quarter to three quarters of the pairs upright at 11% loss, because it cannot use the row below. So a second program was added (sample.c): it draws whole layouts from
+     their probability by moving, adding and removing gaps, each change judged in its own row and in the row below. The forward reading is kept for the evidence and as a start.
+  2. Blends of neighbours (mean of above and left, above + left - above-left, mean of three above) were added to the forecasts.
+- Added on request, before any season was run: THE START. The number of videos lost before the first one is unknown in every season. It only turns the picture sideways: the rows are read as one continuous
+  line, each pixel is compared with the one W places before it, also across the edge, so gaps, width and evidence do not depend on it.
+  Rule 1 (all seasons), "seam": the cut between two columns where neighbours left and right differ most (mean over rows of the colour difference across the cut, divided by the mean over all cuts).
+    Range: the best cuts in 200 draws of rows with replacement (middle 95%). Known only if the range is at most 5 columns wide and the best shuffled column order does not do as well; otherwise "unknown".
+  Rule 2 (season 17), "ground": videos are split in dark and light at Otsu's threshold of their mean brightness, over the whole season. The cut is in the middle of the 5 neighbouring columns with the largest
+    share of dark videos in all rows. A row begins and ends in the ground if at least 2 of its first 3 and 2 of its last 3 held videos are dark. Rows that do not are listed.
+  Border check (17): in each row the light shape's left and right border (first and last column of the longest light run, runs joined over single dark or missing cells). Reported: middle and 90% step from row
+    to row, new and old layout, and with gaps from 20 shuffled gap lists. It judges only; it places nothing.
+- ORDER (order.txt, order2.txt; colours of neighbours only, no rows, no width). "The earlier of the two clocks" beats the file time in all 15 seasons, by up to 5,100 bits. The listed time runs behind, so a second
+  question was asked, not planned: set it back by c seconds first? Best at 5 to 6 s in seasons 4, 5 and 7b and near it elsewhere, 4 to 5 s in 16 and 17. Fixed before any width: 6 s for seasons 1 to 14, 4 s for 15 to 17.
+- Loss rates are now chosen by the evidence itself (a small search over two rates), because rates refitted to the layouts drawn ran away in two controls. The layouts are drawn at that rate.
+- SWAPS dropped. On the first 11 controls (swaps-tried.txt, third pair of numbers), letting the program change the order lowered the upright pairs in every one that worked (0.97 to 0.77, 0.98 to 0.86, 0.71 to 0.38 ...).
+  By the mark written first they are not used. Small errors of order are allowed for by comparing each video with the ones 1 and 2 (or up to 4) places beside the one above.
+- Small controls done (controls-small.txt). Comparing up to 4 places beside the one above (D4) is no better than up to 2 (D2) on the pairs, with either clock: D2 is used everywhere.
+  At high loss the best width comes out too narrow (a wider row with more losses is nearly as probable), so the range of a width is not even on both sides.
+- Season 17 was started beside the large controls, on the coordinator's word, before T was fixed. Its marks are the ones above.
+- SCRAMBLED COPIES, added on request; marks written before the run. The same copies as analysis/missing-page/controls.py: "shuffled" (every video) and "pieces" (20 to 60 videos), seeds 1 to 5, at the season's width.
+  Each copy gets everything the true order gets: its own loss rate by evidence, its own start, its own draws. Every fifth video is hidden from ALL steps (rate, start, draws) and only scored.
+  MARK D: the season's hidden straightness is above every one of the ten copies, and at least 0.10 above the best "pieces" copy; and its evidence is above every copy. If not: "not possible", no picture offered.
+  Reported beside each other whatever comes out: hidden score, evidence, gaps placed.
+  KNOWN PICTURE (their 100 x 60 BRILL picture, 0%, 10%, 30% taken out, seeds 1 to 5 as there), width 100 given. MARK E: with 0% out at most 10 gaps placed; with 10% and 30% out, hidden score above the old program's
+  (0.24 to 0.32, and 0.18 to 0.29) on average, and number lost within 10% of the truth. Reported too: videos within 1 and 5 places counted from the first video, upright pairs.
+- Found while adding this: season.py took its start from a reading that had seen the hidden videos. Corrected before any season was drawn: they are now hidden from every step.
+- Season 17, first look at 100 wide (hidden straightness 0.61, old 0.52; scrambled pieces 0.08, old 0.21). The width was then studied in single steps (widths.py), a step not planned: forward evidence for the
+  part from 2,600 and for the whole, and the probability of drawn layouts (colours + gaps). The width is chosen by the evidence of the whole season; border and ground are printed beside it and do not choose.
+- Season 17, width: with three starts the evidence jumped by up to 300 bits between neighbouring widths, so it was made again with eight starts (widths2.py, not planned). Best 101 for the whole season (11,314) and,
+  in the first run, 101 for the clean part from 2,600 (6,212). 101 is drawn by the rule; 100 is 180 and 70 bits lower, which the controls cannot tell apart. All later runs use six starts.
+  With loss rates held to 10% ("few losses") every width gives 900 to 1,700 bits less.
+CREEP (finding of the coordinator's own check, analysis/straighten-check/lean.txt: in the lower part of 17 the new layout is most alike 1 column to the left one row up, 3 columns ten rows up; the old layout at 0,
+ and closer, 0.160 against 0.189). Written before the test. No other season is drawn before it is settled.
+ Models: "wide" (present: straight above, up to 2 places beside it, four blends), "narrow" (no sideways places, four blends), "straight" (only straight above, the video before, and their mean).
+ On the ten known pictures, 100 wide, 5,400 videos held, 10% and 35% taken out singly, clock of 17, width given. For each model:
+   true slant = middle of (true places between a video and the one 10 rows above it in the layout, minus 10 widths) / 10, columns a row; 0 is right.
+   apparent k at 1, 2, 5, 10 rows (distance beside the pixel above that is most alike, as in lean.py), in the true picture (losses at their true places) and in the layout.
+   upright pairs within 0 and 1; number lost against the truth; hidden score.
+ MARK F: the model used for all seasons from here on is the one with the most upright pairs within 1 (mean of the 20), if its mean |true slant| is not larger than that of the present model. Season 17 has no vote.
+ Season 17 then: hidden score and apparent k of each model and of the old layout, before and from video 2,600. The old layout saw all videos: its own masked refit (analysis/season-times fit, every fifth hidden) is the fair rival.
+ SLANT, WIDTH, LOSS: a layout W wide that creeps s columns a row is the layout W + s wide without creep. So they can only be told apart by "pictures have no slant on average". How true that is: spread of apparent k/10
+   over the known pictures at their true places. Slants not excluded = widths within T bits, minus the drawn width, with the spread added. This goes with every picture.
+- CREEP, first result: "narrow" and "straight" were stopped after the first pictures (creep-controls-first.txt): they creep MORE (true slant -0.9 and -1.0 columns a row on the sphere, against -0.3), so sideways weights are not
+  the cause. One row up cannot tell a small creep in a smooth picture; and every extra gap in a row is nearly free. Two new models, written before their test, same mark F: "deep" = wide plus the pixels straight above
+  2 and 4 rows up and the means of rows 1+2 and 1+2+4; "deepfree" = deep, with the loss rate free to follow the layout (between half and 1.25 of the rate from the evidence).
+  All four new forecasts are straight up, so a creep of a third of a column a row costs at 4 rows.
+- CREEP, why: from the true layout the "deep" model stays upright (slant 0.0 to -0.1) and is 170 to 300 nats more probable than what the search found from the front reading, which creeps 0.6 to 1.2 columns a row the same way
+  in every known picture (it puts about one gap a row too many). So the fault was the search as much as the model: a creep is an error in every row at once. "deepfree" was dropped untested beyond the first picture.
+  Remedy, written before the test below: (1) the front reading also uses the four straight forecasts; (2) the layout is turned by a series of slants (-2.7 to +0.6 columns a row), every video is placed anew in one best
+  path against the turned picture (rows 1, 2, 4 above and below; "realign"), each is settled by drawing, and the most probable is kept ("slants"). Only the probability chooses, never the slant itself.
+  Mark F compares this ("turned") with the present model ("wide"), on the 20 known pictures.
+- The large and medium controls of the first model were stopped (controls-big-first-model.txt, 39 of 70); they judge a program no longer used. Up to four layouts are now computed at once inside the one process.
+- MARK F: passed by "turned" (creep-controls.txt). Upright within 1: 0.394 against 0.343; mean |true slant| 7.96 against 10.64, both ruled by three pictures that no model lines up (lock, table, clean). On the smooth pictures
+  (sphere, bering) the slant falls from 0.2-0.6 to 0.1-0.2 columns a row. "turned" is used for every season from here on; the season 17 pictures made before are replaced.
+- Season 17 by parts (creep-season-17.txt): from 2,600 the OLD program is better (hidden 0.70, and 0.73 with the better order, against 0.64 for "wide" and 0.70 for "turned"); before 2,600 the new ones are better
+  (0.41 to 0.52 against 0.37 and 0.40). The interim statement "0.60 against 0.52" hid this.
+- MARK G, written before its test: on the same 20 known pictures, "turnednarrow" (turned, without the places 1 and 2 beside the one above) and the old program (analysis/season-times fit, its season 17 settings, up to 3,500 gaps)
+  against "turned". The one with the most upright pairs within 1 (mean of 20) is used for all seasons; if the old program wins at 10% loss and a new one at 35%, that is reported and each is used by the loss of the season's half.
+  Also printed: hidden score of the true layout, the most any program can honestly reach.
+- On request, written while the test runs and before its results were read: this is the last round on the model. The old program with the better order is a full candidate. If one method wins at 10% and another at 35%, a third loss
+  (20%, same pictures, new losses) is run and the threshold is put halfway between the last loss where the first wins and the first where the second wins, by upright pairs within 1. The rule then is: loss of a stretch = share
+  lost in windows of 500 videos by the new method; stretches shorter than 500 are joined to their neighbour; each stretch takes the gaps of its method. Season 17 has no vote. Each part's method and hidden score is stated.
+- MISTAKE: when the first model's season 17 pictures were cleared away, its text records were deleted too. Most were put back from the saved screen output (first-model-season-17.txt, which says what is missing).
+- MARK G, result (creep-controls2.txt, creep-controls3.txt; upright pairs within 1, mean of ten pictures). 10%: old 0.515, turned 0.494, turnednarrow 0.479. 20%: old 0.390, turnednarrow 0.390 (3.89 and 3.92 in sum; taken as
+  a tie). 35%: turnednarrow 0.311, turned 0.294, old 0.252. So: the old program with the better order at low loss, "turnednarrow" at high loss, threshold halfway between 10% and 35% = 0.225 (threshold.txt).
+  By HIDDEN SCORE the old program is better at all three losses (0.43, 0.42, 0.37 against 0.40, 0.37, 0.29): it draws stripes that look straight but, at 35%, places fewer pairs truly. The mark was pairs, and stays.
+  Nobody passes far: 70% true pairs within 1 (mark C) is reached only by the smoothest known picture(s) at 10% loss. The model is not changed any more.
+- Certainty of a row (kept in 80% of the other layouts) is now taken over nine layouts made by the final rule: four other chains of the new program and five with a fifth of the videos hidden.
+- MARK H, written before its test. Season 17's scan with "turnednarrow" (season-17-scan-narrow.txt) chose 120 with a nearly flat curve and 2,800 bits less than "deep" gives. Mark G was about placing videos, not about width.
+  Which forecast measures width is decided on known pictures alone (widths-known.py: ten pictures, true widths 80 to 125, losses 10% and 35%, both forecasts on the same data): the one with the smaller mean distance between the
+  best and the true width (each capped at 40). T is then the drop that holds the true width in 90% of its cases, chosen on the even pictures and tested on the odd ones. Season 17 has no vote.
+- MARK H, result (widths-known.txt): "deep" misses the width by 17.1 on average, "turnednarrow" by 17.2 (a tie in effect); "deep" is used. T by the rule = 2,520 bits, because of the known picture "lock", whose two halves are
+  alike: with that T no season's width can be called settled. At 35% loss the best width is almost always too narrow (by 8 to 35). At 10% loss, leaving out the two pictures that repeat themselves (lock, table; a choice made
+  after seeing them), the true width is within 304 bits and 9 columns of the best. That second figure is given as a guide only, "T0 = 300 bits, for stretches that lost about 10% or less".
+- WIDTH DRAWN, rule written before the new scans: the calmer half of a season (lower share lost at its best width) gives the width if it lost under 15%, otherwise the whole. If 100 lies within T0 of that best, 100 is drawn (the
+  width of the present pages, so that old and new can be compared). Drawing at a width does not claim it.
+- SEASON 17 BY THE FIXED RULE: FAILED (season-17-draw.txt, season-17-scrambled.txt). At 100 wide "turnednarrow" spread every row over two rows (each second line blank, 53% lost), so no stretch went to the old program.
+  Mark D: true order 0.088, pieces up to 0.078. Kept as season-17-rule-failed.png; not a result. On the same copies the old program with the better order gives 0.556 against 0.277 to 0.360 (pieces) and 0.034 (shuffled).
+  Proposed to the coordinator, NOT decided here: take for each season the candidate with the best hidden score and give each scrambled copy the same choice. This proposal was made because of season 17.
+  All three scores are kept for every season and copy, so that either way can be read off.
+
+RULE 2, written 24 December 2026, after season 17's result and before the result of any other season was looked at. It is not changed again.
+- The rule fixed beforehand failed on season 17 (hidden score of the true order 0.088, scrambled pieces 0.00 to 0.08). That stands as its own result.
+- Seen when this was written: season 17 only (all of it). Season 16's program had started; its files were not opened. Of 16 and the other seasons only the old wiki pages, lagmap.png and order.txt were seen.
+  For the unseen seasons rule 2 counts as set beforehand; for season 17 it does not.
+- Rule 2: each season is drawn by the candidate (old program or "turnednarrow", both with the better order) with the best hidden score, and every shuffled and scrambled copy gets the same choice.
+- Condition, tested first on the 30 known cases (ten pictures at 10%, 20%, 35%; creep-controls2.txt, creep-controls3.txt): does the better hidden score also mean more upright pairs within 1? If in fewer than 70%, there is no
+  selection at all: the old program with the better order draws every season, and only it is controlled.
+- Pass: the true order leads all ten copies, and mark D's lead of 0.10 over the best "pieces" copy. The evidence part of mark D belongs to the new program and is printed, not asked, when the old program draws alone.
+- Said with every result: the control shows that the order of the videos carries a picture that the method gathers, not that each pixel is in its true place; the share of upright pairs expected at that loss on known pictures.
+- Pictures: before and after, normal and inverted, same size and cut, dark ground. Width 100 for season 17, at most one other for comparison.
+- The deleted text records of the first model are described in first-model-season-17.txt: missing are the eight-start width run, part of the shuffled scan, the pictures and the table. It is not run again: about 40 minutes for a
+  withdrawn model. From now on old output is moved to a dated folder and nothing is deleted.
+- Rule 2, condition (selection.txt): right in 21 of 30, exactly 70%: met, with nothing to spare (7 of 10 at each loss). Season 17: the old program with the better order is chosen (hidden 0.579 against 0.222).
+  Output of the failed rule moved to old-2026-12-24-fixed-rule-season-17/.
+- Season 17 by rule 2 (season-17-rule2.txt): old program with the better order, 100 wide. One hidden fifth: true order 0.556, pieces 0.277 to 0.360, shuffled up to 0.034: passed, lead 0.196. The scrambled pieces alone give 57% of the
+  score, so a little over half of it is order inside runs of 20 to 60 videos. For season 17 rule 2 was written after its result was known. Files season-17-old-program*. 826 videos missing between first and last (13%).
+- Is the share lost known without the fit? No. Titles are random numbers. Upload times (season-17-clock.txt): no link with the losses of either program. They cannot reject the narrow model's 53% either: its loss is the same all along,
+  and a constant pace has nothing to be compared with. BRILL shows that a lost upload took about 57% of a slot there, from few cases.
+- Season 16 by rule 2 (first season not seen before the rule): the new program is chosen, passed (season-16-rule2.txt). The rule fixed first also passes there. run.sh drew only the mixed layout of the first rule, so final.py now also
+  saves the new program's layout alone, for the picture rule 2 asks for; the choice itself is untouched.
+- pauses.py (are pauses longer where a layout puts a loss) was written after the plain means of seasons 16, 17, 4, 5, 7b, 6 and 10 had been printed by clock-loss.py; its result is a hint, not a test set beforehand.
+- Season 7b passes rule 2 but FAILED the first rule's mark D on its evidence part (9,061 bits against 11,292 for a shuffled copy), and seven.py finds no agreement between its gaps and those shown by 7a at the opening. Both are said with its picture.
+- Correction, season 17: the interim report set the old order's 0.530 (one hidden fifth, creep-season-17.txt) beside the better order's 0.579 (five folds). Like for like (order-gain.txt, five folds): 0.506 to 0.579; first half 0.353 to
+  0.458, second half 0.686 to 0.716. On the one hidden fifth: 0.530 to 0.556.
+- Final outcome, rule 2: seasons 16, 17, 4, 5, 7b passed; 6, 10, 9, 1, 13, 3, 14, 11 failed ("not possible", pictures only in not-possible-2026-12-24/). Mixed layouts of the first rule: old-2026-12-24-mixed-layout/.
+- Mark E's program on a known picture (known.txt, new program alone) and BRILL (brill.txt) are printed as they came. BRILL: 9 to 17% of the 116 losses found within 5 places, 7 to 12% of the placed ones true: the program cannot place
+  single losses at 0.4% loss and 1,000 columns. On the complete picture (nothing taken out) it wrongly placed 81 missing videos.
+- Not done: other numbered series (none with one colour per video besides BRILL is in videos.csv); repeats in other series, only 7a against 7b.

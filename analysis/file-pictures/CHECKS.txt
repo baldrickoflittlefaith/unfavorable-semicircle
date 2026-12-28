@@ -1,0 +1,92 @@
+Marks for "do the files played in HULL, BROAD, the long BRILL 49999, BRINE and BELT hold uncompressed pictures?" Written 25 December 2026, before any program of this folder was run.
+
+KNOWN BEFOREHAND. The same question was tested earlier today (icons.py, seam.py in analysis/second-sound/): no picture recognised, "undecided for places that were not drawn"; rows of 2 values a pixel, LOCK, and a negative control of
+code and tables were missing, and the smallest picture was not stated. Its output files were read before these marks were written: rows of 476, 142, 84, 46, 24, 23, 17 (BRILL), 103, 129, 96, 1212 (BROAD), 24, 96, 1632 (BRINE), 148, 36, 304, 649 (HULL)
+and the gliding tones of BELT are therefore not new sights, and none of them can count as a discovery of this test by its row length alone.
+
+TWO ROUTES
+A. EXACT. Where a stretch is identified and a genuine copy is held (BRINE: all; BROAD, BRILL 49999: part), the bytes that were played are looked at in the genuine file: (1) the program's own list of resources (icons, cursors, bitmaps,
+   fonts) against the played bytes; (2) headers of picture files that state a size which fits; (3) the detector of route B on the clean bytes. Only places, sizes and scores are printed.
+B. FROM THE SOUND. The values of every stretch, identified or not, go through the detector.
+
+THE DETECTOR (detect.py). Windows of 1,024, 4,096, 16,384, 65,536 and 262,144 values, half overlapping; 1, 2, 3 and 4 values a pixel (p); row lengths w from 16 pixels to 8,192 values with at least 8 rows in the window.
+ Search: likeness of the window with itself moved by w, on differences between values p apart; the best four w that stand above their neighbours a few pixels off.
+ Test at each such w: the window is folded into rows; values are held to their 1st and 99th hundredth; the mean of every column (over the window) and of every row and colour is taken off, so that constant or merely repeated table columns count
+ for nothing. V = likeness of a row with the next; H = likeness of a pixel with its neighbour in the row; D = likeness with the diagonal neighbours in the next row; F = V at a third of the height of the window;
+ C = middle value over the columns of the likeness of a column with itself one row on (a table with a few smooth columns fails it).
+ PICTURE needs all of: S = the least of V, H, 1.5 D and C over the limit; F under 0.8 V; the best row length the same (within one pixel) in both halves of the window (a gliding tone fails it);
+ no shorter distance from 16 values to w/2 that is as alike as w (a steady tone fails it).
+ The limit for S is set on TRAINING material alone (genuine programs not played in the videos, icons of an installed icon set), for each window size, as the value that at most 1 window in 20,000 of code and tables passes. Then it is fixed.
+
+CONTROLS, on material not used for the limit
+ K1 NEGATIVE: genuine code and tables, resources left out, clean and through the sound of BRINE: at most 1 place in 2 million bytes may pass. Every place that passes is drawn; if it is a picture it is counted as such and named.
+ K2 POSITIVE: LOCK, left channel, one value every 32 samples: the 256 and 192 pixel icons and at least five of the nine sizes must be named at 4 values a pixel and w = 4 x size, at their known times. Doom 3's cube, ball and stars at their own rate
+    are counted and reported; no mark. The same with LOCK coded again as Vorbis at 96 kbit/s.
+ K3 PLANTED: icons of 16, 24, 32, 48, 64, 128 and 256 pixels (4 values), and of 32, 64 and 128 at 1, 2 and 3 values, put between genuine code, played at the rate of each video, with its loss (cut-off, second file or layer, coder).
+    Twelve icons a size. SMALLEST PICTURE FOUND = the least size from which on at least 10 of 12 are named at the right w and p (a row length twice the true one does not count). If no size reaches 10, "nothing found" is not claimed there.
+ K4 The genuine icons of a held program lying in its resources (Hearthstone or DOOM3.exe, clean bytes): at least 90% of the uncompressed ones of 32 pixels and more.
+RESULT. A place that passes in a real sound is drawn at w beside w + 5 and looked at. "Holds a picture" needs the pass, a drawing with forms, and the same place not explained by a known table. All passes are drawn, none by choice; if more than 60
+ pass in one sound, the limit is too low there and that is reported as a failed check. Runner-up reading for each: a table; a tone; the start of another repeat.
+ "Holds none" is claimed only for sizes that pass K3 there and only for the stretches read.
+NO TEXT is looked for or printed.
+
+25 December 2026, CHANGE after the training material and BEFORE any real sound, LOCK or held-out control was read. The rule "S = the least of V, H, 1.5 D and C" does not separate: at 1 window in 20,000 the limits are 0.84, 0.86, 0.78, 0.67 and 0.49,
+ and genuine icons of 16 to 48 pixels reach 0 to 0.87 (tables of smooth numbers in a video library reach 0.89). FIRST FORM FAILED on its training material; it is not used.
+ SECOND FORM. The search for row lengths stays. At each of the best four row lengths the rows that belong together are cut out (longest run of rows alike to the next), and a rule learned from training material judges 20 numbers: V, H, D, C, F as above; the
+ agreement of the colour planes with one another (which the bytes of whole or broken numbers lack); likeness two rows on and two pixels on; the weakest and strongest plane; the step at the seam between rows; the share of equal neighbours; whether the row length is
+ the same in both halves; the best shorter distance; height, width and their ratio; p. The rule is a set of decision trees (scikit-learn, HistGradientBoosting). Training: seven genuine programs not played in the videos, against icons of the sets AdwaitaLegacy and
+ HighContrast and crops of drawings of the set Papirus, all clean and with losses (a second file at another rate, a low layer, hiss; likeness 1 to 0.4).
+ LIMIT: with each program judged by a rule that has not seen it, 1 place in 2 million values (the mark of K1). One limit for all windows. Then fixed. K1 to K4 stay as written; K1 uses programs and K3 icons (hicolor) that were in no training.
+ A gliding tone and a steady tone are no longer thrown out beforehand; the numbers "same in both halves" and "best shorter distance" are printed with every place that passes, and the reading "tone" is judged from them (limit as above).
+
+25 December 2026, ROUTE A run (played.txt), while the detector was in training. In BROAD the genuine Silverlight.ConfigurationUI.dll stores two uncompressed icons, 48 x 48 and 16 x 16 pixels at 32 bits, inside the stretch that plays it (29:18 to 30:51).
+ The other files store none in the bytes played. Marks for the icons, before they were drawn from the sound:
+ HELD = the sound's values at the calculated place, folded at 192 (64) values a row, resemble the genuine icon, colours with colours, at 0.5 or more over the rows; more than at any of 2,000 other places in the same file's played bytes (excluding 9,300 bytes
+ about it), and more than the icon upside down, mirrored, and with its rows in 1,000 other orders. Free: only the constant offset and scale. The place is not fitted but taken from the neighbouring stretches of the file (bytes before and after the icon).
+ SEEN = the drawing from the sound alone, without the genuine file, shows the forms of the icon. The second soundtrack upload of BROAD (another video with the same sound) is not needed.
+
+25 December 2026, RESULT of route A, icons: HELD for both (broad_icon.txt): 0.696 and 0.710; other orders of the rows at most 0.386 and 0.493, upside down 0.431 and 0.449, mirrored 0.451 and 0.504, 2,000 other places of the sound at most 0.162 and 0.348.
+ The first run had only 165 other places free for the larger icon; the stretch of sound was made longer and all numbers given are from the second run (the likenesses did not change). SEEN for the 48-pixel icon: outline, opening and ribbon lines stand in the drawing
+ from the sound alone. For the 16-pixel icon outline and opening only, coarsely.
+ ADDED MARK for route B, written before it was run on BROAD: the 48-pixel icon at 29:29 must be named at w = 192, p = 4. The 16-pixel icon is reported, no mark. If the large one is missed, "none" is not claimed for the unidentified third of BROAD
+ at 48 pixels whatever the planted icons say.
+
+25 December 2026, SECOND FORM TRAINED (training.txt): limit 6.01, fixed now, before LOCK, the held-out controls and the real sounds. Clean icons of 24 pixels and more at 4 values a pixel are found in 62 of 73 and more; with a second file at likeness 0.4 to 0.7 few of any size.
+
+25 December 2026, FIRST CONTROLS OF THE SECOND FORM. K1 passed (1 place in 26.3 million values clean, 0 in 12.2 million heard; the one is a slanted table of numbers). K4 FAILED: 8 of 9 icons of 32 bits (6 of 6 of 32 pixels and more), but 0 of 7 of
+ 8 bits and 0 of 2 of 24 bits (Doom 3's two large colour pictures). K2 FAILED: 1 of 9 icons of LOCK as held, 0 of 9 coded again. Causes, looked for on these controls only: (a) LOCK was read half a value off its grid (sample 58,480 is not a multiple of 32);
+ corrected, still 1 of 9; (b) the two numbers "share of equal neighbours" had a fixed step in units of bytes and mean nothing on sound, whose values lie between -1 and 1: a fault, which also touches K1 heard; (c) no training picture was a photograph or a smooth
+ field of colour, and none had numbered colours (8 bits with a palette).
+ THIRD FORM, before any place in the five videos was judged (the program real.py had only begun to collect candidates, without a score): the two numbers are left out; crops of photographs and icons with numbered colours are added to the training; two limits,
+ both 1 place in 2 million values: one for clean bytes from all training code, one for sound from training code with losses only. Controls again with the same marks. LOCK and DOOM3.exe have now been used to find faults, so K2 and K4 are no longer
+ fully independent; none of their data goes into the training. K1 and K3 stay independent.
+
+25 December 2026, THIRD FORM TRAINED (training.txt). Limits, final: 6.273 for clean bytes, 4.548 for sound. No further change of the rule or of the limits after this line, whatever the controls say; a mark missed now is reported as missed.
+
+25 December 2026, CONTROLS OF THE THIRD FORM. K1 passed: 1 place in 26.3 million values clean, 0 in 12.2 million heard. K4 (DOOM3.exe): all 6 icons of 32 bits and 32 pixels or more; none with a palette (0 of 7 of 8 bits, 0 of 21 of 1 and 4 bits).
+ K2: two faults of the control program, not of the detector: the times of the smaller icons were calculated with the masks in the wrong order (up to 5 s late), and the copy coded again was written with two channels, which halved it. Corrected and run again; the
+ rule and the limits stay as fixed.
+
+25 December 2026, REAL SOUNDS, first results: HULL 0, BRINE 0, BELT 0 places over the limit. BROAD 46 places, all drawn: slanted stripes (steady tones of the low layer; 30 of the 46 have rows of 103 values, 42.9 a second) and scattered specks; no forms.
+ The ADDED MARK FAILED: the known 48-pixel icon at 29:29 is not among them; its true row length was not even a candidate. The 16-pixel icon scores 1.1.
+ ADDED AFTER THIS MISS: BROAD read a second time without everything below 520 Hz, where the known layer lies (as in analysis/broad-rest/hp.py). Same rule, same limit. Marks: the 48-pixel icon named at w = 192, p = 4; at most 60 places over the limit. The planted
+ icons (K3) are run for this reading too. If the icon is missed again, nothing is claimed for BROAD's unidentified part.
+
+25 December 2026, LATER RESULTS. BRILL 49999: 93 places over the limit in four readings of 19.6 million values (25, 32, 16, 20): all drawn: stripes, slanted lines and steady tones, no forms. BROAD above 520 Hz: 4 places, all drawn, no forms; the 48-pixel icon MISSED AGAIN.
+ Nothing is therefore claimed for the unidentified part of BROAD. Genuine bytes that were played (route A, 25.3 million values, clean limit): 2 places: the 48-pixel icon, at rows of 192 values, 4 a pixel; and the table of address corrections of agcore.dll
+ (evenly rising numbers, rows of 128). The 16-pixel icon does not pass on clean bytes either.
+
+25 December 2026, K2, corrected and run again: 4 of 9 icons named (256, 96, 32 and 24 pixels), in LOCK as held and coded again at 96 kbit/s alike. MISSED: the 192-pixel icon and at least five were asked. Doom 3's program plays over the smaller ones. Doom 3's
+ own 48-pixel star is named at three (as held) and two (coded again) places at its rate; cube and ball are not. K4 MISSED: 6 of 6 icons of 32 bits and 32 pixels or more, 0 of 28 with 1, 4 or 8 bits of that size, 0 of 2 with 24 bits.
+ ADDED, broad_icon_mp4.txt: the two icons measured again in the MP4 of BROAD 5, a separate compression by YouTube: 0.695 and 0.712. A first attempt found nothing (0.176 and 0.266), and neither the bytes before and after (0.076), because the start of that copy lies
+ outside the narrow range searched; the range was widened, and the start is still fitted on the bytes before and after the icons only.
+
+25 December 2026, K3 (k3.txt), sizes from which on at least 10 of 12 icons are named, at 4 / 3 / 2 / 1 values a pixel:
+ BRINE 24 / 32 / 64 / none. HULL 24 / 32 / 64 / 64; its loud end 24 / 64 / 64 / 64 (32 pixels at 3 values: 9 of 12). BELT 24 / 32 / 64 / 64, for whole pictures; its sounds hold 1,110 to 11,059 values, so that a whole picture of 24 x 24 at 4 values fits into 240 of the 313
+  and one of 48 x 48 into 39.
+ BROAD as heard: likeness 0.85: 128 / 128 / none / 128; 0.7 and 0.5: none. BROAD above 520 Hz: 0.85: 24 / 128 / 64 / none; 0.7: 64 / none / 128 / none; 0.5: none. The real likeness (quality.txt) is 0.51 in the middle, 0.8 or more in 8% of the known pieces. The two misses of
+  the real icon (likeness 0.70, 48 pixels) agree with this table: 0 of 12 as heard, 4 of 12 above 520 Hz.
+ BRILL 49999: at likeness 0.7 none at 5,000 values a second and none at 2,400 (64 and 128 pixels at 4 values: 11 and 10 of 12, but 256: 6 of 12). The real likeness of the known file is 0.47 in the middle on the right side and 0.05 on the left. NOT RUN: the lower likenesses 0.5
+  and 0.35, which can only be worse; the run was stopped before them, and BELT and the reading at 2,400 were run on their own.
+ By the marks, "none" may therefore be claimed from the sound for BRINE, HULL and the 313 sounds of BELT, at the sizes above, and not for BROAD and BRILL 49999.
+ FAILED AS WELL: over 60 places in one sound (BRILL 49999: 93 in its four readings together, at most 32 in one). The limit is too low for that sound.

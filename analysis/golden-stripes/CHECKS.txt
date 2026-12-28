@@ -1,0 +1,58 @@
+WHAT OPERATION TURNED DUAL'S ROWS INTO GOLDEN'S STRIPES? Marks. Written 23 December 2026, before any measurement here.
+Known before writing (analysis/weaves, and its figure): the second picture sits at odd row, odd column. The stripes in the top right (rows 173-375, columns 387-767) use dark red (128,0,0), olive (95,96,32), orange (192,127,64), red (255,1,1)
+ and black. One level of DUAL's green row average (158) sorts lit from black rows, 186 of 188. Rows 365 and 367 are the wrong ones. By eye: black specks inside the stripes, and runs of one colour along a row that then change to another.
+DATA: GOLDEN-2022 for the stripes (the video for comparison), DUAL as posted. "Stripe place" = odd row, odd column, rows 173-375, columns 387-767, comets and DUAL's scattered points included as "other".
+1. COLOURS. Every colour of the stripe places, exact, with counts; those with 20 or more are the stripe colours. Same in the video. Palettes tried: 0/128/255; the 16 Windows colours; web-safe (steps of 51); steps of 64; steps of 32; 3-3-2 bits;
+ the 48 colours of old Windows Paint. "On the palette" = all stripe colours within 1 level. With steps of 32, 9 levels a channel: a random colour falls within 1 of the steps with chance about (25/256)^3 = 0.001, so four colours there are no accident.
+2. OPERATIONS. Input X is one of: DUAL's pixel at the same place; DUAL's row average (whole row, right half); DUAL smoothed along the row (sd 3, 10, 30). Output: one of the stripe colours or black.
+ a rounding each channel to n levels, n = 2 to 9, plain or after stretching the contrast        b a threshold per channel
+ c nearest colour of a fixed palette (those of step 1; the stripe colours themselves)           d DUAL minus / plus / difference with one flat colour, clipped
+ e blend modes with one flat colour (multiply, screen, overlay, hard mix, colour burn, colour dodge, difference), then nearest stripe colour
+ f the same with GOLDEN's first picture (average of the 8 places around)                        g dither: random choice with row odds set by the row average (mix of palette colours whose average is the row's colour)
+ h free lookup: any function of X at all (nearest neighbours in X's colour, or a small decision tree). Not an operation, but the ceiling: no operation that works pixel by pixel on X can do better than about this.
+ FIT on half the rows, TEST on the other half, both in alternate rows and in alternate blocks of 8 grid rows (neighbouring rows are alike, so blocks are the honest test).
+ SCORES: PIXELS = share of stripe-place colours called right, in lit rows, holes counted apart; MIX = half the summed difference between the predicted and the real colour shares of a row, averaged over rows.
+ LUCK: the same fit with DUAL slid up and down by every amount from 10 rows on that stays inside DUAL. Mark: in place beats all slides.
+ AN OPERATION IS NAMED only if: it passes LUCK; PIXELS is 0.90 or more on test rows or (for g) MIX is 0.10 or less; AND it makes the stripe colours by itself, within 2 levels, instead of being handed them. Passing luck without that = "depends on DUAL, operation unknown".
+ The number of settings tried is counted, and slides get the same search.
+3. If an operation is named, or a free lookup passes: frozen, then tried on the strip along the bottom and on the bottom right panel, on the black rows, and on rows 365 and 367. Mark: beats the slides there too.
+4. a) Which X serves best (pixel, smoothed, row average)? Mark: a gap of 0.03 or more in PIXELS on test rows, the same sign in both ways of splitting.
+   b) Do the holes and the colour changes inside a row repeat? Agreement of the holes (black or not) and of the colour in rows 1, 2, 3 ... 20 apart at the same column, both rows lit, after taking off each row's share, against 500 slides along the row. Mark: above all 500.
+   c) Do they follow another picture? Holes and colours against DUAL's pixel (each channel), GOLDEN's first picture around them, and every other 769-wide picture held, at the same place, row averages off, against 500 slides along. Mark: above all 500.
+
+RESULT of step 1 (colours.txt): 5 colours cover the stripes; none of the listed palettes holds (95,96,32) and (255,1,1) within 1 AND the other panels' pure (255,0,0). The other panels use 0/128/255 exactly.
+ADDED after seeing the colours, before comparing them with DUAL: the odd values fit hue-saturation-lightness (HSL) steps in 0-255 numbers. Hue in twelfths (0, 21, 43, 64, 85 ... 213), saturation 0/128/255, lightness 0/64/128/192: these give
+ (128,0,0), (255,1,1), (95,96,32), (192,127,64), (190,192,64), (127,255,1), (128,0,126), (255,129,129), with the 1s and the 95/96 as rounding leftovers. Check: turn every such combination into RGB, and see how many of the common colours come out exactly
+ (within 0), against the common colours of the other panels and against how many colours the grid makes in all.
+ New operation i: OUT's hue, saturation and lightness are each a stepped version of one number of DUAL (its red, green, blue, or its hue, saturation, lightness, or max/min). For each of the 3 outputs, each of the 9 inputs, thresholds fitted on the training rows.
+ Same marks, same slides. If output lightness/saturation/hue each follow a DIFFERENT plain channel of DUAL, the channels were read in another colour system.
+
+FOUND by eye in rows 293, 307, 361 (look.py), after rows.txt: inside a row the stripes change where DUAL changes, but in the opposite order, left for right. Row 293 is lit only at its left end and DUAL is bright only at its right end. So DUAL looks MIRRORED.
+ADDED before measuring it: place.py. GOLDEN's place (y,x) against DUAL's (y+dy, c-x) for every c that stays on the row or runs into the next, dy -3 to 3, and unmirrored (y+dy, x+k) the same way. Score: free lookup-free measure, the share of GOLDEN's lit/black called right by one level of DUAL's green,
+ with the level and place chosen on the blocks A and tested on blocks B, leaving out rows 293, 307 and 361, which are also scored apart. Then inside rows only (row averages off): correlation of lit with green > level.
+ Mark: one mirrored place beats every unmirrored and every other mirrored place on both halves, by a clear peak (falls off within a few pixels), and beats all row slides of 10 or more.
+ If so, all steps are run at the found place ("in place" now means that), and the earlier statement "colours inside a row don't follow DUAL's pixels" was only true of the unmirrored DUAL.
+
+RESULT of place.py: mirrored left for right inside the panel, source column = 1152 - column, same row, exact to the pixel (0.171 and 0.186 on the two halves; 0.123 and 0.165 one pixel off; far places and 544 up-down slides 0.03 or so).
+FOUND by looking at all rows there (exploration, not blind): lit where green is 160 or more; the bright colours (red, orange) where green is 224 or more; olive against dark red where blue + (green - red)/2 is 160 or more. 160 and 224 are 128+32 and 128+96: rounding to steps of 64 counted from 128.
+ADDED before the formal run, rule.py. The rule in its frozen form, no fitted number: a = round((green-128)/64), u = blue + (green-red)/2 - 128 rounded the same way (0 or 1); a=0 black; (1,0) dark red; (1,1) olive; (2,0) red; (2,1) orange.
+ Because its numbers were read off all rows, it is also refitted from scratch (three levels and the three weights of u) on half the rows and tested on the other half, and on slides up and down, and unmirrored. Rows 365-375 hold the text line and are left out of the main score, then given apart.
+ Then WITHOUT any change: rows 1-171 of the top right (should be black apart from comets and points), the strip along the bottom, bottom right, bottom left, top left. For each, places tried: mirrored about the panel's own middle, about the whole picture, and not mirrored; the score is lit/dark by a, and dark red against the rest by u.
+ Mark there: beats all slides up and down at the same mirroring by the likeness of lit with a>0 over all places.
+ Holes: share of black where a>0. Mark for "independent of DUAL and of the neighbours": hole share the same for all colours within 0.03, no likeness above all 500 slides (step 4b, 4c).
+
+RESULT of rule.py: passes in the top right (0.954 of lit places the right colour; best slide 0.403 frozen, 0.734 refitted). As frozen it FAILS on the strip and on the other panels.
+FOUND by looking at the strip row by row (strip rows 741-749 have green 137-154 but red 190-209, and are red-dotted all the same): the strip needs the BRIGHTEST channel to be 160 or more, not green. In the top right green is always the brightest where it matters, so the two can't be told apart there.
+ADDED before measuring: strip.py. The rule "brightest of the three channels >= 160" for the dark red dots of the strip, bottom right and the top right. Not blind for the strip. Marks: above all slides of 10 rows or more. The same with the source mirrored in the panel and not. Bottom right was looked at only as a list of rows.
+ADDED before measuring: ops.py, the other operations of step 2, all at the mirrored place. Blends: every flat colour in steps of 32 (729) x 6 orders of the channels x 8 modes, then nearest stripe colour; chosen on 2,000 training places, scored on the test rows; the same search on 12 slides.
+ GOLDEN's first picture is black behind most stripes, so (f) can be no more than a blend with black there: counted, not searched.
+ And noise.py for step 4: X = DUAL's pixel, smoothed along the row, or the row average, under the same frozen rule; the holes and wrong colours against rows 1-20 apart and other pictures.
+
+RESULT of strip.py: strip follows the brightest channel of the UNMIRRORED DUAL inside rows (0.057, best slide 0.033) and hardly by the whole-row score (0.235 against 0.227); bottom right fails (0.100 against 0.183).
+ADDED before measuring, the last search: place2.py. For the strip and the bottom right, all places (rows -3 to 3, every column slide, mirrored and not, about 13,000 to 16,000), dark red dots against four quantities of DUAL (brightest channel, green, red, luma) without any level, inside rows only.
+ Chosen on alternate blocks of 8 rows, scored on the others. Mark: the best place on A is also best on B, or beats 99.9% of places on B. Otherwise "not settled". The search stops here whatever comes out.
+
+RESULTS, last. ops.py: no listed operation passes. place2.py: strip: the best places are all "as it stands, no shift" within 2 pixels, out of 43,120; the single best on A (green, 1 pixel off) beats 98.5% on B, under the mark, while luma with no shift is best of all on B. So by the letter not passed; called probable. Bottom right: nothing.
+NAMED? No. The rule passes luck and the 0.90, but it is handed hue and saturation; only the lightness comes out by itself (green rounded to steps of 64, minus 128). By the mark: "depends on DUAL, operation unknown", with the steps known.
+4a: the pixel beats the row average by 0.05 to 0.08 in all four halves, and a 1-pixel blur by 0.004 to 0.009 (under the 0.03 mark). 4b, 4c: holes follow nothing tried. Wrong colours sit near the steps and beside each other; 1 of 20 row distances above its slides.
+The older sentence "inside a row the colours don't follow DUAL's pixels" is wrong: they follow the mirrored DUAL.

@@ -1,0 +1,164 @@
+LOCK, left channel, 480 values a second, cut at 0.4: 789,475 bits, share of ones 0.8270
+  PE    2  GZIP    4  BZIP    6  JPG    1  ICO    1  TXT   64
+
+B. ODDS
+(a) fair bits: expected number of one 16-bit mark 12.05; of one 32-bit mark 0.000184, chance of at least one 0.018380%; of any of the three 0.055129%; at one single place 2.328e-10; if only every eighth place counted 0.002298%
+    places needed for a chance of 1%: 43,165,864 bits = 5.4 MB; bits after which one is expected: 2**32 bits = 512 MiB, for 16 bits 8 KiB (LOCK.log says 4 GB and 65 KB)
+(b) independent bits, true share of ones, expected: PE 0.138  GZIP 0.662  BZIP 0.00606  JPG 0.00139  ICO 1.56e-18  TXT 5.08e-09
+(c) runs: 91,701 of ones, 91,700 of zeros; chance that two neighbouring bits are equal 0.7677 (independent bits with this share: 0.7139); runs of ones of 15 or more 0.0858, of zeros of 17 or more 0.0019; product x number of falls = 14.7 UTF-32 marks expected
+    200 shufflings of the runs, mean (lowest to highest): PE 0.31 (0 to 2)  GZIP 1.84 (0 to 8)  BZIP 0.03 (0 to 1)  JPG 0.03 (0 to 1)  ICO 0.20 (0 to 2)  TXT 13.95 (6 to 23)
+
+C1. OTHER CUT-OFFS (brightness) AND C2. BACKWARDS
+  0.1 ones 0.988 forwards  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    9   backwards  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    1
+  0.2 ones 0.975 forwards  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT   25   backwards  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    5
+  0.3 ones 0.935 forwards  PE    0  GZIP    1  BZIP    1  JPG    0  ICO    0  TXT   42   backwards  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    1
+  0.4 ones 0.827 forwards  PE    2  GZIP    4  BZIP    6  JPG    1  ICO    1  TXT   64   backwards  PE    0  GZIP    1  BZIP    1  JPG    0  ICO    0  TXT   11
+  0.5 ones 0.528 forwards  PE   12  GZIP   14  BZIP   21  JPG    0  ICO   65  TXT  186   backwards  PE    7  GZIP    5  BZIP   26  JPG    0  ICO   66  TXT  141
+  0.6 ones 0.178 forwards  PE    0  GZIP    1  BZIP   15  JPG    0  ICO 1470  TXT   53   backwards  PE    0  GZIP    0  BZIP   22  JPG    0  ICO 1438  TXT   65
+  share 0.3 forwards  PE    2  GZIP    1  BZIP   27  JPG    0  ICO  795  TXT  148   backwards  PE    3  GZIP    3  BZIP   32  JPG    0  ICO  740  TXT  145
+  share 0.5 forwards  PE    6  GZIP   13  BZIP   27  JPG    0  ICO   90  TXT  184   backwards  PE    8  GZIP    4  BZIP   28  JPG    0  ICO   84  TXT  153
+  share 0.7 forwards  PE    6  GZIP   11  BZIP    7  JPG    0  ICO   12  TXT   80   backwards  PE    4  GZIP    1  BZIP    6  JPG    1  ICO    7  TXT   39
+  not inverted, 0.4: ones 0.822  PE    1  GZIP    3  BZIP    1  JPG    0  ICO    4  TXT   53
+
+C4. TWENTY NOISES WITH LOCK'S SPECTRUM, cut at LOCK's share of ones
+  PE: mean 0.50, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 3]
+  GZIP: mean 1.10, [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 4]
+  BZIP: mean 0.75, [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3]
+  JPG: mean 0.00, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ICO: mean 0.00, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  TXT: mean 0.00, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  white noise, no likeness of neighbours, mean: PE    0.2  GZIP    0.7  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0
+
+C5. PATTERNS WITHOUT MEANING, in LOCK, 32 bits
+  a ones then 32-a zeros: [(1, 47), (2, 47), (3, 50), (4, 50), (5, 55), (6, 65), (7, 66), (8, 62), (9, 54), (10, 55), (11, 57), (12, 56), (13, 52), (14, 58), (15, 64), (16, 74), (17, 75), (18, 82), (19, 92), (20, 106), (21, 123), (22, 188), (23, 228), (24, 256), (25, 264), (26, 282), (27, 287), (28, 321), (29, 354), (30, 657), (31, 2809)]
+  a zeros then 32-a ones: [(1, 2809), (2, 565), (3, 287), (4, 208), (5, 173), (6, 161), (7, 132), (8, 120), (9, 99), (10, 79), (11, 35), (12, 25), (13, 19), (14, 15), (15, 12), (16, 12), (17, 11), (18, 11), (19, 9), (20, 8), (21, 5), (22, 4), (23, 3), (24, 3), (25, 2), (26, 2), (27, 1), (28, 1), (29, 2), (30, 11), (31, 47)]
+  a zeros, a single one, then zeros (23 is ICO): [(0, 47), (1, 7), (2, 4), (3, 2), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (16, 0), (17, 0), (18, 0), (19, 0), (20, 1), (21, 0), (22, 1), (23, 1), (24, 2), (25, 2), (26, 2), (27, 6), (28, 17), (29, 38), (30, 43), (31, 47)]
+  a ones, a single zero, then ones: [(0, 2809), (1, 2399), (2, 2280), (3, 1936), (4, 1773), (5, 1668), (6, 1648), (7, 1589), (8, 1573), (9, 1554), (10, 1579), (11, 1575), (12, 1617), (13, 1597), (14, 1628), (15, 1608), (16, 1607), (17, 1594), (18, 1560), (19, 1631), (20, 1608), (21, 1618), (22, 1602), (23, 1610), (24, 1671), (25, 1743), (26, 1745), (27, 1883), (28, 1960), (29, 2196), (30, 2307), (31, 2809)]
+  36 orders of JPG's runs (JPG itself is 1 ): [2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] together 8
+  different 32-bit patterns present: 405,185; found 65 times or more: 471; found once or more by 789,444 places
+
+C3. OTHER SOUNDTRACKS, 100 samples to a bit, cut at LOCK's share of ones; counts per 790,000 bits; [found]
+  original series           79,490 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    9.9  TXT    0.0  [1 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 1]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  FEND: left out, 725357 values, spread 1.7e-13
+  FOND                     725,357 bits, ones 0.827  PE    1.1  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.505 UTF-32 8 JPG 2 ICO 0  backwards UTF-32 0
+  BERING                   236,481 bits, ones 0.827  PE    0.0  GZIP   10.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 10]  cut at 0.4: ones 0.998 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  BREADTH: left out, 725357 values, spread 0.0e+00
+  BROAD                    725,357 bits, ones 0.827  PE    2.2  GZIP    0.0  BZIP    5.4  JPG    0.0  ICO  136.1  TXT    1.1  [126 of 32 bits; UTF-32 1, its neighbours a=8..24 1 to 8]  cut at 0.4: ones 0.946 UTF-32 4 JPG 0 ICO 18  backwards UTF-32 4
+  BROTHER                  160,686 bits, ones 0.827  PE    0.0  GZIP   14.7  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    4.9  [1 of 32 bits; UTF-32 1, its neighbours a=8..24 0 to 17]  cut at 0.4: ones 0.518 UTF-32 402 JPG 0 ICO 17  backwards UTF-32 5
+  CLEAN                    466,197 bits, ones 0.962  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.976 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  DUAL                     725,357 bits, ones 0.827  PE    0.0  GZIP   12.0  BZIP    0.0  JPG    0.0  ICO    5.4  TXT    0.0  [5 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  LOCUS                    725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.941 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  MOTH                     725,357 bits, ones 0.992  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    1.1  [1 of 32 bits; UTF-32 1, its neighbours a=8..24 0 to 1]  cut at 0.4: ones 0.994 UTF-32 1 JPG 0 ICO 0  backwards UTF-32 0
+  SLIM                     317,561 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.542 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  OR: left out, 725357 values, spread 0.0e+00
+  DELOCK                    76,288 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.999 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  LOYAL                    725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    1.1  ICO    0.0  TXT    0.0  [1 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 4]  cut at 0.4: ones 0.844 UTF-32 0 JPG 1 ICO 0  backwards UTF-32 0
+  CULLET                   725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  HOLDOUT                  725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    2.2  JPG    0.0  ICO   44.7  TXT   90.4  [124 of 32 bits; UTF-32 83, its neighbours a=8..24 6 to 216]  cut at 0.4: ones 0.954 UTF-32 12 JPG 0 ICO 4  backwards UTF-32 34
+  JALVINSACH               725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT   47.9  [44 of 32 bits; UTF-32 44, its neighbours a=8..24 19 to 1089]  cut at 0.4: ones 0.662 UTF-32 480 JPG 1 ICO 8  backwards UTF-32 48
+  LIMIT                    441,006 bits, ones 0.971  PE    0.0  GZIP    0.0  BZIP    5.4  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  REDLOC                   119,940 bits, ones 0.827  PE    0.0  GZIP   13.2  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.897 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  RELOCK                   725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    7.6  [7 of 32 bits; UTF-32 7, its neighbours a=8..24 1 to 18]  cut at 0.4: ones 0.662 UTF-32 7 JPG 0 ICO 0  backwards UTF-32 3
+  RESET_STRANGE_YD-        789,504 bits, ones 0.827  PE    0.0  GZIP    1.0  BZIP    0.0  JPG    0.0  ICO   79.0  TXT   73.0  [152 of 32 bits; UTF-32 73, its neighbours a=8..24 12 to 194]  cut at 0.4: ones 0.963 UTF-32 13 JPG 0 ICO 5  backwards UTF-32 26
+  RETIO                     89,524 bits, ones 0.827  PE   26.5  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  BRILL                    584,120 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    2.7  TXT 1744.7  [1292 of 32 bits; UTF-32 1290, its neighbours a=8..24 517 to 3456]  cut at 0.4: ones 0.711 UTF-32 2844 JPG 0 ICO 11  backwards UTF-32 1311
+  BRING                    163,082 bits, ones 0.827  PE    4.8  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT   82.4  [17 of 32 bits; UTF-32 17, its neighbours a=8..24 12 to 19]  cut at 0.4: ones 0.703 UTF-32 248 JPG 0 ICO 10  backwards UTF-32 17
+  DIAGONAL                 648,276 bits, ones 0.979  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO   18.3  TXT   31.7  [41 of 32 bits; UTF-32 26, its neighbours a=8..24 21 to 38]  cut at 0.4: ones 0.983 UTF-32 26 JPG 0 ICO 14  backwards UTF-32 23
+  GOLDEN                   725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    7.6  TXT    0.0  [7 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.975 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  HARVEST                  725,357 bits, ones 0.827  PE    0.0  GZIP    4.4  BZIP    2.2  JPG    0.0  ICO   28.3  TXT  180.8  [192 of 32 bits; UTF-32 166, its neighbours a=8..24 147 to 227]  cut at 0.4: ones 0.681 UTF-32 795 JPG 0 ICO 278  backwards UTF-32 158
+  MAX_TEND MALFORM         725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 60]  cut at 0.4: ones 0.996 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 2
+  N_ BRILL                 725,357 bits, ones 0.827  PE   50.1  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.986 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  RAPID                    725,357 bits, ones 0.984  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.986 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  STEM: left out, 725357 values, spread 0.0e+00
+  RATE                     240,854 bits, ones 0.827  PE    9.8  GZIP    0.0  BZIP   13.1  JPG    0.0  ICO   29.5  TXT    0.0  [9 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 2]  cut at 0.4: ones 0.511 UTF-32 7 JPG 0 ICO 534  backwards UTF-32 7
+  CFO: left out, 725357 values, spread 0.0e+00
+  COEF                     111,165 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.807 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  GEN                      725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.592 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  NEO                      725,357 bits, ones 0.863  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.924 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  NODE                     725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    2.2  TXT    0.0  [2 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  PORT                     725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    1.1  JPG    0.0  ICO   15.2  TXT   25.0  [37 of 32 bits; UTF-32 23, its neighbours a=8..24 1 to 101]  cut at 0.4: ones 1.000 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 104
+  ROOT                     789,504 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.923 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  RUN                      725,357 bits, ones 0.957  PE    1.1  GZIP    1.1  BZIP    2.2  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.973 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  AZO: left out, 725357 values, spread 0.0e+00
+  AZO 1 -KE9J1KpUEM: left out, 725357 values, spread 0.0e+00
+  FORM                     725,357 bits, ones 0.827  PE    0.0  GZIP    0.0  BZIP    0.0  JPG    0.0  ICO    0.0  TXT    0.0  [0 of 32 bits; UTF-32 0, its neighbours a=8..24 0 to 0]  cut at 0.4: ones 0.770 UTF-32 0 JPG 0 ICO 0  backwards UTF-32 0
+  soundtracks 37; with one or more UTF-32 marks 12, ICO 12, JPG 1, any of the three 18; with more UTF-32 marks per bit than LOCK 5
+
+C3. THE SAME AT 10 SAMPLES TO A BIT, first 790,000 bits, [found]
+  LOCK                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    4
+  original series          790,000  PE    0  GZIP   14  BZIP    0  JPG    0  ICO    0  TXT    0
+  FOND                     790,000  PE    0  GZIP    8  BZIP    0  JPG    0  ICO   12  TXT  168
+  BERING                   790,000  PE    0  GZIP    3  BZIP    0  JPG    1  ICO    0  TXT  270
+  BROAD                    790,000  PE    0  GZIP    3  BZIP    0  JPG    0  ICO   35  TXT    1
+  BROTHER                  790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO   38  TXT  911
+  CLEAN                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    0
+  DUAL                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT   10
+  LOCUS                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 1835
+  MOTH                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    7  TXT   80
+  SLIM                     790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO   17  TXT 1587
+  DELOCK                   762,880  PE    0  GZIP    7  BZIP    0  JPG    0  ICO    0  TXT    3
+  LOYAL                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    3  TXT 2014
+  CULLET                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 1726
+  HOLDOUT                  790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO    0  TXT    3
+  JALVINSACH               790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT 1812
+  REDLOC                   789,999  PE    0  GZIP    0  BZIP    1  JPG    2  ICO    0  TXT   60
+  RELOCK                   790,001  PE    0  GZIP    6  BZIP    0  JPG    0  ICO    2  TXT   44
+  RESET_STRANGE_YD-        790,000  PE    0  GZIP    6  BZIP    0  JPG    0  ICO    0  TXT    2
+  RETIO                    789,999  PE    0  GZIP    1  BZIP    0  JPG    0  ICO    0  TXT    0
+  BRILL                    790,001  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   55  TXT  190
+  BRING                    790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   61  TXT  659
+  DIAGONAL                 790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   95  TXT  352
+  GOLDEN                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    4  TXT 3042
+  HARVEST                  790,000  PE    6  GZIP    0  BZIP    2  JPG    0  ICO   70  TXT   64
+  MAX_TEND MALFORM         790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 2942
+  N_ BRILL                 789,999  PE    0  GZIP    2  BZIP    0  JPG    0  ICO    0  TXT  184
+  RAPID                    790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   40  TXT  527
+  RATE                     790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO    0  TXT    0
+  COEF                     790,000  PE    0  GZIP   18  BZIP    0  JPG    0  ICO    0  TXT   14
+  GEN                      790,000  PE    0  GZIP    4  BZIP    0  JPG    1  ICO    0  TXT  133
+  NEO                      790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO    0  TXT    0
+  PORT                     790,000  PE    0  GZIP    8  BZIP    0  JPG    0  ICO   45  TXT   10
+  ROOT                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 2713
+  RUN                      790,000  PE    0  GZIP   10  BZIP    0  JPG    0  ICO    0  TXT    8
+  FORM                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT   33
+  with a 32-bit mark: 31 of 36
+
+C3. THE SAME AT 1 SAMPLES TO A BIT, first 790,000 bits, [found]
+  LOCK                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 3862
+  original series          790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT 1574
+  FOND                     789,888  PE    0  GZIP    5  BZIP    0  JPG    0  ICO   60  TXT  383
+  BERING                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    5  TXT 2473
+  BROAD                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   15  TXT 1484
+  BROTHER                  790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT  556
+  CLEAN                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT  782
+  DUAL                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT 1928
+  LOCUS                    790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 1357
+  MOTH                     790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   39  TXT 1427
+  SLIM                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    6  TXT 1059
+  DELOCK                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 2805
+  LOYAL                    789,888  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT  639
+  CULLET                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT 1078
+  HOLDOUT                  789,952  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    5  TXT 1469
+  JALVINSACH               790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT  571
+  REDLOC                   790,133  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   43  TXT 1157
+  RELOCK                   790,016  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    7  TXT 3065
+  RESET_STRANGE_YD-        790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    9  TXT 1506
+  RETIO                    790,133  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 4426
+  BRILL                    790,131  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    6  TXT 1133
+  BRING                    790,000  PE    0  GZIP    5  BZIP    6  JPG    0  ICO   10  TXT    9
+  DIAGONAL                 790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   19  TXT  208
+  GOLDEN                   790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    1  TXT  896
+  HARVEST                  790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    5  TXT 1871
+  MAX_TEND MALFORM         790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   20  TXT  618
+  N_ BRILL                 790,133  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    6  TXT  223
+  RAPID                    789,888  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   17  TXT   35
+  RATE                     790,000  PE    0  GZIP    3  BZIP    0  JPG    0  ICO    0  TXT   30
+  COEF                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO   27  TXT  350
+  GEN                      790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    6  TXT 1567
+  NEO                      790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO    2  TXT   20
+  NODE                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT    0
+  PORT                     790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   66  TXT 1366
+  ROOT                     790,000  PE    0  GZIP    0  BZIP    0  JPG    0  ICO    0  TXT 1102
+  RUN                      790,000  PE    0  GZIP    1  BZIP    0  JPG    0  ICO   80  TXT  599
+  FORM                     790,000  PE    0  GZIP    2  BZIP    0  JPG    0  ICO    0  TXT    1
+  with a 32-bit mark: 36 of 37

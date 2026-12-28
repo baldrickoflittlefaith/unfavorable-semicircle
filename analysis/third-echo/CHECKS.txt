@@ -1,0 +1,29 @@
+DO GEN, COEF AND DIFF HOLD AN INVERTED ECHO, AS RUN DOES?   December 25, 2026
+Marks are written before the run. Failures stay. Later changes are dated.
+
+KNOWN BEFORE: analysis/mnat-sounds (CHECKS.txt C1 to C7, echo.txt, steps.txt). RUN: level of the sum -7.5 dB at 377.4 ms, unrelated sounds +3 dB. No delay of GEN, COEF or DIFF was looked at. COEF has one channel, GEN and DIFF two. A listener thought that COEF was made with a comb filter of very short echoes.
+LENGTHS: GEN 38:07.7 (loud to 36:33, then very faint), COEF 4:12, DIFF 0:41.1.
+
+TEST, UNCHANGED: echo.py's curve() and best() (level of x(t) + x(t - d) against x(t), 5 ms to 1 s, 16,000 samples a second) and steps.py's white() and low() (the same after whitening, lowest value in spreads). The functions are read out of those files and not written again. Marks of C1 and C7.
+WINDOWS: 13.5 s, the length used for RUN at 0:10, without gaps through the whole of each sound; and 46 s, the length used for RUN at 0:48. RUN's delay changes from part to part, so an average over a whole sound could lose an echo. Mean of the channels; for GEN and DIFF also left and right alone.
+RULE for one window: (W) lowest whitened value 8 spreads or more below zero (mark C7) and in each half of the window the lowest value within 0.3 ms of the same delay; or (L) level of the sum at the deepest delay under 0 dB and the likeness at twice that delay positive (C2) and the lowest value of the whitened curve within 0.3 ms of it.
+NULL: the same windows in other soundtracks of the archive (list in the program), at most six windows each. If more than 5 % of them pass, the limit of 8 is raised to the value that 5 % reach, and this is said.
+A SOUND HOLDS AN INVERTED ECHO if more than 5 % of its windows pass at the null's limit AND at least three windows in a row have the same delay to 2 ms (DIFF: both of its windows and more). Single windows are listed and looked at.
+RIVAL: a steady tone gives a sum near silence at half its period and at every odd multiple, without any echo. Then the lowest values stand in a regular row; whitening takes most of it away. An echo has one delay (and, if fed back, its multiples with changing sign).
+CONTROL: RUN 0:10 to 0:24 and 0:48 to 1:34 must pass at 377.4 and 376.6 ms.
+PLANTED: x(t) - r x(t - d) in up to 12 windows of each of the three sounds, r = 0.005 to 0.7, d = 8, 20, 68.8, 150, 376.4 and 800 ms. Found = the rule passes at d to 0.3 ms. The smallest echo that would have been found = the least r found in 90 % of the windows at that delay and at every greater r.
+BETWEEN THE SIDES (PORT's kind): GEN and DIFF, whitened, left against right, 5 to 250 ms, both signs of the delay, function phat of after_repo.py; GEN in its loud part, DIFF whole. Mark R2: lowest value 5 spreads or more below zero at the same delay (0.15 ms) in both halves. Planted: left - r x right(t - 68.75 ms).
+NOTE: playing a sound backwards, as the table of coverage proposes, gives the same curve by its definition and cannot serve as a control.
+FIRST RUN of the null stopped at once by a slip in the printing. Changed: a window with half a second of silence in it is left out (it gave a division by zero). No result had been seen.
+RESULT OF THE NULL (null.txt), 33 other soundtracks. 13.5 s: 4 of 115 windows pass (3.5 %), the limit of 8 stays. 46 s: 10 of 88 pass (11.4 %), more than 5 %: by the rule the limit is raised, to 14 spreads (3 by W and 1 by L pass, 4.5 %; windows with silence are left out).
+ These passes are lines of GOLDEN, REDLOC, RETIO, SQEN and JALVINSACH with levels of the sum of +1.6 to +2.9 dB in most: faint negative values at one delay occur in sounds that nobody echoed.
+ sounds.txt marks windows with the limit of 8; for 46 s (DIFF 41 s) the limit of 14 is applied when it is read. planted: 8 for 13.5 s, 14 for the longer windows (written into the program before that run).
+SEEN IN planted.txt (first lines, GEN, 13.5 s): an echo after 8 ms is never found, up to 0.7, and one after 20 ms in at most 11 of 12. Cause: the whitening evens the spectrum out over 30 Hz, and an echo after d seconds makes a wave in the spectrum 1 / d Hz long: under about 40 ms it is evened out itself.
+ So the unchanged test is blind for short delays. ADDED, set before its run (echo3.py short): the same functions with the evening-out over 300 Hz instead of 30, delays 5 to 60 ms only, windows of 13.5 s, same rule W; the null is run again and the limit set to what 5 % of its windows reach (at least 8).
+ Planted after 6, 8, 12, 20, 30 and 45 ms. Same mark for "holds an echo". A listener's idea of a comb filter in COEF belongs to these delays.
+RESULT sounds.txt. CONTROL RUN PASSED (-7.53 dB at 377.38 ms, -1.11 dB at 376.56 ms, whitened -29.1 and -38.4). Mean of the channels: 0 of 169 (13.5 s) and 0 of 49 (46 s) windows of GEN pass, 0 of 18 and 0 of 5 of COEF, 0 of 3 and 0 of 1 of DIFF.
+ GEN left alone: 6 of 169 (3.6 %) and 1 of 49, at seven different delays from 22 to 64 ms; right alone 1 of 169 and 0 of 49. COEF has one channel, DIFF's sides none. Nowhere three windows in a row with one delay (longest row 2). So by the mark NO INVERTED ECHO in any of the three.
+ The sum at the deepest delay lies at -0.3 to -1.3 dB in the middle of the windows of 13.5 s, under the +3 dB of unrelated sounds: GEN's wave repeats about every 14 ms and half a period turns it over. This is the rival named above.
+RESULT planted.txt: see the table in entry.txt. An echo after 8 ms is not seen at any strength in GEN.
+RESULT short.txt: the added form for short delays FAILED: it finds planted echoes under 60 ms in at most a third of GEN's windows, even at 0.7. It is worse than the unchanged test and decides nothing. No further form.
+RESULT sides.txt: neither GEN (-8.7 at 23.25 ms in the whole, but 7.00 ms in the second half) nor DIFF (-6.6 at 5.50 ms, 11.44 ms in the second half) passes R2. Planted echoes between the sides are found from 0.005 (GEN) and 0.02 (DIFF).

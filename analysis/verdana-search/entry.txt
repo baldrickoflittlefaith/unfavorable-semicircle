@@ -1,0 +1,40 @@
+None was found. A program that is told no words finds and reads the known lines of GOLDEN and HARVEST, and nothing else in 111 versions of the pictures. In most of them a white line of 20 characters would have been found from 4 or 6 pixels up. Six are blind, and faint writing could be missed.
+
+**Question:** [[golden#the-text|GOLDEN]] and [[harvest#the-sentence-about-art|HARVEST]] hold tiny lines, [[test-log-pictures#are-the-tiny-texts-of-golden-and-harvest-drawn-in-verdana|drawn in Verdana and reduced to their outlines]]. Does any other picture hold writing made in this way?
+
+- **Date:** 25 December 2026. **Status:** run once. The marks were written first; nine later changes are dated in `CHECKS.txt`. Changes 1 to 5 were made while the controls were being run, before the other pictures were searched, and 6 to 9 after it.
+- **Inputs:** 111 versions of the pictures at their true sizes: panels and woven halves apart, [[brother|BROTHER]] and [[clean|CLEAN]] in the corrected layout, [[depth|DEPTH]], the ⊕ pictures, nine from the disputed channels, and ten 3D series laid out flat. Verdana from Microsoft's core fonts for the web.
+- **Method, search:** Verdana at 3 to 12 pixels, as outlines and (from 5 pixels) as filled letters. Every column of pixels is compared with the columns that such text has. At the best places a line is then laid letter by letter with Verdana's true widths and a model of English. The program covers four directions, each also mirrored, light and dark writing, each colour channel, the highest and lowest channel, and the grey pixels alone.
+- **Method, limit:** each picture is compared with 4 to 12 copies of itself that keep its texture and lose its shapes. Each size and style has its own limit, set so that about 1 picture in 20 passes by chance.
+- **Method, reading:** a place above the limit is read, and 1,000 shuffled copies of its surroundings are read in the same way. A reading counts if its score and its number of letters in English words are above all of them.
+- **Run:** `pictures.py`, `controls.py`, `scan.py`, `candidates.py`, `second.py`, `limits.py`, `edges.py`, `edges_read.py`, `cuts.py`, `table.py` and `figure.py` in `analysis/verdana-search/`; the first lines of `lib.py` name the two settings they need.
+- **Control, known lines:** both are the best place of their picture. HARVEST scores 5.2 times its limit and is read as "Art is a diverse rently of humen actividep in creating visual, suditery or performing artifects": 83% of its characters are right. GOLDEN scores 4.3 times its limit. The program finds that the line repeats every 51 columns and reads "NOWITHERE IS ALWAYS": 85% right, with MORE read as NOWI.
+- **Control, lines drawn by this project:** of 20 phrases in each picture 20 were found in BROAD, RAPID and BROTHER, 19 in CLEAN and 15 in BRILL. The reader alone, on black, has 72% of the characters right at 4 pixels, 93% at 5 and at least 98% from 6 on.
+- **Result:** 12 versions without a known line passed their limit, where 5 or 6 are expected by chance. No words can be read in them.
+
+| Picture | Best score, in limits | Likeness of picture and drawing | Reading |
+| --- | --- | --- | --- |
+| HARVEST | 5.16 | 0.90 | the known sentence |
+| GOLDEN | 4.30 | 0.67 | the known line |
+| RAPID, its rows of rings | 3.40 | 0.54 | none |
+| BROAD, rows 871 to 879 | 2.00 | 0.47 | none |
+| BREADTH, contrast raised | 1.23 | 0.39 | none |
+| HARVEST, bottom panel | 1.16 | 0.27 | none |
+| UPRIGHT, average | 1.13 | 0.25 | none |
+| BRILL 49999 | 1.12 | 0.42 | none |
+| JALVINSACH, MOTH and four parts of GOLDEN | 1.01 to 1.07 | 0.26 to 0.37 | none |
+| The other 94 versions | under 1 | – | not read |
+
+- **BROAD:** a second place, rows 385 to 393, narrowly passed both marks of the reading with 15 letters in words. Other places of BROAD, read in the same way, give 16, and the drawing fits at 0.39. In 18 of 20 lines drawn by this project it fits at 0.90 or more. This place is therefore not counted as writing.
+- **The two highest places, enlarged:** RAPID's is a chain of equal rings, and BROAD's consists of separate dashed rows. Both share long level lines with small outlined writing, which explains their scores.
+- **First and last rows:** the first and last 16 rows of 106 versions were also judged alone. Eight passed, one of them with GOLDEN's known line, where 5.3 are expected by chance. None could be read.
+- **Other covered places:** open. The missing letters of HARVEST are found again as a gap of 11 columns in an unbroken band of marks. Gaps of this kind also stand in 26 other versions, but the test cannot tell a covered place from an empty part of a drawing.
+- **Failed marks:** BRILL, 15 of 20 lines, where 16 were asked. The first rule for a reading, the share of letters in English words, rejected HARVEST's own sentence and was replaced by their number. The new rule accepts 15 of 20 lines drawn by this project, where 16 were asked; it can reject lines of fewer than about 20 letters. In GOLDEN's woven half alone the known line is found but not read. A first test for covered places did not find HARVEST's.
+- **Could not see:** NIL, BRING, LEE, EL, RIA and one of the three charts of DUAL's colours, where lines drawn by this project were not found at any size. At a quarter of the full strength they were not found in 34 versions. CULLET, LOYAL, CAB and nine other versions show them only at 12 pixels. The limits were measured for outlined, upright lines of 20 characters; shorter or filled ones may be harder to find. Other typefaces were not searched. For DIAGONAL, STEM, LOCUS, SLIM, POINT and ROOT the length of the rows is assumed, and a wrong length would hide writing. Of MOTH one video was searched, of LOCUS two. The seasons of the first channel were left out.
+- **Raw results:** `table.tsv` (every version with its score and its smallest line) and the `.txt` and `.tsv` files in `analysis/verdana-search/`
+
+::image analysis/verdana-search/verdana-search.png | The two known lines as the program found them, each above the drawing of the text it read, and the place in BROAD that is not counted as writing
+::image analysis/verdana-search/highest-without-text.png | The two highest places without a known line, six times enlarged. Top: RAPID, rows 204 to 227. Middle and bottom: BROAD, rows 862 to 885, columns 187 to 586, brightened
+::evidence analysis/verdana-search/table.tsv | every version: score, limit, smallest line found
+::evidence analysis/verdana-search/candidates.txt | the readings, beside shuffled texture and lines drawn by this project
+::evidence analysis/verdana-search/planted.txt | the control with 100 phrases

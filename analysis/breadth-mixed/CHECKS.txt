@@ -1,0 +1,41 @@
+QUESTION: by which rule are the colours of the first 16.4% of BREADTH's list mixed up?
+Start: BREADTH 0, bands (rings of 16 faces) 0 to 3,052, counted from group 1; clean from group 48,849. Calculated edges: real.npz of breadth-steps (18,675).
+
+FIRST MARKS, 23 December 2026, before align.py.
+ A1. ALIGNMENT. Each mixed band is compared with the calculated edges around its place. Score of band and edge: share of the band's colour values within 3 levels of the nearest of the three calculated numbers x, y, z of the frame's own corner (any-colour fit). One rising path through bands and edges; bands and edges may be left out. No fit of numbers to the band: the calculated numbers are used as they are.
+ MARK A1: the same program on 1,500 clean bands (4,000 to 5,499), whose colours were first mixed by us at random, must give the edge known from compare.py in 98% of the bands. On the mixed part 95% of the bands must get an edge, and the middle score on the path must be at least 1.3 times that of the same path moved by 5 edges.
+ A2. HOLDS. For every frame and colour whose candidates are over 8 levels apart: which number is within 4 levels. Candidates: x, y, z of this corner, the corner before and the corner after.
+ HALVES: rules are looked for in the bands with an EVEN number only. The odd bands are looked at once per rule, with the rule written down first.
+ A3. A RULE is accepted if, without any "nearest of three" freedom, it puts 90% of the values of the odd bands that the any-colour fit explains within 4 levels, and at least 1.3 times as many as "red x, green y, blue z". Each candidate rule is applied by us to clean bands and sent through the same measurement.
+ A4. END. The last band in which the rule is needed and the first in which it is not, with the frame, corner and number of bytes under each form of file.
+
+RESULT of A1 (align.txt), 23 December 2026. HELD: our mixed clean bands 100% on the right edge; mixed part 3,053 of 3,053 bands with an edge, middle score 0.941 against 0.408 and 0.404 (2.3 times). Edge minus band goes 0 to 5 at bands 427, 1,501, 2,104, 2,319, 2,431.
+LOOKS on the EVEN bands (no marks): the middle one of the three numbers is nearly always missing in a changed frame. The largest and the smallest number are always there. Seven forms: untouched, and the six ways to fill three colours with the largest and the smallest number, both used. In hue, saturation and value: value and saturation stay, the hue is 0, 60, 120, 180, 240 or 300 degrees, whatever the hue of the corner was. 1.3% of the frames have another hue, and keep largest and smallest too. The same row of hues comes back after 1,214 frames in stretches (96-98% equal in some windows of 250 frames).
+ These looks used all bands for the lag of 1,214 frames and for the last changed frame, not only the even ones.
+
+SECOND MARKS, 23 December 2026, before rule.py. THE RULE: each frame is the model's colour with its HUE replaced by that of something else; the largest and the smallest of the three numbers are kept. In almost all frames the new hue is a whole sixth of the circle or the frame is untouched.
+ A3 as written cannot be met or missed: the hue comes from outside the model, so there is no formula without a free choice per frame. This is a CHANGE OF MARK made after looking. In its place, on the ODD bands:
+ R1. No free choice: the largest and the smallest number sent are the calculated ones, both within 6 levels, in 90% of the frames. Control: calculated corners of the band 5 later, under half of that.
+ R2. Frames with largest minus smallest over 60 and the middle number over 12 from both: one of the seven forms, all colours within 8 levels, in 95%. Of the frames not untouched, under 2% hold the middle number in some colour. Rivals, applied by us to clean bands: a slip of the three colours by one or two places; each colour from this corner's x, y, z at random. Both must fail this.
+ R3. The new hue does not depend on the corner: (a) of two frames next to each other, the share with a different form is the same (ratio 0.8 to 1.25) for frames that show the same corner and for others; (b) for each of six ranges of the corner's own hue, the share of every form not hidden by it (a form that equals the corner's own hue is left out) is within 0.06 of the whole.
+ R4. Prediction with no free choice at all: where the forms of the 20 frames before and the 20 after agree with those 1,214 frames later in at least 90%, the form of the frame between, put on the calculated corner 1,214 frames later, gives all three colours sent there within 8 levels in 80%; the untouched corner and the form of a frame at random must stay under half of that.
+ R5. Mixed before or after corners were dropped (102 corners in 90 frames)? If before, the lag is a whole number of corners, and the frames of a repeat do not all lie 1,214 apart. Compared at frames where the form changes: frame lag 1,214 against corner lags 1,374 to 1,378.
+ R6. Rival "hue" that keeps the brightness (as the W3C's and Photoshop's Hue mode) in place of largest and smallest: must give under half the share of R2.
+ A4. All of BREADTH 0 after band 3,052 is searched for changed frames with the same limits.
+ KNOWN ANSWER: clean bands 4,000 to 5,499, with the forms read from the odd mixed bands laid on by us, through R1 and R2.
+
+RESULTS of the second marks (rule.txt), 23 December 2026, on the odd bands.
+ R1 HELD: 99.9% (asked 90%); band 5 later 19.7%. R2 HELD: 98.6% in one of the seven forms (asked 95%); the middle number in 0.2% of the changed frames (asked under 2%). Rivals by us fail: slip 31.0% and 99.9%, random 26.1% and 68.8%. The 96 frames in none of the seven forms keep largest and smallest in 100%.
+ R3 HELD: (a) 0.367 and 0.382, ratio 0.96; (b) greatest distance 0.046 (asked 0.06).
+ R4 HELD: 92.8% predicted (asked 80%); untouched 8.5%, random form 21.7%.
+ R5: corner lag 1,376 gives 96.6%, frame lag 1,214 only 88.2%: mixed BEFORE corners were dropped. (Frames were chosen by the lag of 1,214, which favours that rival. A second count without a choice follows.)
+ R6 HELD: brightness kept 18.0% against 98.4%. KNOWN ANSWER: 99.9% and 100%.
+ A4: no changed frame among 529,835 later frames of BREADTH 0. Last changed frame 258,608, the last of ring 3,052.
+THIRD MARKS, 23 December 2026, before lag.py. R5b, all readable frames, no choice of stretch: over corner lags 1,300 to 1,450 the highest share of equal forms lies at 1,376, and is higher than that of the best frame lag. R7, Blender: the function mathutils/material "Hue" blend of Blender 2.79b, given a corner and a second colour whose three numbers differ by one step of 255 (all eight patterns), gives the seven forms, the grey ones leaving the corner untouched. It shows that the rule exists in the program, not that it was used.
+
+RESULTS of the third marks, 23 December 2026.
+ R5b (lag.txt) HELD, by a small margin: corner lag 1,376 gives 45.8% equal forms, the best frame lag (1,214) 43.7%, the middle of all lags 23.8% and 23.9%. Weaker repeats at 2,758, 4,128 and 5,504 corners.
+ R7 (hue_blend.txt) HELD: 48 of 48 in Blender 2.79b at each of three brightnesses. Mode Color does not give the rule. The sequencer of 2.79b has no Hue mode, the compositor has.
+VERDICT. The rule is found: the hue is replaced, value and saturation are kept. The three discs follow from it. NOT found: what the second set of hues shows. That it was a nearly grey picture is an explanation of the six hues, not a finding. The program is not settled by this; other programs have the same mode.
+END: the last changed corner is the last of ring 3,052 (list place 293,093, 293,088 corners after ring 0 begins). Changed frames are rare there (11 in the last 160 frames), so the second layer may have ended up to some dozens of corners later. No power of two, no byte count.
+FAULT: the lag of 1,214 frames and the last changed frame were first seen on all bands, so R4, R5 and A4 are not blind to them. R1 to R3 and R6 are.

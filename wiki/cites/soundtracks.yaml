@@ -1,0 +1,21 @@
+inputs:
+  "measures.tsv": {file: "analysis/soundtracks-page/measures.tsv", sha256: 239636532805dbdcbb2ac781a5278c70ad7d295aca986bf88e7633cb13ba9870}
+  "same.txt": {file: "analysis/soundtracks-page/same.txt", sha256: 7d90e304de184915a54c2f5bc7bf8ab614168e61e5669b405e43fce14b5fa418}
+runs:
+  counts:
+    program: analysis/soundtracks-page/table.py
+    program_sha256: b0cd4b356b8d494c31af55f5925174eff50fd07ab0f911fa71d3aaeb197a3c43
+    command: "python3 -B analysis/soundtracks-page/table.py"
+    inputs: ["measures.tsv", "same.txt"]
+    output: analysis/soundtracks-page/counts.txt
+    date: 2026-12-26
+  kinds:
+    program: analysis/soundtracks-page/check.py
+    program_sha256: 6414b4706b793b480b1a42c2ab899fcfdf83ce208711630ccfb39438fca90b27
+    reworded: 9a3a208e83a9341c4e9caa9215ad108d97e2f4977989ae661b9cc904da0ad2d4
+    command: "python -B analysis/soundtracks-page/check.py"
+    output: analysis/soundtracks-page/check.txt
+    date: 2026-12-25
+cites:
+  1: {run: counts, says: "The sound is explained in 26 rows, partly explained in 24 and unexplained in 30. Nine are silent and three not held", place: "the table"}
+  2: {run: kinds, says: "Each comparison is given with the best score of one that should fail"}

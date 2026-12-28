@@ -1,0 +1,22 @@
+inputs:
+  "24 files, later": {file: "analysis/cite-runs/fmi-later-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: 9e072cf1d9d18110209e8b7c40ae04962fe82d97ce65ea518c3e1c883b7e2116}
+runs:
+  later:
+    program: analysis/twitter-pages/later.py
+    program_sha256: 2e50de20f3a88d6610055f57fc02a579aec2c4473eccdbca19701e2c28c38585
+    command: "python3 -B analysis/twitter-pages/later.py WORK"
+    inputs: ["24 files, later"]
+    output: analysis/twitter-pages/later.txt
+    date: 2026-12-26
+    log: test-log-sizes#row-widths-of-fmi-revi-and-strand
+  widths:
+    program: analysis/twitter-pages/draw.py
+    program_sha256: 7211367704737a5320e4e3aa70289e39e6bb30f9b579a47a79d6de745c65f607
+    command: "python3 -B analysis/twitter-pages/later.py WORK; python3 -B analysis/twitter-pages/draw.py WORK"
+    inputs_said: "the 16 videos of FMI, REVI, two copies of STRAND from YouTube, and extra's picture of STRAND."
+    output: analysis/twitter-pages/draw.txt
+    date: 2026-12-26
+    log: test-log-sizes#row-widths-of-fmi-revi-and-strand
+cites:
+  1: {run: later, says: "Without the repeats 7,176 frames remain, with the best likeness at 78 to a row"}
+  2: {run: widths, says: "With FMI 15 before FMI 14 the likeness of the last 876 pixels to the row above rises from 0.769 to 0.944"}

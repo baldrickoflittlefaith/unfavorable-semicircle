@@ -1,0 +1,6 @@
+"""Later addition, no mark: how the received middles of the squares differ from the middles of the edges on which they were placed. Run: python3 drag.py WORK NAME ..."""
+from score import *
+for name in sys.argv[2:]:
+    runs = [np.load(p) for p in sorted((W / "runs").glob(f"{name}-P-all-[0-9]*.npz"))][:2]; u, blank, D = load(W, name, "P", "all"); g = Grid(D); own, wd = agreed(runs); m = u.mean(1); T = len(m); e = g.middle(np.maximum(own, 0)); r = m - e; ok = (own >= 0) & ~blank; j = np.where(ok[2:-2] & ok[1:-3] & ok[3:-1] & ok[:-4] & ok[4:])[0] + 2; h = len(j) // 2; F = np.concatenate([e[j + s] - e[j] for s in (-2, -1, 1, 2)], 1); lim = np.linalg.norm(F, axis=1) < 12; j = j[lim]; F = F[lim]; h = len(j) // 2; print(f"{name}: spread of received against placed middle, squared boxes {r[j].var(0).round(3).tolist()}, mean {r[j].mean(0).round(3).tolist()}, over one box {(np.linalg.norm(r[j], axis=1) > 1).mean():.3f}")
+    for lab, c in (("one before", slice(3, 6)), ("one after", slice(6, 9)), ("two before", slice(0, 3)), ("two after", slice(9, 12))): f = F[:, c].ravel(); y = r[j].ravel(); print(f"   drawn toward the {lab}: {(f @ y) / (f @ f):+.3f} of the way")
+    A = np.linalg.lstsq(F[:h], r[j][:h], rcond=None)[0]; print(f"   left when all four are taken into account, on the other half: {(r[j][h:] - F[h:] @ A).var(0).round(3).tolist()}", flush=True)

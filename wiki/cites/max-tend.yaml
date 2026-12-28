@@ -1,0 +1,52 @@
+inputs:
+  "REDLOC-xYmtkMeqjxk.webm.npz": {file: "analysis/hunt/kept/speech/out/REDLOC-xYmtkMeqjxk.webm.npz", sha256: f7eaed7550e97dc1c39683d86f0cd991c40107ffdb18757b45cabb2666e6e229}
+  "ZUFCHO-VVUJIxHRHUU.webm.npz": {file: "analysis/hunt/kept/speech/out/ZUFCHO-VVUJIxHRHUU.webm.npz", sha256: 2072c86c855fddb3b4b3fb06ea02ff801252b28c1ae8706accf9116e25438a6e}
+  "♐-vYet7yM9Nc4.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐-vYet7yM9Nc4.mp4.npz", sha256: a6778ff4233d4c18f3ace5b869d66ab69b199251a5410cdb7a8e30dfc66c478f}
+  "♐DELOCK-NtbGMcq_dbo.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐DELOCK-NtbGMcq_dbo.mp4.npz", sha256: 3b10b7d464583bb46d04894bdc4104e0fc161453247c4e1ccf829b61e87a89d2}
+  "♐LOCK-P5VLrA8M-Y8.mkv.npz": {file: "analysis/hunt/kept/speech/out/♐LOCK-P5VLrA8M-Y8.mkv.npz", sha256: e1a036017c27a9a6800e427d649b7add9031637e501d60a35662f9969d297ecd}
+  "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz": {file: "analysis/hunt/kept/speech/out/♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz", sha256: ce8a7c33cfc55970de89ad4be2d8f97841f78374e2a8f093004543154eece08a}
+  "MAX_TEND MALFORM": {file: "♐MAX_TEND MALFORM-rc__oa08k4Q.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90MAX_TEND%20MALFORM-rc__oa08k4Q.webm", sha256: 8cca53fbb2faa74263f2f5af959a9f25675651670945983c4671360aeaf8acbc}
+  "FOND 0": {file: "FOND 0-3a9LSIXuKNc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FOND%200-3a9LSIXuKNc.webm", sha256: 8d8b48717e0d62e585939f8216395a0ff7581322950eb95c1e9922836ee6a3ce}
+  "read_one.py": {file: "analysis/poem-page/read_one.py", sha256: 350b6ab293bbf0ab3f033fea7688a0bd582aab16678744bb7b0b97eb1a541cb8}
+  "FEND 12": {file: "FEND 12-aHdHjDQxbOo.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FEND%2012-aHdHjDQxbOo.webm", sha256: 85f5744dcf2bbd443dcfbfaad89ea69e624ed448085aac1ca0182fb8d4e4f2e7}
+  "poem_as_read.txt": {file: "analysis/poem/poem_as_read.txt", sha256: 496cf264294aa549529dee055fd47b0e0bacc89bad87fd20888c06e398fe92ee}
+  "poem.txt": {file: "analysis/poem/poem.txt", sha256: d2d4da269b794c9c53a754c93dd4a69a68211e8a19602fae415bed76d4b7a444}
+  "letters.tsv": {file: "analysis/poem/letters.tsv", sha256: 3735561f751e0b370a90b15fed012d79d54718f28700d041acf82020f917f839}
+  "FEND 2": {file: "FEND 2-YUMaPwNLWSg.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/FEND%202-YUMaPwNLWSg.webm", sha256: 9f052705b6a17844191d90c07612a40086e70e5fc43c52c670dc4d2bab404f03}
+  "110 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/max-tend-voice.tsv", sha256: dcbc16f0a6f78e1eecb2bd5c22b2276b5f987ab0075bf65b7fcc784281277fcb}
+runs:
+  words:
+    program: analysis/voice-page/words.py
+    program_sha256: 397e15ac75da49117828455089704816f52a5e92bd4a914aaa1e2f1177da399d
+    command: "python3 -B analysis/voice-page/words.py analysis/hunt/kept/speech DELOCK REDLOC MAX_TEND vYet LOCK-P5 ZUFCHO"
+    inputs: ["REDLOC-xYmtkMeqjxk.webm.npz", "ZUFCHO-VVUJIxHRHUU.webm.npz", "♐-vYet7yM9Nc4.mp4.npz", "♐DELOCK-NtbGMcq_dbo.mp4.npz", "♐LOCK-P5VLrA8M-Y8.mkv.npz", "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz"]
+    output: analysis/voice-page/words.txt
+    date: 2026-12-26
+    log: test-log-letters#how-the-clips-were-cut-from-the-reading
+  voice:
+    program: analysis/mnat-repo/words/voice.py
+    program_sha256: 6c71e21bc42c944d5fd42c65d9d0601fe6f2648bb0b76c64e269395dc58dea32
+    command: "python3 analysis/mnat-repo/words/voice.py MAXTEND archive-org/first-channel-clips transcripts/retranscribed.csv"
+    inputs: ["110 files"]
+    output: analysis/mnat-repo/words/voice.txt
+    date: 2026-12-26
+  fond:
+    program: analysis/mnat-repo/words/fond_max.py
+    program_sha256: c117562b039c2e8053e352a040e39da15ffcbe6bae732de51f2e810314468446
+    command: "python3 -B analysis/mnat-repo/words/fond_max.py MAXTEND.webm FOND0.webm"
+    inputs: ["MAX_TEND MALFORM", "FOND 0"]
+    output: analysis/mnat-repo/words/fond_max_webm.txt
+    date: 2026-12-26
+  facts:
+    program: analysis/poem-page/facts.py
+    program_sha256: 5ff818173e93f787070d1dc6093f13d47790b19f59338442741344cdc4c27055
+    command: "python3 -B analysis/poem-page/facts.py"
+    inputs: ["read_one.py", "FEND 12", "FOND 0", "MAX_TEND MALFORM", "poem_as_read.txt", "poem.txt", "letters.tsv", "FEND 2"]
+    output: analysis/poem-page/facts.txt
+    date: 2026-12-26
+    log: test-log-sound#how-exactly-can-the-poem-be-measured
+cites:
+  1: {run: words, says: "The nine characters of FREEBIRD3 score 0.98 to 1.00, and the next best 0.58 to 0.81", place: "the line MAX_TEND MALFORM, raw"}
+  2: {run: voice, says: "Clips of single characters, laid on the nine sounds without a given text, give FREEBIRD3"}
+  3: {run: fond, says: "The sound is the same wave as the right channel of FOND 0, with a likeness of 0.999"}
+  4: {run: facts, says: "532 of the 570 characters are right in the reading from MAX TEND alone", place: "the line \"each copy alone\""}

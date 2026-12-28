@@ -1,0 +1,30 @@
+inputs:
+  "SLIM 0": {file: "♐SLIM 0-TZzDa-e1nJs.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%200-TZzDa-e1nJs.webm", sha256: d0bd63e24d5685e431487cf39ed59bc28be81343d88ed0d76f897e7b522351ff}
+  "SLIM 1": {file: "♐SLIM 1-7aTUD2s0lDA.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%201-7aTUD2s0lDA.webm", sha256: 7cec8d2fe517f1dfcfd150035d99ba224b6bbf5cd507b6fe07a79eb0f193f469}
+  "SLIM 2": {file: "♐SLIM 2-lIx4kwmklU4.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%202-lIx4kwmklU4.webm", sha256: 99ddd51246f881d59681087d9921227c04f1ee604fa0f887fc76970f00ea6712}
+  "SLIM 3": {file: "♐SLIM 3-DezMGw0g5W0.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%203-DezMGw0g5W0.webm", sha256: aa7056dd10be34df4073faeef453e58340da23fb10750a275d14b5e0ce5b9fd5}
+runs:
+  file:
+    program: analysis/slim-page/measure.py
+    program_sha256: 366714a33bc6799da988f2fdf35298d678066083b5cd29870b241fe866794168
+    command: "python3 -B analysis/slim-page/measure.py"
+    inputs: ["SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3"]
+    output: analysis/slim-page/measure.txt
+    date: 2026-12-26
+    log: test-log-colours#do-the-four-slim-videos-send-one-list-again-and-again
+  vox:
+    program: analysis/slim-right/lead_check.py
+    program_sha256: 8a6d3b0978b3434bb4f0be24f754005206706931de3b16ae469a631e289c5170
+    command: "python3 analysis/slim-right/lead_check.py SLIM_0.webm SLIM_1.webm"
+    inputs: ["SLIM 0", "SLIM 1"]
+    output: analysis/slim-right/lead_check.txt
+    date: 2026-12-26
+    log: test-log-files#what-is-the-data-in-the-right-channel-of-slim-0-and-1
+  search:
+    command: "bash analysis/vox-search/run.sh WORK HARVESTBYTES PYTHON"
+    inputs_said: "581 soundtracks, 237.4 hours, of which 21 are silent. 278 test files made by this project. HARVEST's numbers as decoded in `analysis/harvest-bytes/`."
+    log: test-log-files#which-other-soundtracks-are-files-opened-as-vox-and-does-slims-file-hold-harvests-recording
+cites:
+  1: {run: file, says: "SLIM 0 and 2 have the same sound, as do SLIM 1 and 3, and the left side repeats with a likeness of 0.998 and 0.999"}
+  2: {run: vox, says: "The steady tone lies 1.04 and 0.56 from the wave calculated for VOX and 24.5 from that for IMA"}
+  3: {run: search, says: "Among 581 soundtracks only HARVEST has the same kind of tone", why: "The search is listed in `analysis/vox-search/run.sh` and takes about three hours. The finding was drawn from several of its outputs."}

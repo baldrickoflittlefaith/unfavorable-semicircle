@@ -1,0 +1,113 @@
+inputs:
+  "slim_surface.obj": {file: "checks/slim/slim_surface.obj", sha256: ed389af7516ca426b6ef9f0019dda3e21efcba04001ce5e0c0f891682db64fa2}
+  "HARVEST": {file: "♐HARVEST-Zi0Xvn2AeFc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90HARVEST-Zi0Xvn2AeFc.webm", sha256: c8247b7fcda9c0fd550d04321f78be3c8a02ab6fd3663355ab822007537263cc}
+  "SLIM 0": {file: "♐SLIM 0-TZzDa-e1nJs.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%200-TZzDa-e1nJs.webm", sha256: d0bd63e24d5685e431487cf39ed59bc28be81343d88ed0d76f897e7b522351ff}
+  "SLIM 1": {file: "♐SLIM 1-7aTUD2s0lDA.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%201-7aTUD2s0lDA.webm", sha256: 7cec8d2fe517f1dfcfd150035d99ba224b6bbf5cd507b6fe07a79eb0f193f469}
+  "SLIM 3": {file: "♐SLIM 3-DezMGw0g5W0.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%203-DezMGw0g5W0.webm", sha256: aa7056dd10be34df4073faeef453e58340da23fb10750a275d14b5e0ce5b9fd5}
+  "SLIM 2": {file: "♐SLIM 2-lIx4kwmklU4.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90SLIM%202-lIx4kwmklU4.webm", sha256: 99ddd51246f881d59681087d9921227c04f1ee604fa0f887fc76970f00ea6712}
+  "SLIM 0, frame colors": {file: "viewer/composites/series/slim-0.rgb", sha256: cfb1e9a41f2898e158380d421a810f425782201b098de985074e8c7cc19f6a86}
+  "SLIM 1, frame colors": {file: "viewer/composites/series/slim-1.rgb", sha256: 96f00d6948a0961e7c1fd7ce7b61ecdf54f9f24053bcc8d4fbe63983e2f566c4}
+  "SLIM 2, frame colors": {file: "viewer/composites/series/slim-2.rgb", sha256: 79ec34e425e716094aec4beaf08f995767ba1cc9bd30f823208bedbc0f75ab91}
+  "SLIM 3, frame colors": {file: "viewer/composites/series/slim-3.rgb", sha256: a9c0c511ea0bcaf59f04842346003d1c72392fbfcbffde30ca5e0a8d4a14ddff}
+  "SLIM 0, MP4 of the 2023 archive": {file: "♐SLIM 0.mp4", sha256: b397b4bc6cdb1a7e861a3ec9ba296164686e2d340c785cb24ef8d5c893a40d68}
+  "SLIM 1, MP4 of the 2023 archive": {file: "♐SLIM 1.mp4", sha256: 3afb0b2139ad1510e3c6bd20419fd55b1f6f9eb67fd4c2c88d88f7c1d6d8f134}
+  "SLIM 2, MP4 of the 2023 archive": {file: "♐SLIM 2.mp4", sha256: 3afb0b2139ad1510e3c6bd20419fd55b1f6f9eb67fd4c2c88d88f7c1d6d8f134}
+  "SLIM 3, MP4 of the 2023 archive": {file: "♐SLIM 3.mp4", sha256: 1ea042deaf5627601b537ef968c0e2dd4c6a22f7de377decb427be83c1cf1b85}
+  "col.pkl": {file: "col.pkl", note: "The models of the collections as solids, gathered by analysis/slim-model/collect.py. Not kept", sha256: 770fa7efdf3f463639ac7e772d7945189858abf2778a277477149b7084f1d1b3}
+  "inside.csv": {file: "analysis/slim-mesh/inside.csv", sha256: 3595fcba3d1a0da508f19019cc5e42398d1bc4fca05ae0eebf1923bd2f5b3d69}
+  "lib.py": {file: "analysis/slim-model/lib.py", note: "Helper program", sha256: 3565d000bb8435e1428b86c3c875ed47bfef5bd41510e8ce14678d848020267a}
+  "squares.csv": {file: "analysis/slim-mesh/squares.csv", sha256: 85fee3a2b31f59edf57443e7a507ceaae433f71d27d9db67676f52570aecdec7}
+  "corners.csv": {file: "analysis/slim-mesh/corners.csv", sha256: 308b80984a6b3065afa47e8a271a5829d9ec8474b3a9002e745955de37972cf7}
+  "video_steps.py": {file: "checks/shared/video_steps.py", note: "Helper program", sha256: 83ca8d195280ce6df678e20ffd8ef6bb74bdbece940ea29aa49d14831419e1fa}
+runs:
+  boxes:
+    program: checks/3d-composites/box_order.py
+    program_sha256: 08c2fd0c5576adecfbf273548096f8e0b301ccdc9c7f674b790d107054d5e72f
+    command: "python3 box_order.py slim_surface.obj"
+    inputs: ["slim_surface.obj"]
+    output: analysis/slim-page/box_order.txt
+    date: 2026-12-25
+  shared:
+    program: analysis/mnat-repo/solids/slim_harvest.py
+    program_sha256: e7944b8b014458bdf4d32eb6603b7ef4e6270bd65939edce201c7ad0d0f861ad
+    command: "python3 slim_harvest.py HARVEST SLIM0 SLIM1 SLIM3"
+    inputs: ["HARVEST", "SLIM 0", "SLIM 1", "SLIM 3"]
+    output: analysis/mnat-repo/solids/slim_harvest.txt
+    date: 2026-12-25
+    log: test-log-colours#do-mnats-findings-on-the-3d-shapes-hold
+  surface:
+    program: checks/slim/slim_surface.py
+    program_sha256: e9679e516e61e9efa3431d155cfae6121865e805a54993a5a699b018bcba4cf7
+    command: "python3 slim_surface.py FOLDER"
+    inputs: ["SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3", "slim_surface.obj"]
+    output: analysis/slim-page/surface_check.txt
+    date: 2026-12-25
+    log: test-log-colours#are-slims-points-the-corners-of-one-joined-surface
+  rounds:
+    program: analysis/slim-page/rounds.py
+    program_sha256: 7130f67db40c973263ddcc8c3d814a05e9b1aea5afb9ca24fa52ced42ea8e28f
+    command: "python3 -B analysis/slim-page/rounds.py"
+    inputs: ["SLIM 0, frame colors", "SLIM 1, frame colors", "SLIM 2, frame colors", "SLIM 3, frame colors"]
+    output: analysis/slim-page/rounds.txt
+    date: 2026-12-25
+    log: test-log-colours#do-the-four-slim-videos-send-one-list-again-and-again
+  start:
+    program: analysis/slim-page/v2/start.py
+    program_sha256: 3377c01e28542fbd32c62e59872d1cc974fdf580c27572b86f26fbc22fc9aab8
+    command: "python3 -B analysis/slim-page/v2/start.py MP4FOLDER"
+    inputs: ["SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3", "SLIM 0, MP4 of the 2023 archive", "SLIM 1, MP4 of the 2023 archive", "SLIM 2, MP4 of the 2023 archive", "SLIM 3, MP4 of the 2023 archive"]
+    output: analysis/slim-page/v2/start.txt
+    date: 2026-12-25
+    log: test-log-colours#how-does-each-slim-video-begin-and-is-its-slow-wave-the-tint
+  more:
+    program: analysis/slim-page/v2/more.py
+    program_sha256: 4d8af99fd556d7bcb46adf6fece0bcbf3a4c3551f4fe10453b9789fdcb9c6919
+    command: "python3 -B analysis/slim-page/v2/more.py MP4FOLDER"
+    inputs: ["SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3", "SLIM 0, MP4 of the 2023 archive", "SLIM 1, MP4 of the 2023 archive", "SLIM 2, MP4 of the 2023 archive", "SLIM 3, MP4 of the 2023 archive"]
+    output: analysis/slim-page/v2/more.txt
+    date: 2026-12-25
+    log: test-log-colours#how-does-each-slim-video-begin-and-is-its-slow-wave-the-tint
+  mesh:
+    inputs_said: "the four WebM files, first 21,600 frames of each."
+    date: 2026-12-24
+    log: test-log-colours#are-slims-points-the-corners-of-one-joined-surface
+  models:
+    program: analysis/slim-model/search.py
+    program_sha256: 4e28c035b26067ea628c8bcb6226407bf03eb60522dd21983711ce29acab1dd7
+    command: "python3 -B analysis/slim-model/search.py COLLECTION.pkl"
+    inputs: ["col.pkl", "inside.csv", "lib.py"]
+    output: analysis/slim-model/search.txt
+    date: 2026-12-24
+    log: test-log-colours#is-slims-surface-a-known-3d-model-and-does-it-hold-a-sphere-in-a-sphere
+  mesh2:
+    inputs_said: "the four WebM files, first 21,600 frames of each."
+    output: analysis/slim-mesh/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-colours#are-slims-points-the-corners-of-one-joined-surface
+  lead:
+    program: analysis/slim-mesh/lead_check.py
+    program_sha256: cdb75dbf7b0e85ae1f696dcfda453e4927dd67b810edb4fa48fcf5275142c232
+    command: "python3 -B analysis/slim-mesh/lead_check.py"
+    inputs: ["squares.csv", "corners.csv", "SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3"]
+    output: analysis/slim-mesh/lead_check.txt
+    date: 2026-12-26
+    log: test-log-colours#are-slims-points-the-corners-of-one-joined-surface
+  tint:
+    program: checks/slim/tint_after_turn.py
+    program_sha256: 384d934679d9a3daa37ae01d4221290ea79d61a01a47fd6a9da3e2c70ffea231
+    command: "python3 tint_after_turn.py \"♐SLIM 0-TZzDa-e1nJs.webm\" \"♐SLIM 1-7aTUD2s0lDA.webm\" \"♐SLIM 2-lIx4kwmklU4.webm\" \"♐SLIM 3-DezMGw0g5W0.webm\""
+    inputs: ["video_steps.py", "slim_surface.obj", "SLIM 0", "SLIM 1", "SLIM 2", "SLIM 3"]
+    output: analysis/cite-runs/slim-tint.txt
+    date: 2026-12-26
+cites:
+  1: {run: surface, says: "The 4,710 squares close without an open side, and the frames said to show one corner are 5 to 10 levels apart in every round, against 36 to 41 with the list moved"}
+  2: {run: mesh2, says: "22,610 pairs of places pass, against 234 with the rounds misaligned. In about 60% of every 342.5 frames one or two of the three colors are lowered by 11 to 13%", why: "The figures stand in the written record of the test, `CHECKS.txt`, which gives the order of the programs in `analysis/slim-mesh/`."}
+  3: {run: boxes, says: "At four halvings 100.0% of the pairs of squares are in one order of the eight boxes; the same squares shuffled give 51 to 52%"}
+  4: {run: models, says: "The best overlap with a known model is 0.448. In 33 of 36 cases a known model remeshed by this project was found again"}
+  5: {run: rounds, says: "At one to five rounds of 14,130 frames 174 to 686 pairs return, 21 to 52 times chance; at 300 other distances at most 1.9 times", place: "part A"}
+  6: {run: start, says: "11 of 11 frames with a reference agree with the corners c, a, b of the first square, at 2.8 levels; the best of 4,000 other squares gives 10.9"}
+  7: {run: more, says: "2,197 corners seen without tint give a turn of 51.1 degrees, 50.2 to 52.0"}
+  8: {run: mesh, says: "The first 1,618 frames of round 7 agree with round 2 at 0.81, and with rounds 1, 3, 4 and 5 at 0.10 at most", place: "\"return and tint\"", why: "No saved output holds these figures. `CHECKS.txt` in `analysis/slim-mesh/` gives the order of the programs."}
+  9: {run: shared, says: "55 blocks of four seconds of the left side of SLIM 1 and 3 agree with HARVEST at 0.986 or more; outside the stretch the likeness is 0.20 at most"}
+  10: {run: lead, says: "The frames said to show one corner are typically 8.6 levels apart, and 40.8 with the list moved, for the 3,232 corners sent three times or more. All sides of the 4,710 squares are matched, in one piece", place: "parts A and B"}
+  11: {run: tint, says: "Differences along the colors of the video, as a tint gives them, explain 24% of the pairs of frames in round 6 as posted, as in rounds 1 to 5 (24 to 27%), and 9% with the turn undone"}

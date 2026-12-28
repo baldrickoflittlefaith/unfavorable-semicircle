@@ -1,0 +1,66 @@
+DEPTH joined copies: checks, written 23 December 2026 before any alignment, count or sound comparison was run.
+
+Seen before writing this (so not predictions): both files are 30 fps; the clip is a 50 x 50 square in the middle of a
+128 x 128 frame; a clip looks like 4 pictures held 15, 15, 15 and about 24 frames; each picture is one flat colour with
+about ten single odd pixels on it; by eye the long file's first six clips read 1100 1000 1000 1100 0111 1000, as the top
+row of the composite does. The composite on tomasf.se is 700 x 172, the community wiki's is 700 x 163.
+
+A. CLIPS. Split at every frame where the picture (dots included) changes. A clip is 4 pictures. Its colour is the median
+   of the 50 x 50 square. Pass if at least 99% of pictures fall into clean groups of 4 (last one longer, or 4 x 15 for a
+   clip without sound).
+B. PLACE. Read the composite left to right, top to bottom, 4 pixels a clip. Slide the joined sequence along it.
+   Match = a pixel within 40 of 255 in all three colours. Because most of the picture is black, the score used is the
+   share right among composite pixels that are not black, and the share of non-black joined pixels that are right.
+   If clips are missing or out of order, align in pieces of 50 clips, keeping only pieces with 8 or more non-black pixels.
+   Call it "the same picture" if both shares are 95% or more. Control: every other shift of the sequence (report the best wrong one).
+C. ORDER. "Posting order" if the clip numbers got from B never go down, apart from unclear black stretches.
+   Cross-check with something that does not use the picture: the 2,000 ms (silent) clips in depth.json have known numbers.
+   The silent clips in the joined file should fall on them. Control: the same list slid by 1 to 200 clips.
+D. HARVEST. Shrink HARVEST's 750 wide rows to 700 and compare with the placed clips, black/not black. Control: slid.
+E. SOUNDS. Cut the sound at the clip starts from A. Two clips have the same sound if their waves correlate 0.9 or more at the
+   best shift within 60 ms. Count groups. tomasfra's count is confirmed if there are exactly 100, plus silent. A count that depends on
+   the limit (0.8 and 0.95 also tried) is reported as unsure.
+F. USE. Tests, all fixed here: (1) are the 100 used equally often (chi-square); (2) does a sound tend to follow itself or
+   a particular sound (repeats of neighbours, and pair chi-square); (3) sound against the clip's four colours, as black/other;
+   (4) sound against the clip's column (175 clips a row, in 7 blocks of 25) and row (blocks of 10 rows);
+   (5) sound against clip number modulo 2 to 200. Measure = chi-square against 1,000 shuffles of the sounds among the same clips.
+   Counts as tied only if p < 0.001 (for 5: the best over all moduli against the best of each shuffle).
+G. DOTS. Count odd pixels in each picture (more than 25 from the flat colour, neighbours merged). Tests: places even
+   over the 50 x 50 square (chi-square on 10 x 10 blocks); same dot places reused in another picture more than chance; colours.
+   If they look random, say so and stop.
+H. OTHER VIDEOS. Slide each different sound over the sound of other videos at 4 kHz. A find is a correlation of 0.8 or more for the whole
+   sound; 0.5 to 0.8 is "possible" and must be looked at. Control: the same sounds played backwards.
+   HARVEST first, then CREM, ZUFCHO, then all one-offs, then up to 12 of each series.
+
+CHANGE to E, after the first run on the short file and before any run on the long one: the joined sound lags the picture by
+0.12 to 0.21 s, and by a different amount from clip to clip, so windows cut at the picture starts held the end of the clip before.
+Now the middle 1.8 s of each sound is compared, and the search is 150 ms each way. Limits (0.9; 0.8 and 0.95) unchanged.
+
+CHANGE to E, after the short file gave 108 groups: 8 of them were the 8 silent clips, whose last 0.1 to 0.2 s holds the start
+of the next sound. A clip now counts as silent if 0.30 to 1.90 s after its picture starts is silent (rms under 30).
+
+ADDED before running F, G and H:
+I. SLICES. Are the 100 sounds cuts of a longer recording? For every ordered pair, does the last part of one (0.15 to 1.5 s)
+   correlate 0.9 or more with the first part of another, so that they overlap? And does one continue into the other without a jump
+   (not tested if no overlap: a jump test on re-coded sound would be too weak)?
+G is measured as: pictures sharing 5 or more exact dot places; by luck about 0.03 such pairs are expected among 26,000 pictures.
+F(5) also reports repeats at each distance from 1 to 3,000 clips, against shuffles (highest against highest).
+
+LIMIT set for H before running it: the project's sample of series (analysis/inputs/file-habits.tsv, up to 12 each) plus the one-offs is 340 hours.
+HARVEST, CREM and ZUFCHO are searched whole; every other video for its first 20 minutes.
+
+CHANGE to H, after CREM, ZUFCHO and the voice's full reading gave nothing (0.17 to 0.26): stereo videos have different sounds left and right
+(ZUFCHO does), and a steady hum under both sides could hide a match. So: left and right are searched one by one, and both sides are cut to
+250 to 1,700 Hz first. A second pass uses pieces of 0.6 s instead of 1.8 s, since the sounds may be made of shorter slices; its limit is the same 0.8.
+
+ADDED to I after its first run (3 of 9,900 ordered pairs at 0.90 to 0.93, all with the last 0.3 to 0.5 s): a steady hum alone may do that.
+So it is repeated with the band 250 to 1,700 Hz only, and with a control: the second sound played backwards.
+
+FOLLOW-UP to H, written after finding nine DEPTH sounds back to back in 574016 and before running it:
+J. Is 574016 one unbroken recording that DEPTH's sounds were cut from? At the eight places where one sound hands over to the next, measure
+   how badly the next samples are predicted from the ones before (32-step linear prediction, worst 5 ms within 40 ms of the join).
+   Unbroken: the joins look like any other place (none of the eight in the worst 5%, and their middle rank between 20% and 80%).
+   Control: the same nine pieces put in another order, joined by ourselves; if those joins don't stand out, the check can't tell.
+
+LIMIT changed for H while it ran: the long files read too slowly. The first 450 or so of the list were done as planned (elsewhere_list.txt). For the
+rest, up to 4 of each series and the first 5 minutes of each (elsewhere_list_2.txt).

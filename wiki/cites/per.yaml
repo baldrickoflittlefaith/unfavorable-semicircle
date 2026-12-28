@@ -1,0 +1,26 @@
+inputs:
+  "PER (MP4)": {file: "one-offs/first-channel/♐PER-Wb0rAQYhVSY.mp4", sha256: 6818cf559855fb8b96c7739fa7ae62a6a8c3bfc771971359ae74c8183295d289}
+runs:
+  squares:
+    program: checks/per/per_squares.py
+    program_sha256: 7e5cde6bbe5dbf04a4f26c52aad63095a1e1c0950f187dd4af72734ae9b95527
+    command: "python3 -B checks/per/per_squares.py '♐PER-Wb0rAQYhVSY.mp4'"
+    inputs: ["PER (MP4)"]
+    output: analysis/per-page/cites/per_squares.txt
+    date: 2026-12-25
+  facts:
+    program: analysis/sound-pages/facts.py
+    command: "python3 -B analysis/sound-pages/facts.py"
+    output: analysis/sound-pages/facts.txt
+  clock:
+    program: checks/per/per_clock.py
+    program_sha256: 5add910cb43faeaa91f631c75dcbb7ed42725896691465e5e71a8fca109e7981
+    command: "python3 per_clock.py ♐PER.mp4"
+    inputs: ["PER (MP4)"]
+    output: analysis/proof-chains/out/per-clock.txt
+    date: 2026-12-25
+    log: test-log-files#which-soundtracks-play-values-at-a-steady-rate
+cites:
+  1: {run: squares, says: "The largest change of the squares comes in reading order, and none of 10,000 random orders does as well"}
+  2: {run: facts, says: "The average difference of a pixel is lowest, 1.06, at a distance of 46 frames, against 27.9 at the typical distance", place: "the line \"average difference of a pixel\""}
+  3: {run: clock, says: "The sound has 9,669.28 values a second in each of three stretches"}

@@ -1,0 +1,36 @@
+It does for seasons 5 and 7b, and their leads do not shrink. Season 16 also stays above all of its copies, but large shapes do not continue better in it than in four of them, so it remains undecided. No row width is settled.
+
+**Question:** in [[test-log-sizes#do-seasons-4-5-7b-16-and-17-stand-above-copies-with-turned-rows|the strict test]] seasons 5, 7b and 16 scored above 36 scrambled copies each, at a row width of 100 for all. That width had been chosen on the true order, which favors it. Does the lead remain when the season and every copy may each take the best of the same eight widths?
+
+- **Date:** December 25, 2026. **Status:** run once. The marks, widths and controls were written down before any season or copy was run at a width other than 100.
+- **Inputs:** the middle 1,800 videos of seasons 5, 7b and 16 and the 36 copies of each from the strict test: 20 with rows turned round by a random amount, 10 in pieces of 20 to 60 videos in random order, and 6 with every video moved by up to half a row. Four public-domain pictures not used in the design of the program.
+- **Method:** the program of the strict test, unchanged, with the same fifth of the videos hidden. Each list was placed at the widths 76, 84, 92, 100, 108, 116, 124 and 132, and counts with its highest score. The score is 0 if a hidden video is no closer in color to the one above it than to those beside it. The runs at 100 are those of the strict test; two of them were repeated and agreed in every place.
+- **Marks:** a season's lead survives if its best score is above the best of all 36 copies, its large shapes at that width continue better than in all 20 copies with turned rows, and no slow list scores as high. If only the first condition is met, the season is undecided.
+- **Run:** `python analysis/free-width/free.py season:5 season:16 season:7b control:5 control:16 control:7b`, then `report.py` and `draw.py`. 969 new runs, 6.1 hours on a graphics card.
+
+| Middle 1,800 videos, best of eight widths | Season 5 | Season 7b | Season 16 |
+| --- | --- | --- | --- |
+| Score, true order | 0.303 | 0.546 | 0.500 |
+| Highest copy with turned rows (of 20) | 0.194 | 0.404 | 0.392 |
+| Highest copy in pieces (of 10) | 0.169 | 0.341 | 0.186 |
+| Highest copy with moved videos (of 6) | 0.073 | 0.091 | 0.089 |
+| Copies as high as the true order | 0 of 36 | 0 of 36 | 0 of 36 |
+| Lead over the best copy (at 100 only) | 0.109 (0.092) | 0.142 (0.141) | 0.108 (0.124) |
+| Large shapes, true order | 0.243 | 0.539 | 0.047 |
+| Large shapes, highest copy with turned rows | 0.194 | 0.247 | 0.095 |
+| Highest slow list (of 4) | 0.066 | 0.140 | 0.104 |
+| Known pictures above all 36 copies | 3 of 4 | 3 of 4 | 1 of 4 |
+| Result | survives | survives | undecided |
+
+- **Result:** a free width raises the copies with turned rows by 0.057 (season 5), 0.098 (7b) and 0.108 (16) on average. The true orders gain 0.051, 0.058 and 0.045. Even at 100 alone, each season scores above the best of eight of all its copies.
+- **Season 16:** the second mark is missed more clearly than before. Four of 20 copies with turned rows reach its value for large shapes; in the strict test it was one.
+- **Width:** the best widths are 84 (season 5), 92 (7b) and 124 (16), not 100. This does not establish them. The known pictures were all 100 wide, and only 2 of 12 scored highest at 100, and 5 of 12 at 92 to 108.
+
+::image analysis/free-width/widths.png | The middle 1,800 videos of seasons 5, 16 and 7b as placed by the program. Left: 100 wide. Right: the width with the highest score. Black places were left empty. Neither width is established
+
+- **Control, known pictures:** they had the season's length, colors and share of lost videos (28% in season 5, 26% in 7b, 21% in 16). Seven of 12 scored above all copies of their season. A real picture can therefore miss the first mark. Added after the runs: the second mark is met by 1 of 4 in season 5, 1 of 4 in 7b and 4 of 4 in 16.
+- **Control, slow lists:** four random lists for each season have its colors and the same likeness between neighbors, but no rows. None scores above 0.140. They are an easy control, since copies with turned rows score higher.
+- **Failed checks:** the second mark for season 16. Fewer than three of four known pictures passed there, so the first mark is hard to meet with its colors.
+- **Limits:** one hidden fifth, and only the middle of each season. The width is chosen on the videos that give the score, which raises every score, but by the same rule for the season and its copies. By chance alone, at least one of three seasons would pass the first mark in about 1 of 13 such tests.
+- **Could not see:** the true widths, what the pictures show, and whether the first and last parts line up. A cycle of colors that changes a little on each round is not excluded.
+- **Raw results:** `CHECKS.txt`, `report.txt`, `runs.tsv` and `best.tsv` in `analysis/free-width/`

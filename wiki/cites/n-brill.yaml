@@ -1,0 +1,26 @@
+inputs:
+  "N* BRILL": {file: "♐N_ BRILL-gqPFPw7g_QE.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90N_%20BRILL-gqPFPw7g_QE.webm", sha256: 7a6fe00bee62c5620e5e9b7bab94556f3c6021a947412f6228777b6186b46dec}
+  "♐100453": {file: "archive-org/first-channel-clips/original/♐100453-9zdcg1wzGYU.mp4", sha256: a5c51d726f700c04c47345a315be6cae1718aa6bed760b55d4352dc932e14416}
+  "videos.csv": {file: "analysis/videos.csv", sha256: 7db9e0a1e05198c8db6410f25681bdd2b19b54914e28f06b600b112e2d55e7c6}
+runs:
+  rows:
+    program: analysis/family-pages/family_checks.py
+    program_sha256: 1df57d06982aaf5e5eadbfe3cf3fdc0601b0b5ad06a5829751222e4e2a3e0035
+    command: "python3 -B analysis/family-pages/family_checks.py"
+    output: analysis/family-pages/family_checks.txt
+    date: 2026-12-25
+  voice:
+    program: analysis/speech/nbrill2.py
+    output: transcripts/brill-recovered.csv
+    log: test-log-letters#lost-brill-letters-in-n_-brill
+  program:
+    program: checks/unknown-voice/voice_in_video.py
+    program_sha256: c73b8380ada51d860f2b9dc83c32b92933cd95ef51b38a68f35c215f3ac24917
+    command: "python3 -B voice_in_video.py n-brill \"♐N_ BRILL-gqPFPw7g_QE.webm\" videos.csv"
+    inputs: ["N* BRILL", "♐100453", "videos.csv"]
+    output: analysis/family-pages/n-brill-voice.txt
+    date: 2026-12-25
+cites:
+  1: {run: rows, says: "The colors of N* BRILL equal those of 4,982 BRILL videos of the same number, and those of the 18 missing ones agree with the picture of 2022", place: "block N* BRILL"}
+  2: {run: voice, says: "The voice says the characters of BRILL 0 to 4999 in order, and those of 18 lost videos"}
+  3: {run: program, says: "4,747 of 4,747 single characters agree, and 97 of the 116 places after a video that says A, B, C; at the other 19 the right character has 0.976 or more"}

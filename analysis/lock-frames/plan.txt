@@ -1,0 +1,29 @@
+LOCK frame study: what was going to be tested, written before any of these tests was run (23 December 2026).
+Seen beforehand: analysis/log-checks/outputs/lockdots.txt (an earlier, smaller dot test), three contact sheets, and how deep
+the dots are at each brightness. No position, order or run statistics of our own had been looked at.
+
+Setting: a result counts only if its chance, times the number of tests in the family (runs / dots), is under 0.01.
+Frame t of the video shows picture pixel floor(t*19/15 + 0.35) (found by exact colour match with the posted picture).
+
+RUNS (runs.py). Lit = electrojustin's own two groups (k-means on their colours, starting at 0 and 128).
+ Score = average bits needed per frame to say lit or dark, on rows held out of the fitting (5 blocks of 50 rows). Lower is better.
+ a  fixed rate
+ b  hidden Markov model, 2 states; c  the same, 3 states; d  the last 24 frames (best case for looking only along the video)
+ e  rows above only; f  rows above and to the left; g  f plus both hidden Markov models' forecasts
+ h  rows above and below, nothing from the same row; i  all sides
+ Then: do independent draws from h give dark runs like the real ones? 1,000 draws: number of runs, share of runs of one,
+ runs over 100, longest run.
+ Is likeness to the next pixel in the row (along the video) greater than to the next pixel down? Errors from blocks of rows.
+
+DOTS (dots.py). Clear dot in LOCK: luma 40 or more, darkest pixel at least half way to black.
+ RELOCK: same, but measured on the change since the frame before, because its old dots linger.
+ 1 evenness: 2,500 places; x; y; x with y. LOCK and RELOCK (8)
+ 2 next frame, pixels 1 apart and 2 apart: step in x, in y, in both, x with x, y with y (10); x,y against next x,y as full tables, 1 apart (4)
+ 3 repeats of a place at every distance along the picture, largest (1); the pixel below, step in x and y (2)
+ 4 against the picture: x,y with R,G,B, luma, column, row (12); x,y minus column, row, R,G,B, modulo 50 (10); brightness by place (1)
+ 5 LOCK against RELOCK: same place (1); step in x, y (2); every shift, forwards and backwards (2); 7 flips and turns (7);
+   is RELOCK darker at LOCK's dot, and the reverse (2)
+ 6 brightness left after subtracting the posted picture: size; and does it repeat in RELOCK (1), carry to the next frame (1), follow the row (1)
+ 7 dot missing in frames of luma 60 or more; second dots; dot size (counts only)
+ 8 the picture's own colours, lit pixels: R,G,B with each other (3); each with the pixel to the right and below (6)
+No planted data. No reading of messages.

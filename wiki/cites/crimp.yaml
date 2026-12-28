@@ -1,0 +1,112 @@
+inputs:
+  "CRIMP": {file: "one-offs/second-channel/♐CRIMP-Oh5MZWl2S8o.webm", sha256: e0e492bd04b7938f2b686135051722d541a1d7d3612ae91ccddf0e51c9cfe71d}
+  "RECOVER": {file: "one-offs/second-channel/♐RECOVER-On5s_K6u104.webm", sha256: fc702707a294ba0a865d7ec6a9b851b2f240f67692dbe1dc033a9e3203b991c8}
+  "Crimp_patterns.png": {file: "sources/community-wiki/docs/Crimp_patterns.png", sha256: 19ace365cacbe3e1cd881e0f0b79a233288ea7ea9952a8e4e2765d809f0ec607}
+  "crimp.n25.png": {file: "sources/community-wiki/docs/crimp.n25.png", sha256: dc25fdaf11b15d3bf495112f51956fdd2acf914c52c298e8d6466b3999250354}
+  "crimp_word.py": {file: "analysis/resting-low/crimp_word.py", note: "Helper program", sha256: 22b0e25492c510150c0ad701cdb07488ab0987c737cb1498d8808af55c712c45}
+  "lib.py": {file: "analysis/resting-low/lib.py", note: "Helper program", sha256: d0508400efa9c8ec1c0a4d8715a1183d5884a8031f4e07514e7716d32693c3a3}
+  "common.py": {file: "analysis/families/lock-links/common.py", sha256: 4e033c7a910e88cdb8b947fa69540719499a17820fd3a1c81da4fe00c3b623cc}
+  "DELOCK": {file: "♐DELOCK-NtbGMcq_dbo.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+  "crimp_delock.webp": {file: "sources/community-wiki/docs/crimp_delock.webp", sha256: af942cbf76908eb0abc022f2491f99de08bb4116e908087c73f9e50fa3b19010}
+  "others50.npz": {file: "analysis/families/lock-links/work/others50.npz", sha256: 061c89c3be72ddcbab4d44cd2dc522c2e181e421dfea20ceb35e86f15186a131}
+  "CRIMP, MP4": {file: "♐CRIMP.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Second%20YouTube/%E2%99%90CRIMP.mp4", sha256: 32fbdc8fb3764bdcee7f85283e2cfa795a5db59d4a17ded4108d1ec10abd3467}
+  "crimp.mp4": {file: "viewer/mp4/one-offs/crimp.mp4", sha256: 8b7a9308b63cca433186f70d1596f70980ef7347c4c90d754f0ab083a3c2a2c3}
+runs:
+  word:
+    program: checks/crimp/read_crimp.py
+    program_sha256: 630f7d4464c5a116afa62c5365e2f9ff9110057a05005ab074d4619e2de40018
+    command: "python3 -B checks/crimp/read_crimp.py '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["CRIMP"]
+    output: analysis/crimp-page/read_crimp.txt
+    date: 2026-12-26
+    log: test-log-files#are-the-sounds-that-rest-at-the-lowest-value-computer-files
+  pauses:
+    program: analysis/crimp-page/pauses.py
+    program_sha256: cbbad66b3ba46453fe6d57e47a660be82f9fd2d6777b51d2764b5f0860dba059
+    command: "python3 -B analysis/crimp-page/pauses.py '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["CRIMP"]
+    output: analysis/crimp-page/pauses.txt
+    date: 2026-12-25
+    log: test-log-files#does-crimps-word-go-on-after-a-pause-and-is-its-flicker-in-recover
+  film:
+    program: analysis/crimp-page/picture_pauses.py
+    program_sha256: a4a0883eb1a37dd88f4743858aaf3f9f2b7aae0bcf9cee09ce0e6d68ab3b60a2
+    command: "python3 -B analysis/crimp-page/picture_pauses.py '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["CRIMP"]
+    output: analysis/crimp-page/picture_pauses.txt
+    date: 2026-12-25
+    log: test-log-files#does-crimps-word-go-on-after-a-pause-and-is-its-flicker-in-recover
+  spot:
+    program: analysis/crimp-page/spot.py
+    program_sha256: 9a4c2c28b4a86cc3cabd748be9aa18f903e91fbe483080b8c7aacc15009fa478
+    command: "python3 -B analysis/crimp-page/spot.py '♐RECOVER-On5s_K6u104.webm' '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["RECOVER", "CRIMP"]
+    output: analysis/crimp-page/spot.txt
+    date: 2026-12-25
+    log: test-log-files#does-crimps-word-go-on-after-a-pause-and-is-its-flicker-in-recover
+  emblem:
+    program: analysis/crimp-page/walk/check2.py
+    program_sha256: 4a0ffa234019ed6b0326955564eaed7bfd7bf72e2e43a3eaa22bed90b800e99d
+    command: "python3 -B analysis/crimp-page/walk/check2.py '♐CRIMP-Oh5MZWl2S8o.webm' Crimp_patterns.png crimp.n25.png"
+    inputs: ["CRIMP", "Crimp_patterns.png", "crimp.n25.png"]
+    output: analysis/crimp-page/walk/check2.txt
+    date: 2026-12-25
+  rest:
+    program: analysis/mnat-repo/words/crimp_base.py
+    program_sha256: 1c9888393112882325c5a04bc70a01c222aaf473d48ff589333f1a93efe5276b
+    command: "python3 analysis/mnat-repo/words/crimp_base.py CRIMP_rar.mp4 ♐CRIMP-Oh5MZWl2S8o.webm crimp.mp4"
+    inputs: ["CRIMP, MP4", "CRIMP", "crimp.mp4"]
+    output: analysis/mnat-repo/words/crimp_base.txt
+    date: 2026-12-26
+  near:
+    program: analysis/resting-low/crimp_near.py
+    program_sha256: 3260ea7887556b8cc0b2222ce3cdfab58fe974093f4217d22c36014bf51b30da
+    command: "python3 -B analysis/resting-low/crimp_near.py WORK"
+    inputs: ["crimp_word.py", "lib.py", "CRIMP"]
+    output: analysis/resting-low/crimp_near.txt
+    date: 2026-12-26
+    log: test-log-files#are-the-sounds-that-rest-at-the-lowest-value-computer-files
+  delock:
+    program: analysis/families/lock-links/crimp.py
+    program_sha256: 711198108373cb44efab4a0b8a04731f17eaf1e22263d1100494dd5170306790
+    command: "python3 -I analysis/families/lock-links/crimp.py"
+    inputs: ["common.py", "DELOCK", "CRIMP", "crimp_delock.webp", "others50.npz"]
+    output: analysis/families/lock-links/crimp.txt
+    date: 2026-12-26
+    log: test-log-pictures#does-crimp-fit-the-middle-of-delock
+  left:
+    program: analysis/mnat-repo/words/crimp_left.py
+    program_sha256: 926ef45770357f25bc689d3716ee56971fcbaeaab0bb619da639504af475d356
+    command: "python3 analysis/mnat-repo/words/crimp_left.py CRIMP.mp4"
+    inputs: ["CRIMP, MP4"]
+    output: analysis/mnat-repo/words/crimp_left.txt
+    date: 2026-12-26
+  lit:
+    program: analysis/mnat-round14/crimp_lit.py
+    program_sha256: 0d110638504b91d59786ba2836561c64e4ff0f7a0ab3416a272f0c8d8d559bec
+    command: "python3 -B analysis/mnat-round14/crimp_lit.py mp4 (the MP4 copy of CRIMP)"
+    inputs: ["CRIMP", "CRIMP, MP4"]
+    inputs_said: "`inventory.tsv` of the eleventh round, the YouTube copies of the videos named below, and the lists and saved pages of this project"
+    output: analysis/mnat-round14/crimp_lit.txt
+    date: 2026-12-26
+    log: test-log-files#do-the-entries-of-mnats-list-that-nobody-had-looked-at-hold
+  stops:
+    program: checks/crimp/crimp_pauses.py
+    program_sha256: 55556983ddad49f0902115b596d70c2e3543abacb96fac1deb9348d82ac42fe1
+    command: "env PYTHONPATH=checks/shared python3 -B checks/crimp/crimp_pauses.py '♐CRIMP-Oh5MZWl2S8o.webm'"
+    inputs: ["CRIMP"]
+    output: analysis/crimp-page/cites/stops.txt
+    date: 2026-12-26
+cites:
+  1: {run: emblem, says: "All frames added at 0.2 of their brightness have a likeness of 0.87 to N25_CT13's emblem, and the power of the right channel falls by 17 decibels at 4,800 Hz", place: "blocks B and D"}
+  2: {run: word, says: "823 pulses at the heights of the bytes of L, I, S and T, in groups of 50, spell LISTLISTLISTLISTL", place: "last line"}
+  3: {run: near, says: "The bytes of LIST, compressed in the same format, come within 0.05 of CRIMP's heights, and every byte one higher or lower misses by at least 0.69"}
+  4: {says: "The right channel spells LIST over alternating carriage returns and line feeds (entry crimp_repeats_list)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  5: {run: rest, says: "In the last four stretches of the MP4 copy the wave rests at 11.47 to 11.49 between the pulses, and in the first two at 11.32 to 11.33", place: "the block CRIMP_rar.mp4"}
+  6: {run: left, says: "The left channel has tones of 45.2 Hz, 1.9 Hz and 16.68 Hz", place: "the lines \"strongest tones\""}
+  7: {run: lit, says: "All 861 lit frames of the WebM copy lie inside the stretches of sound", place: "first line"}
+  8: {run: pauses, says: "At each of the five pauses the word continues within 0.001 of a pulse of the place at which it stopped", place: "the lines \"place at start\""}
+  9: {run: film, says: "With the pauses taken out, the picture continues at a delay of zero after all five pauses"}
+  10: {run: spot, says: "The first 20 frames of CRIMP return in RECOVER at 4.00 seconds with a likeness of 0.905, and 0.314 at most elsewhere", place: "the line \"best places in RECOVER\""}
+  11: {run: delock, says: "CRIMP's best fit on DELOCK is 0.403, and 23 of 70 other pictures fit at least as well", place: "block \"CRIMP, brightest\""}
+  12: {run: stops, says: "After each of the five pauses the word begins within 0.08 of a pulse of the place at which it stopped, and the round of 42 frames continues without a shift"}

@@ -1,0 +1,12 @@
+RUNNING THE TESTS (from analysis/rate-parts; PY = python with torch, numpy, scipy, matplotlib; WORK = an empty folder; a graphics card; OMP_NUM_THREADS=1, nice)
+PY -B notes.py WORK                                          first reading: refs.tsv, hits.tsv; 3 minutes
+PY -B tune.py > tune.txt ; PY -B sort.py WORK ; PY -B sort.py WORK part1 ; PY -B sort.py WORK control > notes-control.txt      second reading: sort.log.txt, notes.tsv, notes-part1.tsv, beats.tsv; 10 minutes
+PY -B compare.py main > compare.txt ; PY -B phrase.py > phrase.txt ; PY -B clips.py > clips.txt
+PY -B scan.py WORK/scan ; python3 -B judge.py WORK/scan > passages.txt                                                          22 minutes
+PY -B scan.py WORK/ctl control ; python3 -B judge.py WORK/ctl control > passages-control.txt
+LEN=16 PY -B scan.py WORK/ctl16 control ; python3 -B judge.py WORK/ctl16 control > passages-control-16.txt ; PY -B plant.py WORK/ctl16 0.353 > plant.txt
+PY -B elsewhere.py WORK ; python3 -B elsewhere_judge.py > elsewhere.txt ; PY -B figures.py                                       35 minutes
+PY -B main.py WORK 0 ; PY -B main.py WORK 1 ; python3 -B main_judge.py > main.txt
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py soundtracks "Are RATE's second and third parts one melody, and do they stand in another video?" --before "What does RATE play after the sound of BROTHER 16?" --text analysis/rate-parts/entry.txt --answer "One phrase of 39 beats stands in both, at the same pitch (very likely). Their samples are also in BROTHER 16 and 13; the passages were found nowhere else"

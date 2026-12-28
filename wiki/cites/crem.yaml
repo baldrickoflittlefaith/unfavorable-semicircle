@@ -1,0 +1,57 @@
+inputs:
+runs:
+  main:
+    program: analysis/poem/crem/whisper_score.py
+    program_sha256: 38a09c474abe6f2938934716a75fa30987e980bb21f3d83d160242115fe00d94
+    command: "bash analysis/poem/crem/run.sh TORCH_PYTHON NEMO_PYTHON OUTDIR"
+    inputs_said: "[[crem|CREM]], first 42 s; BROAD 0, 440 to 482 s, for comparison; Gutenberg books 19221 and 1322 for other verse."
+    output: analysis/poem/crem/whisper-test5.txt
+    date: 2026-12-23
+    log: test-log-sound#does-crem-read-the-poem
+  control:
+    program: analysis/crem-control/report.py
+    program_sha256: 629f7f54ec3192dc02a8273d640fca54db1348d219e7981fedd90f7641865cde
+    command: "python3 -B analysis/crem-control/report.py WORK"
+    inputs_said: "24 LibriVox recordings (`recordings.tsv`), with texts from Project Gutenberg: 20 little-known poems and 4 famous ones; [[crem|CREM]]; [[harvest|HARVEST]] from 4:42:10 for comparison; the transcripts of 2016."
+    output: analysis/crem-control/report.txt
+    date: 2026-12-24
+    log: test-log-sound#how-often-does-the-test-used-on-crem-err
+  others:
+    program: analysis/poem/voices/run.sh
+    program_sha256: 5b743c84ac102a690b642b1ed411a86ca8e1d10a95fdb9d890ecb4210f3941b6
+    command: "bash analysis/poem/voices/run.sh NEMO_PYTHON VERSEDIR OUTDIR"
+    inputs_said: "[[rapid|RAPID]], first 52 s; BROAD 0 at 7:27, 10:15 and 49:20; [[zufcho|ZUFCHO]]'s left side; [[redloc|REDLOC]], 2:03 to 2:13 at half speed. [[crem|CREM]] as the known case. For comparison, [[harvest|HARVEST]] from 4:42:10, where the usual voice reads the alphabet. Gutenberg books 19221 and 1322 for other verse."
+    output: analysis/poem/voices/CHECKS.txt
+    date: 2026-12-23
+    log: test-log-sound#do-other-videos-read-the-poem
+  end:
+    program: analysis/crem-end/report.py
+    program_sha256: 4ad912b95e75fed2208a81cd05e3519fc55978a8d5cc259392a209e058c4f182
+    command: "python3 -B analysis/crem-end/report.py OUTDIR"
+    inputs_said: "[[crem|CREM]], 1.2 to 40.95 seconds; [[harvest|HARVEST]] and BROAD 0 for comparison; the 24 LibriVox readings of [[test-log-sound#how-often-does-the-test-used-on-crem-err|the earlier control]]; Gutenberg books 19221 and 1322 for other verse."
+    output: analysis/crem-end/report.txt
+    date: 2026-12-24
+    log: test-log-sound#does-crem-go-on-into-line-13
+  faster:
+    program: analysis/mnat-round7/speed7.py
+    program_sha256: 03213179e17e8432c163ccb45854efb07a1e18b25844e76aed26d24907627683
+    command: "python3 -B analysis/mnat-round7/speed7.py WORK poem"
+    inputs_said: "CREM; HARVEST for comparison; 24 LibriVox readings; Gutenberg books 19221 and 1322."
+    output: analysis/mnat-round7/poem7.txt
+    date: 2026-12-25
+    log: test-log-sound#does-a-faster-playback-settle-crems-lines-1-to-6-and-line-13
+  orders:
+    program: analysis/crem-page/walk/order_test.py
+    command: "python3 order_test.py CREM.webm 19.5 21.2"
+    output: analysis/crem-page/walk/order_test.txt
+    log: test-log-sound#does-crem-read-the-poem
+cites:
+  1: {run: main, says: "Lines 7 to 12 score 48.2, the best of 100 wrong orders 33.1 and the best of 100 other verses 7.3; lines 1 to 6 score 20.8, with 4 of 100 wrong orders as good"}
+  2: {run: control, says: "The test recognizes 13 and 7 of 20 little-known poems and accepts none of 24 texts that were not read"}
+  3: {run: control, says: "With all 719 wrong orders and 1,000 other verses, lines 7 to 12 score 51.5 against 41.4 and 12.9"}
+  4: {run: others, says: "All 170 tests on RAPID, BROAD, ZUFCHO and REDLOC failed"}
+  5: {run: orders, says: "The right order scores −233.5 and the best of 100 wrong orders −239.9; on the first 19.5 seconds 23 of 100 wrong orders do as well"}
+  6: {says: "\"the rhythm of the words, and the regular pauses, sound like someone reading a poem\"", author: "23Daves", published: 2016-08-13, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4xlcay/crem/", copy: "https://web.archive.org/web/20230605151005/https://www.reddit.com/r/UnfavorableSemicircle/comments/4xlcay/crem/"}
+  7: {says: "The poem comes first among 51 poems, and first among 51 with versions of its lines shuffled (entry crem_speaks_lines_of_the_fend_poem)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  8: {run: end, says: "Line 13 fits the end better than most other verse, but 41 of 1,000 verses fit as well"}
+  9: {run: faster, says: "Played 1.5 times faster, the end fits line 13 no better: 501 of 1,000 other verses do as well"}

@@ -1,0 +1,17 @@
+RUNNING THE TESTS (from analysis/mnat-round18; PY = python with numpy, scipy, numba, pillow, matplotlib, scikit-learn; WORK = empty folder; OMP_NUM_THREADS=1, NUMBA_CACHE_DIR below WORK, nice)
+A1: PY -B scan18.py WORK/scan 0 2 ; PY -B scan18.py WORK/scan 1 2 ; PY -B read18.py WORK/scan WORK/plants > read18.txt ; PY -B pulse_more.py WORK/plants > pulse_more.txt
+A2: PY -B align18.py all WORK > align18.txt ; PY -B align18.py plants > align18_plants.txt ; PY -B align18.py plants .32 CRIMP > align18_plants2.txt (stopped) ; PY -B align18.py plants .1 LOVE > align18_plants3.txt
+A3: PY -B rows18.py WORK/scan > rows18.txt ; PY -B draw18.py WORK/rows.png > draw18.txt ; PY -B rows_plants.py WORK/rp > rows_plants.txt ; PY -B rows2.py plants WORK/rp > rows2_plants.txt ; PY -B rows2.py scan WORK/rows2 0 2 ; PY -B rows2.py scan WORK/rows2 1 2 ; PY -B rows2_read.py WORK/rows2 > rows2_read.txt ; PY -B rows2_draw.py WORK/rows2 WORK > rows2_draw.txt
+     rows.png is four tiles cut from the sheets that rows2_draw.py writes, with their names
+B1: PY -B ring18.py > ring18.txt ; PY -B ring18.py control > ring18_control.txt
+B2: PY -B snb18.py > snb18.txt
+B3: PY -B tones18.py > tones18.txt (stopped at LOYAL for want of memory) ; PY -B tones18.py rest > tones18_rest.txt ; PY -B hull18.py > hull18.txt
+B4: PY -B node18.py > node18.txt
+B5: PY -B gen18.py WORK/gen > gen18.txt ; PY -B gen_more.py WORK/gen > gen_more.txt
+python3 -B sentences_check.py
+
+ADDING THE ENTRIES TO THE LOG (from the project folder; entry-4 last, because it links to the others)
+python3 tools/log_entry.py sound "Do other soundtracks spell a word in regular pulses, as CRIMP does?" --before "Do other soundtracks hold held letters or short looped words?" --text analysis/mnat-round18/entry-1.txt --answer "None was found. The rule for reading failed its control, the search itself did not"
+python3 tools/log_entry.py files "Do other soundtracks hold the rows of a picture?" --before "Which other soundtracks are files played slowly?" --text analysis/mnat-round18/entry-2.txt --answer "No new picture. LOCUS holds tables with records of 10, 24, 28 and 38 bytes"
+python3 tools/log_entry.py pictures "Do pictures appear when sliding frames are lined up?" --before "Do other videos show a standing picture when their frames are stacked, as REDLOC does?" --text analysis/mnat-round18/entry-3.txt --answer "Only in UPRIGHT, where it is known. The test misses half of made ones"
+python3 tools/log_entry.py files "Do seven statements of mnat on tiles, borders and tones hold?" --before "Do seven more of mnat's entries hold?" --text analysis/mnat-round18/entry-4.txt --answer "One confirmed, one answered before, four in part, one undecided"

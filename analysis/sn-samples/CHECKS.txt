@@ -1,0 +1,55 @@
+Written 23 December 2026, before any match was scored. Looked at first: the wiki pages, the earlier speed test, loudness and treble limits of the 23 soundtracks
+(BELT holds sound up to about 15 kHz, BROTHER up to 2.3-2.4 kHz), spectrogram pictures of BELT 12 (= 2 and 8) and BROTHER 12, and ben's fractals' picture. No match had been measured.
+
+WORDS. "Speed" q: how many times as long the sound lasts in the second place as in the first. Score: ordinary correlation of the two waves after the first is played q times as long
+ (as a tape, so pitch falls with it). 1 = identical, 0 = nothing. Both waves first go through one and the same filter: a low-pass below the slower one's treble limit, and an equaliser made
+ from the first sound's own spectrum, so that a steady tone does not decide the score. The score without the equaliser is given too.
+
+WHEN TWO SOUNDS ARE THE SAME RECORDING AT TWO SPEEDS
+ A. Score at least 0.5.
+ B. At least 1.5 times the best score of the same sound at every other speed from 1/9 to 9 (more than 1% away), anywhere in the same soundtrack.
+ C. At the same place, 1% faster and 1% slower both score under half of it.
+ D. Higher than every score that the comparison pairs reach (sounds from BELT and BROTHER against soundtracks of other series, all speeds, same settings).
+ Usable sound: played 1% slower it must score under half against itself. Steady tones fail this and prove nothing; they are counted and left out.
+ "Same recording": A to D. "Different": usable, and nothing passes A. Anything else: can't tell.
+ Speeds within 1% of 1 are ordinary reuse at normal speed, listed apart, not claimed.
+ If a sound meets A, C and D but fails B only because the runner-up is itself a second true copy (it meets A and C there too), both are listed and B is judged against the best speed that is not such a copy.
+
+KNOWN POSITIVES, through the same program: CLEAN 0, a piece at 12 s, must be found at 4.0013 and a piece at 50 s at 7.81. REDLOC/DELOCK at 1.522: these are distorted copies, so the wave may fail; reported either way.
+ If CLEAN is not found, no "different recordings" may be claimed.
+BEN'S CLAIMS, first:
+ 1. Part of BELT 2 played 2^(14/12) = 2.2449 times as long is another part of it. Confirmed: A to D with q within 0.2% of 2.2449. Wrong: usable and best speed something else. Else can't tell.
+ 2. The same with 2^(37/12) = 8.4757 for "the very high sounds" (which ones is not said: every loud passage with sound above 5 kHz is tried).
+ 3. BROTHER sounds in BELT: any BELT-BROTHER pair with A to D, at any speed including 1.
+ROUND SPEEDS: all proven speeds are listed as semitones, 12 log2 q. "Whole semitones" if every one is within 0.03 of a whole number (luck: 6% each). Also shown as plain ratios. No message is looked for.
+Added after seeing results: anything below this line, with the reason.
+----
+Added after claim 1 had been scored (BELT 2 at 14.00, 6.00, 2.01 and 9.99 semitones) and before any BELT-BROTHER pair or the wide search:
+ Cutting: a boundary is where the loudness in 24 bands changes by 0.4 (log10) on average between the 30 ms before and after. 0.22 cut noise into 75 ms bits; 0.4 follows the visible rhythm.
+ Grouping: first a repeat had to match at 0.7 from the same starting point. Almost nothing did (22,083 sounds, 100 groups took 266 of them): the sound under the notes is a loop that runs on, so repeats start at
+ another point of it. New rule: a sound is a repeat if its wave (equalised) is found at 0.6 or more ANYWHERE in the examples kept so far, at normal speed. Otherwise it becomes an example. Long sounds are tried at start, middle and end.
+ REDLOC/DELOCK is not found as a wave (0.12, no better than elsewhere), as allowed for above. So a "no" from this program does not rule out reuse through a heavy effect.
+ Shortest usable sound: length x highest pitch compared at least 120 waves (240 independent numbers; pure chance then peaks near 0.34, below the mark of 0.5).
+Wide search, settled before its first score: too many examples for all against all (days of work). So from each series the 400 examples that stand for the most playing time are used, and at least 15 from every
+ soundtrack (both sides together). They are both the sounds that are slowed and the library they are laid over (first second of each). Length compared: up to 400 waves (250 was tried on five sounds first: too short to tell speeds 1% apart) at the highest pitch used, which is at most 6,000 Hz.
+ Both sounds of a pair take a turn as the one that is slowed, 1.01 to 9.05 times, so speeds from 1/9 to 9 are covered. Comparison (mark D): the same number of the same sounds, against as many seconds of other series.
+ Coverage = playing time of all sounds that belong to the examples used.
+ Time: about 18 s a sound, so of the 400, in an order shuffled beforehand with seed 1, the first 100 are slowed in each direction and in each comparison run. Decided after 27 sounds of BROTHER against BROTHER had been seen.
+ The library stays the full 400.
+Added after the first BELT-BROTHER matches (BROTHER 32 at 1.2 s in BELT 12 at 305.2 s, 0.51 in the search, 0.69 on its best 0.15 s): the wide search starts each sound 12 ms after its edge, and often runs past the end
+ of what is shared. So (a) follow.py follows a match outwards along its line; (b) whole.py lays four such sounds over ALL of the 23 soundtracks, not only the 400 examples. Marks unchanged, with the
+ same comparison (as many seconds of other series).
+ Claim 2: every 0.1 s of BELT 2 with sound above 5 kHz (184 windows, high.py), slowed 34.9 to 38.1 semitones over the whole of BELT 2. The full range is too slow for all of them. Written before that run; four windows had been tried over 3.5 to 9 times.
+ Cut short for time, with 61 windows of claim 2 seen and no comparison result for BELT seen: high.py stops at 92 of its 184 windows (random order), and the comparison runs over BELT's length (BE-BE, BR-BE) use 50 sounds, not 100.
+ So mark D rests on fewer comparison sounds there. follow.py and lead_check.py (a separate script, no equaliser, steady tone left out) were added to check the BROTHER-BELT match.
+ Claim 2, second look, chosen because the first run (claim2.txt) had put the high sound at 304.2 s at 16.00 and 23.03 semitones above the note at 328.2 s, itself 14 above the low one, so 30 and 37: high2.py slides a 0.05 s
+ window over the high sounds and lays it over those two notes only, 14 to 41 semitones. Mark A as before; the runner-up is any speed more than 1% away in the same two notes. It cannot count as mark B, which asks for the whole soundtrack.
+ high2.py was stopped after 9 of 15 passages (left copy of the two notes only) to give the time to the comparison runs.
+ Added after whole.py: with 0.25 s of BROTHER 32 the best places score 0.50 to 0.59 in BELT, and mark B fails as written in most soundtracks, because the runner-up is another copy that itself scores just under 0.5 (0.46 to 0.48,
+ falls to 0.13 1% off). strict.py repeats it with the 0.18 s that follow.py and lead_check.py showed to be shared (1.15-1.33 s), chosen after seeing them, with the same window for the comparison, and lists the best place
+ that does NOT fall to under half 1% off.
+ BELT over BELT takes about 2.5 minutes a sound, so only the first 20 of the shuffled list are slowed there, and 20 in its comparison; the other two comparisons use 50. Decided before any BELT-BELT result of the wide search.
+ Corrections: whole.py was run with two sounds, not four. high2.py looked from 20 to 41 semitones, not 14.
+How it ended: mark D fails as written for sounds slowed over BROTHER or, from BROTHER, over BELT: a few clicks score up to 0.73 against anything, at any speed. They all fail mark C. No comparison sound that passes C scores above 0.42.
+ The same sound's own comparison is clean (BROTHER 32: 0.28; BELT 2: under 0.45).
+ Added last: lead5.py tests the earlier lead (BROTHER 12 near 93 s in BELT 15 near 193 s, 5.1 times slower) as waves, 0.25 s at a time. Stopped with BELT 15 slowed over BROTHER 12 only a quarter done.

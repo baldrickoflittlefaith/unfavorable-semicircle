@@ -1,0 +1,3 @@
+"""L1b: FEND's list is known (dual-faces). Mean squared sides: true, after our video, after YouTube's.  PYTHON -B fendside.py WORK_OF_DUALFACES OLDWORK"""
+import sys, os, numpy as np; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","dual-faces")); from place import groups
+W,O=sys.argv[1:3]; s=lambda T:((T-np.roll(T,-1,1))**2).sum(2).mean(0).round(2); z=np.load(O+"/sheet-8-SMOOTH.npz"); T=z["V"][z["F"]][:,[1,2,0]].astype(float); C=np.load(W+"/fend-ctl231.npy"); F=groups(W,"fend"); print("FEND sides 1-2 2-3 3-1: true list",s(T[:289722]),"| after our video",s(C.reshape(-1,3,3)),"| FEND itself",s(F))

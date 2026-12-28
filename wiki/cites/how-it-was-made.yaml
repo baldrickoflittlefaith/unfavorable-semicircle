@@ -1,0 +1,17 @@
+inputs:
+  "lock.rgb": {file: "viewer/composites/one-offs/lock.rgb", sha256: dc551cba18f0baaa089a5f7edbd6dcc16fa389d69075073bce9c8427e1fdcea5}
+runs:
+  width:
+    program: analysis/audit/lock_width.py
+    program_sha256: b3886ee653a0a5615062305129c2048888d466efa1bd05cf95fed3c5d5f13553
+    command: "python3 -B analysis/audit/lock_width.py"
+    inputs: ["lock.rgb"]
+    output: analysis/audit/lock_width.txt
+    date: 2026-12-25
+  game:
+    inputs_said: "LOCK's left channel, builds of `Hearthstone.exe` from 2013 to August 2015, three installers and a launcher. Addresses and hashes are in `sources.txt`. The files were never run and are not kept."
+    date: 2026-12-23
+    log: test-log-files#which-file-is-the-hearthstone-icon-in-locks-sound
+cites:
+  1: {run: width, says: "The likeness of LOCK's frames is highest at a distance of 197, with 0.73; the middle value from 60 to 399 is 0.06"}
+  2: {run: game, says: "Twenty pieces of LOCK's sound lie backward on one line in Hearthstone.exe, exact to the byte", place: "\"Second check\"", retired: 2026-12-25, why: "The page now gives the longer test with forty pieces, as the page of LOCK does."}

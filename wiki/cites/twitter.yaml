@@ -1,0 +1,74 @@
+inputs:
+  "DEPTH composite": {file: "sources/web-finds/tomasf.se/20180926145529_DEPTH_composite.png", sha256: ee49aa125566547dd67d22f0378d008ec03bfa09b80d86d693f3a601ca944177}
+  "nil.txt": {file: "transcripts/nil.txt", sha256: a6ac874736d41520601dcc0eb47068e6ce562a9b3a998a7f80710997a0af7091}
+  "point-positions.csv": {file: "transcripts/twitter/point-positions.csv", sha256: 93eb66260075a7f70d70ef91eceb24a2d02d4a69fd590b4532c533caff4eb826}
+  "Reddit thread 4dr4ir": {file: "sources/web-finds/reddit/threads/4dr4ir.md", from: "https://web.archive.org/web/20230605172601/https://www.reddit.com/r/UnfavorableSemicircle/comments/4dr4ir/partial_twitter_dump/", note: "The file is not published, and was saved from another copy of Reddit. `python3 tools/get_threads.py 4dr4ir` fetches this archived copy, which has only one of the ten comments. The six tweets that part 2 of the program reads are in another of them", sha256: 7a470ced6641c589bbe7dd3ae956efbebe7430d1365038e4c71d1e0c552651ab}
+  "profile-20160328060001": {file: "sources/web-finds/twitter-wayback/20160328060001_unfavorablesemi.html", sha256: 70eb5681d0dca66494d82ea47a71e5813d27c87e9045da6d4b040c7f9987d5bf}
+  "profile-20160411083711": {file: "sources/web-finds/twitter-wayback/20160411083711_unfavorablesemi.html", sha256: c0ebc81a7adac7d03184164359198071efa510530109c1cc192270f8c5a2425f}
+  "profile-20160606084210": {file: "sources/web-finds/twitter-wayback/20160606084210_unfavorablesemi.html", sha256: b05a842dbf7bfa6c37d941bfc77907152561656833b5fe393e4b875784f6b02a}
+  "profile-20160727083425": {file: "sources/web-finds/twitter-wayback/20160727083425_unfavorablesemi.html", sha256: b657813c26a564b03ba8302c02412f51f55e2e5afdd14a786b899508f614bce8}
+  "profile-20161208221434": {file: "sources/web-finds/twitter-wayback/20161208221434_unfavorablesemi.html", sha256: fa974e6bc05200bc16c7e9921824b59820c8c62bf368f83ec3fbb431f690fcaa}
+  "mul-values.csv": {file: "transcripts/twitter/mul-values.csv", sha256: 1749a1e7045f681cbb646415074c7fae6effd58de4e9606306fe9853a478a965}
+  "DEPTH composite, first version": {file: "checks/depth/DEPTH_composite.png", sha256: ee49aa125566547dd67d22f0378d008ec03bfa09b80d86d693f3a601ca944177}
+runs:
+  recount:
+    program: analysis/twitter-page/walk/recount.py
+    program_sha256: cafdf74c92e823aac77b42480c928c6cb416e4005285e843ff9a5968c5c9b249
+    command: "python3 -B analysis/twitter-page/walk/recount.py"
+    inputs: ["DEPTH composite", "nil.txt", "point-positions.csv", "Reddit thread 4dr4ir"]
+    output: analysis/twitter-page/walk/recount.txt
+    date: 2026-12-25
+  counter:
+    program: analysis/twitter-pages/counter.py
+    program_sha256: cfe09bef62c5a038e114cc7cf421c159193b6b626789f0609e88f3cb97d8354a
+    command: "python3 -B analysis/twitter-pages/counter.py"
+    inputs: ["profile-20160328060001", "profile-20160411083711", "profile-20160606084210", "profile-20160727083425", "profile-20161208221434", "nil.txt", "mul-values.csv", "DEPTH composite"]
+    output: analysis/twitter-pages/counter.txt
+    date: 2026-12-25
+    log: test-log-files#were-the-missing-tweets-ever-online
+  count_tweets:
+    program: analysis/twitter-page/walk/count_tweets.py
+    program_sha256: 56edf773b0ab2104c5e055a957fd170d39e51b05fd329dd2a548fdcb70e86c33
+    command: "python3 analysis/twitter-page/walk/count_tweets.py sources/web-finds/twitter-wayback/20160328060001_unfavorablesemi.html sources/web-finds/twitter-wayback/20160411083711_unfavorablesemi.html transcripts/twitter/mul-values.csv transcripts/nil.txt"
+    inputs: ["profile-20160328060001", "profile-20160411083711", "mul-values.csv", "nil.txt"]
+    output: analysis/twitter-page/walk/count_tweets.txt
+    date: 2026-12-25
+    log: test-log-files#were-the-missing-tweets-ever-online
+  accounts:
+    program: analysis/tweets/accounts.py
+    program_sha256: cf28e042a8153df37ab8ef23ac5d52d2c6d201eeae6b624058f55c4e43c73c49
+    command: "python3 -I analysis/tweets/accounts.py sources/web-finds/twitter-wayback"
+    inputs_said: "list `tweets`, the pages in `sources/web-finds/twitter-wayback/`."
+    output: analysis/tweets/accounts.txt
+    date: 2026-12-23
+    log: test-log-files#who-ran-the-second-twitter-account
+  widths:
+    program: analysis/twitter-pages/draw.py
+    program_sha256: 7211367704737a5320e4e3aa70289e39e6bb30f9b579a47a79d6de745c65f607
+    command: "python3 -B analysis/twitter-pages/later.py WORK; python3 -B analysis/twitter-pages/draw.py WORK"
+    inputs_said: "the 16 videos of FMI, REVI, two copies of STRAND from YouTube, and extra's picture of STRAND."
+    output: analysis/twitter-pages/draw.txt
+    date: 2026-12-26
+    log: test-log-sizes#row-widths-of-fmi-revi-and-strand
+  dots:
+    program: analysis/mnat-repo/first/twitter_dots.py
+    program_sha256: 2c593cf08bbf25f39877ffe18567d3bfc089a040f174762f2e3a3137f6690006
+    command: "python3 -I analysis/mnat-repo/first/twitter_dots.py FOLDER_WITH_THE_TWITTER_CLIPS"
+    inputs_said: "the saved clips of EL, RIA, LEE, CAB and MUL in the community's archive, up to 400 of each"
+    output: analysis/mnat-repo/first/twitter_dots.txt
+    date: 2026-12-25
+  later:
+    program: checks/twitter/count_tweets_later.py
+    program_sha256: 0b4e683e0f7c910d5288a23e1234d8800d09a58af64f0a4a505cb0f618d3868a
+    command: "python3 count_tweets_later.py 20160411083711_unfavorablesemi.html 20160606084210_unfavorablesemi.html 20160727083425_unfavorablesemi.html nil.txt DEPTH_composite.png"
+    inputs: ["profile-20160411083711", "profile-20160606084210", "profile-20160727083425", "nil.txt", "DEPTH composite, first version"]
+    output: analysis/proof-chains/out/twitter-later.txt
+    date: 2026-12-25
+cites:
+  1: {run: recount, says: "Every count of numbers, held and lost clips on this page: 29,335 clips held of at most 93,387 with a name", place: "parts 1, 4 and 5"}
+  2: {run: widths, says: "The likeness of clips one row apart at every row length of EL, RIA, LEE, CAB, MUL and NIL", place: "draw.txt, first lines"}
+  3: {run: counter, says: "The account's own count of its tweets, on five saved pages, against the clips that are known"}
+  4: {run: count_tweets, says: "At most 3 of the 107 clips missing between March 28 and April 11, 2016, were online"}
+  5: {run: accounts, says: "When each of the accounts was made, from its account number"}
+  6: {run: dots, says: "Pairs of clips in which three or more dots stand at the same places, against 40 random copies", place: "lines \"by 2 x 2 blocks\""}
+  7: {run: later, says: "At most 62 of NIL's 637 missing clips and 47 of the 251 missing up to DEPTH 28512 were online"}

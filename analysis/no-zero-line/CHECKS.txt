@@ -1,0 +1,75 @@
+TEXT IN SOUNDS THAT LOST THEIR ZERO LINE. The gate. Written December 26, 2026, before any measurement.
+
+QUESTION
+Can a program that uses only whole-number differences between characters find text played as sound when the offset of the wave
+is gone and the volume is unknown? If it can (the gate), it is run on all 581 soundtracks. If not, the work stops here.
+
+DATA
+Known texts (6): QUOT (Opus), FEND 12, FOND 0 right, MAX TEND, CLEAN 1 right, DUAL 0 (all Vorbis). CULLET (AAC) is a seventh known
+case, reported but not counted, because the design names six.
+Planted texts (60, made here): 60 s each, whole rates drawn from 40 to 1,000 characters a second, volume 0.3 to 1. 15 each of English
+sentences, lists of numbers, words joined by periods, and one phrase of 10 to 20 characters repeated. Three quarters are smooth
+(all above 0.475 of the rate missing), one quarter has hard steps. The offset is removed: in half by the Opus encoder's own filter,
+in half by subtracting the mean, then AAC.
+Ordinary sounds (100): speech (the usual voice), music (RETIO, LOVE, LOYAL, DELOCK, REDLOC) and made hums and noises, slowed and
+limited to an upper pitch of 20 to 500 Hz, then Opus or AAC. Without that limit most would be left out by step 2 below and the
+control would be empty.
+Computer files (10, programs of this computer played slowly): reported apart. They hold whole numbers too, so a hit there is no
+error of the test, and only the order of letters could tell them from text.
+Development sounds (30 ordinary, 20 planted, other random numbers and other places): for debugging and for the mark T only.
+
+METHOD
+1. Undo the encoder's high-pass filter: for Opus two stages (YouTube, 2015 to 2017) or one (the Opus program used here for planted texts). Nothing for
+   AAC and Vorbis. Six windows of up to 60 s and 6,000 characters, the liveliest of the track.
+2. Smooth texts: every whole rate from 40 to 1,000 for which the sound's upper pitch (99.5% of the power) is 0.8 to 1.0 of half the rate;
+   256 starting places for a character. Hard steps: whole rates 40 to 1,000 and a fine grid from 15 to 40, 16 places, the mean of
+   the middle 40% of each step.
+3. DEPARTURE FROM THE DESIGN, decided before measuring: the design fits a short filter against the smear. The missing top 5% of
+   the band leaves an error of several steps in dense text, which no filter can restore. Instead sums of neighboring
+   characters with whole-number weights are used, which stay whole and cancel that band and the offset:
+   (1,-1), (1,0,-1), (1,1,-1,-1), (1,2,0,-2,-1). Hard steps use the first only.
+4. Blocks of 64 characters are used in turn for fitting (rate, place, weights, size of a step from 0.25 to 1.1 of 1/128) and for the score.
+5. Score Z on the blocks not used for fitting: sums are rounded to whole steps; each different whole number (2 or more from zero) counts
+   once, with the mean of cos(2 pi x sum/step). Z = total / sqrt(number/2). At least 12 different numbers. Chance: mean 0, spread 1 or less.
+   The score of a sound is its highest Z over windows and kinds of step.
+
+MARKS
+T = 5.0, or 1.1 times the highest Z of the 30 ordinary development sounds, if that is more. T is fixed before the gate's sounds are made.
+A hit also needs the right rate (within 0.1%, or a whole multiple or fraction for hard steps) in known and planted texts.
+Gate passed: at least 5 of the 6 known texts, at least 40 of 60 planted ones, and no hit in 100 ordinary sounds. All three.
+If one fails: stop, no run on the 581 soundtracks.
+
+RIVAL EXPLANATIONS
+A steady tone with few different heights repeats any lucky fit in the unused blocks; the hums are there for this. A computer file gives whole numbers without being text.
+
+EXPECTED WEAKNESS, noted beforehand
+QUOT has 13 different heights, and each carries a fraction of up to half a step from an unheard character, so it may well be missed.
+DUAL's sentence has 13 different characters in a loop of 21.
+
+CANNOT SEE
+Smooth text at rates that are not whole numbers; texts under another sound; fewer than about 12 different sums; rates above 1,000; values
+finer than a byte.
+
+ADDED December 26, 2026, during development (30 ordinary and 20 planted development sounds seen; T not fixed; no known text and no gate sound measured)
+First version (dev-first-version.tsv): 9 of 20 planted texts over 5 at the right rate, highest ordinary sound 3.58. Two faults were found.
+a. The kind of text decided the coder: all sentences and lists were Opus, all others AAC. Corrected: each kind is now half and half.
+b. Step 5 counted each different SUM once. Sentences have thousands of different neighbors but only some 250 different sums, so most
+   of the evidence was thrown away. Changed to what the design says: each different GROUP of neighboring characters counts once
+   (differences to the first character, rounded to 4/128). The search in step 4 weighs a repeated sum by the root of its count.
+   The marks are unchanged: T = 5.0 or 1.1 times the highest of the 30 ordinary development sounds, measured again with this version.
+c. Second version (dev-second-version.tsv, stopped after 16 planted and 15 ordinary sounds): for sums of two characters the groups of b joined
+   different sums, so evidence fell again. A group now also needs the same whole sum. Marks unchanged. This third version is final;
+   the 50 development sounds are measured with it once, and T follows from them.
+T FIXED December 26, 2026, before the gate: third version, highest of the 30 ordinary development sounds 3.79, times 1.1 = 4.17, so T = 5.0.
+12 of the 20 planted development texts pass at the right rate. core.py is not changed after this line.
+
+RESULT NOTED December 26, 2026, while the gate was running: QUOT, FEND 12 and FOND 0 right are missed, so 5 of 6 cannot be reached. THE GATE HAS FAILED.
+The survey of the 581 soundtracks is not run. The known and planted sets are finished for the record; the ordinary sounds as far as they get meanwhile.
+ADDED AFTER THE RESULT, to explain it, decides nothing: why.py gives the test the true rate of each known text and every window, and
+reports the best Z over 256 places and the four sums, chosen on the fitting blocks as before. If Z is above 5 there, the search lost
+the text; if not, the text itself does not hold enough whole differences for this score.
+
+END, December 26, 2026. All three marks are missed: known texts 0 of 6 (5 asked), planted 33 of 60 (40 asked), ordinary sounds 1 hit in the 26 measured
+(none allowed; the other 74 were not run, since one hit already fails the mark). A 34th planted score over 5 had a wrong rate (448 for 454) and is not counted.
+why.py was stopped before CULLET. DUAL is not in it, because its rate is below 40. coder_error.py was also added after the result; a first
+version of it had been run on ten development texts before change b.

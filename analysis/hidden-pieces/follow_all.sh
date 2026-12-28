@@ -1,0 +1,44 @@
+# follow_all.sh PYTHON : every rate that passed the mark in M, followed piece by piece (follow.py). Summary lines only.
+while read -r n s f; do nice $1 -B follow.py $n $s $f < /dev/null | tail -1; done <<L
+one-offs/golden 0 27.292
+one-offs/neo 0 8.546
+one-offs/neo 1 8.546
+one-offs/form-0 0 8.546
+one-offs/form-1 0 8.546
+one-offs/form-2 0 8.546
+one-offs/lock 1 4.062
+one-offs/lock 0 4.380
+one-offs/crimp 1 16.667
+brother/4 1 4.320
+brother/15 0 4.340
+brother/45 0 4.344
+brother/48 0 4.324
+series/brother-0 0 18.588
+series/brother-0 0 9.294
+series/brother-1 0 22.744
+series/brother-9 0 13.828
+series/brother-10 0 9.300
+series/brother-10 1 4.660
+belt/0 0 18.328
+belt/0 0 6.109
+belt/4 0 18.328
+series/slim-0 0 4.732
+series/slim-0 0 9.996
+series/slim-1 0 4.732
+series/slim-1 0 13.156
+series/slim-1 1 36.812
+series/clean-0 0 33.328
+series/clean-0 0 16.292
+series/clean-0 1 41.408
+series/clean-1 1 14.284
+one-offs/brill-49999-long 1 49.992
+one-offs/brill-49999-long 1 35.296
+one-offs/relock 0 6.572
+one-offs/loyal 0 24.280
+series/dual-0 0 42.716
+one-offs/holdout 0 4.996
+one-offs/reset-strange-yd 0 4.996
+one-offs/jalvinsach 0 34.276
+one-offs/cullet 0 27.268
+one-offs/cullet 0 5.748
+L

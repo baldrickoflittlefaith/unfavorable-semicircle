@@ -1,0 +1,44 @@
+Marks for "where do LOCK's cube, ball and star come from?" Written 23 December 2026, before any candidate picture was collected or compared.
+
+Already known: the likenesses of the Hearthstone icon (0.61; best wrong picture 0.20-0.22), and the row lengths in
+analysis/sound-pictures-page/pictures.txt. Dividing those by hand gave the idea in A.
+
+A. Are the pictures raw Windows bitmap data? Such data has 4 bytes a pixel in icons, or 3 with each row padded to a multiple of 4 bytes.
+   Cube: 190 x 3 = 570, padded to 572. Ball: 202 x 3 = 606, padded to 608. Star: 48 x 4 = 192.
+   Pass: samples per byte agree between cube, ball and star within 0.05% with the padding, and disagree by more without it.
+   (Noticed from the published row lengths before this was written, so remeasure the rows on finer steps.)
+B. Is the data played backwards? Test on the Hearthstone icon, whose colours are known: each pixel's bytes are blue, green, red,
+   see-through (alpha) in the file. Pass: the colour parts come out red, green, blue in time, best at three different moments,
+   with the reverse order scoring lower. Windows bitmaps are stored bottom row first, so played backwards they come out upright and mirrored.
+C. Method check before any candidate: the Hearthstone icon, by the same script, must score at least 0.5, and wrong pictures at most 0.25.
+D. Candidates. Each is scaled to size (190, 202, 48) and compared as it is, mirrored, and as a negative of both; best sideways shift allowed.
+   Upside-down versions too, because the way up is in question. Score: likeness of the steps between neighbouring pixels, 1 identical, 0 none.
+   Luck: the best score among the unrelated pictures in the pool. A candidate is a FIND if it scores at least 0.35 AND at least 1.5 times
+   the best unrelated picture AND the details the score didn't use agree (colours, exact pixel size, position of padding, order in the file).
+   0.25 to 0.35, or over 0.35 without the details: NEAR MISS, reported as such. Below: no match.
+   A simple outline (circle, ring, hexagon) will match other circles and hexagons: for each picture the pool must hold some, and those are
+   the true yardstick. For the ball, a plain disc is scored too. A candidate that doesn't beat the plain shape is not a find.
+E. Dates: a candidate counts only if there is evidence that it existed before 18 July 2015.
+F. All comparisons are counted, including failed ideas.
+
+Added after A and B passed and the pictures were decoded in colour, still before any candidate was opened:
+The cube is a colour cube (white at the near corner) and the ball a colour wheel (black in the middle), so both belong to a colour picker window.
+Candidate searching is redirected to programs with such a picker. New first idea: id Software's Doom 3 editing tools, whose source is public.
+G. For a file with the exact size, compare the bytes themselves: the file's bitmap bytes, backwards, through the filter learned on Hearthstone,
+   against the sound. Unrelated bitmaps of the same size and the same file at wrong places give the luck.
+
+Change after the first byte search (kept as bytesearch.txt): cube and ball matched as negatives, the star not. Fitting the cube's own bytes showed why:
+the filter learned on Hearthstone is wrong at low pitches. The search is rerun with a filter learned on ONE star, the 48-pixel one at 4:30, which
+therefore doesn't count as evidence. Every other piece is unseen by it. Same controls, plus the mark: three times the best shuffled score.
+
+H. (Added before a program file was opened.) If a whole Doom 3 program is in LOCK, slices of 16,384 bytes cut from the program file must each be found
+   by the search over all of LOCK, unaided, at places that lie on ONE straight line (file position against time, played backwards), including slices of
+   code that hold no picture. Pass: at least 80% of the slices that would fall inside LOCK lie within 0.05 s of the line. Luck: the same slices shuffled in blocks of 16 bytes,
+   and slices of another version of the program. The version whose slices all fit is the file; if only the picture part fits, it is a sister version.
+
+RESULTS AGAINST THE MARKS
+A pass (32.698 and 32.698 against the star's 32.692 with padding; 32.812 and 32.806 without).
+B pass on order (0.907, tied with its own rotation); "mirrored" is explained by playing backwards. "Negative" is not explained.
+C pass on the clear part (0.613 against 0.212); on the whole icon 0.255 against 0.080.
+D NOT passed by any candidate: cube 0.156 against 0.097, ball 0.037 against 0.044, star 0.468 against 0.373. This score is no use on smooth pictures.
+G pass, after the filter change noted above. H pass: 52 of 64 slices (81%, mark 80%). The sister program: 16 of 61.

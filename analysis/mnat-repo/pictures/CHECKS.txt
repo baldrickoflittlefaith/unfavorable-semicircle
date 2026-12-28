@@ -1,0 +1,74 @@
+Checks of the findings published by mnat, group "pictures" (25 December 2026, commit 61aed88).
+The marks below were written before the programs were run. Outcomes stand below each.
+
+1. HARVEST, top left panel: the second picture (odd rows, odd columns, counted from 0) as a turned copy of the first.
+   Method: the first picture is turned by every angle from -180 to 179 degrees, also mirrored, and laid at every shift over the second
+   (normalised correlation over the overlap, at least 40% of the panel).
+   mnat is right if: the best angle is 18 to 21 degrees either way round, unmirrored; and the place found on the left half of the
+   second picture alone is found again on the right half alone, within 2 degrees and 6 pixels.
+   Rival (page until now: both show the same subject in the same place): the best is 0 degrees and no shift.
+   Rival (nothing in common): the two halves give different places, and the best score is no higher than for the mirrored picture.
+2. BROTHER, one square of the picture at two places 256, 256 apart.
+   Method: dots that are lit in both a pixel and the pixel 256 rows and 256 columns away, with the same colour, per block of 16 x 16.
+   mnat is right if: of all shifts, 256, 256 has the highest share of agreeing lit pixels, and the blocks that agree form one compact area
+   with straight edges at 45 degrees. A rival (a picture that only repeats in its large shapes) gives agreement spread out and no edge.
+3. LOVE, soundtrack = a x b1 + b x b2 + c with two two-level signals: right if the histogram of the undamaged part has four peaks at
+   -0.602, -0.414, -0.118, 0.070 and few samples between them. Rival (one overloaded sound): two peaks.
+   SQEN, RESQEN: five levels -0.95, -0.475, 0, 0.475, 0.95: right if the histogram has these peaks. 
+4. LOYAL: two 64-row tiles. Right if rows r and r+64 agree more than rows r and r+k for all other k from 1 to 127, in each half separately,
+   judged on the lower half of the picture. Sound: ends at 2,160.0 s with zeros after it.
+5. RAPID, bar, rows 0 to 22: right if of all byte steps from -64 to 64 between one row and the next, 55 gives the smallest difference,
+   in rows 0 to 11 and in rows 11 to 22 separately.
+6. UPRIGHT: repeat of 39 pixels across and down, measured from UPRIGHT alone. Speckle: the best DELOCK moment lies in its first 3 seconds,
+   found on early and on late frames of UPRIGHT separately, bars left out.
+7. FOLD: marked frames (neither black nor white) return every 34.3 to 34.6 frames: under 1 in 100 of shuffles in blocks does as well.
+8. LANYARD: the sound resembles itself most 3.333 s later (five beats), more than one, two, three or four beats later.
+9. GOLDEN: "10.0.10586.0" read in the sound better than with any other public build number of Windows 10.
+   Points of DUAL are missing exactly from the place in GOLDEN from which the rectangle was taken in DUAL (rows 19 to 121, columns 489 to 614).
+10. BRING: a line at 258.398 Hz only where the sound rests at the limit.
+
+2b. Added after 256, 256 was found (third of all moves, after the two trivial ones by one pixel), before the next run:
+   If the corner copy was laid over a picture whose edges do not join, opposite edges join only where the copy lies, that is within
+   about 150 pixels of a corner, and not between. If the whole picture was made to tile, they join everywhere.
+   The copy that was laid on top has a broken edge: lines stop there. The original has none.
+
+3b. LOVE has the four heights. Before the next run: if they are two sounds added, the finer step (0.19) is independent of the coarser one
+   (0.48): the share of "upper" is the same with the coarse sound up or down in the same quarter second, and the finer sound alone has a
+   rhythm or tones of its own. If the finer step is only ringing or the coder, it follows the jumps of the coarse sound within a few samples.
+
+1. Outcome of the first run: the second picture fits the first best in its own place without any turn (0.724; next best place at another
+   angle 0.613). As worded, mnat's claim fails. But the second picture is lit wherever the first is, so the first is contained in it. 
+1b. Next run, fixed before it: only the places where the first picture is black (all three pixels under 16) are used. What stands there is not the
+   first picture in its place. mnat is right if the best angle there is 18 to 21 degrees (either way), unmirrored, higher than anything
+   more than 5 degrees away, and the same place comes out of the left and the right half separately (2 degrees, 6 pixels).
+6. Outcome of the first run: repeat of 39 confirmed (0.96 down, 0.91 across). Speckle: early frames choose seconds 53 to 55, late frames
+   seconds 0 to 2. Failed as marked. The run allowed moves of 6 pixels of DELOCK each way with only 165 pixels to judge; one more run with
+   3 at most and with all frames together, and no further.
+
+1b. Outcome: best at 19 degrees, 0.772; more than 5 degrees off at most 0.627; mirrored 0.510. Left half alone: 20 degrees, same place.
+   Right half alone: another place (-118 degrees, 0.80, with a quarter of the places). So the mark is met but for the right half.
+1c. Next run, fixed before it: angle, size (separately down and across) and place are fitted on the left half of the panel only, and scored on the
+   right half, against every other angle in steps of 5 degrees with its own best place on the left half. Right if the right half gives more than all of them.
+   And the other way round.
+
+9. Outcome, points: with the video's own colours 203 points are found, none in the place where 4.5 are expected; 2.6% of windows of that size are
+   empty as well, so this alone is weak. Repeated with the copy of 2022, which has less loss (the page's count of 571 used it).
+9b. Build number, fixed before the run: 24 stretches of 12 seconds, every 90 seconds from 4:00:00, are decoded as in golden-page/example.py. In each, the best
+   place for "10.0.N.0" in letters of two bytes is sought, N = 10240, 10586, 14393, 15063, 16299 and 10685, 10856 (digits exchanged). Right if 10586 has the lowest
+   difference in every stretch in which any of them comes under 4, and there are at least three such stretches. Nothing else is printed or kept.
+   Changed before any hit was seen: the first five stretches held no version number at all (best difference 10 to 34), so 90 stretches every 37 seconds from 4:10:00 are read.
+
+Outcomes of the others.
+2. Right: 256, 256 is the third best of 262,143 moves, after the two moves by one pixel; the equal pixels lie in a square of 212 pixels.
+2b. As predicted: opposite edges join within the corner copy (0.40, 0.39) and not between (0.09, -0.04).
+3. LOVE right: peaks at -0.59, -0.41, -0.11, 0.07. SQEN and RESQEN right, SQEN with two more at -0.29 and 0.65. JALVINSACH -0.95, 0.01, 0.95.
+3b. Right: 0.214 against 0.216; the shares go together (0.81).
+4. Left half right. Right half: 64 is second to 2, so the mark is missed there. Sound: last loud sample at 2,160.05 s, zeros after it.
+5. Right. Rows 23 to 45, not part of the mark: 55 is the 12th best.
+6. Second run: seconds 53 to 55 in the early and in the late frames. mnat's first three seconds are not confirmed.
+7. Right: 34.7, none of 500. The first half gives 24.6.
+8. Not confirmed: five beats do not stand out.
+9. Points, with the copy of 2022: 546, none where 12 are expected.
+10. Right: over 20 dB in 7 of 184 stretches.
+
+9b. Outcome: stopped after 16 of 90 stretches for lack of time. None held a version number. Not decided by this project's own decoding; mnat's program, run here, gives 10.0.10586.0 in 68 of 68 sections.

@@ -1,0 +1,13 @@
+"""figure.py WORK PROJECT formats.png: spectrum of ♐456844 against VOX and IMA; sizes of the steps of HARVEST, RESET_STRANGE_YD and HOLDOUT at 5,000 points a second."""
+import sys; OUT = sys.argv.pop(3); src = open(__file__.replace("figure", "s15match2")).read().split("T = psd(cl)")[0].replace('__file__.replace("s15match2"', '__file__.replace("figure"'); exec(src)
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from scipy.signal import resample_poly
+plt.rcParams.update({"figure.facecolor": "#0c0c0c", "axes.facecolor": "#0c0c0c", "savefig.facecolor": "#0c0c0c", "text.color": "#e6e6e6", "axes.labelcolor": "#e6e6e6", "xtick.color": "#b0b0b0", "ytick.color": "#b0b0b0", "axes.edgecolor": "#555555", "font.size": 12, "axes.spines.top": False, "axes.spines.right": False})
+f0 = np.arange(1025)*44.1/2048; db = lambda s: 10*np.log10(s/s[20:200].mean()); w = (f0 > .4) & (f0 < 17.2); Q = ("jpeg1", "jpeg2", "random")
+fig, a = plt.subplots(1, 2, figsize=(14, 5.4)); sm = lambda v: np.convolve(v, np.ones(9)/9, "same")
+for k, c, n in ((0, "#4aa3ff", "Test files read as VOX ADPCM"), (1, "#ff9f43", "Test files read as IMA ADPCM")): a[0].plot(f0[w], sm(np.mean([db(psd(aac(dec(B[q], k), 1))) for q in Q], 0))[w], color=c, lw=2.5, label=n)
+a[0].plot(f0[w], sm(db(psd(cl)))[w], color="#ffffff", lw=1.6, ls=(0, (4, 2)), label="♐456844"); a[0].set(xlabel="Pitch (thousands of vibrations a second)", ylabel="Level (decibels)", title="♐456844: spectrum"); a[0].legend(frameon=False)
+def get(i, t): l = [l.rstrip("\n").split("\t") for l in open(D.H+"/list.tsv") if l.startswith(i)][0]; q = 48000 if "RESET" in l[2] else 44100; return np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", str(t), "-i", P+"/"+l[5], "-t", "60", "-map", "0:a:0", "-ac", "1", "-ar", str(q), "-f", "s16le", "-"], capture_output=True).stdout, "<i2").astype(float), q
+for i, t, ph, c, n in (("f37feab9", 17440, 33, "#ffffff", "HARVEST's slowed layer"), ("7bcc8dcf", 921, 4, "#5fd38d", "RESET STRANGE YD"), ("7e50c94f", 921, 1, "#e06fd0", "HOLDOUT")):
+    x, q = get(i, t); p = D.read(resample_poly(x, 8, 1), q*8, 5000., ph/40); lo, hi = np.percentile(p, [.2, 99.8]); d = abs(np.diff(p))/(hi-lo)*100; h, e = np.histogram(d, np.arange(40, 101, 1)); a[1].step(e[:-1], h/(d > 40).sum()*100, where="post", color=c, lw=2, label=n)
+a[1].axvline(71, color="#4aa3ff", lw=1.5, ls="--"); a[1].text(71.6, a[1].get_ylim()[1]*.62, "largest step\npossible in VOX", color="#4aa3ff"); a[1].set(xlabel="Size of a step between neighboring points (% of full height)", ylabel="Share of the steps over 40% (%)", title="Steps at 5,000 points a second"); a[1].legend(frameon=False)
+plt.tight_layout(); plt.savefig(OUT, dpi=110)

@@ -1,0 +1,45 @@
+LIMIT: what was done to the second copies? Written 23 December 2026, before any sound was decoded for this test.
+Known before writing: the results in analysis/flash-timing (24 sounds; 1-6 return as 19-24, 2317.2 s later;
+waves match 0.29 to 0.52 in pieces of 0.1 s; spectrograms match 0.86 to 0.94).
+
+FIT on pairs 1-19, 3-21, 5-23. TEST on pairs 2-20, 4-22, 6-24. Nothing about the change is refitted on the test pairs,
+except one start time for each pair (a sound editor drops each sound where it falls).
+
+MEASURE  left-over = energy of (copy 2 minus changed copy 1) / energy of copy 2, 40 to 4000 Hz, the louder side.
+  R0  left-over with only the best start time and one loudness.
+  Rc  left-over that sound compression alone makes. The MP4 (AAC, first 1000 s) and the WebM (Vorbis) hold the same
+      sounds 1, 2 and 3, squeezed twice in different ways. Their difference, lined up the same way, is Rc.
+      If a truly repeated sound turns up in another WebM, it is reported next to it.
+  R1  left-over after the change.
+  Share explained = (R0 - R1) / (R0 - Rc).
+
+MARKS
+  A. "No more than the compression makes": R0 is under 2 x Rc for all six pairs.
+  B. "One change explains it": share explained is 0.5 or more on EACH of the three test pairs.
+  C. "No single change of those tried": neither A nor B.
+CHANGES TRIED, simplest first: loudness; upside-down wave; the other side or a mix of sides; constant speed;
+  speed that drifts steadily; one fixed filter (up to 100 ms long, so it covers tone controls, phase shifts and short echo).
+  A filter fitted with that many numbers on one pair and tried on the others is still one change.
+  A delay that wanders freely is described, but is not a single change.
+D. "Made again with different phases" (a time-stretcher or other effect that throws dice). It can't pass B, because the
+  wave can't be predicted. It is called LIKELY, not proven, if all six pairs show: (i) the two waves are unrelated at every
+  frequency, coherence no higher than wrong places in the same sounds give (95% line), after the finest line-up;
+  (ii) loudness by third-octave the same within 1 dB (middle of the bands holding sound); (iii) the difference between the copies in
+  single fine spectrogram cells has the spread two unrelated noises with the same average loudness have (7.9 dB for noise; 6.5 to 9.5 allowed).
+
+ADDED 23 December 2026, after changes.py (its output: changes.txt) and before addition.py was written or run.
+Result so far: A no, B no, so C. D fails as written: (ii) and (iii) pass on all six, (i) does not. The comparison in (i) was
+badly chosen: wrong places seconds away hold other notes, so two waves with the same notes and unrelated phases beat it by chance.
+D stays failed. Two extra tests, reported as extras:
+ X1. The same question against near wrong places: 0.2 to 1 s off, where the notes are still about the same. In each third-octave, best wave
+     match within 330 samples of the line-up, against the same at 40 near places. "Unrelated waves" if the right place beats the 95% line in
+     12 or fewer of the 120 bands (chance: 6).
+ X2. Is it a block-by-block time-stretcher (Paulstretch works so: blocks of one length, half overlapping, dice for the phases)? Then the
+     two copies should agree a little better at the middle of each block, at a steady beat of half a block. Try every beat from 512 to
+     22050 samples in steps of 0.5%. A block length is claimed only if pairs 1,3,5 and pairs 2,4,6 pick the same beat within 1%.
+
+ADDED after addition.py and before control.py was written or run. X1: 45 of 120, fails. X2: both halves pick 2048 samples (0.063, 0.066; middle
+beat 0.002), so its mark is met. But sound compression also works in blocks (Vorbis and AAC: 2048 long, step 1024), so:
+ X3. Compression is the cause if copy 1 in the WebM against copy 1 in the MP4 shows the 2048 beat at 0.03 or more, or if the beat between copies
+     1 and 2 doesn't depend on their line-up. A shared block grid instead needs one sharp best line-up for each pair: the beat scanned over
+     line-ups 0 to 2047 must fall under half its top within 512 samples to either side, in at least five of the six pairs.

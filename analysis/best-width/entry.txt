@@ -1,0 +1,30 @@
+Yes, for most pictures. A new calculation finds BRINE's joined rows at 540.699 frames without being told, and gave 34 of 35 real videos that it had not seen the right width. It is wrong for BROTHER, finds nothing for REVI, and a width called clear is not proof of a picture.
+
+**Question:** a [[composites|composite]] needs the number of pixels in a row. Can it be calculated from the colours alone, exactly enough that the last row stands under the first?
+
+- **Date:** 25 December 2026. **Status:** settled for the cases in the table. The marks were written before each run. The method was changed twice after faults were seen; both changes are recorded in `CHECKS.txt`.
+- **Inputs:** the colours of every video held, one per frame (`viewer/composites/`), 378 lists; 104 films made for the test from pictures, with lost or repeated frames, noise and late beginnings.
+- **What was wrong with the older formula:** it compared the brightness of neighbouring rows only, in steps of 0.05. An error of a tenth of a frame is invisible between neighbours and moves the 160th row of BRINE by 16 columns. Slow changes of brightness favoured short distances, and two rows often scored as well as one.
+- **Method:** (1) What each pixel shares with its neighbours in the list is removed. (2) The list is compared with itself at every distance. (3) A width is judged at 1, 2, 3 and up to 512 rows together, with near and far rows counting alike. (4) If half, a third or a fifth of the width does as well, it is taken. (5) Colours and edges together settle the last digits. (6) Each half of the list, and five copies in scrambled order, are judged in the same way. (7) For joined videos, the program measures how late each one begins.
+- **Words used:** "clear" means a score of 10 or more, above 1.2 times the best scrambled copy, with the same width in both halves. "Rough" means that the halves differ slightly. "Weak" means a lower score or one half without the width.
+- **Run:** `python3 tools/best_width.py viewer/composites/brine/*.rgb`, with numpy. All runs are in `commands.txt`. The [composite maker](/viewer#composites/brine) does the same under "Calculate row length".
+
+| Known cases | Number | New: right width | New: straight | Older: right width | Older: straight |
+| --- | --- | --- | --- | --- | --- |
+| Real, used in the design | 35 | 31 | 31 | 25 | 13 |
+| Real, kept aside, first version | 16 | 16 | 15 | 12 | 0 |
+| Real, new for the second version | 35 | 34 | 32 | 15 | 14 |
+| Made films, used in the design | 24 | 24 | 21 | 24 | 1 |
+| Made films, kept aside, first version | 40 | 38 | 28 | 38 | 4 |
+| Made films, new for the second version | 40 | 40 | 34 | 37 | 6 |
+
+"Right width" is within one frame and 1% of the known row. "Straight" is a tilt of at most one column over the whole height. All rows give the final version. The second and third rows were seen in the first run and are no longer unseen for it.
+
+- **Result, BRINE:** joined 540.699, with a score of 102.8 where scrambled copies reach 3.7. Single videos give 540.500 in most cases, 0.04 below the calculated 540.54, which is a tilt of 0.4 columns in ten rows.
+- **Result, all videos:** the width that the composite maker used was corrected for LOCK and RELOCK (197.4 to 197.368, 8 columns), BRILL 49999 (789.5 to 789.474, 1 column), single videos of BRINE (540.7 to 540.54, 1.6 columns), RATE (127.8 to 128, 26 columns), and for CLEAN (495.484), FORM (1,664) and BREADTH (1,214.118), which had opened as squares.
+- **Joined series:** CLEAN needs 495.531, because each video begins about three frames late, and FOND 1,500.035, one frame late. Single videos need 495.484 and 1,500.
+- **Control:** of 280 lists without rows (scrambled, cut in pieces, noise, and colours held for 2 to 30 frames), none was given a width. Scrambled copies usually reach 3 to 5. The limit is 6.
+- **Failed checks:** the single videos of BRINE missed their mark, 540.54 within 0.03, by 0.01. In the first run 12 of 16 real cases and 27 of 40 films were straight, where 13 and 32 were required. The second version named bar charts, whose colours are held for 30 frames, "clear"; the third does not. The browser and the program give the same word for all 378 lists and the same width to 0.001 for 369. Four of the other nine have a width, and differ by up to 0.016 frames.
+- **Wrong or missing widths:** [[brother|BROTHER]] gives 666.503 instead of 667.826, and most of its single videos the same with the word "clear", because [[test-log-sizes#are-brothers-slanted-lines-a-layer-511-pixels-wide|its lines run at 45 degrees]]. BROAD 9 gives 997.773 instead of 1,000. COEF as saved gives 99.172 instead of 99.6. REVI, with 1,024 pixels, gives none.
+- **Could not see:** whether lines that slant the same way all over a picture belong to it or come from a wrong width. Lists that are no picture can line up as well: STEM, a 3D shape, gives a clear 192. MOTH and LOCUS were judged one video at a time only.
+- **Raw results:** `table.tsv` (every case), `everything-*.tsv` (every video), `differences.tsv`, `agreement.txt` and the pictures in `analysis/best-width/`

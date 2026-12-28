@@ -1,0 +1,10 @@
+"""place.py BYTES SHOTCUT_WEBKIT: the parts of BRINE that are this file: likeness on the ONE line only, in blocks of 4,096 and 256 (blocks whose bytes hardly vary left out), first and last fitting value (from the first to the last long run), and the error. Controls: the line 5,000 bytes further on; the file reversed is in whole.py."""
+import sys, numpy as np
+D, f = sys.argv[1], np.fromfile(sys.argv[2], np.uint8).astype(float); L = [(4, 5507101), (12, 6243861), (15, 11410230), (10, 12920661), (9, 15453902), (0, 24156250), (4, 27115186)]; tot = 0
+for n, l in L:
+    u = np.load(f"{D}/{n}.npy")[:900000].astype(float); a0, a1 = max(0, -l), min(900000, len(f)-l)
+    def lk(a, w, l=l): x, y = u[a:a+w], f[a+l:a+l+w]; return np.corrcoef(x, y)[0, 1] if y.std() > 8 else np.nan
+    g = np.array([lk(a, 64) for a in range(0, 900000-64, 32)]); s = np.nan_to_num(g, nan=.9) >= .8; m = np.convolve(s, np.ones(15)/15, "same") > .5; d = np.flatnonzero(np.diff(np.r_[0, m, 0])); r = [(d[i], d[i+1]) for i in range(0, len(d), 2) if d[i+1]-d[i] > 300]; a, b = r[0][0], r[-1][1]
+    lo = min([k for k in range(max(0, a-20), min(a+40, len(g))) if g[k] >= .8], default=a)*32; hi = max([k for k in range(max(0, b-40), min(b+20, len(g))) if g[k] >= .8], default=b)*32+64; q4 = np.array([lk(x, 4096) for x in range(lo, hi-4095, 4096)]); q = np.array([lk(x, 256) for x in range(lo, hi-255, 256)]); c = np.array([lk(x, 256, l+5000) for x in range(lo, hi-255, 256)]); e = u[lo:hi]-f[lo+l:hi+l]; q, c, q4 = q[~np.isnan(q)], c[~np.isnan(c)], q4[~np.isnan(q4)]; tot += hi-lo
+    print(f"BRINE {n:2d}: values {lo:6d} to {hi:6d} ({lo/5000:7.2f} to {hi/5000:7.2f} s) = file {lo+l:9d} to {hi+l:9d}, {hi-lo:6d} bytes | blocks of 4,096 at 0.9: {np.mean(q4 >= .9)*100:.1f}% (middle {np.median(q4):.3f}, least {q4.min():.3f}); of 256 at 0.8: {np.mean(q >= .8)*100:.1f}%, middle {np.median(q):.3f}; 5,000 bytes away {np.mean(c >= .8)*100:.1f}%, middle {np.median(c):.2f}; error, middle {np.median(abs(e-np.median(e))):.1f} of 255", flush=True)
+print("together", tot, "of 13,500,000 =", round(tot/135000, 1), "% of the 15 different sounds;", round(tot/len(f)*100, 1), "% of the file")

@@ -1,0 +1,55 @@
+inputs:
+  "CULLET": {file: "one-offs/ot-channel/♐♐CULLET.mp4", sha256: bf16030704a468e30cfb2e6bcbe427b9079a6c7d00827b816e8c527cff545c7f}
+  "nil.txt": {file: "checks/posting-machine/nil.txt", sha256: a6ac874736d41520601dcc0eb47068e6ce562a9b3a998a7f80710997a0af7091}
+  "133 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/programs-shotcut.tsv", sha256: 55186bb1de647410866824126fb2b2e732b86ac994c96f124c89cc8d06016d5d}
+runs:
+  order:
+    program: analysis/programs-page/walk/cullet_order.py
+    program_sha256: 5a0504bc1bafa0f6d483a17b143b29d19d5e84dd7fc325961d4a2f44e6bf33d6
+    command: "python3 cullet_order.py \"♐♐CULLET.mp4\""
+    inputs: ["CULLET"]
+    output: analysis/programs-page/walk/cullet_order.txt
+    date: 2026-12-25
+    log: test-log-colours#does-blender-give-cullets-list-of-faces
+  fend:
+    program: analysis/dual-faces/run.sh
+    command: "sh analysis/dual-faces/run.sh WORK OLD BPY PYTHON CAGES LUTS"
+    inputs_said: "the videos of DUAL and FEND (VP8), decoded again. Blender 2.79b from the Blender Foundation's snap package, and 4.2.23 from PyPI, both run."
+    date: 2026-12-23
+    log: test-log-colours#are-dual-and-fend-lists-of-faces-from-blender
+  soxr:
+    inputs_said: "the genuine `Blueprint_Effect_Fire.uasset`, `Hearthstone.exe` (build 9166) and `DOOM3.exe` (1.3.1); four public source files of QtWebKit 5.3.1 that lie in BRINE 0; the curve saved in `analysis/locus-dither/slow.txt`; the source code of libsoxr, SoX, libresample, libsamplerate, FFmpeg and Audacity 2.0.0 to 2.1.3, read as text (`sources.txt`)."
+    date: 2026-12-24
+    log: test-log-files#do-brine-lock-and-the-fire-effect-end-where-audacitys-resampler-ends
+  shotcut:
+    program: analysis/shotcut/speed_rule.py
+    program_sha256: 4594db973ba225e34d87b09a1505ddcd84bbc46901412941cc7fa6fd2a2a588f
+    command: "python3 -B analysis/shotcut/speed_rule.py"
+    inputs: ["133 files"]
+    inputs_said: "one mean color for each frame of the videos whose speed was changed; the LOCK and BRILL pictures of 2022; `measures.tsv` and `probe.tsv` in `analysis/file-habits/`; source code of Shotcut, MLT (the library inside it) and FFmpeg, read as text (`sources.txt`). Neither Shotcut nor an old ffmpeg was run."
+    output: analysis/shotcut/speed_rule.txt
+    date: 2026-12-26
+    log: test-log-files#were-any-of-the-videos-made-with-shotcut
+  versions:
+    program: analysis/blender-versions/subdivision.py
+    program_sha256: a1ced6c8d99d394e2f27b827e58c6bae7a8b981c35a55d50d4746647f224517e
+    command: "python3 analysis/blender-versions/subdivision.py FOLDER"
+    inputs_said: "the public source of 2.76b, 2.77, 2.77a, 2.78c and 2.79b, and STEM's squares 25,727 to 25,918, averaged over three rounds."
+    output: analysis/blender-versions/subdivision.txt
+    date: 2026-12-23
+    log: test-log-colours#which-versions-of-blender-can-stand-for-one-another
+  nil:
+    program: checks/posting-machine/random_letters.py
+    program_sha256: 691da20fbea75bc76f8d44c22933cf65a475692cb9d3f639c579769c25121430
+    command: "python3 random_letters.py nil.txt"
+    inputs: ["nil.txt"]
+    output: analysis/programs-page/cites/random_nil.txt
+    date: 2026-12-26
+    log: test-log-letters#did-a-random-number-generator-pick-the-characters-of-nil-point-lee-el-and-ria
+cites:
+  1: {run: order, says: "1,237 of CULLET's roughly 1,300 larger faces are listed in the order of Blender up to version 2.79, and none in four other orders"}
+  2: {run: fend, says: "The squares of FEND in the order that Remesh gives for its own chart, against the chart turned, mirrored or reversed"}
+  3: {run: soxr, says: "Where the slowed sounds of LOCUS, BRINE 0, season 15 and LOCK end, compared with 13 methods", why: "The comparison rests on several programs in `analysis/resampler/`, one for each sound, which the test log names."}
+  4: {run: shotcut, says: "FFmpeg's rule for a change of speed fits BRINE, BROTHER, HARVEST, FOND, DUAL and ⊕BELT, and Shotcut's fails in all of these but HARVEST"}
+  5: {run: nil, says: "The random number generator of .NET gives all 30,009 characters of NIL, the longest of the eight series"}
+  6: {run: versions, says: "The code of Remesh is the same from Blender 2.77a to 2.79b, and that of the small faces from 2.76b to 2.79b"}

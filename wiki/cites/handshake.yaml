@@ -1,0 +1,44 @@
+inputs:
+runs:
+  copies:
+    program: analysis/handshake-page/spans.py
+    program_sha256: b1ff1dc0ff08adb713fb62d3c36e16c93f0b34f78d15d1e8349dc341b8fff0c4
+    reworded: ce113b50f148624e6257e93563e3369ac6fe155834293a1c77a8ce3e4f14661e
+    command: "python3 -B analysis/handshake-page/spans.py"
+    inputs_said: "one file for each different sound in `analysis/sound-files/items.tsv` over 0.6 s, and DEPTH's two joined files: 386 names, 233 hours, silent ones included."
+    output: analysis/handshake-page/spans.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#every-copy-of-the-handshake-and-which-part-it-holds
+  youtube:
+    program: analysis/reuse-source/run.sh
+    command: "bash analysis/reuse-source/run.sh PYTHON WORK"
+    inputs_said: "the [[handshake|handshake]] in [[run|RUN]], [[ddr-done|DDR DONE]], [[zufcho|ZUFCHO]] (WebM), [[harvest|HARVEST]], [[dual|DUAL]] and one [[cab|CAB]] clip. The clips of all 36 characters from EL, RIA, LEE, NIL and POINT on Twitter, and from the original series and [[brill|BRILL]] on YouTube."
+    date: 2026-12-23
+    log: test-log-soundtracks#were-runs-handshake-ddr-dones-and-twitters-voice-clips-made-from-youtube-copies
+  tones:
+    program: analysis/signals/part2/hs_rows.py
+    program_sha256: 4cc99b1f69bbd47b1aab90299c5ebf28d5e2ea4e2c259a9b5436fc6d2944c56a
+    command: "python3 -B analysis/signals/part2/hs_rows.py \"ZUFCHO.webm|1|2.78|1.02\""
+    inputs_said: "`♐DDR_DONE.mp4` from list `twitter-clips`, and ZUFCHO."
+    output: analysis/signals/part2/hs_rows.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#the-handshakes-five-tones
+  signals:
+    inputs_said: "575 of 581 soundtrack files, whole length, left, right, and left minus right: 227.3 hours, **149.5 with sound**. Eight sounds freed of a slowdown, 1.0 hour."
+    date: 2026-12-24
+    log: test-log-sound#standard-signals-with-detectors-tried-on-real-recordings
+  copies2:
+    program: analysis/handshake-page/search.py
+    program_sha256: f401123364c4727956cfbce2bbcb15e94e87f86a83469167b9af30bcb38cc354
+    reworded: 28dd51551c6814d14364d575215cebcf4cbfff8f4e6557a32a8cc19350a54ef9
+    command: "python3 -B analysis/handshake-page/search.py 0 2; python3 -B analysis/handshake-page/search.py 1 2"
+    inputs_said: "one file for each different sound in `analysis/sound-files/items.tsv` over 0.6 s, and DEPTH's two joined files: 386 names, 233 hours, silent ones included."
+    output: analysis/handshake-page/search.tsv
+    date: 2026-12-23
+    log: test-log-soundtracks#every-copy-of-the-handshake-and-which-part-it-holds
+cites:
+  1: {run: copies, says: "Each copy laid on ZUFCHO's, with the best score of unrelated sounds", place: "spans.txt"}
+  2: {run: copies2, says: "233 hours of soundtracks searched, with 0.44 as the best score outside the videos named", place: "search.tsv"}
+  3: {run: youtube, says: "RUN's copy has the errors of the YouTube copy of ZUFCHO, and those of CAB and DUAL do not"}
+  4: {run: tones, says: "Five tones, each 1.627 times as high as the one below"}
+  5: {run: signals, says: "Comparison with real modem and fax recordings", why: "The comparison is a chain of programs, listed in `analysis/data-signals/run.sh`. Its recordings are not all kept here."}

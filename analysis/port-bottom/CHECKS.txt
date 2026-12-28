@@ -1,0 +1,69 @@
+PORT, bottom rows: marks set before any pixel of the bottom rows was listed or decoded
+Written 24 December 2026, before the picture was rebuilt.
+Known beforehand: the task's description, port.md, and the community's reading by eye of the bottom left corner, "5 T 1 1 S S 5 1".
+No picture of the corner had been opened.
+
+NUMBERING  rows and columns count from 0. Row 331 is the last.
+
+1 MARKS
+  Picture: one mean colour a frame (bt601), frames with index mod 6 = 4 left out, 332 to a row.
+  Listed: every pixel of rows 320 to 331, of the first and last row and column, and of the four corners (12 x 12), that
+    (a) has any channel >= 55 (the reading program's bound for black), or
+    (b) differs by more than 40 in any channel from the median of the 5 x 5 pixels around it (cut at the edge).
+  A mark: a connected group (8 neighbours) of pixels under (a) or (b), counted for each rule apart.
+  "Nine marks" is confirmed if the last row holds nine separate groups under either rule.
+
+2 ONE PIXEL A BIT
+  Rows are made into 0 and 1 in three ways: V1 any channel >= 55 is 1; V2 every channel > 200 is 1; V3 lighter than the row's median is 1.
+  Every combination of: 3 ways x 2 polarities x 2 bit orders x 2 directions x 7 or 8 bits x no separator, or one pixel left out before each character x every start.
+  Plain character: A-Z a-z 0-9 space . , ! ? ' -
+  S1  the longest run of plain characters that holds at least 3 different ones. Spaces at either end are not counted.
+  S2  the longest English word of 4 or more letters (either all one case or first letter capital) inside such a run.
+  S3  the top row's own rule: grey (neither all < 55 nor all > 200), eight pixels of black or white, repeated; the longest run of plain characters with at least 3 different ones.
+  Test of the method: row 0 must give "help me" by S3 and rank first by S1 or S2.
+  Chance: the same on rows 1 to 319 of PORT, and on the last 12 rows of every other picture in set.npz.
+  READ: a bottom row has S1, S2 or S3 larger than every one of those rows.
+  NOT READ: none of S1, S2, S3 exceeds the largest of rows 1 to 319.
+  UNDECIDED: larger than PORT's own rows but not than the other pictures', or the test of the method fails.
+
+3 SMALL DRAWN CHARACTERS
+  Fonts: every console font (psf, or raw 256-character file) in /usr/share/kbd/consolefonts with cells up to 16 high. Characters A-Z a-z 0-9, cut to their ink; 5 or more rows high.
+  The band (12 last rows) is made into ink by V1 and by V1 reversed. A character is found if every pixel inside its box and in the one-pixel frame round it agrees (outside the picture counts as agreeing).
+  T1  number of different places with an exact find.  T2  the largest number of pixels in one exact find (box only).
+  Chance: every other band of 12 rows in PORT from rows 1 to 319 (starts 1, 13, 25 ... ), and the last 12 rows of the other pictures.
+  READ: T1 and T2 both larger than in every band, and the finds stand on one line. NOT READ: neither is larger. Otherwise UNDECIDED.
+  Not testable if the marks are less than 5 rows high; then stated as such.
+
+4 PLACES AND BRIGHTNESS AGAINST THE TOP ROW
+  Top row: separators nine columns apart, first at column 17, black and white between.
+  R9  the largest number of the last row's marks (first pixel of each) whose columns leave the same remainder by 9. Chance: 100,000 draws of as many columns out of 332.
+  Like the top row if R9 is reached in under 1% of draws. Brightness: the marks' values set beside the separators' and the white pixels' values.
+
+5 RIVALS, each with what it foretells
+  Part of the picture: marks continue strokes in the rows above. End of video: marks lie at the last pixels, or in one stretch at the end. Compression: marks repeat in the frames around, follow the period of the keyframes, or are faint. Enlargement or repeats: marks double or come at a steady distance.
+
+6 A longer search (ciphers, keys) is not made. Any change after this point is noted below with its reason.
+
+CHANGES
+A (24 December 2026, after the pixels were listed, before anything was decoded)
+  The bottom row is not black with nine marks on it. Columns 0 to 63 of rows 327 to 331 are a strip of purple (185 17 185), black and grey.
+  The nine marks of the ledger are the nine places in columns 0 to 63 of row 331 that are not purple. V1 to V3 cannot show them, because purple itself counts as 1.
+  Three more ways of making 0 and 1 are therefore added, and are applied to every row alike:
+    V4 rule (b), differs by more than 40 from the 5 x 5 median; V5 differs by more than 40 in any channel from the median of the 15 pixels around it in its row;
+    V6 grey: no channel more than 24 from another, and the lightest at least 55. V4 and V6 also serve as ink in part 3.
+A2 The strip by itself: columns 0 to 63 of rows 327 to 331, against rows 1 to 319 of PORT cut into five pieces of 64 (last 12 columns unused). Same S1 to S3, same rule.
+A3 The reading by eye, "5T11SS51", is tested in the V6 ink of the strip: glyphs 5 rows high, placed left to right without overlap, the sum of the
+   correlation between glyph and ink as large as possible. Rivals: 2,000 strings of the same pattern (abccddac) with other capitals and digits.
+   It is supported if it lies in the best 1% in a font. Only fonts with capitals 5 rows high can be used.
+A4 Other pictures wider than 332 are cut into pieces of 332 before the count, so that no row is longer than PORT's.
+A5 Words come from the hunspell list en_US kept in analysis/hunt/kept/dictionary.
+A6 R9 uses the nine places of row 331, out of 64 columns and not 332.
+B (after part 2 was run)
+  The test of the method succeeded for S3 only. Row 0 has S1 = 8 and S2 = 4, and other rows reach 16 and 5. S1 and S2 are therefore too weak to find
+  a text of seven letters in a whole row. A direct bound is added, without chance rows: a text that fills the 64 columns has at least 6 whole characters
+  at every setting, so a longest run below 6 in the strip excludes it for the six ways of making 0 and 1.
+  The nine places of row 331 (not purple = 1) are also decoded by themselves at every setting.
+B2 Seen by eye and therefore not a test set beforehand: the breaks in the purple stand in the same columns in the five rows. Counted in structure.py.
+B3 Seen after listing the places: 1, 19, 37 and 15, 33 are 18 apart. The largest share on one remainder is also counted for the divisors 5 to 16.
+C (after part 3 was run) No glyph was found anywhere, in PORT or elsewhere. A check of the finder itself was added: every glyph alone on an empty field
+  must be found at its own place.

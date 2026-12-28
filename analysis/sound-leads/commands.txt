@@ -1,0 +1,11 @@
+PY=python3 ; export OMP_NUM_THREADS=1 ; WORK = an empty folder
+nice $PY -B belt_place.py > belt_place.txt
+nice $PY -B belt_end.py > belt_end.txt
+nice $PY -B belt_onset.py > belt_onset.txt
+nice $PY -B diag_ticks.py WORK > diag_ticks.txt
+nice $PY -B diag_file.py WORK > diag_file.txt
+nice $PY -B diag_search.py WORK planted > diag_search-planted.txt
+nice $PY -B diag_search.py WORK all > WORK/all.tsv ; nice $PY -B diag_search.py WORK long > WORK/long.tsv     (about 7 and 16 minutes, graphics card)
+cat WORK/all.tsv WORK/long.tsv > WORK/table.tsv ; python3 diag_judge.py WORK/table.tsv > diag_judge.txt
+nice $PY -B diag_sound.py WORK
+nice $PY -B layers.py WORK > layers.txt ; nice $PY -B layers_two.py WORK > layers_two.txt ; nice $PY -B layers_slow.py WORK > layers_slow.txt

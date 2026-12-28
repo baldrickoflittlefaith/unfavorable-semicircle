@@ -1,0 +1,77 @@
+CHECKS, written December 25, 2026, before any video but CRIMP and RECOVER was searched.
+Frames are counted from 0.
+
+WHAT IS KNOWN FROM THE TWO VIDEOS (measured first, describe.py)
+The 19 frames (CRIMP 0 to 18, RECOVER 120 to 138) hold five pictures, here named A to E, in the order
+    A B C A D C A C C D C C A C B E C D D
+A stands 4 times, B 2, C 8, D 4, E once. The order is the same in both videos. In the frames of one picture the two copies
+are the same up to compression. The letters are names only and say nothing of what the pictures show.
+
+WHAT COUNTS AS THE SAME FLICKER
+Two tests at every frame of every video:
+ 1. ORDER. Are the frames that should be equal equal, and those that should differ different?
+    order = 1 - (mean squared distance inside A, C and D) / (the smallest of the mean squared distances A-C, A-D, C-D).
+    1 is perfect, 0 or less is none. This does not ask which pictures are shown. It therefore also finds the flicker moved,
+    enlarged, turned, inverted, darker, lighter, recolored, on a still background, or with other pictures in the same order,
+    and in videos of one color per frame.
+    The smallest distance must be at least 400 (squared levels, summed over 25 x 25 cells; the flicker has 6,434 in RECOVER
+    and 15,828 in CRIMP). Weaker flickers are not counted.
+ 2. PICTURE. Likeness (correlation) of all cells in all frames with CRIMP's 19 frames, after the mean over the frames was taken
+    from each cell. Only for the flicker in its own place; negative when inverted. This also works when something else moves.
+
+VARIANTS, each forward and backward
+ whole; first 10 frames; last 10 frames; one frame missing (17 places); one frame repeated (19 places);
+ every second frame (2 phases); one frame in 6 left out (30 to 25 a second, 6 phases), in 5 (30 to 24, 5 phases),
+ in 3 (30 to 20, 3 phases); one frame in 5 repeated (25 to 30, 5 phases), in 4 (24 to 30, 4 phases);
+ every frame held 2, 3, 4, 5, 6, 10, 15 or 30 times (whole, first 10, last 10).
+ Inverted, darker, lighter, and channels exchanged need no variant of their own: see 1.
+
+CHANCE
+ a. Sham orders: 40 random orders of the same 19 letters, searched in the true frames of every video.
+ b. Shuffled frames: every variant searched in frames whose order was shuffled within blocks of about 8,000 frames
+    (one block in eight in the long videos, every block in the short ones).
+PASS MARK, for each group of variants and for each test: just above the best chance value of a and b over all videos,
+ and never below 0.60 (order) or 0.50 (picture). The planted copies have no part in it. A group in which chance reaches
+ 0.95 is called blind.
+ CRIMP and RECOVER themselves are left out of the chance values. RECOVER must be found at 120 and CRIMP at 0.
+
+PLANTED COPIES
+ RECOVER's and CRIMP's frames in turn are put into stretches of 600 frames of 10 other videos of different kinds, and the stretch
+ is compressed anew as VP8 at the host's own size per frame. Kinds of planting: plain; backward; held 2, 3, 5 times; 25, 24 and
+ 20 a second; 25 to 30; one missing; one repeated; first 10; last 10; inverted; half and quarter brightness; a tenth;
+ moved, turned and enlarged; one color channel only; over a still picture; over the moving picture of the host.
+ Found = the highest value of the stretch stands within 3 frames of the planted place and passes the mark.
+ The search counts as able to answer for a kind if at least 90% of its copies are found. Kinds below are reported as such.
+
+GRADES OF A HIT
+ same flicker: order and picture pass, and the frames look the same side by side.
+ same order, other pictures: only order passes. Then all five pictures and their order must be checked by eye, and the hit
+   must not be explained by a video that repeats few pictures.
+ PORT, RUN and NODE are by another maker and are reported apart.
+RIVALS: a video that switches between a few pictures by itself gives high order values in sham orders too. Such a video is judged
+ by its own sham orders.
+
+ADDED December 25, 2026, at the time, after describe.py had been read and before the comparison was run (the search of the videos was still running)
+The left channel rises slowly and quietly beside the flicker in both videos, by nearly the same heights. Question: is it one sound?
+CRIMP's left channel from 0.10 to 0.63 s (after the click at its start) is laid on every place of RECOVER's left channel, in steps of
+1/4,410 s. The straight slope is taken from both, so that only the unequal steps count.
+Mark: likeness of at least 0.90, the same place in all rounds of RECOVER's repeated sound, and higher than CRIMP's piece backward
+and upside down, and than the piece on the quiet parts of 100 other soundtracks (heights below 0.12), by 0.1 or more.
+Then: how far is this place from the place of the flicker?
+
+ADDED December 25, 2026, after steps.py had found RECOVER's left sound under CRIMP's flicker, and before sounds.py was run
+Is that sound in a third soundtrack? One whole round of RECOVER's left channel (1.729 s from 3.459 s) and its first slope alone
+(1.0 s) are laid on every place of both channels of every different soundtrack, in steps of 1/4,410 s, without mean and straight slope.
+Mark: likeness of at least 0.70, and above everything that the same two pieces reach backward in any soundtrack. RECOVER must be found
+in four rounds. Speeds other than the true one, and copies under loud noise, are not covered.
+
+CHANGED the same evening: the search above was stopped after 126 soundtracks, because it is blind. The round is mostly one large drop, and
+the piece backward reached 0.93 in RECOVER itself and up to 0.84 elsewhere; BROTHER 11 of the second channel reached 0.94 forward. No
+result is taken from it. New form, written before it was run: only the 0.53 s that CRIMP and RECOVER share (RECOVER from 4.0147 s), only
+where the soundtrack stays below 0.12 of full scale, as it does in both. Mark: at least 0.80, and above the piece backward and upside down in all
+soundtracks. RECOVER and CRIMP must be found. A copy at another volume is found as long as it stays below 0.12; a louder one is not.
+
+ADDED December 25, 2026, after a look at the results of 244 of the 338 videos and before the hits were looked at (hits.py)
+The order test uses only the pictures A, C and D, so a hit needs the check that CHECKS asks for by eye. As a number: STRICT order =
+1 - (mean squared distance inside A, B, C, D) / (the smallest mean squared distance between any two of the five pictures present).
+A hit by order alone counts as the same order only if its strict value is above 0.5; RECOVER and CRIMP give the values to compare with.

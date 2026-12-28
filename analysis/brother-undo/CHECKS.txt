@@ -1,0 +1,76 @@
+CAN THE CHANGE MADE TO BROTHER OUTSIDE ITS CORNERS BE LEARNED FROM THE SQUARE THAT STANDS TWICE, AND UNDONE?
+Written December 26, 2026, before any program of this folder was run. Marks are not moved after a result. Later additions are dated and marked.
+
+ALREADY KNOWN (not predictions of this test; from brother.md, analysis/mnat-round12/levels.txt, brother.txt and a probe made for the design of this test)
+ - The square of the corners has 83.2% of its lit values within 2 of 61, 66, 67, 121, 126, 216, 217, 221; the middle 28.3%; the rest of the picture 32.7%.
+ - About 38,900 pairs of pixels, 6,280 lit in both. Likeness 0.57 to 0.65 in place, at most 0.36 one pixel off.
+ - Where the corners have 216 to 221, the middle has 12, 126 to 127 and 221 at 10, 50 and 90 of 100 places. 26.3% of the lit values of the corners are nearly black (under 10) in the middle, 30.7% the other way round.
+   So a rule that sees a pixel's own brightness alone cannot reach 75% by much, and may be far below. A poor result of that rule is foreseen.
+ - Five long level lines of the corners are nearly gone in the middle. No rule can bring back what left no trace.
+ - WebM and MP4 give the same figures, so the videos' loss is not the change.
+
+DATA. analysis/brother-page/BROTHER-picture.png (512 x 512, from the 32 WebM). One brightness per pixel: the median of red, green, blue.
+ NEW = the middle square. OLD = the picture moved by 256 rows and columns, which puts the four corners together at the same place.
+ PAIRS = pixels with |row - 255.5| + |column - 255.5| <= 140. Surroundings are read up to 150, where the square ends.
+ STATES of OLD: black (under 31), 64 (31 to 94), 124 (95 to 171), 218 (172 and more). The eight levels are joined to three, because 61, 66, 67 and so on cannot be told apart safely. LIT = not black. 
+ QUARTERS: cut at row and column 255.5, pixels within 3 of a cut left out. Two opposite quarters are learned, the other two hidden; then exchanged. Figures are the means of the two turns.
+
+BACKWARD RULE (undo). Input: the 5 x 5 pixels of NEW round the place. A network with one layer of 32 units gives the chance of each of the four states (964 free weights; 17,000 to 19,000 learning pairs in each turn).
+ The number of pixels called lit is made equal to the number that are lit in the learning quarters (threshold chosen there), so wrong extra pixels cost as much as missing ones. The state among the lit three is the likeliest.
+ LIT RIGHT = share of the hidden lit pixels that get their state.
+ OWN BRIGHTNESS ALONE = the same network with the one pixel as input.
+ All settings of the network are fixed on calibration pictures (seeds 101 and above) before the gate and before BROTHER.
+FORWARD RULE (what the change was). Families, each fitted on learning pairs with a brightness factor and an offset and cut to 0 to 255, scored on hidden pairs by the share of the spread of NEW that is left over:
+   none | blur (width) | sharpening (width, amount) | resizing down and up again (size, two ways) .   At most 5 free numbers each, all from a list.
+ NAMED blur, sharpening or resizing, if the best family leaves less than half of what "none" leaves, and is best among the three. Otherwise the leftover of "none" decides:
+   noise if neighboring leftovers are unrelated (likeness under 0.15), added layer if they are related (0.15 or more).
+
+PLANTED CASES (gate). Twenty line pictures (analysis/brother-corner/pictures.py, seeds 1 to 20, with BROTHER's eight levels), four each: blur, sharpening, resizing, added noise, added second layer (another line picture). Strengths drawn by the seed from ranges fixed in calibration.
+ OLD and NEW pixels of the square are sent as frames of one color, 50 x 50, 30 a second, through H.264 and then VP8, as BROTHER was at least, and read from the middle 26 x 26. Then the same programs as for BROTHER.
+ GATE 1: the right kind named in at least 16 of 20.
+ GATE 2: lit right at least 85% in at least 13 of the 16 pictures without an added layer.
+ GATE 3: every one of the four added layers gives lit right under 75% (cannot be undone).
+ If a gate fails: stop, BROTHER is not measured, and this is the report.
+
+MARKS FOR BROTHER
+ 1. Lit right at least 75% in hidden pairs.
+ 2. At least 15 points more than by the pixel's own brightness alone.
+ 3. Wrong pairs fail: with OLD moved by 3 columns, and with OLD moved by 40 rows and 40 columns within the pairs that remain, lit right stays under 75%.
+ "The change can be undone" needs 1, 2 and 3. If 1 fails, the rest of the picture is not restored or shown.
+ Forward: the kind is named by the rule above. It counts as "the change found" only if at most 20% of the spread is left over in hidden pairs.
+SECONDARY, no mark, fixed now: (a) the same network with 9 x 9 surroundings, to see whether wider surroundings help; (b) learning from a quarter and from half of the learning pairs, to see whether more pairs would help;
+ (c) lit right separately for hidden lit pixels that are under 10 and those that are 10 or more in NEW; (d) range of 200 redraws of blocks of 16 x 16 pixels for the main figure.
+
+THE REST OF THE PICTURE (only if marks 1 to 3 hold). No second copy exists there, and a rule that always answers with a level cannot be judged by the share of levels. Therefore a second network with the same input gives a brightness, not a state (least squares).
+ It counts as right there if the share of its lit pixels within 5 of one of the eight levels is, in the rest, at least 0.8 of that share in the hidden quarters, and at least twice that of (i) the picture unchanged, (ii) the rule learned from OLD moved by 40 and 40, (iii) the same rule applied to
+ the picture turned upside down in brightness order of its surroundings (the 24 neighbors shuffled for each pixel). Also the share of lit pixels with a certainty of 0.9 or more must differ by less than 10 points between hidden quarters and rest.
+ The picture would be drawn with its certainty.
+
+BLIND SPOTS
+ - A failed mark 1 says that rules of this size, from 5 x 5 pixels of the changed picture, do not bring the old state back. It does not exclude a rule that needs a picture or a list of random numbers that is lost.
+ - Rows and columns of the square are at another distance from the picture's edge than those of the corners; a change that depends on the place is not seen.
+ - The kinds of change tested are five. Two or more changes in a row are not planted.
+ - Nothing is said about what the picture, its bars, the corner square or the five lines show.
+
+CALIBRATION, seeds 101 to 115 (December 26, 2026, before the gate and before BROTHER was read by any of these programs)
+ 1. The network has 64 units instead of 32 and is learned for 100 rounds instead of 40 (1,924 free weights): sharpening and resizing came to 0.81 to 0.86 before, 0.85 to 0.91 after, in six trial pictures.
+ 2. The first ranges of strength (sharpening up to 2.5, sizes from 330) included changes that lose levels for good. They are now: blur 0.45 to 0.8 pixels; sharpening width 0.6 to 2, amount 0.5 to 1.5; sizes 370 to 459 of 512; noise 8 to 18 levels.
+ 3. The first added layer was a sum of two drawings with exact levels. It CAN be undone (0.86 to 0.92 in one picture), because every sum of two levels is a value of its own. The planted layer is now a second drawing laid over the first with the same levels.
+    So "added layer" in the gate means a layer that covers. A sum of exact levels would be undone, and gives its own answer if it occurs.
+ 4. Sizes are tried in steps of four, then one by one around the best, to save time.
+ 5. Added to the secondary figures, before the gate and before BROTHER: (e) a network of the same size that goes forward, from the 5 x 5 pixels of OLD to the brightness of NEW, with the share of the spread left over in hidden pairs. It covers every change that follows from the nearest pixels alone, also those outside the four families.
+ 6. One drawing laid over hid too little (0.75 in two pictures, at the mark itself). The planted layer is now two drawings, one after the other; nine such pictures (seeds 120 to 160, without the video) give 0.44 to 0.58.
+ 7. Calibration as it ended (seeds 106 to 115): kind named in 10 of 10; lit right 0.90 to 1.00 in the eight pictures without a layer.
+FROZEN before the gate, December 26, 2026. Nothing in undo.py or plant.py changes from here on.
+
+GATE (gate.txt, December 26, 2026). Gate 1 HOLDS: 18 of 20 named (two resized pictures were called blur). Gate 2 HOLDS at its limit: 13 of 16, 13 asked (three resized pictures give 0.82 to 0.85). Gate 3 HOLDS: 4 of 4 (0.46 to 0.53).
+
+RESULT (brother.txt, December 26, 2026). MARK 1 NOT MET: 0.299 of the hidden lit pixels get their state, 0.75 asked. MARK 2 NOT MET: 6.8 points over own brightness, 15 asked. MARK 3 holds (0.163 and 0.123), which means little when mark 1 fails.
+ The rest of the picture is not restored, and its test was not run. Forward: "added layer" by the rule, but 0.64 of the spread is left over by the best family, 0.20 asked, so the change is not found.
+
+LATER ADDITION, December 26, 2026, written after that result and before later.py was run. No mark can be met by it.
+ The forward network leaves 0.708 where "none" leaves 0.673: it has learned accidents of its pairs. The backward network could suffer in the same way. (i) Two other learners with the same 25 pixels, the same quarters and the same rule for the number called lit:
+ 500 decision trees with at least 20 pairs in every end (forest), and plain logistic weights. The same forest forward. Both also on made pictures 1 to 5 without the video. (ii) A change that moves places a little and unevenly would defeat every fixed rule: for blocks of 24 x 24 pixels the best of 25 moves of up to 2 pixels.
+ If the forest reaches 0.75, the result above is one of the network and not of BROTHER, and is to be withdrawn.
+RESULT OF THE LATER ADDITION (later.txt, [time]). BROTHER: forest 0.295, logistic weights 0.286; forward forest leaves 0.650. Made pictures without a layer: forest 0.89 to 0.97. All 29 blocks fit best without a move. The result above stands.
+figure.py was written after all results. It shows a part of the hidden pixels, rows and columns 186 to 249, chosen for lying inside one quarter.

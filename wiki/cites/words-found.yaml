@@ -1,0 +1,49 @@
+inputs:
+runs:
+  article:
+    program: analysis/art-versions/table.py
+    program_sha256: 5a89e96a05b3e696b3e4e853d03505ed63ba4684dcb377ffa424a2a88f629c66
+    command: "python3 -I -B table.py RAWDIR"
+    inputs_said: "the list of the 127 versions of the article from January 1, 2014, to October 10, 2016, and the texts of all of them, from Wikipedia's public interface; the line in rows 291 to 297, columns 379 to 700 of HARVEST's picture."
+    output: analysis/art-versions/versions.tsv
+    date: 2026-12-25
+    log: test-log-pictures#which-version-of-wikipedias-article-is-written-in-harvest
+  verdana:
+    program: analysis/tiny-typeface/real.py
+    command: "python -B analysis/tiny-typeface/real.py FOLDER_WITH_TTF"
+    inputs_said: "the frame colors of both videos; Microsoft's core fonts for the web, unpacked from the project corefonts on SourceForge and not run (Verdana, Arial, Tahoma, Trebuchet MS, Georgia, Times New Roman, Courier New, Andale Mono, Arial Black, Comic Sans, Impact; plain and bold where supplied); DejaVu Sans and Liberation Sans."
+    date: 2026-12-25
+    log: test-log-pictures#are-the-tiny-texts-of-golden-and-harvest-drawn-in-verdana
+  tiny:
+    program: analysis/verdana-search/scan.py
+    program_sha256: 7f331b8c1171bfff1f5330144f5f51a17bc4ba4a795b96f725fc0912c86eff73
+    command: "FONT=VERDANA.ttf WORK=WORK python3 -B analysis/verdana-search/scan.py"
+    inputs_said: "111 versions of the pictures at their true sizes: panels and woven halves apart, [[brother|BROTHER]] and [[clean|CLEAN]] in the corrected layout, [[depth|DEPTH]], the ⊕ pictures, nine from the disputed channels, and ten 3D series laid out flat. Verdana from Microsoft's core fonts for the web."
+    output: analysis/verdana-search/scan.txt
+    date: 2026-12-25
+    log: test-log-pictures#does-any-other-picture-hold-tiny-writing-drawn-like-goldens-and-harvests
+  frames:
+    inputs_said: "445 long videos of all channels and Twitter (84,042,493 frames, second copies included) and all 100,349 short clips held. One recording of 1280 by 720 pixels was left out."
+    date: 2026-12-25
+    log: test-log-pictures#is-anything-laid-into-single-frames-of-the-videos
+  noises:
+    program: analysis/spelled-sounds/run.sh
+    command: "bash analysis/spelled-sounds/run.sh WORK PYTHON TORCHPYTHON DEPTHWORK"
+    inputs_said: "581 soundtrack files, 557 of them with enough sound to measure; the samples of [[belt|⊕BELT]] and [[sn-brother|⊕BROTHER]]; the 6,563 clips of [[depth|DEPTH]] with sound."
+    date: 2026-12-24
+    log: test-log-soundtracks#do-other-soundtracks-spell-a-text-as-holdout-does
+  vocabulary:
+    program: analysis/words-page/overlap.py
+    program_sha256: 6eacff53d4caaa6ba97bf778f397d47f3902807dbc9e62c9f0b7f9a26b4c7091
+    command: "POEM_BOOKS=BOOKS python3 -B analysis/words-page/overlap.py"
+    inputs_said: "the poem as in HOLDOUT, 139 words; the word titles and two channel names, 61 word stems; HARVEST's sentence, 13; the short finds and Google+ words, 16; the account's own words in the tweets of June 2022, 44. The third channel, text in computer files, and words that only repeat a title were left out. CREM reads the poem and is no separate source. For comparison, the books in `analysis/poem-style/books.txt`."
+    output: analysis/words-page/overlap.txt
+    date: 2026-12-24
+    log: test-log-sound#do-the-separate-finds-share-words-more-often-than-chance
+cites:
+  1: {run: article, says: "The wording stood on Wikipedia from December 25, 2015, to June 21, 2016"}
+  2: {run: verdana, says: "The phrase fits the marks at 0.921, and the best of 1,200 others at 0.571"}
+  3: {run: tiny, says: "The search reads the lines of GOLDEN and HARVEST and nothing else in 111 versions of the pictures"}
+  4: {run: frames, says: "No single frame holds a word or drawing among 84,042,493 frames of long videos and in 100,349 short clips", why: "The search covers 84 million frames and was made in several rounds. `commands.txt` in `analysis/mnat-round10/` gives the commands."}
+  5: {run: noises, says: "Of 581 soundtracks only HOLDOUT and RESET STRANGE YD spell a text by noises"}
+  6: {run: vocabulary, says: "36% of 160 passages of older verse share as many words or more. One writer was recognized in 3% of 1,152 trials"}

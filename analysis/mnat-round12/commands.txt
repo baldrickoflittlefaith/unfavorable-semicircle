@@ -1,0 +1,18 @@
+Run from analysis/mnat-round12. PY: a Python with numpy, scipy, matplotlib, Pillow and scikit-learn. RAR: a folder with UPRIGHT, LOVE and SLIM 0 to 3 as MP4 from the archive of 2023, and HULL, RETIO; RAR/brother: its BROTHER 0 to 31. WORK: an empty folder outside the project. OMP_NUM_THREADS=1.
+
+PY -B upright.py RAR WORK > upright.txt
+PY -B sampling.py RAR WORK > sampling.txt
+PY -B moments.py RAR WORK > moments.txt
+PY -B opening.py RAR WORK 0-90 | sed -n '/^DELOCK/,$p' > opening.txt
+PY -B left.py RAR WORK > left.txt ; PY -B rest.py RAR WORK > rest.txt
+PY -B sampling.py RAR WORK still > sampling-still.txt ; PY -B cut.py RAR WORK still > cut.txt
+PY -B brother_data.py RAR WORK > brother_data.txt ; PY -B brother.py WORK > brother.txt ; PY -B levels.py WORK > levels.txt ; PY -B jpeg.py WORK > jpeg.txt
+PY -B love.py RAR > love.txt ; PY -B love_steps.py RAR | sed -n '/^----/,$p' > love_steps.txt
+PY -B whistle.py > whistle.txt ; PY -B whistle2.py > whistle2.txt ; PY -B others.py > others.txt
+PY -B slim.py RAR > slim.txt ; PY -B figures.py RAR WORK
+
+ADDING THE ENTRIES TO THE LOG (from the project folder)
+python3 tools/log_entry.py pictures "Which part of DELOCK is in UPRIGHT, and what is left without it?" --before "Is LANYARD's picture a loop of 80 frames, and does its sound have groups of five beats?" --text analysis/mnat-round12/entry-1.txt --answer "The still opening, seconds 0 to 2. It explains 75 to 79%; the rest is no noise and stays open"
+python3 tools/log_entry.py pictures "Which of BROTHER's two equal squares is the original?" --before "Is LANYARD's picture a loop of 80 frames, and does its sound have groups of five beats?" --text analysis/mnat-round12/entry-2.txt --answer "Neither as it stands. The corners keep the few exact colours of an older state"
+python3 tools/log_entry.py pictures "Do LOVE's pictures come from one source?" --before "Is LANYARD's picture a loop of 80 frames, and does its sound have groups of five beats?" --text analysis/mnat-round12/entry-3.txt --answer "One running scene from 2.4 to 14.5 seconds; the first picture is undecided"
+python3 tools/log_entry.py soundtracks "Is there a whistle in LANYARD, and does another soundtrack have it?" --before "Is LOVE a very loud song, broken by an MP3 program?" --text analysis/mnat-round12/entry-4.txt --answer "A narrow band of noise at 2,733 Hz that follows the beat; in no other soundtrack"

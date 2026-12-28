@@ -1,0 +1,13 @@
+RUNNING THE TESTS (from the project folder; python3 with numpy and Pillow, OMP_NUM_THREADS=1; about an hour in all)
+python3 tools/best_width.py $(ls viewer/composites/brine/*.rgb | sort -V)
+for w in none fresh films-fresh aside films-aside design films-design; do python3 -B analysis/best-width/run.py $w > analysis/best-width/$w.txt; done
+python3 -B analysis/best-width/table.py > analysis/best-width/table.tsv
+python3 -B analysis/best-width/everything.py others '^(?!series/moth)' ; python3 -B analysis/best-width/everything.py moth-1 'series/moth-[0-9]$|series/moth-[12]' ; python3 -B analysis/best-width/everything.py moth-2 'series/moth-[345][0-9]'
+for p in others moth-1 moth-2; do node analysis/best-width/agree.mjs analysis/best-width/list-$p.tsv analysis/best-width/browser-$p.tsv; done
+python3 -B analysis/best-width/compare_browser.py > analysis/best-width/agreement.txt
+python3 -B analysis/best-width/differences.py > analysis/best-width/differences.tsv
+PY -B analysis/best-width/draw.py      (PY = python with matplotlib)
+v1/ and v2/ hold the two earlier versions and their results. frozen.txt: the program as it was during the runs. Afterwards only its help text and one sentence of its report were changed.
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py sizes "Can the row length be calculated from the colours alone?" --before "Which pixels were lost in BRINE, BREADTH and CLEAN?" --text analysis/best-width/entry.txt --answer "Yes for most pictures: BRINE 540.699, and 34 of 35 unseen real videos. Wrong for BROTHER, none for REVI"

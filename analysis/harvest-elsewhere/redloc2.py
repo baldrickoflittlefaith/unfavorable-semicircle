@@ -1,0 +1,9 @@
+"""Exact speed and where it starts and stops: python redloc2.py > redloc2.txt    The line is fitted on 24 pieces of 4 s, then every 1 s of the long recording is checked on that line."""
+from redloc import *
+s=dec("one-offs/second-channel/REDLOC-xYmtkMeqjxk.webm"); q=2.0501; o=scan(s,[q],1.02,.05)[0]; a,p=np.array(A),o[2]; g=np.abs(o[1])>.08; f=np.polyfit(a[g],p[g],1); r=p[g]-np.polyval(f,a[g]); g2=np.abs(r)<.002; f=np.polyfit(a[g][g2],p[g][g2],1); Q=q*(1-f[0]) if False else q/(1+f[0]); print("pieces used %d of 24; scatter about the line %.2f ms"%(g2.sum(),1000*np.std(p[g][g2]-np.polyval(f,a[g][g2])))); err=np.std(p[g][g2]-np.polyval(f,a[g][g2]))/np.std(a[g][g2])/np.sqrt(g2.sum())
+print("slowed %.5f times (give or take %.5f); second t of the average is second (t + %.4f) / %.5f of REDLOC"%(Q,Q*err,f[1],Q)); print("the plays start at %.3f s of REDLOC and the longest stops at %.2f s; REDLOC lasts %.2f s"%((2.89+f[1])/Q,(549.40+f[1])/Q,len(s)/8820))
+n=next_fast_len(int(round(len(s)*Q))); pad=int(round(n/Q))-len(s); y=even(resample(np.pad(s,(0,max(pad,0))),int(round((len(s)+max(pad,0))*Q*R/8820)))); L=2*R; o=[]
+for i in range(0,len(X)-L,L//2):
+    c=X[i:i+L]; j=int(round((i/R+f[1])*R)); w=y[j-3:j+L+3]; o.append(max((float(c@w[d:d+L])/np.sqrt((c@c)*(w[d:d+L]@w[d:d+L])+1e-9) for d in range(7)),default=0) if len(w)==L+6 else np.nan)
+o=np.array(o); print("2 s windows every second, score on the line (luck about 0.05): middle %.3f, over 0.1 in %.0f%%"%(np.nanmedian(o),100*np.nanmean(o>.1))); print("first 60 s: "+" ".join("%.2f"%v for v in o[:60])); print("last 20 s: "+" ".join("%.2f"%v for v in o[-20:]))
+e=np.array([20*np.log10(s[i:i+2205].std()+1e-9) for i in range(0,len(s)-2205,2205)]); print("REDLOC's own loudness, every 0.25 s, dB: start "+" ".join("%.0f"%v for v in e[:70])); print("   end "+" ".join("%.0f"%v for v in e[-28:]))

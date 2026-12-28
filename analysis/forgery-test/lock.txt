@@ -1,0 +1,117 @@
+phases no video shows [3, 8, 12, 17]  pixels 13158
+hidden phases for the fair score: shift 1  pixels 13157
+
+1. FAIR SCORE on the hidden pixels (truth = what the video shows)
+  baseline, always dark: right about lit or dark 0.820; mean error of always guessing black 20.8
+  N nearest        fit 0.747  mean error  13.3  lit or dark right 0.895  lit pixels with the colour right within 8: 0.0013
+  I blend          fit 0.844  mean error  10.5  lit or dark right 0.921  lit pixels with the colour right within 8: 0.0021
+  M model mean     fit 0.846  mean error  10.6  lit or dark right 0.922  lit pixels with the colour right within 8: 0.0021
+  G grain copy     fit 0.715  mean error  14.3  lit or dark right 0.890  lit pixels with the colour right within 8: 0.0007
+  D model draw     fit 0.705  mean error  14.5  lit or dark right 0.887  lit pixels with the colour right within 8: 0.0006
+
+   the same fills of the real gaps, against the account's pixels (not a truth: it says how far a forger lands from the account)
+  N nearest        fit 0.753  mean error  13.4  lit or dark right 0.898  lit pixels with the colour right within 8: 0.0020
+  I blend          fit 0.853  mean error  10.5  lit or dark right 0.921  lit pixels with the colour right within 8: 0.0012
+  M model mean     fit 0.856  mean error  10.5  lit or dark right 0.923  lit pixels with the colour right within 8: 0.0004
+  G grain copy 1   fit 0.718  mean error  14.3  lit or dark right 0.892  lit pixels with the colour right within 8: 0.0016
+  D model draw 1   fit 0.725  mean error  14.1  lit or dark right 0.891  lit pixels with the colour right within 8: 0.0000
+
+2. CHECKS   shown average / unseen average / chance;  F = fails at 0.001
+  a share lit
+      account             0.180    0.185  0.032
+      N nearest           0.180    0.181  0.72
+      I blend             0.180    0.189  0.0012
+      M model mean        0.180    0.193  2e-05  F
+      G grain copy 1      0.180    0.175  0.031
+      D model draw 1      0.180    0.177  0.14
+  b fit with shown pixels around
+      account             0.834    0.843  0.025
+      N nearest           0.834    0.848  0.00073  F
+      I blend             0.834    0.990  5.3e-17  F
+      M model mean        0.834    0.986  7.9e-17  F
+      G grain copy 1      0.834    0.836  0.53
+      D model draw 1      0.834    0.835  0.86
+  c lit copies of a neighbour
+      account             0.002    0.004  0.097
+      N nearest           0.268    1.000  0.013
+      I blend             0.002    0.004  0.13
+      M model mean        0.002    0.003  0.37
+      G grain copy 1      0.020    0.073  0.00015  F
+      D model draw 1      0.003    0.005  0.045
+  d lit, mean of both
+      account             0.002    0.002  0.87
+      N nearest           0.003    0.004  0.5
+      I blend             0.002    0.013  2.7e-09  F
+      M model mean        0.001    0.012  4.4e-10  F
+      G grain copy 1      0.002    0.001  0.72
+      D model draw 1      0.002    0.001  0.33
+  e median difference
+      account            65.667   65.375  0.79
+      N nearest          49.700    0.000  0.013
+      I blend            60.333   48.500  0.0056
+      M model mean       61.433   49.500  0.0017
+      G grain copy 1     67.367   69.750  0.026
+      D model draw 1     67.500   71.500  0.0049
+  f colour spread
+      account            86.684   86.836  0.86
+      N nearest          86.754   86.482  0.74
+      I blend            86.754   27.137  1.8e-19  F
+      M model mean       86.754   16.160  1.7e-20  F
+      G grain copy 1     86.754   87.876  0.19
+      D model draw 1     86.754   86.310  0.59
+  g grain (spread)
+      account            35.138   35.013  0.75
+      N nearest          35.039   34.808  0.55
+      I blend            35.039   29.813  1.5e-09  F
+      M model mean       35.039   29.250  3.8e-10  F
+      G grain copy 1     35.039   34.644  0.31
+      D model draw 1     35.039   33.795  0.0053
+  h fit with all around
+      account             0.837    0.842  0.11
+      N nearest           0.838    0.844  0.18
+      I blend             0.839    0.990  6e-17  F
+      M model mean        0.838    0.986  9.2e-17  F
+      G grain copy 1      0.837    0.835  0.5
+      D model draw 1      0.837    0.834  0.39
+  j colour like next pixel
+      account             0.155    0.145  0.71
+      N nearest           0.381   -0.037  0.077
+      I blend             0.236    0.448  0.021
+      M model mean        0.197    0.325  0.02
+      G grain copy 1      0.141    0.038  0.017
+      D model draw 1      0.124    0.036  0.061
+  i brightness histogram
+      account             0.093    0.098  0.043
+      N nearest           0.100    0.097  1
+      I blend             0.416    0.167  3.1e-17  F
+      M model mean        0.109    0.407  6.9e-22  F
+      G grain copy 1      0.100    0.104  0.81
+      D model draw 1      0.015    0.012  0.058
+  k links between unseen pixels
+      account            -0.075    0.049  4.5e-30  F
+      N nearest          -0.075   -0.052  0.036
+      I blend            -0.075   -0.067  0.69
+      M model mean       -0.075   -0.008  2.1e-06  F
+      G grain copy 1     -0.075    0.009  6.5e-16  F
+      D model draw 1     -0.075   -0.030  1e-07  F
+  G grain copy, 20 seeds, times each check failed: {'a': 0, 'b': 0, 'c': 20, 'd': 0, 'e': 0, 'f': 0, 'g': 0, 'h': 0, 'j': 0, 'i': 0, 'k': 20}
+  D model draw, 20 seeds, times each check failed: {'a': 0, 'b': 0, 'c': 0, 'd': 0, 'e': 1, 'f': 0, 'g': 0, 'h': 1, 'j': 0, 'i': 0, 'k': 20}
+  k in full (down, right, pairs, unseen link, shown link, z):
+      account [(1, 1, 3224, 0.109, -0.068, 9.7), (2, -1, 9633, -0.011, -0.083, 6.4)]
+      N nearest [(1, 1, 3224, -0.031, -0.068, 2.0), (2, -1, 9633, -0.073, -0.083, 0.9)]
+      I blend [(1, 1, 3224, -0.042, -0.068, 1.4), (2, -1, 9633, -0.092, -0.083, -0.8)]
+      M model mean [(1, 1, 3224, 0.084, -0.068, 8.3), (2, -1, 9633, -0.101, -0.083, -1.6)]
+      G grain copy 1 [(1, 1, 3224, 0.039, -0.068, 5.8), (2, -1, 9633, -0.021, -0.083, 5.6)]
+      D model draw 1 [(1, 1, 3224, -0.049, -0.068, 1.0), (2, -1, 9633, -0.011, -0.083, 6.5)]
+
+  l learned test: AUC for unseen against shown, then the controls
+      account          0.4999   controls 0.4949 to 0.5084 (12)
+      N nearest        0.9999   controls 0.9029 to 0.9999 (12)
+      I blend          0.9978   controls 0.9823 to 0.9973 (12)  F
+      M model mean     0.9988   controls 0.9907 to 0.9985 (12)  F
+      G grain copy 1   0.6585   controls 0.5580 to 0.5895 (12)  F
+      G grain copy 2   0.6495   controls 0.5456 to 0.5927 (12)  F
+      G grain copy 3   0.6529   controls 0.5555 to 0.5846 (12)  F
+      D model draw 1   0.5290   controls 0.4986 to 0.5309 (12)
+      D model draw 2   0.5299   controls 0.5000 to 0.5218 (12)  F
+      D model draw 3   0.5094   controls 0.4953 to 0.5215 (12)

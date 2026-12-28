@@ -1,0 +1,31 @@
+Yes, at the second attempt: one closed surface of 260,684 squares agrees with the list. It places 96.6% of the 262,050 squares and predicts 88.1% of 13,102 hidden single squares within one box. The first attempt did not meet its criteria, because the video draws each square of LOCUS toward the one before it more strongly than in the lists made for the test.
+
+**Question:** the squares of [[locus|LOCUS]] are listed [[test-log-colours#is-locus-a-list-of-faces-from-blenders-remesh|in the order of Blender's Remesh]], which makes closed surfaces. Do the running number of the squares and the closure of the surface, the two rules used for [[test-log-colours#which-closed-surface-agrees-with-fonds-whole-list|FOND]], give one such surface?
+
+- **Date:** December 26, 2026. **Status:** run once in two attempts. The criteria were written first and were not changed. The second attempt was conceived after the first had failed and was written down before it was run, so it counts for less.
+- **Inputs:** the colors of LOCUS 0 to 15, averaged over the eight copies; five lists of 23,490 to 34,826 squares made for the test, and one for practice, for one eighth of the cube, and sent through video in eight mirrored copies.
+- **Method:** as for FOND, with whole colors in place of directions. A chain over the 6.2 million edges of the grid counts the squares, and a minimum cut decides inside or outside for each of the 129 × 129 × 129 grid points. The chain is worked in blocks of 100,000 edges, which needs 0.2 GB in place of 12 GB. On two made bodies the blocks give exactly the result of the whole.
+- **Second attempt:** the received middle of a square lies about 0.15 of the way toward the square before it in the list, and less toward three other neighbors. In the made lists this drag is 0.06 to 0.09. It was measured on the squares placed in the first attempt and undone from the places of the neighbors alone. The surface was then calculated again, with other hidden squares.
+- **Run:** `sh analysis/locus-closed/gate.sh WORK PYTHON`, then `locus.sh`, `again.sh`, `later.sh` and `figure.py` in the same folder (see `commands.txt`)
+
+| Test | Criterion | First attempt | Second attempt | Three made closed bodies, second attempt | Made list without a surface, second attempt |
+| --- | --- | --- | --- | --- | --- |
+| Hidden single squares within one box, drawn from all squares | 80% | 74.0% | 88.1% | 85.8 to 91.4% | 6.5% |
+| Misses, against the better of two simple guesses | at most 0.5 | 0.92 | 0.41 | 0.21 to 0.24 | 1.55 |
+| Squares given the same edge by the starts | 90% | 94.0% | 96.6% | 94.8 to 98.4% | 32.3% |
+| Of these, colors that fit within one box | 90% | 76.2% | 94.3% | 93.6 to 96.5% | 94.7% |
+| Squares of one half of the copies found in the other | 80% | 89.4% | 92.8% | 90.3 to 96.4% | 45.5 to 46.5% |
+| Squares of the surface against the list | within 5% | −1.6% | −0.5% | −0.3 to −1.2% | +4.8% |
+
+- **Gate:** the three closed bodies were recovered to 97.4, 95.9 and 98.7% of their boxes by nine of ten starts. One of them is as crowded as LOCUS.
+- **Simple guess for comparison:** the middle between the two neighbors in the list lies within one box of the hidden square in 71.1%. LOCUS's squares stand close together, so this guess is far better than in FOND (34.8% for the nearest square).
+- **Does the drag explain the first failure?** LOCUS's drag was added to the crowded body and to the list without a surface. The body then fails the first attempt as LOCUS did (67.3% of hidden squares, 79.9% fitting), and passes the second (88.7%, 96.5%), with 98.3% of its boxes found. The list without a surface is still refused (6.2%, and 31.3% placed).
+- **Other controls:** of LOCUS's squares in random order, 0.04% are placed. In random order within runs of 64, 14.3% are placed, and the surface has 36.6% too many squares. If the list is moved by 1, 5 or 50 squares against the finished surface, 13.4, 2.1 and 0.1% of the colors fit.
+- **Squares moved on purpose:** in a copy of the crowded body, each square was moved by up to half a box before the video. The second attempt still finds 97.6% of the boxes, but only 85.0% of the placed squares fit in color, below the criterion. LOCUS has 94.3%.
+- **Form:** 260,684 squares without an open edge, 113 × 113 × 80 boxes in extent. Of these, 238,671 have a number and fitting colors of their own, and 22,013 rest on the count and the closure. The main piece holds 99.2% of the inner grid points; 198 small pieces hold the rest. In a full cube of 4 × 4 × 4 boxes about 20 of the 64 grid points lie inside.
+- **Failed checks:** both criteria named above in the first attempt. Of the squares hidden in runs of 100, only 3.3% are predicted, as in the made bodies (2.1 to 3.1%), so long gaps are not bridged.
+- **Changed on the way:** because the machine was busy, LOCUS had fewer than ten starts: in the first attempt two, one with hidden squares and one for each half, in the second three, three and one. On the list in random order the chain first ended outside its band; one constant, which changed nothing on a made list, was raised for the two shuffled lists.
+- **Could not see:** the order and the seven halvings are assumed. The halves share every error that all copies have in common. Detail finer than a box, 1.24 levels, is not seen, and the small loose pieces may be errors. The surface has 1,366 squares fewer than the list, so some small parts are wrong or missing. What the body represents was not asked.
+- **Raw results:** `CHECKS.txt`, `blocks.txt`, `gate.txt`, `first.txt`, `second.txt`, `dragged.txt`, `loose.txt`, `drag.txt` and `figure.txt` in `analysis/locus-closed/`
+
+::image analysis/locus-closed/locus-closed.png | The closed surface of LOCUS, calculated by this project. Above: from two sides; gray squares have fitting colors of their own, orange ones rest on the count and the closure. Below: four of 115 slices through the grid, with the points inside the surface in white. The shading and the colors were added

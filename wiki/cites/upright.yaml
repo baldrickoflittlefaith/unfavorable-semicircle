@@ -1,0 +1,42 @@
+inputs:
+  "UPRIGHT": {file: "one-offs/second-channel/♐UPRIGHT-9Uscgl8hMqI.webm", sha256: 68e5edc4f05f8bbc37fce22047ec37c278e8e2481ab256413c93406efa6a0ed4}
+  "upright.npz": {file: "analysis/families/lock-links/work/upright.npz", sha256: 8de19f646dab52b5360c1911d5630db932822730c35cdc31ab6b58bab54924f9}
+  "others100.npz": {file: "analysis/families/lock-links/work/others100.npz", sha256: 9a09a0af4f36403fbe66b8b99fb13fe487ab61e53ad18bd7c7a4b189173afe94}
+  "DELOCK": {file: "♐DELOCK.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+runs:
+  steps:
+    program: analysis/least-known/steps.py
+    program_sha256: 6a56e10e5076970b97d4f673b147243ad77a78357b08f7e957b8bb33926a73d8
+    command: "python3 -B analysis/least-known/steps.py"
+    inputs: ["UPRIGHT"]
+    output: analysis/least-known/steps.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#do-wingset-lanyard-upright-and-bring-have-a-steady-beat-and-does-it-follow-the-picture
+  file:
+    program: analysis/least-known/measure.py
+    program_sha256: 1e920c42442389dc8ce6524f3486765a00d699ecd009e377a55a4072da82ddd9
+    command: "python3 -B analysis/least-known/measure.py"
+    inputs: ["UPRIGHT"]
+    output: analysis/least-known/measure.txt
+    date: 2026-12-25
+  grid:
+    program: analysis/families/lock-links/upright3.py
+    program_sha256: 902eb124c4d382ddf98afdaf3549b3eb75bb33a46c04c304c176a4f4092ee54c
+    command: "python3 -B analysis/families/lock-links/upright3.py"
+    inputs: ["upright.npz", "others100.npz", "DELOCK"]
+    output: analysis/families/lock-links/upright3.txt
+    date: 2026-12-26
+    log: test-log-pictures#is-delock-in-upright
+  opening:
+    program: analysis/mnat-round12/moments.py
+    program_sha256: 25bbbb28c1d916bd0fa841c90bb4e0f444d4d04f7f0f86917aa42519745361b5
+    command: "python3 -B analysis/mnat-round12/moments.py RAR WORK"
+    inputs_said: "UPRIGHT as WebM and as MP4, DELOCK as MP4. The gray stretch was left out."
+    output: analysis/mnat-round12/moments.txt
+    date: 2026-12-25
+    log: test-log-pictures#which-part-of-delock-is-in-upright-and-what-is-left-without-it
+cites:
+  1: {run: grid, says: "DELOCK, reduced and repeated, fits the average of UPRIGHT's frames in all four quarters, at 0.707 to 0.747", place: "the lines \"E. UPRIGHT\""}
+  2: {run: opening, says: "Between the bars DELOCK's first three seconds fit best of 170 windows, at 0.489 to 0.613 in both halves of both copies", place: "block (a)"}
+  3: {run: steps, says: "97 of 102 larger changes fall on even frames, and the gray stretch runs from frame 132 to 164", place: "the line UPRIGHT"}
+  4: {run: file, says: "47% of the samples of the sound are at the limit of the scale", place: "the block UPRIGHT"}

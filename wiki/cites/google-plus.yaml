@@ -1,0 +1,53 @@
+inputs:
+  "decoded post, March 2016": {file: "sources/web-finds/reddit-wayback/4ae3kh.md", from: "https://web.archive.org/web/20230606130817/https://www.reddit.com/r/UnfavorableSemicircle/comments/4ae3kh/strange_garbled_text_on_ufsc_g/", note: "The file is not published. `python3 tools/get_threads.py 4ae3kh` makes it from this archived copy", sha256: 7a5110c7f138f2b6f0b1ea7e11a02b724d1e8fc1f1e59744f84b04887ec1aabf}
+  "tweet of March 19, 2016": {file: "sources/web-finds/twitter-wayback/20160622013702_unfavorablesemi_status_711024340754669568.html", sha256: 26a219b6b5f74e60139122751352b01a0fb70f0b99c67efd2671eac451e87fba}
+  "signs on the poem's page": {file: "analysis/poem-scatter/table.tsv", sha256: ec7d08bbcb44826b57464aa619f1e972df8e69546ba4637d74bb34e5fa4e6e5f}
+runs:
+  decode:
+    program: analysis/google-plus-page/decode_posts.py
+    program_sha256: b225d1a4766d95a533af1088d9dcf6f269878171c6cf6c7d21248c247d6e089b
+    command: "python3 analysis/google-plus-page/decode_posts.py"
+    output: analysis/google-plus-page/decode_posts.txt
+    date: 2026-12-26
+    log: test-log-letters#are-the-strings-in-the-google-posts-explained-by-saved-material
+  webcode:
+    program: analysis/google-plus-page/webcode.py
+    program_sha256: 21738546cd9fb47bc65de92e30df30a1099500494500331681eafaaa8cb4144b
+    command: "python3 analysis/google-plus-page/webcode.py"
+    inputs: ["decoded post, March 2016"]
+    output: analysis/google-plus-page/webcode.txt
+    date: 2026-12-25
+    log: test-log-letters#are-the-strings-in-the-google-posts-explained-by-saved-material
+  garble:
+    program: analysis/mnat-repo/pictures/garble.py
+    program_sha256: 354780afbcb49ab654a2d3aa997c80ba0c38af09fe8014c1df30be0758f3fdfb
+    command: "python3 analysis/mnat-repo/pictures/garble.py"
+    inputs: ["decoded post, March 2016", "tweet of March 19, 2016"]
+    output: analysis/mnat-repo/pictures/garble.txt
+    date: 2026-12-25
+  poem:
+    inputs_said: "`analysis/poem-scatter/table.tsv`, read from three copies on December 24 without this idea; the decoded post and the tweet of March 19, 2016."
+    date: 2026-12-25
+    log: test-log-sound#are-the-symbols-on-the-poems-page-in-the-cipher-of-the-google-post
+  strings:
+    program: analysis/google-plus-page/strings.py
+    program_sha256: 56a24283ce78d9b0d3bb64796a58ce2edbb33b4f4ab8e1e34bdab1015f834881
+    command: "python3 -I analysis/google-plus-page/strings.py"
+    output: analysis/google-plus-page/strings.txt
+    date: 2026-12-24
+    log: test-log-letters#are-the-strings-in-the-google-posts-explained-by-saved-material
+  cipher:
+    program: checks/poem/scattered_signs.py
+    program_sha256: 73904b26474456cf87325b77761a23f7abae0cfcc2278584637f604557f7ddcf
+    command: "python3 scattered_signs.py table.tsv"
+    inputs: ["signs on the poem's page"]
+    output: analysis/proof-chains/out/poem-cipher.txt
+    date: 2026-12-25
+    log: test-log-sound#are-the-symbols-on-the-poems-page-in-the-cipher-of-the-google-post
+cites:
+  1: {run: garble, says: "44 of the 45 unusual signs of the post, and all 15 of the tweet, are signs of Windows-1252 when moved three places back"}
+  2: {run: poem, says: "The page of the poem has 82 kinds of signs of the list, among them all 43 of the post that can be compared and all 15 of the tweet", why: "The counts come from two programs, `cipher.py` and `cipher2.py` in `analysis/mnat-round2/links/`, and no single output holds all three."}
+  3: {run: webcode, says: "46 of 57 tags are found almost sign for sign on saved Twitter profiles or pages of other YouTube videos"}
+  4: {run: decode, says: "The number in the post contains the time March 13, 2016, 21:07:06 UTC", place: "the line beginning etblVoPnOo6B"}
+  5: {run: strings, says: "RETSPLIT and STATICINDEF occur only in quotations and discussion of the posts, and do not split into two known names"}
+  6: {run: cipher, says: "99.4% of the 675 signs of two or three bytes on the poem's page are in the list when moved back three places, and 92.4% at most by any other move; all 43 signs of the post and 15 of the tweet are among them"}

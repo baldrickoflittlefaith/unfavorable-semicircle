@@ -1,0 +1,54 @@
+WHICH SOUNDTRACKS PLAY A PASSAGE AGAIN, HOW LONG IS EACH LOOP, AND IS FOND'S LOOPED PASSAGE ANYWHERE ELSE?
+Written 23 December 2026, before anything was measured for this test. Known before: FOND's left channel (258.196 s, 6.45 turns), HARVEST's three recordings, CLEAN's left channel (one short loop at falling speeds), CLEAN's right channel
+ (21 characters at 300 a second = 3,087 samples), LOVE (a passage at 0, 27.3 and 68.2 s), LIMIT (six sounds again after 2,317.2 s, but a different wave), repeated samples in BELT and BROTHER.
+
+SOUNDTRACKS: the 180 rows of analysis/side-difference/list.tsv of 20 s or more (each a different sound file; several are the same recording saved twice). Left; right if it differs by more than 0.002 anywhere; then also left minus right.
+
+STEP 1, RETURNS. One copy at 8,000 points a second. Three ranges, each evened over pitch and over time (so that steady tones count for little):
+ A 40 to 950 Hz, pieces of 8.2 s. B 950 to 3,800 Hz, pieces of 8.2 s. C 3 to 60 Hz, pieces of 41 s (soundtracks of 80 s or more).
+ Every piece against everything after it in the same channel (wave correlation, normal speed, either sign). 1 = the same, 0 = nothing. Delays under 0.25 s are left out in this step.
+ Luck: pieces played backwards against the same soundtrack (every piece, or every 4th in soundtracks of more than half an hour).
+ RETURN: at least two neighbouring pieces with one delay (within 2 ms, 10 ms in range C) and both scores at least 0.15 and at least 1.5 times the highest backwards score of that channel and range.
+ For soundtracks under 40 s one piece is enough if both of its halves pass at that delay.
+ SHARP: the second-highest value more than 20 ms from the peak, in the same stretch of 8.2 s (41 s), is at most half the peak. A true copy of noise gives one sharp peak; hum, tones and rhythm give many of similar height.
+ Not sharp: could be a loop shorter than the stretch (a peak at each multiple of its length) or a rhythm. Then: the length T is the smallest delay at which the likeness reaches 90% of the best; and turns are compared at full rate.
+  TRUE SHORT LOOP if turns many lengths apart are as alike as neighbours and the likeness holds in ranges A and B alike, also between the beats. A sound made by a machine that is exactly regular would do the same; that will be said.
+ LOOP = the return begins where the first playing ends: delay = length of the passage, one delay (and its multiples) throughout. Other returns are REPLAYS (a passage used again elsewhere).
+ Returns of the usual voice, the handshake, text and samples are named as such.
+STEP 2, LENGTH. At the file's own rate, the delay at up to 40 places by the peak of the correlation, parabola between samples; the length is fitted over all turns. Stated error: the larger of the spread between places / root(places) and 0.01 sample.
+ WHOLE at a rate if within 3 errors of a whole number AND the error is under 0.05 sample at that rate. 8,000 divides 48,000, and 11,025 divides 22,050 and 44,100, so only the family can be told. Rates tested: 5.
+  With n loops a whole number by luck has the chance 6 x error for each rate; it is stated.
+ SHARED LENGTH: two different recordings whose lengths agree within 1 part in 100,000. Also the ratio of any two against the speeds listed below, within 1 part in 10,000.
+STEP 3, FOND'S PASSAGE, the average of fold.py (analysis/fond-left/), against all 180 (and the 401 shorter ones at normal speed and in 3c).
+ a. As a wave, ranges A and B at normal speed; and by sign only (both sounds reduced to which side of the middle, before the evening).
+ b. As a wave at fixed speeds, both ways: 2, 2.205, 4.41, 70.56 exactly; 1.5200 to 1.5245 and 2.0490 to 2.0515 in steps of 1 in 5,000, range A (that band is a changed one for 70.56: the slowed sound lies at 0.6 to 54 Hz).
+ c. By loudness of 40 pitches, 4 times a second, 1/8 to 8 times in steps of 2% (lib.py and speed.py of analysis/harvest-elsewhere/), pieces lasting 60 s in the other soundtrack.
+ LEAD: over the highest backwards score of all soundtracks other than FOND (same step and speed). MATCH: two or more neighbouring pieces over 1.3 times that and in line within 2 ms (c: three pieces on one line within 1 s and one speed within 2%).
+CONTROLS. Step 1: HARVEST's known plays (analysis/harvest-map/map.tsv) of 20 s or more must come back; FOND's left must give 258.196 s. A loop made by us (noise, 7.3 s, 20 turns, saved as Vorbis) must be found; made by us too: a chord with a steady beat
+  at 0.5 s and fresh noise (must be not sharp), plain noise (must give nothing).
+ Step 3: FOND itself at every speed used, played by us at that speed; REDLOC in HARVEST at 2.0503 by the same program; one of HARVEST's passages, and a piece of DELOCK overloaded to two levels by us, must be found in HARVEST and in DELOCK. A step whose control fails proves nothing.
+IF THE PASSAGE IS FOUND NOWHERE: say so and stop there.
+Anything added later goes below this line, with the reason.
+----
+ADDED while step 1 was running (soundtracks up to 1 h done, their first tables read):
+ (i) The limit on address space (12 GB) stopped the graphics card from starting; the coordinator allowed 24 GB of addresses. 62 soundtracks were done on the processor, the rest on the card; one soundtrack done on both gave the same printed figures.
+ (ii) A loop of tones resembles itself backwards, so in some channels 1.5 times the backwards score is near or above 1 and the RETURN mark cannot be met (SLIM 1, CLEAN 0 and 2, BELT 0, 12 and 22, LOCK, MAX TEND). For these only: STRONG = likeness 0.9 or more, 0.1 over the backwards score, neighbours in line. Listed apart, not counted as passing the mark.
+ (iii) Exact lengths are measured with the long run paused, so that one process works at a time.
+ (iv) To save hours: in soundtracks of more than 4 h 10 min, range B is left out if less than a ten-thousandth of the energy above 40 Hz lies above 950 Hz (40 places of 20 s). The log names them. Decided before any of them was searched.
+ (v) The program stopped at BREADTH for lack of memory and was mended (sums made in pieces). BERING done again with the mended program: largest difference 0.0000001.
+ (vi) Step 3b: to save time, passages at the 23 finely stepped speeds use every 4th piece when there are more than 24, and every second of those backwards. All 12 speeds had been found in the controls before; the controls are run again with this setting. 3.3 and 0.37 times, made as speeds NOT looked for, were not found, as expected.
+ (vii) Through a mistake the last script (short soundtracks and 3c) ran twice at the same time and wrote to the same files. The results were thrown away and made again by one run.
+ (viii) ADDED after 3a to 3c found nothing, on reading LOCUS's page: two members of the community heard LOCUS, sped up until it lasts as long as FOND (15.7 times), as similar to the noise in FOND. That speed lies outside 1/8 to 8. So 3c is run once more with the passage slowed 8 to 32 times (steps of 2%), over every soundtrack of 300 s or more, same marks.
+      Controls: FOND played by us 15.74 and 24 times slower.
+
+RESULT (tables: returns.txt, segments.txt, layout.txt, lengths.txt, delays-holdout.txt, ratios.txt, step3.txt)
+Step 1. 180 soundtracks, 16 of them silent. 96 have a return by the mark or by the added mark STRONG; 84 have none. Many of the 96 are rhythm, text, or a sample used twice, not loops.
+ Controls: our loop of 7.3 s found, 321,930.0000 samples; our chord with a beat not sharp (second peak 0.98); plain noise nothing; FOND 258.196 s; HARVEST 544 of 630 known plays (the program keeps only nine distances for each piece).
+Step 2. Whole at 44,100 and not at 48,000: PORT (4 of 4 distances), HOLDOUT (15 of 16; the last had two places, half a sample apart), one in NODE. FOND, JALVINSACH, GOLDEN, BELT, RATE and DUAL are not whole at any rate tested. SLIM and LOCUS 2 fit round numbers of seconds or 1/45 s, so they are whole at several rates and tell nothing.
+ In HOLDOUT places at one distance differ by up to half a sample; the figures are medians. Its fit over three turns (31,094,820.667) is not whole; two turns are 62,189,641.998, twice the single one.
+ Shared lengths: only inside SLIM and inside BELT. None has FOND's length.
+Step 3. FOND's passage: 0 matches. As a wave: 164 soundtracks of 20 s or more, highest 0.066 (backwards 0.064); 131 leads just over luck, none with a neighbour in line. 396 shorter ones: highest 0.047, no lead. By loudness, 1/8 to 8: 167 soundtracks, nothing over luck.
+ By loudness, 8 to 32 times slower (viii): 93 soundtracks of 300 s or more. Middle pitches: nothing over luck (0.371 against 0.378). Low pitches: three values over luck (0.295 against 0.271), all from ONE piece in FEND 10 at one place, where its sound jumps by 30 dB; no second piece in line, so no match. LOCUS and ROOT: at most 0.371 and 0.132, not over luck. Our slowed FOND gave 0.79 to 0.96.
+ Weak controls: the loudness search fails or is weak at 1/4.41 and 70.56; those speeds rest on the wave search. "Three pieces on one line" alone is too loose: it happens as often backwards.
+LATE CHANGE in length.py, after its first results were read: more turns are used only while at least 40% of the places agree. Before that a few false places bent the fits of SLIM 1 and BELT 16. All cases were measured again.
+NOTICED AFTERWARDS, not a tested claim: distances in LOCUS and ROOT fall on multiples of 1/45 s (about 470 of 606; 33 expected).

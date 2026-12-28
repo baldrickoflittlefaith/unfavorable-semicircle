@@ -1,0 +1,58 @@
+Written 24 December 2026, before any script in this folder had measured or scored anything.
+QUESTION: does the voice in CREM end after line 12 ("A source of lost ancient wishes"), as this wiki says, or does it go on into line 13 ("The time of tommorow is the bed
+  of tracks") and stop in the middle of it at 40.93 s, as mnat stated publicly on 24 December 2026?
+KNOWN WHEN THIS WAS WRITTEN: all of ../poem/crem, ../poem/voices, ../crem-control. Three of those results bear on the question: (a) whisper-times.txt, which was made to fill the whole sound with lines 7 to 12,
+  gives the last word, "wishes", 3.9 s (37.16 to 41.10), much longer than any other word; (b) line 13 alone, whole, with its place unknown, does not pass (score 3.4; crem2.txt), nor do lines 13 to 19 together;
+  (c) line 12 alone does not pass either (2.4). mnat's claim is known, so line 13 is a claim made before scoring, not one found here.
+LINE NUMBERS are those of the poem's page (19 lines). The older scripts count 18, so their line 11 is line 12 and their line 12 is line 13.
+
+1. ROOM. Sound: CREM 1.2 to 40.95 s, both channels added.
+  VOICE: 40 ms frames, 20 ms steps. Loud = more than 6 dB above the pause level (10th percentile of all frames). Periodic = loud, and autocorrelation between 70 and 400 Hz above 0.5. The mark uses the loud frames; periodic ones are reported.
+  END OF LINE 12: Whisper's word times (median of the 8 treatments, as before) for lines 7 to 12 followed by further words; the start of the first further word is the end of line 12. Further words: line 13 cut after 1 to 9 words, and 40 other
+  verses cut after 5 words. The estimate is the middle value over the 40 verses, so that it does not assume line 13. The old alignment (nothing follows) is given beside it.
+  ERROR of that estimate: the same on the 24 known readings, both distortions, cut off as in 2; 5th and 95th percentile of (estimate - truth).
+  NO ROOM: less than 0.3 s of loud frames after the EARLIEST end that this error allows. Then line 13 is not there, and the answer is "no".
+  ROOM: 0.3 s or more after the LATEST end that this error allows. Otherwise room is not settled.
+  D = file end (40.9 s) minus the estimate.
+
+2. DOES LINE 13 FIT THE END. Program, 8 treatments and comparison sound as in the test that was tried on 24 known readings (Whisper large-v3 minus HARVEST; place known). Sound 19.5 to 40.95 s.
+  Text = lines 7 to 12, then a continuation. For a continuation cut after k words, gain(k) = [log p(its first k words | the lines before, CREM)] - [the same on the comparison sound]. S = the largest gain over all cuts k = 1, 2, ... to its last word.
+  Every rival has the same free choice of cut, so the choice favours nobody. "No further words" has S = 0.
+  RIVALS: 1,000 stretches of other verse with as many letters as line 13 (Gutenberg 19221 and 1322; half each); the 17 other lines; line 12 repeated. Reported without a mark: 100 wrong orders of the words of line 13.
+  PASS: S is 3 or more; at most 10 of the 1,000 verses are as good; all other lines and the repeated line 12 are worse. To count, the pass must be repeated with BROAD (440 s on) as comparison.
+  ERROR RATE, on the 24 known readings (../crem-control: 20 little-known and 4 famous; distortions A = noise, B = no pitch; strength level 1). Pieces 1 to 5 stand for lines 7 to 12, piece 6 for line 13.
+    HIT: the sound is cut off D seconds after piece 6 begins, but never after more than three quarters of piece 6. Piece 6 should pass. 300 verses, at most 3 as good; the other pieces and lines of that poem, and piece 5 repeated, all worse.
+    FALSE ALARM 1: the sound is cut where piece 6 begins. Piece 6 should not pass.  FALSE ALARM 2: the same, followed by D seconds without a voice, with the same distortion.
+    FALSE ALARM 3: the sound as for HIT, but the text is a line of the same poem that is not read there. It should not pass.
+  CUT: for hits, how far the best k is from the number of words begun before the cut (word times of the program on the clean reading). Reported, no mark.
+  Secondary, no mark: the same with only the last stretch (line 12 and its continuation, on the sound from 34.6 s).
+
+3. LINES 1 TO 13 AGAINST LINES 1 TO 12 OVER THE WHOLE SOUND. The program takes at most 30 s, so the sound stays in two parts at 19.5 s. The first part is the same for both. So the comparison is S of line 13 against 0, less ln 9 = 2.2 for the nine
+  possible cuts. 1 to 13 FITS BETTER: S - 2.2 is 3 or more. WORSE: S - 2.2 is -3 or less. Otherwise undecided. Since other verse can also gain, the middle and best S of the 1,000 verses are given beside it.
+  Reported, no mark: words a second in line 12 if it lasts to the end, against lines 7 to 11; and the two letter-by-letter programs over the whole 41 s (their own tests failed, so they decide nothing).
+
+ANSWER
+  YES (line 13 is begun): ROOM, and PASS with both comparisons, and 1 to 13 fits better. "Very likely" if each false alarm rate is at most 5% (at most 2 of 48); else "likely".
+  NO (the voice ends after line 12): NO ROOM; or line 13 does not pass and at least 80% of the hits pass in both distortions.
+  NOT SETTLED: anything else. Then the hit rate says how much a failure is worth.
+Everything runs once in its final form. Additions and faults are written below with their time.
+
+ADDED, after voice.txt and letters.txt and the first line of the word times (nothing follows: 'wishes' begins at 37.16, as before), before any score of line 13 by the program of the test. The marks are unchanged.
+  A run of end.py, stage 'check' (it compares a shortcut in the sums with the plain sums; it gives no result on the question), was STOPPED FROM OUTSIDE FOR MEMORY, not because of any result: it had reached 12.4 GB while another stage was
+  running beside it, and the machine is shared. It had printed nothing. Since then: one program at a time, one treatment of the sound encoded at a time, smaller batches, and the program stops itself above 5.5 GB. The sums are the same.
+  The sound itself (voice.txt): loud until 38.10 s, then 1.66 s without loud frames, then loud again from 39.76 to 40.66 s.
+ADDED: 'check' ran: the shortcut and the plain sums agree to 0.0001. 'times' ran: with other verses after it, line 12 ends at 37.68 s, so D = 3.22 s. Stage 'crem' had run for a few minutes on the processor and was stopped by me, before it
+  printed or saved anything, to keep to one program at a time: the 24 known readings go first, on the shared graphics card. If the card runs out of memory, or the 24 would take over 90 minutes, every third reading is used (numbers 1, 4, 7, ... 22), on the processor.
+ADDED, control finished (all 24 readings, 76 minutes on the shared card), before line 13 is scored on CREM. Room: passed (at least 0.82 s of loud frames after the latest end of line 12 that the error allows).
+  Hits: 9 of 24 (A) and 2 of 24 (B). False alarms: 0 of 24 in each of the six cells (0 of 48 for each kind, 0 of 144 in all). The mark of 80% hits is not reached, so by the rule above a failure on CREM means NOT SETTLED, never "no";
+  a pass with both comparisons means YES, "very likely". Best cut in the 11 hits that pass: 0 to 4 words before the number of words begun, so the cut is good to a few words at most. MARKS UNCHANGED AND FINAL.
+
+RESULTS IN SHORT
+ 1. ROOM: yes. Line 12 ends at 37.68 s (error 5 to 95%: 36.63 to 39.14 s). After that 1.08 s of loud frames, 0.92 s of them periodic; after the latest end 0.82 s. The last of it, 39.76 to 40.66 s, follows 1.66 s with only a few single loud frames (see the correction).
+ 2. LINE 13: does NOT pass. HARVEST: S 3.1 at cut 5, 41 of 1,000 verses as good (mark: 10), no other line as good. BROAD: S 2.8, 35 of 1,000, one other line as good. Secondary, last stretch alone: S 1.5 and 1.4, 185 and 105 of 1,000.
+    Control: hits 9 of 24 and 2 of 24; false alarms 0 of 144. So a failure says little.
+ 3. 1 to 13 against 1 to 12: +0.9 after the allowance for the choice of cut: undecided.
+ ANSWER BY THE RULE ABOVE: NOT SETTLED.
+ Figure: first run failed for want of matplotlib in the system's Python; drawn with the other one.
+CORRECTION to the addition above (line "The sound itself"): between 38.10 and 39.76 s there are seven single loud frames (at 38.70, 38.72, 38.84, 38.86, 39.38, 39.40 and 39.56 s, 6.1 to 6.7 dB, just above the limit of 6). The list in
+  voice.txt leaves out stretches of one or two frames. No mark depends on it: the counts of 1.08 s and 0.82 s are of all loud frames.

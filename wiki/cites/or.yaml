@@ -1,0 +1,23 @@
+inputs:
+  "OR 101 (MP4)": {file: "unfavorable semicircle/OR_101-9bnyGDKP5Mw.mp4", sha256: ede8f5843a698147b83fede4b30660a84366f46edad9537a01cc395f9c81d579}
+  "OR 1601 (MP4)": {file: "unfavorable semicircle/OR_1601-oI5AIAg-X2E.mp4", sha256: 7f9ffd43c355bc715d045a693d3e7f412dd9ef96d14d0a4e907c581cd0ac5b20}
+  "OR 10001 (MP4)": {file: "unfavorable semicircle/OR_10001-grAWkOoRwLI.mp4", sha256: 89cdd2f56d0d3e8cbdd912d50ef7e3ee0233c24c92ffb93a1c29c63d521073d0}
+  "OR_110001-Y-v7iJWWJlg.mp4": {file: "unfavorable semicircle/OR_110001-Y-v7iJWWJlg.mp4", sha256: 12a5b01a67c6a4e7334fce969b4a630cb2c08e895879aebee2fda7d0a4be5120}
+runs:
+  still:
+    program: checks/or/or_still.py
+    program_sha256: 14db1ce7bb4de493a6ab887e4ed7d9569fa0abc9f17e97faf728ea537b420227
+    command: "python3 -B checks/or/or_still.py OR_101-9bnyGDKP5Mw.mp4 OR_1601-oI5AIAg-X2E.mp4 OR_10001-grAWkOoRwLI.mp4"
+    inputs: ["OR 101 (MP4)", "OR 1601 (MP4)", "OR 10001 (MP4)"]
+    output: analysis/or-page/cites/or_still.txt
+    date: 2026-12-25
+  eleven:
+    program: analysis/repeat/or_110001.py
+    program_sha256: 42e02d5d3bcb0f48666f73e73e7e32c14e57cc786ec51b0349bece84c6d6be25
+    command: "python3 -I analysis/repeat/or_110001.py OR_110001-Y-v7iJWWJlg.mp4 OR_10001-grAWkOoRwLI.mp4"
+    inputs: ["OR_110001-Y-v7iJWWJlg.mp4", "OR 10001 (MP4)"]
+    output: analysis/repeat/or_110001.txt
+    date: 2026-12-26
+cites:
+  1: {run: still, says: "The first minutes of the videos of 16 minutes and one hour equal that of the shortest, and all samples are 0"}
+  2: {run: eleven, says: "In the 990,000 frames of OR_110001 no value is more than 30 from the first frame"}

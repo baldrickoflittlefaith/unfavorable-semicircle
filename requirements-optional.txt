@@ -1,0 +1,25 @@
+# Packages that only some scripts in analysis/ import. The website and all check programs but one work without them.
+# After ./setup.sh, take only the ones that are wanted, for example:
+#   .venv/bin/python -m pip install numba==0.68.1
+# All of them together take several GB.
+
+# Small and middle-sized
+numba==0.68.1                       # 35 scripts, in poem, undither, remesh-order, dithering, blender-steps and others
+scikit-learn==1.10.0                # 24 scripts, in woven-rule, sharpened, file-pictures, fond-rows, poem-style and others
+opencv-python-headless==5.1.0.95    # 24 scripts, in one-time-scripts, sources-study and unreal
+soundfile==0.14.0                   # 19 scripts, in crem-control, lock-right, lock-silences, phone-formats and others
+onnxruntime==1.32.0                 # mnat-round17, poem, sn-restored
+wordfreq==3.1.1                     # names-page, voice-hunt
+praat-parselmouth==0.4.7            # rapid-voice
+trimesh==5.2.6                      # unreal
+fonttools==4.69.1                   # vector-sources; matplotlib brings it already
+
+# Large: torch takes 1 to 5 GB. 135 scripts in 70 folders import it. Most compare a sound or picture with many files, and
+# expect a graphics card from NVIDIA: belt-unreal, broad-program, file-chains, golden-map, loops, snb-overlay, spelled-sounds,
+# vector-sources, voice-hunt and others.
+torch==2.15.0
+transformers==5.27.1                # speech recognition: checks/crem, crem-end, crem-page, poem, rapid-voice, voice-hunt
+silero-vad==6.3                     # brill-blocks, depth-order, voice-hunt
+
+# Not listed: nemo_toolkit (crem-control, jalvinsach-layers, voice-hunt, zufcho-phrase), which needs a separate environment,
+# as analysis/voice-hunt/requirements.txt says; and bpy, bmesh and mathutils, which exist only inside the program Blender.

@@ -1,0 +1,95 @@
+SECOND ROUND, LINKS, SERIES AND GALLERY: marks written before each run. 25 December 2026.
+Scripts run from the project folder with PYTHON -B. Large files go to a scratch folder given as an argument.
+
+T1  THE CIPHER OF GOOGLE+ IN FEND 5 (mnat's record gplus_posts_and_tweet_win1252_caesar_provenance)
+Question: is the whole page of the poem, letters and replaced signs, stored three places higher in the table of signs, as in the post of 14 March 2016?
+Input: analysis/poem-scatter/table.tsv (three copies, read on 24 December without this idea) and the fits in read_page.txt.
+Seen before writing: the three fits in read_page.txt put silence (128) at 125.0, 124.9 and 125.0 on the scale of the letters. That part is therefore no prediction.
+a) Every byte of every symbol is moved up by s = -8 to 8 (whole numbers), rounded and read as UTF-8. Mark: at s = 3 at least 95% of the 675 are valid, and at no other s.
+b) The valid ones are moved back three places in the table of signs. Mark: at least 95% are signs of Windows-1252 above 127. Control: moved back by 0 to 8 other amounts;
+   chance = share of 2- and 3-byte signs in the same range of numbers.
+c) Overlap with the kinds of replaced signs in the saved post (45) and the tweet (15), against a random choice from the 123 signs.
+d) If each replaced sign is a random sign of the printable part of Windows-1252, single bytes and symbols must be used at the same rate per kind. Mark: ratio 0.8 to 1.25.
+T1 result, 25 December 2026: a) 97.3% at +3, but +4 and +5 pass as well, so the second half of mark a) is MISSED; validity alone cannot fix the amount. b) passes (95.6%). c) 43 of 43, 15 of 15. d) passes (0.93).
+T1b, added after seeing T1: the first byte of 41 symbols lies between two whole numbers. The first byte is now chosen among those that Windows-1252 + 3 can give (194, 195, 196, 197, 198, 203, 226), nearest first;
+   if the sign is then not in the list, the next nearest within 1.0 is taken. The same freedom is given to every other amount k moved back (0 to 8). Mark: k = 3 at least 99%, every other at most 95%.
+   Also added: rank correlation of the counts on the page with the counts in post and tweet together, against 10,000 random exchanges among the 81 or so kinds. Mark: p < 0.01.
+T1b result: k = 3 names 660 of 675 (97.8%); the mark of 99% is MISSED. 13 of the other 15 measure 194 128 and 194 129, which are } and ~ moved up by three (125 + 3 = 128, 126 + 3 = 129) and so need two bytes.
+T1c, added after seeing that: for every k, ordinary signs that k carries past 127 are allowed as well, and a miss of up to 0.55 in each byte is accepted instead of plain rounding. Mark as before: k = 3 at least 99%, others at most 95%.
+
+T2  THE WRITING PROGRAM NAMED IN THE FILES (mnat's series records of FMI and REVI: 17 files with Lavf55.49.100 among 179,160)
+Every held video file is opened and the note "Lavf..." (the version of the library that wrote the file) is looked for in its first and last 200,000 bytes. Mark: mnat's claim holds if the note 55.49.100
+   is in the 16 FMI files and REVI and in no other. Whatever else shares a note only within one series is listed. No other words from the files are printed or saved.
+
+T3  THE RINGED DOTS OF BRILL B (mnat's record brill_29274_composite_brill_b_markers_and_brill_long_tail)
+Seen before writing: the brightness of the frame (median of 1,500). Seven dots are a middle pixel with an even ring of 8 pixels; middle + ring = 249, 252, 249, 251, 253, 255, 246.
+a) Is the middle the NEGATIVE of the ring (255 minus red, green and blue)? In video numbers that gives brightness sum 251 and, for the two colour numbers, sum 256. mnat says that only the brightness is inverted.
+   The colour numbers are stored for squares of 2 x 2 pixels. A square with two ring pixels and two of the ground gives the ring's colour; the square with the middle and three ring pixels then gives the middle's.
+   Mark: over the seven, the median miss from the negative is under half the miss from "same colour as the ring".
+b) Do dots of other videos have such rings? First frames: 200 clips each of BRILL and of the original series, 100 each of CAB, EL, LEE, MUL, NIL, RIA, and every single video of 50 x 50. A ringed dot: 8 ring pixels within 12 of their
+   middle value, at least 20 from the ground, middle at least 40 from the ring on the other side of the ground. Mark: BRILL B stands alone if no other has two or more.
+
+T4  A CLOCK INSIDE THE FILES (mnat's record s23_order_follows_youtube_stamp, tested here on every first-channel clip, which mnat did not do)
+Seen before writing: season 23's 100 files carry a creation time in their header; for seven it is 60 to 61 seconds before the time by which this project orders the clips.
+a) Truth: BRILL's titles are its order. Over neighbouring numbers, count pairs that stand in the wrong order by the file's time and by the header's time.
+   Mark: the header's time is the better clock if it has under half as many wrong pairs. The share of clips off by 50 to 70 s is given for both.
+b) Original series: colour step between neighbours (mean of the sum of |red|, |green|, |blue| differences, over 3) in the order of file time, of header time, and of the community's listed upload time, by season; ties keep the file order.
+   Mark: the header's order is better if the step is smaller in at least 15 of the seasons with 100 clips or more. Second view on the moved clips alone (moved by 30 to 90 s):
+   the step to both neighbours at the old and at the new place; mark: smaller at the new place, by sign test p < 0.001.
+T3 result: a) median miss 19.0 against 24.0: MISSED (compression blurs the colour numbers). b) passes: only BRILL B has more than one; MAX TEND has one.
+T3b, added after looking at the numbers. Idea: the rings are what a 3 x 3 outline filter makes of single dots, with red, green and blue each driven to 0 or 255. Then
+   - ring and middle are opposite corners of the colour cube, so the ring's brightness is one of 16, 41, 82, 107, 145, 170, 210, 235 and the middle is 251 minus that;
+   - such filters leave the outermost row and column of a picture alone, so dots there show no ring in that line.
+   Test: a frame is built from the ground and one of 8 colours per dot, reduced to 4:2:0, and compared with the real frame. Rivals: the ring's colour free, middle with the same colour numbers (mnat's reading);
+   ring free, middle its negative. Mark: the corner model, which has no free number, leaves no more than 1.3 times the error of the best rival, and a filter that treats the edge lines too leaves more.
+T4 result: a) wrong pairs 1,076 by file time and 896 by header time: better, but the mark (half) is MISSED. b) the header exists in seasons 19 to 25 only (393 of 48,250 files), so the mark cannot be applied.
+T4b, added: BRILL clips whose two times differ by 50 to 70 s, against the time expected from the neighbours in number (within 5 on each side, middle value). Mark: header nearer in at least 80%.
+T3b result: corner model 11,785, best rival with a free colour 6,606 (1.8 times): the mark of 1.3 is MISSED; the excess lies in the colour numbers, which compression weakens. The rule of the edge lines passes (63,463 if they are treated too).
+T4b result: 44 of 52 (85%): passed.
+T4c, added: season 23 in the header's order, ten to a row: is a clip more like the one above it than at other distances? Mark: distance 10 among the best 3 of 5 to 30 after the trend with distance is taken out.
+   And mnat's figure: random moves of seven clips by the same distances, how many give as small a step at distances 1 to 9.
+T4c result: mnat's figure is confirmed (1 of 20,000; mnat's 8). The width of 10 is NOT shown by the new order either (rank 12 of 26).
+
+T5  RESTING HEIGHTS OF THE OVERLOADED SOUNDS (mnat's link cross_corpus_five_level_amplitude_lattice)
+Channels are kept apart. A sample rests if it and both neighbours lie within 0.01. The share of resting samples is counted in steps of 0.01; a height is a local peak with at least 2% of the resting samples within 0.02.
+   Claim holds if SQEN, RESQEN and JALVINSACH all rest at five heights at 0, +-0.95 and +-0.475 (0.03 either way), and BRING and DIAGONAL at +-0.707. All other single videos are listed for comparison.
+
+T6  AES TABLES IN BROAD (mnat's record broad_aes_tables_and_signature)
+AES has fixed tables that every program holds in the same form; they are calculated here from the standard, not taken from a file. Looked for in BROAD 0 (WebM), 4,419.19 bytes a second, both signs of the wave:
+   the substitution table (256 bytes), its inverse, and the eight joined tables of 1,024 bytes (Te0 to Te3, Td0 to Td3) with their bytes in either order.
+   Mark: a table is found if its likeness is at least 0.6 and 0.15 above the best of the same table backwards and of 5 random orders. mnat's distances of 5,448 and 9,544 bytes must come out within 2.
+T5 result: SQEN and RESQEN hold; JALVINSACH has four of the five clearly. BRING and DIAGONAL rest at +-1.00, not +-0.707: that part of the claim is wrong (0.707 is what a program makes of one channel when it turns it into two).
+   Not in mnat's list but at the same heights: WINGSET (five) and HARVEST (five). T5b, added after seeing that: WINGSET alone, heights in steps of 0.002, by minute, and a control in which the wave is moved by 0.24.
+T6 result: found. Substitution table 0.570 (mark 0.6 MISSED by 0.03, 0.21 above the best control); four joined tables of decryption 0.640, 0.597, 0.558, 0.536 in a row, controls 0.19; distances 5,448.1 and 9,544.3.
+T5b result: WINGSET rests at +-0.956, +-0.478 and 0 and LANYARD at the same five, more weakly; 4.4% and 1.9% of the resting samples lie at the places half-way between.
+
+T7  FORM'S DOTS AND DOTCODE (form_dots_are_not_dotcode). A DotCode uses the places of a chequerboard and fills exactly 5 of every 9 of them (each sign is one of the 126 ways to choose 5 of 9).
+   All lattice places in the last 100 columns are read: filled or not, and the colour class (dark, pink-red, blue-green, other). Mark: it is no DotCode if neither "filled" nor any class or union of classes
+   covers 45 to 65% of the places in a region at least 5 places wide and as high as the picture.
+T8  COEF'S STEPS AS LETTERS (coef_polybius_cipher_refuted), 3:37 to 4:00. Tones on the 25-step scale; mnat's argument: several tones at once, and A-B-A patterns.
+   Measured: share of moments with a second tone within 10 dB; share of A-B-A among the changes; the same for English letters folded to 25 signs, and for the same steps shuffled. Mark: letters are unlikely if A-B-A exceeds English by a factor of 3.
+T9  LOCK'S MIRROR LINE (yt2_lock_tobit...). 250 x 250 by rows of 197.36, ring means taken off about the picture's middle, every channel. For all angles, likeness of each channel with each channel mirrored.
+   Controls: 200 pictures with the same strengths and random phases, best angle each. Mark: R against mirrored B over the highest control, best angle within 5 of mnat's 137. Added question mnat did not ask: the same channel mirrored on itself.
+T10 DUAL SHOWS NO SPIN (dual_shows_no_spin). mnat's test by my own code: triples of points i and i + d (d = 1 to 20,000 faces); best rigid turn fitted on half of 400 neighbours, tested on the other half.
+   Positive control: BREADTH 1. Mark: DUAL's best under half of BREADTH's.
+T11 ZUFCHO'S LEFT SIDE (yt2_zufcho_channel_split...): share of power under 200 Hz (mnat's 95.4%), level of 600 to 1,600 Hz against 200 to 600 and 1,600 to 2,500 Hz (mnat's -45 dB), share at the limit (mnat's 75%).
+T7 result: 96.7% of the places in the last 50 columns are filled, against 55.6% in a DotCode. Colour classes run in bands from left to right (dark 18 to 24%, pink rising to 82%). "Dark or pink" is 58% of the strip as a whole,
+   inside the mark's range, but 45% in its middle and 100% in its right part, so it is a gradient and no code. A complete DotCode is excluded; the marks for unions were too loose and are not claimed as passed.
+T8 result: letters excluded as mnat says (A-B-A 34.2% against 4.8% in English, 6.2% when shuffled; a second tone in 67% of moments; mnat's 31.31%, 63.9%).
+T9 result: a mirror line exists (R against mirrored B 0.355, highest control 0.271, best angle 43 degrees counted upwards from the horizontal = mnat's 137 counted with rows downwards).
+   But each colour mirrors itself as well as the others (0.354 to 0.388), nothing remains without the coarse shapes (0.03), and the colours are alike in place (0.57). It is a property of the picture's broad shapes, not a relation between colours.
+T11 result: 95.4% and five loudness peaks (0.53, 0.95, 1.24, 2.14, 2.53 s) confirmed; the dip is 41 dB below the lowest band; 25% of the samples of the phrase are at the limit, not 75%.
+T10 as run: windows of 600 frames in a row at 60 places, every shift from 30 to 60,000 frames; a rigid turn fitted on the even points, tested on the odd ones; score = share of odd points carried to within 3 levels, for turns of 5 degrees or more.
+   The mean over the 60 places is taken for each shift.
+T12 61460: the mean cycle of 32 stereo samples from the first half of the sound against the second. Mark: over 0.6, over all other lengths that are no multiple of 32, and over 1,000 controls in which the columns of the rows of 384 are exchanged.
+T12 result: 0.792 for 32, but MARK MISSED: 8 gives 0.92, 40 gives 0.83, and one exchange of columns 0.791. Likeness alone is no fair measure, since weak cycles can be alike too.
+T12b, added after that: the strength of the shared cycle = covariance of the two half means as a share of the power of the sound, expected 0 for no cycle. Mark: 32 (and its multiples only) more than twice any other length from 5 to 400, and over all 2,000 controls.
+T12b result: PASSED. 32 and its multiples 7.0 to 7.7% of the power, every other length up to 400 at most 1.16%, controls at most 1.58%.
+T13 numbers of series records settled from the files: end of the sound in DIAGONAL and LOYAL, REDLOC's bright frames, POINT's numbers, times of seasons 15 and 21 against DELOCK, STRAND's saved clips. No mark; counts only.
+T13 result: DIAGONAL's sound ends at 210.02 s, LOYAL's at 2,160.04 s, REDLOC has 91.97% bright frames, season 15 ran from 18:04:59 to 19:24:15, season 21 from 21:38:07 to 21:49:30 (DELOCK 23:28).
+T10 result: MARK MISSED and the measure is unfit. BREADTH 1 gives 0.182 at shifts of 32, 37 and 42 (five apart, its true step); DUAL 0 gives 0.245 at the shortest shifts allowed, because its patches are small and 3 levels are easily met. Stopped after DUAL 0.
+T10b: the same with another score: share of the spread of the odd points explained by the turned even points (0 if negative), shifts of 30 to 20,000, 40 places. Mark: a peak that stands above both its neighbours at distance 1 and 2 by half its height
+   appears in BREADTH 1 and in no DUAL tested (0, 3, 5, 9).
+T10b result: MARK MISSED by the positive control itself. BREADTH 1 has peaks at 37 and 42 that stand 0.042 and 0.021 above their neighbours (heights 0.373 and 0.295, so not by half). The DUAL videos tested have none above 0.003.
+   The finding agrees with mnat (no spin seen in DUAL) but is not a proof, since the control passes only weakly. The numbers are in spin.txt.
+   DUAL 0, 3 and 5 were run; DUAL 9 was stopped before its result.

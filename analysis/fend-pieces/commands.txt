@@ -1,0 +1,15 @@
+BLENDER is the unpacked folder of blender-2.79b-linux-glibc219-x86_64.tar.bz2, WORK an empty scratch folder outside the project, PYTHON a Python with numpy, scipy and numba. Run from the folder analysis/fend-pieces. Each made case takes about seven minutes.
+cp ../dual-faces/chart3.npy WORK/fend-chart.npy; sh remesh.sh BLENDER WORK fend
+PYTHON -B plant.py WORK practice fend 1 half; sh remesh.sh BLENDER WORK practice
+PYTHON -B practice.py WORK > practice.txt; PYTHON -B near_pieces.py WORK > near_pieces.txt; PYTHON -B two_rates.py WORK > two_rates.txt
+PYTHON -B plant.py WORK A1 practice 2 half; sh remesh.sh BLENDER WORK A1
+PYTHON -B plant.py WORK A2 A1 3 half; sh remesh.sh BLENDER WORK A2
+PYTHON -B plant.py WORK A3 A2 4 half; sh remesh.sh BLENDER WORK A3
+PYTHON -B plant.py WORK B1 A3 5 none; sh remesh.sh BLENDER WORK B1
+PYTHON -B plant.py WORK B2 B1 6 none; sh remesh.sh BLENDER WORK B2
+PYTHON -B run.py WORK practice perfect A1 A2 A3 > planted.txt; PYTHON -B gate.py WORK > gate.txt
+PYTHON -B run.py WORK B1 B2 > planted-b.txt; PYTHON -B counts.py WORK > counts.txt
+cases.txt holds what plant.py and remesh.sh printed.
+
+Log entry, from the project folder:
+python3 -B tools/log_entry.py colours "Which loose pieces are in FEND's second list?" --before "Why has FEND more squares than the calculated list?" --text analysis/fend-pieces/entry.txt --answer "Not decidable from the numbers of the squares: 74.8% of the pieces right on made lists, where 80% was required"

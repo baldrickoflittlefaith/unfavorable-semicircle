@@ -1,0 +1,24 @@
+LOCUS, THIRD TREATMENT OF THE PAGE. Written 25 December 2026, before either measurement was run.
+No starting number is sought. The one used, 1479098033, is known from analysis/locus-dither.
+
+M1. THE CRC-32 TABLE IN LOCUS 6, WITH ITS DITHER. Known: the table's 1,024 bytes stand at 2:07:27, found by their own heights (analysis/file-chains/lead_check.txt). Every second height, which holds the dither, was never compared there. Known too: the same random sequence was found at 21 block starts of LOCUS 6, 40 values each.
+ QUESTION: do both heights of each byte of the table, 2,048 in all, follow from the table's formula, Audacity's rule and the known starting number?
+ METHOD: the dither is calculated from the start of the block of 220,500 values that holds the table. Before the table the file's bytes are read from the sound; from its first byte on they are calculated from the formula.
+ MARK: likeness of calculated and heard dither heights over the 1,024 values at least 0.9. CONTROLS, all to stay under 0.4: the random numbers one draw late; the sound one byte beside; 20 other starting numbers.
+ If the mark is missed: reported as missed.
+
+M2. THE LENGTHS OF THE GAME'S FILES. This project has the place of LOCUS 14's and 6's first readable value in the WAV file from the dither alone (game_follow.txt: 4,716,948 and 9,433,845) and the length of the first two files from the sound of LOCUS 2 (2,485,312 and 1,111,304). mnat has the places of the same videos in the third file by comparison with a public copy (1,120,332 and 5,837,228).
+ QUESTION: do the two agree? MARK: within 1 byte each.
+ AND: how many values lie between the end of the third file, by mnat's length of it, and the beginning of libcef.dll at value 18,296,400?
+Anything added later goes below this line, with the reason.
+----
+25 December 2026. RESULT of M2: LOCUS 14 agrees to the byte (1,120,332), LOCUS 6 to one byte (5,837,229 against 5,837,228). MET. Between the end of the third file and libcef.dll lie 1,030,144 values, which is 2,012 x 512.
+ That 1,030,144 is a multiple of 512, the unit in which the parts of a Windows program are stored, was noticed only after the number was seen. Luck gives it once in 512.
+RESULT of M1, first run: MARK MISSED. Dither heights 0.475; controls 0.018 (one draw late), at most 0.113 (20 other numbers), below 0 beside. That is the level of follow.txt (0.46 to 0.55).
+ MISTAKE in the first run: the sign of the byte heights was turned (they agree at -0.984). Corrected; the dither heights are not affected.
+ CAUSE LOOKED FOR, after the result: the calculation carries a memory of its last five rounding errors. That memory came from bytes read from the sound, where one wrong byte changes it. Two calculations from different memories agree in about a quarter of the values until they fall together, and one of 24 random memories followed 128 values of the sound exactly.
+ SET NOW, before running, M1b: 20,000 random memories (five numbers between -1.5 and 1.5, seed 3) are started at the first byte of the table. The one whose first 256 values fit the sound best is kept. Only the OTHER 768 values are judged. MARK: likeness at least 0.9 on these 768. CONTROLS, with the same 20,000 memories and the same choice, under 0.4: one draw late, one byte beside, 20 other starting numbers.
+RESULT of M1b: MARK MISSED (0.538 on the other 768; controls -0.39 to 0.085). The first 256 values fit at 0.999 and 0.998 a half; after about value 260 the calculation leaves the sound. A memory that fits 256 values is therefore near the true one but not equal to it, and a small difference is enough to turn one rounding later on.
+ SET NOW, before running, M1c, the last attempt: the memory is followed instead of guessed once. In steps of 64 values the 20,000 calculations that run beside each other PREDICT the next 64 heights by the one that fitted best so far; only then are these heights used, the 200 best calculations are kept, and each is copied 100 times with changes of its memory of about 0.02. The number is judged on its predictions from value 128 on, 896 values, each made before the height was used. MARK: likeness at least 0.9. CONTROLS under 0.4: one draw late, one byte beside, 20 other starting numbers, all with the same following.
+RESULT of M1c: MARK MET. The 896 predicted heights agree at 0.930; controls: one draw late -0.002, one byte beside -0.40 and -0.44, 20 other numbers at most 0.115. Read as calculated: 73.4%, one draw late 23.9%. In two of the eight stretches of 128 values the calculation strays and is caught again (0.659 at the start, 0.603 at 256 to 383). It was the third attempt, and the two before it missed the mark.
+ LIMIT: the memory of the calculation comes from the sound itself, so this is a prediction of the next 64 values at a time, not of the whole table at once.

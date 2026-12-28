@@ -1,0 +1,42 @@
+inputs:
+  "uploads.json": {file: "viewer/timeline/uploads.json", sha256: 338678e1d1ae2a758f04669dc3b5b0118a66b43f40d3296b306d5951e98e8037}
+  "uploads.bin": {file: "viewer/timeline/uploads.bin", sha256: b38546829fb1b7626aab00e940b753db6969cae9f4b8edd66f03334f3d54ffdb}
+  "videos.csv": {file: "analysis/videos.csv", sha256: 7db9e0a1e05198c8db6410f25681bdd2b19b54914e28f06b600b112e2d55e7c6}
+  "65 files, brill": {file: "analysis/cite-runs/first-channel-brill-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: 386977a6cd4cf6282678ae06e49ff13bd5db019ac455a41ffcb1d752f85c4242}
+runs:
+  measure:
+    program: analysis/first-channel-page/measure.py
+    program_sha256: d7a3cb82c00db6cda32998fc46fc802978e2ada4286b48e43a7d7f1b6ca9ca9b
+    command: "python3 -B analysis/first-channel-page/measure.py"
+    inputs: ["uploads.json", "uploads.bin"]
+    output: analysis/first-channel-page/measure.txt
+    date: 2026-12-26
+  zone:
+    program: analysis/original-series/database_zone.py
+    program_sha256: 2060be20370c284412cf5c07147a6bd273c537a959e066621fa8ecc41da7fbf5
+    command: "python3 -I analysis/original-series/database_zone.py"
+    inputs: ["videos.csv"]
+    output: analysis/original-series/database_zone.txt
+    date: 2026-12-25
+    log: test-log-original#which-time-zone-does-the-communitys-old-database-use
+  brill:
+    program: analysis/brill-page/v2/fresh.py
+    program_sha256: c95c991735ae9b651189cbd7426937cc067f1e1e0a90ed1bb6d8fe296cdc349c
+    command: "python3 -B analysis/brill-page/v2/fresh.py"
+    inputs: ["65 files, brill"]
+    output: analysis/brill-page/v2/fresh.txt
+    date: 2026-12-26
+    log: test-log-colours#brills-numbers-as-places-in-its-picture
+  turned:
+    program: analysis/straighten4/report4.py
+    program_sha256: ae831738b23af9dc90ba830897d6ef1fd25023112bb2637a6440357034029e87
+    command: "S2_TMP=WORK python3 -B analysis/straighten4/report4.py"
+    inputs_said: "the colors and upload order of the 1,800 videos in the middle of each season, and five public-domain pictures not used in the design of the program."
+    output: analysis/straighten4/report.txt
+    date: 2026-12-27
+    log: test-log-sizes#do-seasons-4-5-7b-16-and-17-stand-above-copies-with-turned-rows
+cites:
+  1: {run: measure, says: "Videos posted, held and lost in each part, the days with uploads and the longest silence"}
+  2: {run: zone, says: "The times printed in the community's database are UTC, although it names another zone"}
+  3: {run: brill, says: "The brightness of 29,158 clips agrees with the picture of 2022 at 0.984"}
+  4: {run: turned, says: "Seasons 5 and 7b line up better than copies with turned rows"}

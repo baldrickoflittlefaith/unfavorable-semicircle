@@ -1,0 +1,13 @@
+RUNNING THE TESTS (from analysis/mnat-round17; PY = python with numpy, scipy, pillow, matplotlib, onnxruntime; SILERO = the ONNX model of silero-vad; TUNES = folder with fdr, saints, joy, greensleeves, alsavoice .npy, see analysis/stretching/make.py; WORK = empty folder; OMP_NUM_THREADS=1, nice)
+PY -B maxtend.py SILERO TUNES/fdr.npy WORK > maxtend.txt ; PY -B knocks17.py SILERO TUNES/fdr.npy > knocks17.txt ; PY -B knocks17b.py SILERO WORK > knocks17b.txt ; PY -B followup17.py WORK > followup17.txt ; PY -B followup17b.py WORK > followup17b.txt
+PY -B form_dots.py > form_dots.txt ; PY -B form_line.py > form_line.txt ; PY -B figures.py ; PY -B brother17.py > brother17.txt
+LIMIT: decode both copies to WORK/webm.f32 and WORK/mp4.f32 (44,100 a second, two channels, 32-bit floats) ; PY -B ../limit-copies/cut.py WORK ; move WORK/cuts.npz to WORK/real/ ; PY -B limit17.py make WORK ; for each folder K of WORK: changes.py, addition.py and control.py of ../limit-copies on WORK/K, output to WORK/K/NAME.txt ; PY -B limit17.py read WORK > limit17.txt (about 30 minutes with two processes)
+JALVINSACH: the first lines of ../jalvinsach-layers/run.sh up to fill.py, with their output sent to WORK ; PY -B jalv_music.py WORK TUNES > jalv_music.txt
+python3 -B sentences_check.py
+
+ADDING THE ENTRIES TO THE LOG (from the project folder; entry-5 last, because it links to the others)
+python3 tools/log_entry.py pictures "What are the dots at FORM's right edge?" --before "Is BROTHER an edge-filtered copy of a published texture?" --text analysis/mnat-round17/entry-1.txt --answer "Two layers: a regular coloured pattern, and black dots with a slanting line. Cut off at two edges, meaning unknown"
+python3 tools/log_entry.py sound "Is there a second voice in MAX TEND?" --before "Is there speech that everyone missed?" --text analysis/mnat-round17/entry-2.txt --answer "None down to a hundredth of the quiet sound"
+python3 tools/log_entry.py sound "Is speech under the knocks of season 12?" --before "Is there speech that everyone missed?" --text analysis/mnat-round17/entry-3.txt --answer "Not the usual voice. Another voice undecided in 3 of 33 sounds"
+python3 tools/log_entry.py soundtracks "Do two Paulstretch runs on LIMIT's own sounds give its returns?" --before "Was LIMIT's sound once stored at a low sample rate?" --text analysis/mnat-round17/entry-4.txt --answer "In three of five measures. A step of 2,048 samples fits, the program stays unknown"
+python3 tools/log_entry.py files "Do seven more of mnat's entries hold?" --before "Do mnat's entries that had been checked only in part hold?" --text analysis/mnat-round17/entry-5.txt --answer "Two confirmed, two in part, one already on a page, two undecided"

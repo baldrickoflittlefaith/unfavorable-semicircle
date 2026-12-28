@@ -1,0 +1,60 @@
+LEE: what outlines do the areas without color form, and are they rectangles on a grid?
+Written December 26, 2026, before any measurement of this test.
+
+Known before: the page's drawing (analysis/blends/lee-grey-areas.png) had been looked at. It shows tall blocks with
+straight sides. The sizes of the older pictures and their most frequent colors had been printed (missing = 0,0,0;
+white = 235; gray = 126, thus colors stored as 16 to 235). No outline, share or spacing had been measured.
+
+DATA
+ Clips: viewer/composites/clips/lee.rgb, 7,653 colors; their numbers from transcripts/twitter/lee.csv.
+ Older pictures: sources/community-wiki/docs/LEE_composite.png (Tomas F) and Lee_combined.png, 128 x 128.
+ A pixel is column = number mod 128, row = number // 128, both from 0. L is (highest + lowest channel) / 2.
+
+CLASSES (spread = highest minus lowest channel)
+ gray: spread at most 6 and average 24 to 231. colored: spread over 40. Everything else, including black, white and
+ pale colors, is undecidable and is never scored.
+
+STEP 1, the older picture. Where a clip is held and Tomas F's picture has a color, scaled by (v-16)*255/219:
+ mark 1: of the pixels decidable in both, at least 95% have the same class; and the same comparison with his picture moved
+ by one column or one row gives less. If not met, only the clips are used. Missing places are filled from
+ Lee_combined.png and counted as "filled".
+
+STEP 2, the fit. Rectangles with sides along rows and columns are painted one after another, gray or colored, on a ground
+ of one class. Each is the best of all possible rectangles; earlier ones are then fitted again. A rectangle must
+ repair at least G training pixels. Trained on a random half of the decidable pixels, scored on the other half; the score
+ is the average of 5 halves (seeds 0 to 4).
+ G is selected from 6, 8, 12, 16 on 10 + 10 made masks used for nothing else (most of them on the right side of 97%; if
+ equal, the smallest), before the real classes are fitted.
+
+GATE, on made masks at LEE's own decidable places, 1% of the classes exchanged at random:
+ A  20 masks of 4 to 10 rectangles, 6 to 48 wide and 12 to 128 high, gray and colored painted in turn: at least 18 must
+    score 97% or more.
+ B  20 free masks (10 of ellipses of the same sizes, 10 of smoothed noise cut at its middle): at least 18 must stay below.
+ If either fails, the rectangle test stops there.
+
+MARK 2, rectangles: LEE's own classes score at least 97%, with the gate passed.
+ Control: the fitted mask moved over the picture, all moves of 4 pixels or more; the best is reported.
+
+MARK 3, a grid. Fit on all pixels. Edges inside the frame, each with the range of places that fit equally well; only edges
+ with a range of at most 3 places count, equal ones once. For every spacing from 4 to 32 and every start the edges on
+ the grid are counted, columns and rows with their own start; the score is the highest sum of -log10 of the chance.
+ Grid if the score beats 99% of 2,000 sets of random edges with the same number and ranges.
+ Gate: found in at least 18 of 20 made masks with edges on multiples of 8 or 12 (10 each), and in at most 2 of the 20
+ masks A. If the gate fails, no verdict on a grid.
+
+MARK 4, naturally gray parts. Does the mask follow the borders of the picture's own brightness? Average step of L across
+ the mask's outline (all adjacent pairs held), against the same outline moved to every other place that keeps at least
+ half of the pairs. It follows the picture if at most 5% of the moves give a larger step.
+ Gate: at least 18 of 20 masks made from the picture itself (L averaged over 5 x 5, cut at 20 levels from its 30% to its
+ 70% point) are recognized, and at most 3 of the 20 masks A.
+ If the outline follows the picture, "color removed" is not shown by the outlines.
+
+CANNOT SEE
+ Outlines through white, black or missing areas; rectangles smaller than about 2 G decidable pixels; the order of painting;
+ the program used; two rectangles that touch. A rectangle fit says nothing of what the picture shows.
+
+ADDED December 26, 2026, after the controls
+ The first run of the gate reached its time limit after the ellipses. The same program was divided into parts, and the
+ remaining parts (noise, grid, outline) were run; masks, seeds and marks unchanged.
+ Mark 1 met. Gate A met (20 of 20). Gate B FAILED (17 of 20 below 97%). Gate for the grid FAILED (15 of 20; false 0 of 20).
+ Gate for the outline FAILED (17 of 20; false 0 of 20). LEE's own classes were neither fitted nor scored, and no mark was moved.

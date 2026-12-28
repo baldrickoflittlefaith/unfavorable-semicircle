@@ -1,0 +1,52 @@
+Remesh and Un-Subdivide in the public source of Blender (github.com/blender/blender, by tag). White space left out. Read 23 December 2026.
+octree.cpp (Remesh, order of the faces) v2.77a sha256 65500de161f00525944d26c99b62bd0046ccfd0ac6c5f030622ba195f16a2385
+octree.cpp (Remesh, order of the faces) v2.78c sha256 65500de161f00525944d26c99b62bd0046ccfd0ac6c5f030622ba195f16a2385
+octree.cpp (Remesh, order of the faces) v2.79b sha256 65500de161f00525944d26c99b62bd0046ccfd0ac6c5f030622ba195f16a2385
+
+MOD_remesh.c: 2.78c (<) against 2.77a (>)
+
+MOD_remesh.c: 2.78c (<) against 2.79b (>)
+
+MOD_decimate.c: 2.78c (<) against 2.77a (>)
+
+MOD_decimate.c: 2.78c (<) against 2.79b (>)
+< 				vweights = MEM_mallocN(vert_tot * sizeof(float), __func__);
+> 				vweights = MEM_malloc_arrayN(vert_tot, sizeof(float), __func__);
+
+bmesh_decimate_unsubdivide.c: 2.78c (<) against 2.77a (>)
+< 				BMO_vert_flag_enable(bm, v, ELE_VERT_TAG);
+> 				BMO_elem_flag_enable(bm, v, ELE_VERT_TAG);
+< 					if (BMO_vert_flag_test(bm, v, ELE_VERT_TAG))
+> 					if (BMO_elem_flag_test(bm, v, ELE_VERT_TAG))
+
+bmesh_decimate_unsubdivide.c: 2.78c (<) against 2.79b (>)
+< 	unsigned int tot_edge = 0;
+< 	unsigned int tot_edge_boundary = 0;
+< 	unsigned int tot_edge_manifold = 0;
+< 	unsigned int tot_edge_wire     = 0;
+> 	uint tot_edge = 0;
+> 	uint tot_edge_boundary = 0;
+> 	uint tot_edge_manifold = 0;
+> 	uint tot_edge_wire     = 0;
+< 		if (!BM_face_exists(varr, tot_edge, NULL)) {
+> 		if (!BM_face_exists(varr, tot_edge)) {
+< 	unsigned int tot_loop = 0;
+< 	unsigned int tot_edge = 0;
+< 	unsigned int tot_edge_boundary = 0;
+< 	unsigned int tot_edge_manifold = 0;
+< 	unsigned int tot_edge_wire     = 0;
+> 	uint tot_loop = 0;
+> 	uint tot_edge = 0;
+> 	uint tot_edge_boundary = 0;
+> 	uint tot_edge_manifold = 0;
+> 	uint tot_edge_wire     = 0;
+< 		unsigned int i;
+> 		uint i;
+< 	const unsigned int offset = 0;
+< 	const unsigned int nth = 2;
+> 	const uint offset = 0;
+> 	const uint nth = 2;
+< 			unsigned int depth = 1;
+< 			unsigned int i;
+> 			uint depth = 1;
+> 			uint i;

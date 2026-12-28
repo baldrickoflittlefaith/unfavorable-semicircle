@@ -1,0 +1,61 @@
+LEE: are the gray areas made of upright rectangles or of upright ellipses? Second test, both models head to head.
+Written December 26, 2026, before anything was fitted, scored or counted on LEE's own classes.
+
+Known before: the first test (analysis/lee-gray/) stopped at its gate; its number of decidable places (5,115) and the
+page's drawing of LEE were known, and by eye the sides look straight. A probe by the designer on made masks (not LEE) had
+suggested that misses of a rectangle fit lie together when the truth is an ellipse. No grid is tested here.
+
+DATA. As in the first test, by its program: clips/lee.rgb, holes filled from Lee_combined.png, 128 x 128; gray = channels
+ differ by at most 6 and average 24 to 231; colored = they differ by more than 40; all else undecidable, never scored.
+
+FIT. Shapes (gray or colored) are painted one after another on a ground of one class. A shape has the same free values in
+ both models: the four sides of its box, its class, its place in the order. One search serves both: a coarse table of
+ sizes over all places, then steps of 8, 4, 2, 1 pixels on every side; after each new shape all are adjusted again. A shape
+ must repair at least G = 6 training pixels (value of the first test); at most 16 shapes.
+
+NUMBERS PER MASK
+ D  score of rectangles minus score of ellipses on places not used, both with the SAME number of shapes K (the smaller
+    of the two numbers at which the fits end). Two halves, each fitted once and scored on the other; the average.
+ S  the better model's score on the unused places.
+ C  misses of a model fitted to all places (same K): pairs of misses at most 3 pixels apart in both directions, divided
+    by the number expected if as many misses were strewn over the decidable places.
+ K  the number of shapes.
+
+VERDICT RULE
+ rectangles: D above D_hi, S at least S_min, C of the rectangles at most C_max, K at most K_max.
+ ellipses:   D below D_lo, S at least S_min, C of the ellipses at most C_max, K at most K_max.
+ otherwise "neither or undecided".
+ The five limits are set on building masks only, and are entered below, dated, before the gate is run.
+
+GATE, new masks with new seeds, at LEE's decidable places, 1% of the classes exchanged at random
+ 20 of rectangles, 20 of ellipses (4 to 10 shapes, 6 to 48 wide, 12 to 128 high, gray and colored in turn):
+   at least 18 of 20 of each must be named rightly.
+ 10 of rectangles turned by 15 to 75 degrees, 10 free shapes (smoothed noise cut at its middle):
+   at least 16 of these 20 must come out as "neither or undecided".
+ If one of the three fails, the test ends there and LEE is not scored.
+
+MARK FOR LEE. A kind is named if the verdict rule names it AND its D exceeds that of at least 19 of the 20 gate masks of
+ the other kind, on the winning side. Anything else is reported as "neither or undecided".
+ Control afterward: the same rule on LEE with 1% more of its classes exchanged (5 seeds), reported, no mark.
+
+CANNOT SEE
+ Outlines through white, black or missing places; shapes with fewer than 6 decidable pixels to repair; the order of
+ painting; the program used; shapes that touch; corners rounded by a few pixels; a mixture of both kinds, or a slant of a
+ few degrees. "Rectangles" means: better than ellipses and without gathered misses, not that no other outline is possible.
+ Nothing here says what the picture shows.
+
+ADDED December 26, 2026, after the building masks and before the gate and before LEE
+ Building masks: the first test's own masks (its seeds) and the first turned rectangles.
+ The first version (two halves, 6 starting places) gave the ellipse model poorer fits than it can reach: 2 of 40 ellipse
+ masks were on the wrong side. Changed: the places are divided into FIVE parts, each scored by a fit to the other four;
+ 12 starting places; every shape is once looked for afresh after a new one is added. The rest is as above.
+ With it (building.txt): D is +0.0078 to +0.0381 for 20 masks of rectangles, -0.0504 to -0.0082 for 20 of ellipses.
+ LIMITS, fixed now:  D_hi = +0.003   D_lo = -0.003   S_min = 0.973   C_max = 3.0   K_max = 12
+ On the building masks they name 20 of 20 rectangles and 19 of 20 ellipses rightly. Turned rectangles with many shapes
+ can pass for ellipses; that is the weakest place of the gate.
+
+ADDED December 26, 2026, after the gate
+ Rectangles 18 of 20: met. Ellipses 17 of 20: FAILED (18 required). Turned rectangles and free shapes 20 of 20 undecided: met.
+ The gate as a whole FAILED. LEE's own classes were neither fitted nor scored, and no limit was moved. The masks that
+ remained when the ellipses had failed were still run, for the record. The part of the program for LEE was never run and
+ was taken out.

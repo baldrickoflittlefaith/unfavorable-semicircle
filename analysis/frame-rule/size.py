@@ -1,0 +1,7 @@
+"""P of CHECKS.txt. nice PYTHON -B analysis/frame-rule/size.py > analysis/frame-rule/size.txt"""
+from core import *
+on = np.array([rd(f"series/clean-{i}")[1:].mean(1) > 15 for i in range(8)]).sum(0) / 8.; on = np.r_[on, np.full(600, np.nan)]; r = np.arange(64); a = np.arange(0, 496, .05); B = np.arange(495, 496.1001, .002); best = []; at = []
+for b in B: v = np.nanmean(on[np.floor(a[:, None] + b * r + 1e-9).astype(int)], 1); best.append(v.min()); at.append(a[v.argmin()])
+best = np.array(best); j = int(best.argmin()); ok = B[best <= 2 * best[j]]; print(f"lowest share of bright frames {best[j]:.4f} at a row of {B[j]:.3f} frames, line at frame {at[j]:.2f}; middle of all rows {np.median(best):.3f}; allowed (at most twice the lowest): {ok.min():.3f} to {ok.max():.3f}; at 495.484: {best[np.abs(B - 495.484).argmin()]:.4f}")
+P = [(f, w, w * 30 / f) for f in np.arange(30.25, 66.01, .25) for w in range(400, 1200) if 495 <= w * 30 / f <= 496.1]; al = [p for p in P if ok.min() - .001 <= p[2] <= ok.max() + .001]; print(f"{len(P)} pairs of speed and width have a row of 495 to 496.1 frames; allowed by the line: {len(al)}:", ", ".join(f"{f:.2f} with {w} ({l:.3f})" for f, w, l in al))
+for f, w in ((52.25, 863), (61, 1007), (44.5, 735), (59, 974), (59.5, 983), (60.75, 1003)): l = w * 30 / f; print(f"   {f} with {w}: row {l:.3f}, share {best[np.abs(B - l).argmin()]:.3f}, {'allowed' if ok.min() - .001 <= l <= ok.max() + .001 else 'excluded'}")

@@ -1,0 +1,22 @@
+Not shown, and unlikely for the typefaces tried. None of four sets of signs (the digits, hexadecimal digits, the letters a to z, 0 and 1) passed the test. The best drawing of the digits, among 82,440, misses the seven shapes of ⊕BROTHER by 35.6 levels; known digits in an installed typeface missed by at most 25.8. A typeface that was not tried is not excluded. The marks were not read.
+
+**Question:** each set of bars in [[sn-brother|⊕BROTHER]] has a line of grey marks under it, 2 × 2 pixels each, in seven shapes. Are they text drawn very small, such as the digits 0 to 9?
+
+- **Date:** 25 December 2026. **Status:** run once. The marks for passing were written first. The control was changed after a trial, before the limit was set and before ⊕BROTHER was scored.
+- **Inputs:** list `sn-bars`, ⊕BROTHER: 6,092 lines of ten marks, 3,020 from odd and 3,072 from even videos. 268 typefaces: those installed on the test machine and those the project holds.
+- **Method, drawing:** lines of ten random signs at 3 to 12 pixels, and drawn large. They are smoothed or not, dark on light or light on dark, cut to three heights, and shrunk in five ways to 2 pixels a sign. Only drawings whose lines keep one length count: 82,440 for digits, 62,505 for hexadecimal, 31,815 for letters, 81,630 for 0 and 1.
+- **Method, score:** the typical distance between each measured shape and the nearest sign, and the reverse, as four brightness levels taken together. 0 is a perfect match. How common the shapes are is not used.
+- **To pass:** a score under 47, a limit set on trial lines; a lower score than 95% of 200 sets of random patterns; six to eight distinguishable signs; widths within 0.10 pixel.
+- **Run:** `draw.py`, `score.c`, `step0.py`, `twos.py`, `control.py`, `final.py`, `more.py` and `figure.py` in `analysis/bar-digits/`
+- **Result, scores on the even videos:** digits 35.6, hexadecimal 38.1, letters 39.7, 0 and 1 45.1. All are under the limit and better than the random patterns, whose middle scores are 52 to 66.
+- **Result, number of signs:** all four fail. The best drawings have 4.5, 13, 16 and 2 distinguishable signs, not seven. The darkest shape, light above and nearly black below, is missed by 75 levels in the best drawing of the digits.
+- **Result, three pairs that look alike:** 1,044 drawings of the digits have exactly three such pairs. The best of them misses the shapes by 47.3.
+- **Result, how common:** the shares are 0.208, 0.195, 0.194, 0.105, 0.103, 0.098 and 0.098. They lie within 0.008 of whole tenths, but up to 0.027 from sixteenths and 0.018 from twenty-sixths. This fits ten equally common kinds, or seven kinds of unequal use, and speaks against hexadecimal digits or letters used equally often.
+- **Result, length:** sets that can be seen whole have ten marks, judged by their width. In 8,381 sets all lines end inside the picture, and in 8,379 of these they are together 19 to 21 pixels long, also when they are broken into two or three lines.
+- **Control:** ten sets of own lines for each kind, compressed like ⊕BROTHER, with the true typeface family left out of the search. The right kind was named for letters in 10 of 10 and for random patterns in 9.
+- **Failed checks:** the control asked for 9 of 10 and gave 7 for digits, 8 for hexadecimal and 8 for 0 and 1. Digits and hexadecimal digits are taken for each other, so the test cannot say which of the two is nearer. With the typeface left out, 1 of 10 known lines of digits scored as badly as ⊕BROTHER; with it kept in, none. A test whether each common shape is two signs did not work; if so, the two are less than 15 levels apart, where different shapes are at least 24 apart.
+- **Added after the result:** the seven shapes with their levels in random places are a fairer rival. The real shapes fit the digits better than 97.5% of these, and hexadecimal digits better than 92.5%. All 94 signs of a keyboard fit the real shapes no better than the shuffled ones.
+- **Could not see:** typefaces not on the test machine, among them those of Windows; signs outside the four sets; several signs in one mark; ⊕RATE and ⊕BELT, which are compressed too strongly.
+- **Raw results:** `CHECKS.txt`, `final.txt`, `more.txt`, `control-count.txt` and the other `.txt` files
+
+::image analysis/bar-digits/shapes.png | Top: the seven shapes measured in ⊕BROTHER. Bottom: the digits in the drawing that comes nearest. It has no match for the last shape, which is light above and nearly black below

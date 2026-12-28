@@ -1,0 +1,86 @@
+DO THE BLOCKS OF 235 BLANKS IN THE POEM FOLLOW A RULE, AND COULD THEY CARRY A SECOND TEXT?
+Written 24 December 2026, before any program of this study was run.
+
+Known beforehand (published): 609 steps = 1 or 2 places + 0 to 4 blocks; (1,0) 162, (1,1) 331, (1,2) 2, (1,3) 1, (1,4) 1, (2,0) 2, (2,1) 56, (2,2) 52, (2,4) 2. Inside a word the
+letters go down (block) and then right (no block) to the end; after a word that ended to the right 27 of 30 gaps have one block. Every idea below marked (K) was formed from these
+published counts, so it is an explanation of them and not a prediction.
+
+WORDS USED. Text string = poem with its spaces, CR and LF. Slot = the border between two neighbouring characters of the text string (one possible block). A step of 1 place is one slot,
+a step of 2 places is two slots with their blocks added. FULL step = at least as many blocks as slots; SHORT = fewer. Unit = a word with its punctuation and the space or CR LF after it.
+Chunk = characters that stand side by side.
+
+SHUFFLES, 1,000 unless stated, seed fixed. A = block counts dealt out again among steps of the same number of places. B = whole patterns exchanged among units of equal length, which keeps
+the known order "down, then right". Places in the string and times are computed anew for every shuffle, since they are made by the blocks themselves. p = (1 + as extreme) / (1 + shuffles).
+A rule must beat A and B. Every rule p goes in one list; mark: p x (number in the list) < 0.05. Rivals with free settings (modulus, width) are one entry each: best setting against best setting.
+If 1,000 shuffles cannot reach the mark, 10,000 or more are used for that entry.
+
+1 TABLE. All 609 steps. Two outer checks: the sum of all steps gives the last place; rebuilt text = the published one.
+
+2 RULES. Score of a look-up rule: number of steps whose state (full/short) is the commonest one of its class. What each predicts:
+  a letter after the block; b letter before; c pair vowel/consonant; d case; e code number odd/even and each bit; f width of the letter in Liberation Sans and Serif: one threshold.
+     A rule of a program on letters predicts 609 of 609, and the same letter always alike.
+  g place in the line, h place in the word, i place from the end of the word, j line, k length of the word.
+  l place in the string mod m, m = 2..1000; m number of the character in the text mod m, 2..300; n time (byte number) mod m, 2..1000. A machine loss or a buffer predicts a clear best m.
+     Score for l-n: best of all m of the look-up score minus the mean score of shuffles at that m (since large m fit anything).
+  o the start of the page differs in the three videos (0, 87.31, 87.35 s) and the page is the same in all: a rule on video time or seams predicts differences. Any difference of step between copies?
+  p page of width W, 2..2000: the text runs in one direction only (one step vector) - counted; q the column follows a straight line or smooth curve (go right when behind): largest distance
+     of the column from the straight line through first and last mark, small against B.
+  r fixed wrap: chunks of equal length, or chunks that end at a fixed column. s overlapping copies: scattered marks equal to the poem one block away from it (0 to 4 blocks).
+  t (K) UNIT RULE: every unit is cut into single characters followed by one last chunk that holds the rest of the unit with its space; between any two pieces and between units one block.
+     Predicts: no block after a missing block inside a unit; always a block between units; CR LF never parted; and in the four places where a mark lies on a space, which show both slots
+     of the space: the space adjoins the word before it if that word ran right, and is never parted from the word before and joined to the word after.
+     Counted: steps that fit, against A.
+3 WHERE DOES THE LAST CHUNK BEGIN (t taken as given)? One number per unit: cut c = number of single characters before the last chunk (0..n-1).
+  a same word, same cut? Pairs of equal words with equal cut against B. b AUTOCOMPLETE (K): typed letters, then the program fills in the word: predicts equal words alike, long words with
+     longer fills, no fill for misspelt "tommorow", cut where the word is already the likely one: mean number of commoner words (Pride and Prejudice counts) with the same beginning,
+     against B and against a cut drawn evenly. c random cut drawn evenly over the unit; d constant chance of turning at every character; e words turned or not at random and evenly after:
+     fit by chi-square, simulated. A fit that is not rejected is called "allowed", not "shown".
+  f is anything left? cut/(n-1) and "turned or not": likeness of neighbours at distance 1..10, share by line, trend, runs, against shuffles over units (B).
+4 A SECOND TEXT. Strings of bits: steps full/short; any block/none; slots; units turned/not; units whole in one chunk/not. Codes: ASCII 7 and 8 bit, Baudot (ITA2) with its shifts, Morse with the
+  spaces of the poem as ends of characters; numbers (cut, chunk length, right-run length per unit) as letters A = 1 and A = 0. All starts, both directions, both polarities, both bit orders. Also
+  letters picked by the layout: first letters of last chunks, last letters of them, all letters in last chunks, all single letters. Score: mean log probability of letter pairs (Pride and
+  Prejudice; other characters counted as a very rare pair), best of all settings, longest stretch of 8 or more characters; against best of the same settings in B shuffles (A also given).
+  No key, no guessed alphabet. Named a text only if p x list < 0.05 AND it reads.
+  Also the amount that could be carried: entropy of the cuts in bits.
+5 SCATTERED MARKS (1,147, with and without the 24 faint). Against marks put anywhere (S2): number of pairs at every distance 1..2000, best distance; places mod 235 and 236 even?; distance to
+  the nearest blocks' borders; number that adjoin the path; steps with odd counts (six) have more marks around them? The unit rule predicts nothing for them unless they are poem characters.
+6 PLANTED CASES, same poem, same reading damage (one character in 105 replaced, spaces included): blocks by rules (letter code odd; number of character mod 7; time mod 100; cut = position
+  in alphabet of the first letter mod n), and texts in the blocks (ASCII 7 bit, Baudot, in slots; letter by cuts). Passed if the same programs name the rule or read the text. Shortest text found.
+RIVALS are asked after each result. STOP: if it looks like a cipher, statistics only.
+
+CHANGES, in order of time
+A (after table.py, before any other program). The unit rule t was too simple: 14 of the 16 breaking steps are at line ends or marks next to a space. Of the four marks on spaces, two
+  show the space joined to the word before, ONE JOINED TO THE WORD AFTER ("generation|_w|ill"), one free on both sides. So a gap with one block does not tell on which side the space was joined.
+  From here on the cut c is taken inside the letters of a word only (c = singles before the last chunk, 0..n-1; n-1 = nothing joined), and gaps are kept as their own steps.
+  Shuffle B therefore exchanges the patterns of words with equal numbers of letters, and gap steps among gaps of the same form after a word that ended the same way (right, down, one letter).
+B Seen in the table, not planned: "the", "of", "is", "a", "time", "it/in" occur both joined and apart. Counted in cuts.py.
+C Four steps with 3 or 4 blocks were seen to look like "nothing written for some rows". Added to section 3 as an idea (K): rows as ticks of a clock, with one character a tick, sometimes several, sometimes none.
+D (after cuts.py). cuts.py holds one test not written above, added while it was programmed: are gaps with a missing block followed by wholly joined words more often than by chance? It gave p 0.0002.
+  The list of gaps behind it was then printed, and a simpler rule was SEEN, not predicted:
+  PIECE RULE. The text is cut into pieces with one block between any two. A piece is one character, or a RUN from there up to and including the next space (a run may begin on a space and then
+  takes the whole next word with its space). At a line end a run stops before the CR; CR LF is one piece. Tested in pieces.py: least number of steps against the rule, over all ways to cut,
+  against A, B and shuffles of the gaps alone, and against rival rules of the same size (run stops before the space; run stops after 2, 3, 4 characters; run cannot begin on a space).
+  Because the rule was made from these data, its p values say only that it is not an accident of the counts; the rivals are the better measure.
+  Then each piece start is a free yes/no choice (run or single), the only free thing the rule leaves. The tests of 3 (chance constant? neighbours? lines?) and of 4 (codes) are done on this string as well,
+  with the numbers of singles between runs added to the numbers read as letters. Where two cuts fit equally well the one with fewer runs is taken.
+E (after the first run of code.py on the real poem and of the first planted text). The first score MISSED a planted ASCII text of 100 letters (p 0.92, 0.94), although it could be read by eye in the decoded
+  string: it had been trained on text with word spaces only and charged 6 for every character that is no letter, while the unread side of the spaces spoils about one ASCII letter in four. New score:
+  letter pairs counted with and without word spaces, charge 1.5 for other characters. The real poem and the planted texts are both judged with the new score; the first real run gave
+  p 0.002 (A) and 0.27 (B) for all codes together, the small one from the length of last chunks, which A does not keep.
+F The planted rules and the planted texts were put in two programs (planted.py, planted_text.py) because the joint run was stopped from outside.
+G The score of E still missed the planted ASCII text of 100 letters (p 0.18, 0.10); the real poem had p 0.002 (A) and 0.30 (B). One wrong letter spoils two pairs and rare pairs were charged up to 9.
+  Third and last score: no pair is charged more than 1.5. Chosen on the planted text; the real poem is then judged with it once.
+H planted_break.py was added after planted_text.py had shown that short texts are missed by the letter scores. The planned planted rule "cut from the first letter of the word" is counted there.
+  Programs were stopped from outside four times; every saved result is from a complete run.
+
+RESULTS
+1 Passed: 609 steps add up to the last place; no place differs between copies.
+2 27 look-up rules, corrected mark 0.00185: six beat A, none beats A and B. Best single explanation without the piece rule: "always full", 389 of 609. Unit rule t as first written: 16 steps against it.
+  Piece rule (found AFTER): 10 of 609 against it; 107 or more in 200 shuffles A; the same rule with the run stopping before the space 45, after 2, 3 or 4 characters 58 to 73. A run that may not
+  begin on a space fits as well (10) but needs 68 runs in place of 56.
+3 Same word, same cut: no (p 0.53). Autocomplete: no (p 0.93, 0.91, 0.81). Even cuts: rejected (p 0.0002). One constant chance: allowed (p 0.10; by place of the piece start p 0.096).
+  Left over: 3 of 7 tests of the run/single string at p 0.026 to 0.039, corrected mark 0.0071: not established.
+4 No text: all codes p 0.41 against B. Against A 0.001, which comes from the piece rule itself (run lengths), since A does not keep it.
+5 Nothing: least p 0.022 of 20, mark 0.0025.
+6 Found: letter rule and count rule down to 30% of the slots, place mod 100 down to 50%; Baudot in the slots from 60 letters, ASCII from 100; Baudot in the run/single choices from 15 (10 fails),
+  letters by number between runs from 15.

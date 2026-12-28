@@ -1,0 +1,24 @@
+inputs:
+  "April 10 clips": {file: "transcripts/twitter/april-10.csv", sha256: 83ecfd4000929557762be5d9a6d7ef5beb6629314cfc6a95ffe0012a255c2d7f}
+  "nil.txt": {file: "transcripts/nil.txt", sha256: a6ac874736d41520601dcc0eb47068e6ce562a9b3a998a7f80710997a0af7091}
+  "april-10.csv": {file: "checks/april-10/april-10.csv", sha256: 83ecfd4000929557762be5d9a6d7ef5beb6629314cfc6a95ffe0012a255c2d7f}
+  "the reading of the alphabet": {file: "archive-org/first-channel-clips/original/♐100453-9zdcg1wzGYU.mp4", sha256: a5c51d726f700c04c47345a315be6cae1718aa6bed760b55d4352dc932e14416}
+runs:
+  cells:
+    program: analysis/mnat-repo/first/april_cells.py
+    program_sha256: 0053d9f8dd4465b3edf898a0b7a3ed947282d5b0705856e54c1ee2b53c8ae64c
+    command: "python3 -I analysis/mnat-repo/first/april_cells.py ."
+    inputs: ["April 10 clips", "nil.txt"]
+    output: analysis/mnat-repo/first/april_cells.txt
+    date: 2026-12-25
+    log: test-log-letters#are-the-titles-of-april-10-2016-drawn-from-a-clock
+  voice:
+    program: checks/unknown-voice/one_recording.py
+    program_sha256: cc56240c02a883fa4768b2ad4edb9f6fdd0282a537a776323edd0cbd66ecf242
+    command: "python3 one_recording.py clips april-10.csv"
+    inputs: ["april-10.csv", "the reading of the alphabet"]
+    output: analysis/proof-chains/out/text-april.txt
+    date: 2026-12-26
+cites:
+  1: {run: cells, says: "The clips of April 10 lie at the places 0 to 948 of NIL, by their letters, their colors and the clock of their titles"}
+  2: {run: voice, says: "All 932 clips held play the character that the list names, at 0.995 or more, with 0.881 the highest at any other place"}

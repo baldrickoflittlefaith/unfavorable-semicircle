@@ -1,0 +1,39 @@
+Is ROOT's sound made from LOCUS's? Written 23 December 2026, before any score below was measured.
+
+KNOWN BEFORE WRITING
+ analysis/file-habits/root_sound.txt already says yes in part: four 60-second pieces of ROOT match LOCUS 12 and 7 at 0.97 to 0.98, at the same speed and time, and every other LOCUS at 0.04 or
+ less. So this is not a blind test. Not known: whether that holds for the whole length, how much is left over, and how other soundtracks do.
+ LOCUS 7 and 12 hold the same sound file, byte for byte. ROOT is Opus, 48 kHz, one channel. LOCUS is Vorbis, 44.1 kHz, one channel.
+ Looked at first: ROOT's pitch range in two minutes of it. 99% of its strength is under 170 Hz, so the search uses 20 to 640 Hz.
+
+1. SEARCH (search.py): notes and timing only, no waves
+ Six 30-second pieces of ROOT, from 5% to 95% of its length, evenly spread. Features: loudness in 40 bands of 1.5 semitones from 20 Hz, 4 times a second, less each band's own 3-second average,
+ less the average over all bands at that moment, each band scaled alike. A silent moment counts as nothing.
+ Each piece is laid over all of every other soundtrack: every start, speeds 1/2 to 2 in 2% steps, pitch up or down 12 semitones apart from the speed's own, forwards and backwards, left and right apart where they differ.
+ Score: ordinary correlation, best over all of these.
+ Against: every different soundtrack of 60 seconds or more in analysis/sound-files/items.tsv, without second downloads. Only about 22 are as long as ROOT or nearly (over 4 hours), so "100 of similar length or longer"
+ can't be had. Both groups are reported: the long ones, and all (more than 100).
+ A. LOCUS 7/12 beats every other soundtrack on all six pieces.
+ B. Its six best places lie on one line: same speed and pitch, and start within 0.5 s of it.
+ C. DELOCK's pieces find REDLOC first in the same search (known pair: 1.52 times as long, 8.5 semitones lower), on at least 4 of 6 pieces. If not, "no match" may not be claimed for any pair.
+2. WAVE (wave.py): the whole of ROOT against LOCUS 12, in blocks of 10 s, 44.1 kHz. For each block: best shift within 0.1 s, loudness, correlation, share of ROOT's energy left over after shift and loudness.
+ Also by band (octaves from 10 Hz).
+ D. "All of ROOT": at least 95% of the blocks with sound match at 0.9 or more. Otherwise "part", and the gaps are listed.
+ E. "Same frames": the shift stays within one frame (1/30 s) from end to end, so the sound runs with the same frame numbers as the picture.
+ Share explained = 1 - left over, over the whole length. What is left is called compression only if it is spread over the whole length, not gathered in some places.
+ A plain filter (loudness changed by pitch) is described from the bands.
+VERDICT  Match: A, B and D or a listed part. No closer than others: A fails. Otherwise can't tell.
+3. OTHER PAIRS that share a picture, same search, six pieces, the shorter sound cut up: LOCK in RELOCK, 574016 (nine of DEPTH's 100 sounds, end to end, 26 s) in HARVEST with pieces of 4 s,
+ and in full, BRILL 49999 in BRINE 11, UPRIGHT (12 s, one piece) in DELOCK.
+ Shares sound: the partner beats every other soundtrack on at least 4 of 6 pieces, and B holds. For one piece alone: at most "possible".
+ Already known and not repeated: BRINE and the numbered videos (same files), N* BRILL and BRILL (joined up), DELOCK and REDLOC (used as C), NIL and BRILL (letters, unrelated).
+Changes made after seeing results go below this line, with the reason.
+----
+Added after wave.txt, before filter.py was run and before any search result was read. wave.txt: D and E pass. The shift is steady to one sample, but it is not nil: ROOT's sound comes 0.0387 s late (1.16 frames),
+ which mark E didn't foresee; it is reported. 7% is left over, and it grows towards the lowest pitches. So "is it one fixed filter?" gets its own test, filter.py: loudness and phase change at each pitch are fitted
+ on the first half of the length and tried on the second half. "One fixed filter" if it leaves under 1% there (LIMIT's compression alone left 1.0 to 1.5%).
+Added while ROOT's search ran, before any other query was started: the search is slower than planned (about 2 minutes for each seven-hour soundtrack). ROOT still searches every soundtrack in full. For the
+ other queries (part 3 and mark C) each soundtrack is searched for its first 30 minutes only, except HARVEST, which is 574016's partner and is searched in full.
+Mark C FAILED: REDLOC came first on 0 of 6 pieces of DELOCK (two pieces did find the right place, 0.14 each, under the best wrong soundtracks at 0.2). Another copy of DELOCK's video, VnKjjBgF3Vc, came first on
+ all six. So this search finds the same recording lightly changed, but not one distorted as much as REDLOC. As the rule says, no "no match" is claimed for any pair in part 3. ROOT's answer is a match, so it stands.
+ The search was not retuned: analysis/speed-matches/ covers heavily changed pairs with a search that does find REDLOC.

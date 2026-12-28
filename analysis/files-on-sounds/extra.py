@@ -1,0 +1,6 @@
+"""extra.py WORK : the noise 318834 of season 15 (decoded from the video), left out of pieces.py by an oversight: noise.pkl does not hold it. Same choice of pieces, five one-byte formats. -> WORK/x"""
+import sys, os, pickle, numpy as np
+W = sys.argv[1]; os.makedirs(W+"/x", exist_ok=True); src = open(os.path.dirname(os.path.abspath(__file__))+"/pieces.py").read(); exec("import numpy as np\ndef choose"+src.split("def choose")[1].split("P = []; M = []")[0])
+import subprocess; x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "archive-org/first-channel-clips/original/♐318834-gWahXWKTkoY.mp4", "-ac", "2", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, "<f4").reshape(-1, 2)[:, 0]; on = np.flatnonzero(np.abs(x) > .02); x = x[1600:on[-1]]; print(len(x), "values")
+C = choose(x, 512, 20); ST = [dict(name="S15 318834", fmt=f, v=x, cut=.775, step=1, q=0, k=20, n=512) for f in ("u8", "s8", "alaw", "ulaw", "alawtop")]; M = [(j, a, m, int(i % 2 == 0)) for j in range(5) for i, (a, m) in enumerate(C)]
+np.savez(W+"/x/pieces.npz", P=np.stack([x[int(a):int(a)+512] for _, a, _, _ in M]), M=np.array(M)); pickle.dump(ST, open(W+"/x/streams.pkl", "wb")); print(len(M), "pieces")

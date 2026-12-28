@@ -1,0 +1,61 @@
+CHECKS: WHICH YEARS AND WHICH SEASON DOES THE SATELLITE PICTURE IN HARVEST'S BOTTOM PANEL SHOW?
+Written December 26, 2026, before HARVEST's panel was compared with any dated scene on dry land.
+
+QUESTION  Does the dry land in the bottom panel of HARVEST resemble satellite scenes of certain years, or of a certain season, more than others?
+
+KNOWN BEFOREHAND  The place (analysis/harvest-place/). The white-specked areas against 757 dated scenes: nothing (0.428 at best, 0.508 at wrong shifts). Dry land against the undated-by-us 2020 mosaic: 0.503, at most 0.135 at 400 wrong shifts.
+  A probe by the author of the design on held scenes only: 61% of nearest scenes from the same or next year, 92% from the same or a neighboring month.
+  Seen here before writing: prep.py's table of the held scenes (how clear each is), the panel itself, and the values of its land pixels: 87% are black (all channels under 30).
+  Not seen: any likeness of the panel to a dated scene on dry land.
+
+DATA  903 held scenes (Landsat 5, 7, 8; Sentinel-2), red band only, 1999 to October 10, 2016, cut on the panel's grid. No network.
+  Panel: its map of black pixels, as before (1 if all channels are under 30). 86.5% of its land is black, so little more than a light/dark drawing is left.
+  Land used: at least 16 pixels from the white-specked areas, over 91 m from every place that was ever water from 1984 to 2021, without the pale slanted line (rows 60-114, columns 505-579 of the cut). 19,212 pixels, 10.3% of the panel.
+  This border removes the water level from the comparison: no pixel used was under water at any level seen in 37 years.
+  Clear scenes: at least 65% of the land used is present, and the fine detail of that land has a likeness of 0.75 or more to the 2020 mosaic's red. This removes clouds, haze over parts, and snow. Limit fixed here.
+
+GROUPS  Years: 1999-2001, 2002-04, 2005-07, 2008-10, 2011-13, 2014-16. Chance for the first place: 1 in 6. Seasons: May-June, July-August, September-October. Chance 1 in 3.
+
+METHOD
+  1. Every picture is reduced to fine detail: smoothed by a bell curve of LO pixels, less the same smoothed by HI pixels. Only land counts in both.
+  2. COMMON = the mean of the clear scenes, each brought to the same spread. For each scene the part that follows COMMON is subtracted. For the panel, and for each planted panel, the mean of its values at each of 20 levels of COMMON is subtracted (its contrast was bent, so a straight line would not do).
+  3. Likeness = correlation of what remains, panel against scene, on the pixels present in both.
+  4. Rule A: the likenesses are fitted as the sum of a year-group part, a season part and a satellite part (least squares, ridge 1); the group and the season with the highest parts win. A season or a satellite that is more frequent in some years therefore cannot decide the years.
+     Rule B: the mean of the three highest likenesses of each group.
+  LO of 1.5, 2 or 3, HI of 12 or 25, and rule A or B are chosen on the DEVELOPMENT cases only: most right for years, then for seasons. Then they are fixed.
+
+PLANTED CASES  A held scene is damaged as the panel is: negative, cut to two levels with the panel's share of black, with noise of two kinds added before the cut (single pixels, as dither leaves, and patches). The strength of the noise is set so that the planted panels, over all development cases, have (a) the panel's own likeness to the undated 2020 mosaic on the same land, within 0.02, and (b) about the panel's likeness of a pixel to the pixels 1, 2, 4 and 8 places away. No dated scene is used in this setting.
+  The scene itself and every scene within one day of it are taken out of the comparison, and out of COMMON.
+  40 clear scenes, drawn evenly over the six groups as far as they reach (seed 1), are the GATE cases. The others are the DEVELOPMENT cases.
+  A web map is often a mosaic of several dates. Therefore also:
+    C1  20 planted panels from the average or the median of 3 to 5 clear scenes of ONE group; all of these scenes are taken out.
+    C2  20 planted panels from the average or the median of 8 clear scenes of ALL groups, one or two from each; taken out likewise. No answer is right here.
+
+GATE (all of G1 to G5, or the panel is not compared)
+  G1  the right group of years first in at least 30 of the 40 gate cases (75%).
+  G2  the right season first in at least 34 of 40 (85%).
+  G3  satellites: HARVEST's source is of an unknown satellite. With every scene of the planted scene's own satellite taken out, the right years first in at least 24 of 40 (60%).
+  G4  season, cloud and water alone must not win:
+      season  - with the year labels exchanged at random among scenes of the same season and satellite (200 times), the right years come first in at most 35% on average;
+      cloud   - 20 gate cases mixed half and half with a partly cloudy scene (likeness to the mosaic 0.3 to 0.6) of another group before the damage: the cloudy scene's group comes first in at most 7 of 20;
+      water   - with the border at the water widened to 182 m (13,454 pixels) the right years still come first in at least 26 of 40 (65%).
+  G5  mosaics: the right years first in at least 15 of 20 of C1.
+
+MARK FOR HARVEST (only after the gate)
+  A group of years is named if (1) its score is over the highest score of any group at all 400 wrong shifts of 40 to 150 pixels, and (2) it leads the next group by more than 95% of the planted cases with a wrong answer (gate cases and C2 together), and (3) it stays first with each satellite's scenes taken out in turn.
+  A season is named by the same three conditions. No single scene is named.
+  With no group named and the gate passed: if C2 gives the same (no group over the marks in at least 19 of 20), the likely reading is a mosaic of several years, a year not among the scenes, or a picture unlike the red band.
+
+WHAT THE TEST CANNOT SEE
+  A mosaic can hold a different date at each place; the test would give the years of the largest part, or nothing. It says when the ground was photographed, not when HARVEST was made.
+  Pictures before 1999 and in 2012 (no or almost no clear scene) and winter pictures. Colors other than red. Detail under about 30 m: a commercial picture finer than Landsat is compared at Landsat's detail only.
+  The damage is an imitation. If the panel lost more than the imitation does, a passed gate is optimistic.
+
+NOTES DURING THE WORK
+  December 26, 2026, after calib.py, before any planted case was dated: 77 clear scenes. The panel's land used here is 93.1% black (the 86.5% above still held water and shore). Its likeness to the mosaic on this land is 0.359.
+  Damage fixed: noise 0.80 of the picture's spread, 80% of it in patches of 4 pixels, 20% in single pixels (calib.txt, first line).
+  37 development cases; four of them only are from 2011-13 and two from 2008-10.
+  December 26, 2026, after dev.txt: LO 3, HI 25, rule B chosen, as the rule above says (16 years right of 37; the season is right in 21).
+  December 26, 2026, after gate.txt: THE GATE FAILED (G1 15 of 40, G2 24 of 40, G3 14 of 40, G4 water 15 of 40, G5 5 of 20; G4 season and cloud passed). HARVEST's panel was not compared with any dated scene. No mark was moved.
+  ADDED AFTERWARD, December 26, 2026: why.py, the same 40 gate cases with less damage (none; cut to two levels only; half the noise), to see what takes the date away. It cannot change the verdict.
+  December 26, 2026: gate.py gave slightly different random draws from run to run, because the order of a Python set changed. The order is now fixed, and gate.txt is from the fixed version. Of the marks, only three figures moved over the runs: exchanged labels 16.3 to 17.4%, the cloudy scene's years 2 to 6 of 20, the 95% lead 0.0740 to 0.0784. The other results and the verdict were the same each time.

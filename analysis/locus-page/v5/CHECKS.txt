@@ -1,0 +1,24 @@
+PLACES OF THE TWELVE SOUNDTRACKS FROM THE NOISE ALONE, 25 December 2026
+QUESTION. Where does each soundtrack of LOCUS begin and end in the one WAV file, found without libcef.dll and without the bytes read from the sound?
+IDEA. Audacity empties the memory of its five rounding errors at the start of each block of 220,500 values.  The values of the file are whole
+numbers and do not change the rounding, except in the last digit of a 32-bit sum.  The noise of the first values of every block therefore follows
+from the starting number 1479098033 alone.  (The starting number itself had been found with the help of libcef.dll.)
+METHOD. The noise of the first 150 values of every block of the WAV file is calculated, turned into the heights of A-law, and laid on every place of the
+soundtrack.  For each block the best place is kept; it gives a value of the WAV file at which the soundtrack would begin.
+SEEN BEFORE THE MARKS: the result for LOCUS 3 (21 blocks, 92 to 112, all give one start; no other start is given twice).
+MARKS for the other eleven, written before they were looked at:
+ 1. at least 15 blocks, in unbroken order, give one start; 2. no other start is given by two blocks; 3. the start agrees with the place found earlier
+ (analysis/locus-page/v2/follow.py, FIRST) to the value.
+CHANGE before the second run (LOCUS 15, 12, 8, 0, 13, 4, 9): the blocks tried went from 340 to 415, because the WAV file is that long.
+RUN. python -B analysis/fresh-reader/locus_files_by_hand.py DIR cuts 3,1,2,14,6 ; the same with 15,12,8,0,13,4,9 ; then join.py.
+RESULT OF THE FIRST RUN (places-first.txt): LOCUS 3, 1, 14, 6 meet the marks (21, 18, 19 and 17 blocks).  LOCUS 2 FAILS: 1 block.  Reason: the moment of reading
+within a height was chosen from 4,000 heights near the beginning, in steps of a quarter height, and came out wrong for LOCUS 2 (0 of 32 instead of the 34 at
+which the first sentence is read best).
+CHANGE 2: the moment is chosen from three places at 1, 4 and 8 million heights, in steps of a sixteenth.  All twelve are run again; the marks stay.
+RESULT OF THE SECOND RUN (places.txt): all twelve meet the three marks.  Blocks found of those that begin inside: LOCUS 2 19 of 22, 3 21 of 21, 1 18 of 21, 14 20 of 21,
+6 17 of 22, 15 18 of 22, 12 19 of 21, 8 19 of 22, 0 21 of 22, 13 21 of 22, 4 19 of 21, 9 17 of 22; together 229 of 259.
+AGREEMENT TO THE VALUE. FIRST (follow.py) less the start found here is 6 for LOCUS 2, 3, 12, 8, 0, 4, 14 and 7 for 1, 15, 13, 9, 6.  FIRST names the first byte whose high
+height is readable, the start names byte 0 of the reading.  For the nine soundtracks with a known height HIGH (follow.py), 6 goes with HIGH = 14 and 7 with HIGH = 15, every time.
+LIMITS. A single block is no proof: the likeness of a found block goes down to 0.59, and other blocks reach 0.72.  The proof is that all found blocks give one start.
+The starting number had been found with the help of libcef.dll, so the method is free of the files only once this number is known.  LOCUS 2's method was changed
+after a failure; the marks were not.  The end of one sound and the start of the next overlap by about 14 values, so the cut is known only to that precision.

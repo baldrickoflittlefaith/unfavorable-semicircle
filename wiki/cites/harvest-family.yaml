@@ -1,0 +1,24 @@
+inputs:
+  "common.py": {file: "analysis/widths-and-delock/common.py", sha256: 6e2d678232f902cbdfdabccbaf5d271dfbbe2b128135978b8585c9cc46ddc912}
+  "one-offs/harvest.rgb": {file: "viewer/composites/one-offs/harvest.rgb", sha256: 4cdd6b83a7a9bdc903a422014309ac5fb1459d1c93ab412b67804b98ba53d6b9}
+  "DEPTH_composite.png": {file: "sources/community-wiki/docs/DEPTH_composite.png", sha256: ab586bfaea123b6ad29c364ecd62f6ad2a036d6af37bf4ea095e1a0ce84dd54e}
+  "103 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/harvest-family-pixels.tsv", sha256: bebc38d3d6ebb5491cbcfd9e7ac20af2fd293d5051cc242b96632f990311fa7e}
+runs:
+  marks:
+    program: analysis/widths-and-delock/harvest_top_row.py
+    program_sha256: 1525a8670b15911ebfb16190704433114f966b218106ab701a2a98aad7152c20
+    command: "python3 -B analysis/widths-and-delock/harvest_top_row.py"
+    inputs: ["common.py", "one-offs/harvest.rgb", "DEPTH_composite.png"]
+    output: analysis/widths-and-delock/harvest_top_row.txt
+    date: 2026-12-26
+  pixels:
+    program: analysis/depth/lead_check.py
+    program_sha256: af68d57353302c2defde595bb02d6a8037f0e9d407e6eed8fabf90c2374d1dc9
+    command: "python3 analysis/depth/lead_check.py"
+    inputs: ["103 files"]
+    output: analysis/depth/lead_check.txt
+    date: 2026-12-26
+    log: test-log-colours#what-is-in-the-two-joined-depth-files
+cites:
+  2: {run: marks, says: "DEPTH's first row has the marks of HARVEST's first row"}
+  1: {run: pixels, says: "All 118,988 pixels of DEPTH lie within 12 levels of HARVEST when the repeated column is left out"}

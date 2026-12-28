@@ -1,0 +1,41 @@
+FOND's closed body, second check: an attempt to refute analysis/fond-closed. Written December 26, 2026, before anything was measured here.
+Known before writing: the published figures of analysis/fond-closed, its programs, and the page. fond_place.py and fond_fill.py were repeated (4,220 squares).
+Noted from reading alone: (a) the 422 hidden squares were drawn at random, before the closed surface was calculated, but only from the 4,220 squares that the first calculation had been able to place, not from all 7,600;
+  (b) their colors were taken out, their places in the list were not, so the calculation knew how many squares were missing and where; (c) the corners in fond-closed.obj were drawn from FOND's colors, so comparing them with the colors would be circular. Here the middles of the boxes are used.
+
+OWN PROGRAM (own.py). Nothing is imported from the project. The order is written from the rule of octree.cpp as geometry, without its tables; the colors are read from the .rgb files; the body is read from fond-closed.obj and turned back into grid edges.
+  The body has 7,644 squares and the list 7,600. They are aligned in order, with squares of either side left out at a fixed cost (one program for the body and for every control). The way round is fitted once per axis and side, likewise for all.
+
+1. DIRECTION. Error: angle between each usable color and the middle of the box it should lie in; median over all usable colors, those of left out squares counted as unmatched (share reported).
+   Controls with the alignment fixed: list shifted by 1, 2, 5, 50. Controls aligned anew: list backward, the 47 other turns and mirrors of the body in the cube. Rivals added: the same rays at other distances, the body made larger or smaller from black by 1, 3 and 10%.
+   Mark 1a: median at most 0.7 degrees (a box is about 1.1 degrees at the middle of the body). Mark 1b: shifts by 5 and 50, backward and all 47 at least 3 times the published error. Mark 1c: bodies 3% and 10% larger or smaller match fewer squares and have a larger error.
+   Mark 1d: two squares that share a corner but lie more than 50 numbers apart in the list give it directions that agree better than two random points of one box would (median at most 0.6 of that).
+2. CIRCULARITY (their program, ten starts each).
+   mix: planted object 1 with 20% of its squares, at random places in the list, replaced by those of planted object 4 at the same numbers. mixrun: the same with one stretch of 1,520 squares. video: FOND with the 950 squares of FOND 3 in random order.
+   Disagreement is reported if at most 20% of the foreign (or shuffled) squares are placed by 9 of 10 starts. A surface is invented if more than half of them are. Between: partly. Reported beside it: the body found there against the true one (or the published one).
+3. HIDDEN. scattered: 760 of all 7,600 squares at random, not only of the 4,220. run-a, run-b, run-c: squares 1,000 to 1,299, 3,500 to 3,799, 6,300 to 6,599 (chosen now). All colors taken out.
+   Mark: at least 80% of the hidden colors within one box of the predicted corners, squares without a prediction counted as misses. Beside it: share of the squares on the edge of the full calculation, and the share of the body's squares there that are found again.
+4. HALVES. FOND with the colors of FOND 4 to 7 taken out, and with those of FOND 0 to 3 taken out. An arm is a separate part of 60 or more grid corners outside a ball of r boxes around the deepest point of the body; r from 8 to 24; the count is reported for each r and not only for the best.
+   Flat: thickness (spread along the shortest own axis) at most 0.4 of the middle one. Mark: of the squares whose colors were kept, at least 90% lie on the edge of the full calculation; and each arm has at least 80% of its squares found again in one of the two halves or in both together.
+5. SENTENCES. Judged by 1 to 4.
+Limits: the order of Remesh with six halvings is assumed throughout. What the body represents is not asked.
+
+ADDED December 26, 2026, after the first lines of own.txt (published body 0.40 degrees with 85.5% of the squares matched; list backward 0.59 degrees with only 2.6% matched): the alignment may leave out a square of the list at a cost of 3, so a wrong body
+  keeps only the few squares that happen to fit, and mark 1b, a ratio of medians, cannot be applied to it. The whole table is therefore repeated with a cost of 30, at which practically every square of the list must take a place. Mark 1b is judged there. The first table is kept.
+ADDED the same day, after run-a had been judged (300 hidden squares in a row: 0.7% placed): "gaps", ten stretches of 10 and ten of 30 squares hidden in one list, to see at which length the calculation stops. No mark.
+ADDED the same day, after the counts of "mix" had been seen (about 7,460 squares placed although 1,520 are foreign): a square can be counted as placed without its colors fitting, so the number placed says little by itself. For the whole list and the planted faults it is
+  therefore also counted how many placed squares have a median distance of their colors under one box, over 1.5 and over 3 boxes. No mark.
+CHANGE, the same day: on the list with FOND 0 to 3 blank ("last") closed.py stopped with an error of memory in its first start. fond_place.py had put the first colored squares (3,801 and on) at the places 19, 42, 45 ... of the order, although 3,800 squares come before them, so the
+  count began outside its band. later.py is closed.py with one difference: starting squares whose place in the order is less than ten times their number in the list are left out. The rule uses nothing from the published body. The run that broke off is not counted.
+
+RESULTS, December 26, 2026
+1. 1a met: 0.40 degrees (0.44 with every square placed, own-30.txt). 1b met in own-30.txt: moved by 5 squares 2.72, by 50 6.38, backward 20.42, the 47 turns and mirrors 9.81 or more. As first written (own.txt) it could not be applied, see above. By 1 square 1.54, by 2 1.92.
+   1c met: 3% larger 7.34, 3% smaller 6.02, 10% 14.16 and 15.84; even 1% raises the total cost from 25,459 to 59,946 or more. 1d met, narrowly by its number: 0.25 against 0.50 degrees (0.27 against 0.53 with every square placed). It is not independent, since the calculation used this agreement.
+   FOND 0 has the largest error in degrees (0.74); its first squares lie nearest to black, where a box is seen under a larger angle.
+2. Mark not met in two of three cases. video: 0.1% of the shuffled squares placed, no surface invented by the mark; the part closed over them is half wrong. mix: 89.5% of the foreign squares counted as placed, although 0.3% of them fit in color; the body itself is right (99.0%).
+   mixrun: 88.2% of the foreign squares placed, at their own body's places, and both bodies joined into one closed surface with 8,362 squares for a list of 7,600. The number placed therefore reports no disagreement; the colors (mix) and the surplus of squares (mixrun) do.
+   In FOND 7,119 of the 7,318 placed squares with a usable color fit in color (97.3%; made objects 99.6 to 99.7%), and the surplus is 44.
+3. scattered met: 86.8% of the hidden colors within one box, misses counted (93.8% among the 4,220 easy squares, 74.9% among the others). run-a, run-b, run-c not met: 0.3 to 0.8%. The surface closed over these stretches holds 28 to 61% of the right squares.
+   gaps: 51.0% for stretches of 10, 10.9% for stretches of 30; the surface there 91.0 and 86.1% right. FOND itself has no two neighboring squares without a usable color.
+4. Met: 98.6% and 98.0% of the squares with colors on the edge of the whole calculation; the six parts outside 19 boxes found again to 91.6 to 100% from the two halves. Number of parts: 5 or 6 from 18 to 23 boxes, 3 or 4 at 15 to 17 and at 24, 1 below that. Flat by the mark: two or three of them.
+5. See sentences.txt.

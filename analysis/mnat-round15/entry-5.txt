@@ -1,0 +1,14 @@
+mnat's program for undoing a stretch is not better than this project's way on GOLDEN, where it fails. Its useful part is that it finds the length of the pieces by itself.
+
+**Question:** does [mnat](https://github.com/MaheshNat/unfavorable-semicircle)'s program `src/verify/stretch.rs` undo a stretch made of short pieces, as in [[golden|GOLDEN]], better than this project's way?
+
+- **Date:** 25 December 2026. **Status:** run twice. The first planted cases were unfair to mnat's program: their pieces were too long or their joins faded. Nine fair ones were added.
+- **Inputs:** two parts of 60 seconds from the YouTube copy of GOLDEN that play one passage 6,361.361 seconds apart; planted cases from held steps, tones and the voice of ZUFCHO. mnat's repository, commit 61aed88, called unchanged through `stretch-main.rs`.
+- **Method:** both programs restore the same sounds. The result is compared with the original in half seconds, where 1 is identical. mnat's program finds the length of the pieces by itself, among 20 to 100 milliseconds, and assumes one distance for all. This project's way must be told the length and searches the place of every piece.
+- **Run:** `stretch_side.py` and `stretch_fair.py` in `analysis/mnat-round15/`
+- **Result, abrupt joins at equal distances:** mnat's program finds the length within 0.3 samples in six of nine cases, all with tones or voice, and restores 0.34 to 0.98. This project's way, told the length, restores 1.0 in all nine.
+- **Result, searched places:** mnat's program restores none (at most 0.20). This project's way reaches 0.11 to 1.0 in the nine planted cases of this kind.
+- **Result, GOLDEN:** mnat's program finds no overlap in one part and gives a wrong length in the other (896.5 samples, near the limit of its range, against 1,615.8). This project's way gives two restored playings with a likeness of 0.997. The two are as alike before (0.999), so this shows only that nothing was damaged.
+- **Failed checks:** the first planted cases (see Status). No measure shows whether GOLDEN's restored sound is right.
+- **Could not see:** mnat's other programs were not compared in this round.
+- **Raw results:** `CHECKS.txt`, `stretch_side.txt` and `stretch_fair.txt`

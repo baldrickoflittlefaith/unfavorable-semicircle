@@ -1,0 +1,34 @@
+IS FOND'S LEFT CHANNEL DATA ON A FIXED CLOCK, OR AN ORDINARY SOUND AMPLIFIED FAR BEYOND ITS LIMITS?
+Written 23 December 2026, before any jump was timed. Seen before: channels.png, wave.png, results.txt (levels +0.5 and -0.8; flat below 50 Hz, falling above).
+
+TEST 1, THE CLOCK. A jump: the wave passes the middle (-0.15) after having been beyond 0.2 on the other side of it (hysteresis), timed between samples by a straight line.
+ For each rate f from 20 to 20,000 a second, in pieces of 2, 10 and 60 s over the whole file: R(f) = |mean of exp(2 pi i f t)| over the jump times t; 1 = every jump on a tick, 0 = none favoured.
+ Pieces are combined by their mean R squared, so a clock that slips between pieces is still seen. Rates stepped at 1/(4 x piece). Line height = mean R squared / its median within 5% either side.
+ CLOCK: a rate with line height 10 or more, in the same place (0.1%) for at least two of the three piece lengths, and R of 0.5 or more in at least 80% of 2 s or 10 s pieces.
+ WEAK LINE: line height 10 or more without the R mark. It is reported and explained (a video or codec rate, for example), not called a clock.
+ NO CLOCK: no line height of 10 or more, provided the controls below behave.
+ Rival: a slow recording made at N values a second and smoothed on saving, then clipped, could have a weak line at N. So a weak line is not proof of data.
+CONTROLS, same program: (a) FOND's right channel (text, 100 a second) must give a line at 100. (b) Made here, clipped to the same two levels and saved as Vorbis: held values at 1,000 a second and
+ at 7,350 a second, smoothed values at 100 a second; must give their rates. (c) noise, speech and music slowed 8 times, clipped the same way and saved as Vorbis; must give no CLOCK.
+ If (b) fails at a rate, "no clock" does not cover that rate.
+TEST 2, only if CLOCK: read the values at the ticks; share of printable characters, byte counts, neighbour likeness for 8- and 16-bit, and row lengths, against the same values shuffled.
+TEST 3, only if NO CLOCK (or a weak line).
+ a. Slowness: the steepest jumps give the highest pitch really present. Compared with clipped noise, speech and music at known slowness.
+ b. Repeats: one-bit version (which side of the middle) of 4 s pieces against the whole channel; REPEAT if a likeness of 0.3 or more, over 1.5 times the highest for the same pieces against the time-reversed channel.
+ c. Shared sound: one-bit pieces against FEND, MAX TEND, CREM, LOVE, DELOCK, a voice clip and the loud noises in sound.tsv, speeds 1/64 to 64. SHARED if a score of 0.5 or more, above every
+    score for time-reversed targets, half or less at 1% other speed, and 3 pieces on one line. Known pair: CLEAN 0 or a clipped, slowed excerpt of a target must be found first.
+Anything added after seeing results goes below this line, with the reason.
+----
+Added after test 1 and the whole-file likeness (repeats.py), 23 December 2026: the channel is one passage of about 258.196 s played 6.45 times (likeness 0.99; 0.02 or less at any other lag and backwards).
+ This passes the REPEAT mark of 3b. Test 3b was run on the whole file at once instead of in 4 s pieces, which is stricter. The later steps use the average of the copies, because each copy was damaged differently by Vorbis.
+ Test 1's smoothed controls (100 and 800 values a second) gave no line, so "no clock" covers held values only.
+Marks for 3a, written after seeing drawings of the averaged passage (bursts at 900 to 1,300 Hz and a band at 300 to 550 Hz that come and go; no steady lines seen), before measuring:
+ PITCH: for 1 s pieces, highest likeness of the one-bit wave with itself 5 to 400 ms later. Yardstick: the same power spectrum with random phases, amplified and clipped alike.
+  "Has pitch" = more than 10% of pieces above the yardstick's 99th percentile. The same for noise, speech and music slowed 4, 8 and 16 times.
+ BANDS THAT COME AND GO: level in 300-550 and 900-1,300 Hz ten times a second, less the level at 2,000-4,000 Hz; spread against the yardstick's. "Not steady noise" = 1.5 times the yardstick's or more.
+Added after character.py (pitch 32% of pieces, bands 2.4 and 2.1 times the yardstick: both marks passed), before measuring: a file with rows would also repeat at short lags, but at the SAME lag everywhere.
+ ROWS = one lag (within 1%) in at least half of the pieces above the yardstick's 99th percentile. Otherwise the repeats wander, as pitch does. Test pieces as before. Also the clock test on the averaged passage as one piece.
+ Search 3c is run with 10 pieces of 1 s, speeds 1/8 to 16, for time (planned: 4 s pieces, 1/64 to 64). Known pairs at that size are run too. The mark of 3 pieces on one line stays.
+Added at the end: rows.py shows no fixed row length, and also that the "pitch" pieces only just pass (0.16 to 0.25, voices and tunes 0.37 to 0.86) at lags of 140 to 380 ms with no common value. Uneven loudness of the
+ bands could do the same, which the yardstick lacks, so the PITCH mark is not counted as a pitch. FEND's sound A is audible for about 2 s only and nearly silent; it was searched at 1/2 to 64. The first run of the search stopped at DELOCK for
+ lack of memory and was continued with smaller batches. No other speeds beyond 1/8 to 16 were tried.

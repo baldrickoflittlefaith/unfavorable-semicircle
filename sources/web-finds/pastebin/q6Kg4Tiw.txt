@@ -1,0 +1,35 @@
+#/bin/bash
+
+# Ugly script to download videos from a list of tweet IDs
+# Made by /u/mechaPantsu for /r/UnfavorableSemicircle
+# Consider this licensed under the terms of the WTFPL license: http://www.wtfpl.net/
+
+# This script takes a single parameter, which must be a file with a list of tweets IDs
+# The IDs must be the first thing in each line. Whatever comes after the ID is ignored
+
+LIST="$1" #list of tweet IDs, can be piped out of the t client https://github.com/sferik/t
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )" #directory where the script resides
+DEST_DIR="UFSC" #subdir to store the videos
+
+IFS=$'\n' #make sure the loop will work as expected
+
+cd $SCRIPT_DIR
+
+if [ ! -d $DEST_DIR ]; then
+    mkdir $DEST_DIR
+fi
+
+for video in $(cat $LIST); do
+    ID=$(echo $video | gawk 'match($0, /^([0-9]{18})\s/, m) {print m[1];}';) #tweet ID
+    URL='https://twitter.com/i/videos/tweet/'$ID'?embed_source=clientlib&player_id=0&rpc_init=1' #URL for the media frame
+    RAW=$(wget -q "$URL" -O -) #contents of the URL above
+    URL_VID=$(echo $RAW | gawk 'match($0, /&quot;(https.{1,99}\.mp4)&quot/, m) {print m[1];}') #video URL
+    URL_VID=${URL_VID//'\/'/'/'} #remove backslashes
+    STATUS=$(echo -e $(echo $RAW | gawk 'match($0, /&quot;status&quot;:{&quot;text&quot;:&quot;(.*) https/, m) {print m[1];}')) #tweet text
+    #FILENAME=$(echo $URL_VID | gawk 'match($0, /\/(.{16}\.mp4)$/, m) {print m[1];}')
+    
+    
+    echo "Downloading $STATUS - $ID.mp4"
+    wget -q $URL_VID -O "./$DEST_DIR/$STATUS - $ID.mp4"
+    
+done

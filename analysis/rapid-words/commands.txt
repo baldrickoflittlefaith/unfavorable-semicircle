@@ -1,0 +1,9 @@
+RUNNING THE TEST (from the project folder; PY = python with numpy, scipy, matplotlib; PYTORCH = python with torch and a graphics card; OMP_NUM_THREADS=1, nice). About 1.5 hours.
+WORK = the folder of analysis/rapid-voice (commands.txt there): rapid-webm.f32, rapid-mp4.f32, h.json, list.tsv, k/ (known sounds), d/ (the same damaged), gains.npz. Also needed: ffmpeg with libmp3lame and libvorbis, viewer/review/segments.json.
+A   PY -B analysis/rapid-words/strokes.py WORK > strokes.txt ; model.py WORK > model.txt ; strokes2.py WORK > strokes2.txt ; known_strokes.py WORK > known_strokes.txt
+B   PY -B .../events.py WORK > events.txt
+C1  PYTORCH -B .../waves.py WORK search > waves.txt ; PY -B .../waves.py WORK plant ; PY -B .../waves.py WORK plant extra ; PYTORCH -B .../waves.py WORK controls > waves-controls.txt ; controls extra > waves-controls-extra.txt ;
+    others > waves-others.txt ; table > waves-table.txt
+C3  PYTORCH -B .../waves.py WORK repeats > repeats.txt ; PY -B .../repeat_control.py WORK plant ; PYTORCH -B .../repeat_control.py WORK find > repeat-control.txt
+C2  PY -B .../shapes.py WORK > shapes.txt
+D   PY -B .../clips.py WORK > clips.txt ; PY -B .../figure.py WORK

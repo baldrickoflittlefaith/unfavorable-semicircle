@@ -1,0 +1,71 @@
+DO NIL'S SPOKEN LETTERS DIFFER FROM EVENLY RANDOM ONES AS A TEXT IN A FIXED PUBLIC FORM WOULD?
+Written 25 December 2026, before any program of this test was run.
+NOT BLIND: seen before are the counts of the 36 signs in NIL (unevenness 42.4, P 0.18), its neighbours (794 equal, 820 expected),
+its comparison with BRILL, the 10 April counts (31.6), the key search of 1.8 million alignments, and the first 300 signs. These are
+quoted and not counted as new results.
+
+RIVAL, everywhere: each letter picked evenly and independently from 36 sound files, as by .NET's Random. Every test but 7 asks whether
+this rival is enough. A good cipher gives the same as the rival in tests 1 to 6; no test here can tell those two apart.
+
+DATA. transcripts/nil.txt, one sign a number, 0 to 30662, blanks "-". Filled: 5259 to 5263 from saved clips, 14 blanks from the 10 April clips.
+ NIL 1: the saved clip says F, the transcript and the 10 April clip say 5. The start is used with 5; every test of the first 949 is
+ also run with F, and a result that depends on it is void. Blanks are never guessed: they break stretches and leave out pairs.
+ FIRST = numbers 0 to 948. WHOLE = 0 to 30662. Others: BRILL, original seasons (each alone), POINT, EL, RIA, LEE (by number, gaps kept),
+ MUL and CAB (the letters of "sequence"). DEPTH, SECOND and STRAND speak no letters by their pages, so nothing can be compared.
+
+TESTS (all on FIRST and WHOLE)
+ 1 Counts: chi-square of 36 signs. New here: FIRST alone, and the 32 full blocks of 949 in WHOLE. Halves of WHOLE against each other.
+ 2 Equal signs at distances 1 to 3,000 (FIRST: 1 to 800).
+ 3 Pairs: chi-square of the 36 x 36 table at distances 1 to 10.
+ 4 Returns: longest stretch that occurs twice in NIL, and that NIL shares with every other transcript, forwards and backwards;
+   the same after any constant shift in the 36 signs (0-9 A-Z and A-Z 0-9) and among the letters without digits in 26. NIL and 10 April not
+   compared (known to be one text).
+ 5 Text, scored by the letter table of the first cipher search (analysis/hunt/kept/creator/lm4.npy.xz, best local stretch against even
+   letters, needed score ln(readings x length / 0.01)). Readings, each forwards and backwards: 36 signs with shifts 0 to 35 in both orders;
+   letters alone with shifts 0 to 25; atbash of each; digits alone as pairs 01 to 26, 1 = A.
+   The phonetic alphabet: first letters of its words are the letters themselves, so nothing more to run; its spelled words are in test 6.
+ 6 Known words: poem, known sentences, titles, number words, phonetic words. Longest stretch shared with the poem and the sentences;
+   count of all listed words of 4 signs or more against the number expected; letters with and without digits, both directions, shifts, atbash.
+   Poem laid sign for sign on NIL from number 0, and at every other place: equal signs.
+ 7 Numbers as bytes. Base 32 (RFC 4648, its hex form, Crockford's) and hexadecimal: do signs outside the alphabet occur? Base 36 and base 26:
+   groups of 2 to 13 signs as numbers, high byte first, from every starting place: longest run of printable bytes, against its expectation.
+ 8 The posting program. Size of the alphabet, chance that a sign would be absent.
+   a) one .NET Random for the whole series, one draw a clip: then draw n = draw n-55 minus draw n-34 (its published recipe), and the sign
+      is one of two for each pair of earlier signs. Counted without any assumed order of the files; no seed is needed or searched.
+   b) 10 April: the start of the generator is known for each title. Do its draws 1 to 8 go with the letter? 36 x 36 table, order of files free.
+      Expected beforehand: no link, since NIL repeated the same letters hours later, so they were not drawn at posting.
+MARKS. Each numbered test has a level of 0.01, shared among all its readings and both lengths. Under it: LEAD. FINDING only if the level is 0.0001,
+ it stays with NIL 1 as F, and it shows again in a half of the series that did not lead to it. Nothing else is reported as a sign.
+ A LEAD that would need a key to go on is recorded and left.
+REACH by arithmetic: the share of a text that brings chi-square, equal signs or the score to the level with 95% certainty.
+ English letter shares from Pride and Prejudice as in the older entries. No made texts are laid into NIL.
+Changes below, dated.
+----
+25 December 2026, before the first run. Test 8a is also run on BRILL, POINT and LEE, which cost nothing; results there are extras. The recipe is
+ checked once on numbers computed with .NET's published generator, only to show that the count is made rightly. In test 5 blanks are skipped, not
+ broken at, so that one lost sign costs little. Word list of test 6: words that contain another listed word are left out, so that hits are independent.
+25 December 2026, after the first run (results.txt, first form).
+ SEEN: test 8a is far over the mark. In NIL the third sign agrees in 159,955 of 320,593 pairs (8,905 expected of even letters, about 160,300 of one
+ .NET generator); FIRST, POINT and LEE likewise, BRILL not. All other tests are inside their marks but one:
+ FAULT in test 4: "itself backwards" compares a palindrome with itself, and the formula for P does not allow for that. Mended: the two places must not
+ overlap; palindromes are listed apart with their own expectation. This is a change after seeing the result; the 7 signs in question are one palindrome.
+SECOND PART, generator.py, written after seeing 8a. Fixed before it is run:
+ The recipe says sign n = sign n-55 minus sign n-34, or one less, modulo the number of files, once the order of the files is known.
+ Only two orders are tried: 0-9 A-Z and A-Z 0-9. The order is chosen on numbers 0 to 15330 and judged on 15331 to 30662.
+ PROVEN if at least 99% of the second half obeys and even letters would obey in 2 of 36 (5.6%). Controls: distances one off (54/34, 56/34, 55/33, 55/35),
+ the letters in random order, and the letters backwards.
+ Exceptions are listed: a wrong sign must fail in up to three sums (as n, as n-55, as n-34), a new start of the program in 55 numbers running.
+ NIL 1 is judged by the sums it enters: 5 or F. The 19 signs filled in are judged in the same way.
+ The seed is not searched for (limit of the task: no search of keys). The rule needs none.
+ Extras: the same on POINT, LEE, EL, RIA; the count without order on BRILL and the original seasons with the 37th sound as a sign.
+25 December 2026, after generator.py was first run. RESULT: PROVEN by the mark. 28,801 of 28,801 sums of NIL obey, 14,163 of 14,163 in the half not
+ used for the order; POINT 5,719 of 5,719, LEE 6,982 of 6,982. NIL 1 obeys as 5, not as F. No mark of tests 1 to 7 was reached.
+ Added after the result, as rivals only: distances 55 and 24 (Knuth's original recipe, from which .NET's differs), 5 against F spelled out,
+ and where the exceptions of EL and RIA stand. No search for a seed.
+25 December 2026, later. EL and RIA (extras, looked into because 87% and 78% obeyed; found after looking, not foretold): in EL the misses are all by one or
+ two places, as if the list of files had one more entry. el_ria.py tries the 37 places for an unheard 37th file. Rival: even letters obey in 2 of 37.
+ Fixed before the next step is run: if a 37th file was drawn and its clip failed or was not saved, then numbers of EL that are NOT held, with
+ both earlier signs known, must have that file among their two allowed signs more often than the 2 in 37 of even letters.
+25 December 2026, last. EL obeys in 634 of 634 with an unheard 37th file at place 26, between P and Q; RIA in 79 of 80 (RIA 55 does not). The check
+ fixed beforehand passed: among 262 numbers of EL that are not held the unheard file is allowed in 34, 14.2 expected of even letters.
+ Missed marks and faults: the palindrome fault of test 4; LEAD in none of tests 1 to 7; no seed searched. results-first-run.txt is the unmended output.

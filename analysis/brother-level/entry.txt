@@ -1,0 +1,25 @@
+In part. Without the copied corners a level picture in the form of an octagon remains, which covers 83% of BROTHER. No further cut in it is proven. Its four corners are missing, and no way was found to recover them. The octagon has the size of a level 512 × 512 picture turned by 45 degrees, but this origin is not proven.
+
+**Question:** which straight cuts does [[brother|BROTHER]] have when it is turned level, which pieces do they bound, and does an ordinary image operation explain them?
+
+- **Date:** 25 December 2026. **Status:** marks written before calculating; two later additions are marked in `CHECKS.txt`.
+- **Inputs:** `analysis/brother-texture/brother-exact.png`, every second pixel, 512 × 512.
+- **Method, cuts:** at every slanted line of pixels, how well the brightness continues across it, compared with one strip further on both sides. Then the exact line at which the two copies of the repeated square stop being equal.
+- **Method, pieces:** 343 blocks of 48 × 48 pixels were laid on the whole picture in eight positions, turned and mirrored.
+- **Method, joins:** the eight sides of the octagon against each other, turned and mirrored, at 161 shifts, against 1,000 random lines. Then opposite sides without a shift.
+- **Method, turn:** turning a picture made of pixels takes some of its columns twice. This leaves a rhythm of 0.2929 per line in the likeness of neighbouring lines, if the scale is kept.
+- **Run:** `PY=python3 sh analysis/brother-level/run.sh`, with numpy, scipy and Pillow
+- **Result, cuts:** the four sides of the square at the corners are cuts. Counted from the middle of the square, its last lines are 150 and 151 in one direction and 150 and 149 in the other. No other cut is proven. A cut through the middle, as an offset by half the size would leave before the turn, was not found: 99% and 83% of the other lines continue less well.
+- **Result, pieces:** two, the octagon and the square laid over its corners. The square stands complete in the middle of the octagon. No other part of 48 × 96 pixels or more was found twice.
+- **Result, size:** the octagon measures 510.5 × 511.9 pixels between its cut sides. A 512 × 512 picture turned by 45 degrees on a canvas of its own size gives 512 × 512 and leaves four empty corners with sides of 150.0 pixels. The idea was formed from the known size of about 150, so the agreement is weak evidence.
+- **Result, turn:** across level lines the rhythm is strongest at 0.2925, the first of 961 frequencies. Across upright lines 10% of the other frequencies are as strong as 0.2929, where 1% was allowed. The mark was therefore missed.
+- **Result, operations:** gradual blending is excluded by the hard edge, an offset by half before the turn by the missing middle cut, and a picture repeated in its own grid by the content of the corners. The turned picture with its corners filled from a copy moved by half its size fits best, but is not identified.
+- **Control:** 49 of 58 blocks inside the square were found at the known move. The rhythm passed in none of 27 outlined pictures that were not turned, and in 10 to 15 of 27 that were turned and then outlined.
+- **Failed checks:** the measure of continuation cannot tell cuts from the ends of dense areas: it finds about 23 other lines in any picture, and only two of the four known sides, in part. One of the four sides lies 1.54 lines from the predicted place, where 1.5 was allowed. The search for joins found only 2 and 1 of 40 cuts made for comparison. Without shifts it found 76 and 63 of 100, where 80 were asked. A second measure of the rhythm, and the sum of both, missed their marks.
+- **Rival explanation:** a square of about this size, cut out by hand or by a program, gives the same four sides. It does not predict the rhythm.
+- **Not explained:** the two copies show the same shapes, but only 31.6% of their lit places are equal. Copying as the last step would make them identical.
+- **Could not see:** what lay under the four corners; further cuts in dense areas; joins at an unknown shift.
+- **Raw results:** the `.txt` files in `analysis/brother-level/`
+
+::image analysis/brother-level/level-proven-turned-90.png | The level picture without the copied corners, at four times its size, in raw colours. Grey: missing
+::image analysis/brother-level/map-parts.png | BROTHER at three times its size. Orange: the corners, which are a copy. Blue: the complete square in the middle

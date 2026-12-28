@@ -1,0 +1,140 @@
+inputs:
+  "STEM, frame colors": {file: "viewer/composites/one-offs/stem.rgb", sha256: 5d9df51963da6ed64e2037559e3a581a4b22110e6f7b601f0e6f39d1831c8e69}
+  "data.py": {file: "analysis/stem-blender/data.py", note: "Helper program", sha256: e3b42b1122ce256ef63910be021a864ebdc8d24bbdf66fafcf578d711bf2a851}
+  "shapes.py": {file: "analysis/stem-blender/shapes.py", note: "Helper program", sha256: 7f8e16474e536be880992a73328bc33024ad22958d377d1a5084491d4f150005}
+  "plane42.npy": {file: "plane42.npy", note: "The square subdivided five times by Blender 4.2.23, written by analysis/stem-blender/order42.py. Not kept", sha256: 5e30727930c76a0dbdaf05c9c0adf1d1c3c26a493b75bf9301f84c2edcee3fb2}
+  "joins.py": {file: "analysis/stem-ball/joins.py", note: "Helper program", sha256: 8b5acac552f9f3d5208a97cacc4a907cfc18f04ff2a0754acf431981f6638284}
+  "lag.py": {file: "analysis/stem-ball/lag.py", note: "Helper program", sha256: de6c865a81dc570b467619ad4d96ff80ad9391071ff0ccc0b039d27e79b06c5e}
+  "lists.npz": {file: "lists.npz", note: "The thickened parts of the cube, written by analysis/stem-ball/model.py. Not kept", sha256: 7874bd1acfcbf077f9a42394e2336b93714db0ea4b369b9dcfb12e52c4a5b010}
+  "breadth-1.rgb": {file: "viewer/composites/series/breadth-1.rgb", sha256: 748655cca1d62b4925cd17f66d8a96aff9302670c1594517baeb0299f57118c3}
+  "gain.py": {file: "analysis/blender-steps/gain.py", note: "Helper program", sha256: 9ecfbb6eb250940d0869ad51f317396ab10c142e7c7a6cb2a7040f2f5cfbcdf7}
+  "rule.py": {file: "analysis/remesh-order/rule.py", note: "Helper program", sha256: 2b44132a1bbc3fdbc9f2284c8fde06a731e7898078a75b62f7ae6b80071bd4dd}
+  "parts.npz": {file: "parts.npz", note: "The parts of STEM, turned back and averaged by analysis/blender-steps/avg.py. Not kept", sha256: 938b6865168a90e8802b8e94fba9914dd5bb75ffdb334eebe18c14422a9a02a3}
+  "gain.npz": {file: "gain.npz", note: "The results of analysis/blender-steps/gain.py for the same parts. Not kept", sha256: 8e7058c9f0143375784c4a952d517223cebb3a8eca4b4a37179d3f2bccbcfa73}
+  "cubes.npz": {file: "cubes.npz", note: "The two cubes, thickened in Blender 2.79b by analysis/blender-steps/cube_version.py. Not kept", sha256: 061ac9baf2ef509154a70058a87f58188f3b5656f0fee2a18297ac687f7d95a1}
+  "common.py": {file: "analysis/turned-shapes/common.py", note: "Helper program", sha256: 10db722cb941a7813872be9ae2ecfc9ba67613663566180864f3a7e2146c862b}
+  "stem-squares.npy": {file: "analysis/turned-shapes/stem-squares.npy", sha256: dd9df756df1087dccdba128aa5cec30cf8be6c3a43e0884ca34427e71087c125}
+  "breadth-0-groups.npy": {file: "breadth-0-groups.npy", note: "The groups of frames in this video, written by analysis/turned-shapes/breadth_groups.py. Not kept", sha256: b048501114a77c808008a302488bf2027f63f2b9386aa5d30eb6c9caa92cc3c2}
+  "breadth-1-groups.npy": {file: "breadth-1-groups.npy", note: "The groups of frames in this video, written by analysis/turned-shapes/breadth_groups.py. Not kept", sha256: 0ca1f657edf403ee2217b96a06c99c24ebeb62c34149d44e69ecfd720b12b56e}
+runs:
+  turns:
+    program: analysis/stem-size/solid.py
+    program_sha256: b70812d314ecef99e6b76a6f62d9af7d30eebdb03213296976591efee430c32f
+    command: "python3 -B analysis/stem-size/solid.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-size/solid.txt
+    date: 2026-12-25
+    log: test-log-sizes#how-wide-is-stem
+  squares:
+    program: analysis/stem-size/squares.py
+    program_sha256: 20ffee94789ac29b215ff970d89ce193d59e576c9001712092cf1ad973b8c10a
+    reworded: 3eec7b89a56a42d2a33b6069e4d21b14dbea4cd84ce84645d90922102d6a29a7
+    command: "python3 -B analysis/stem-size/squares.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-size/squares.txt
+    date: 2026-12-25
+    log: test-log-sizes#are-stems-groups-of-frames-squares
+  groups:
+    program: analysis/stem-page/v2/checks.py
+    program_sha256: bd9f10501d1549323711053f41f642ff6636bc7afa147b053113dd4655b5b75c
+    command: "python3 -B analysis/stem-page/v2/checks.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-page/v2/checks.txt
+    date: 2026-12-25
+    log: test-log-sizes#are-stems-groups-of-frames-squares
+  blocks:
+    program: analysis/stem-ball/lead_units.py
+    program_sha256: 0513d7ac8dfccef35c93d3b058126fb1009e70a6e2923c40d4fe891f6d128a3e
+    command: "python3 -B analysis/stem-ball/lead_units.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-ball/lead_units.txt
+    date: 2026-12-25
+    log: test-log-colours#is-part-of-stems-ball-a-cube-cut-in-half
+  discs:
+    program: analysis/stem-blender/square.py
+    program_sha256: 1903fb5ce62603eb9a43103313cd04af30c6283aa38d7acf3198a74531243978
+    command: "python3 -B analysis/stem-blender/square.py WORK"
+    inputs: ["data.py", "shapes.py", "plane42.npy", "STEM, frame colors"]
+    output: analysis/stem-blender/square.txt
+    date: 2026-12-26
+    log: test-log-colours#are-stems-discs-subdivided-squares-from-blender
+  half:
+    program: analysis/stem-ball/test.py
+    program_sha256: d0e81bb3b44d93574e39822fab87430277839fcdacc5d8d0a209a743b638e34e
+    command: "python3 -B analysis/stem-ball/test.py WORK"
+    inputs: ["joins.py", "data.py", "lag.py", "lists.npz", "STEM, frame colors", "breadth-1.rgb"]
+    output: analysis/stem-ball/test.txt
+    date: 2026-12-26
+    log: test-log-colours#is-part-of-stems-ball-a-cube-cut-in-half
+  ball:
+    program: analysis/blender-steps/tree.py
+    program_sha256: bc21953b1ce578fb89e172f9f9078722897ea122ad0e21fcdc50c02120ba709a
+    command: "python3 -B analysis/blender-steps/tree.py WORK"
+    inputs: ["gain.py", "rule.py", "parts.npz", "gain.npz"]
+    output: analysis/blender-steps/tree.txt
+    date: 2026-12-26
+    log: test-log-colours#is-the-rest-of-stems-ball-a-remesh-list
+  version:
+    program: analysis/blender-steps/cube_version_score.py
+    program_sha256: 12251ec43db2c6d452d3d329933aa3c5deedb494f3c8bbf2c4338304d9204ca9
+    command: "python3 -B analysis/blender-steps/cube_version_score.py WORK"
+    inputs: ["parts.npz", "cubes.npz"]
+    output: analysis/blender-steps/cube_version.txt
+    date: 2026-12-26
+    log: test-log-colours#which-version-of-blenders-cube-is-in-stem
+  breadth:
+    program: analysis/turned-shapes/order.py
+    program_sha256: b0929d60bc8ec71e25a509874d41c35f9a99cd7d073108edd176907c6c578b1d
+    command: "TURNED_TMP=WORK python3 -B analysis/turned-shapes/order.py"
+    inputs: ["common.py", "stem-squares.npy", "breadth-0-groups.npy", "breadth-1-groups.npy", "STEM, frame colors"]
+    output: analysis/turned-shapes/order.txt
+    date: 2026-12-26
+    log: test-log-colours#is-stems-shape-breadths-and-is-any-other-shape-sent-again-turned
+  rounds:
+    program: analysis/stem-size/lead_check.py
+    program_sha256: 77adcc77fa484ac0c72fcab646d9cee797b5adc2f2fba769b23c74b97cdc69db
+    reworded: 9c1813476e73e5c4361c5baa74887da0f2d145a31b1efe70538dcc362216637f
+    command: "python3 -B analysis/stem-size/lead_check.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-size/lead_check.txt
+    date: 2026-12-25
+    log: test-log-sizes#how-wide-is-stem
+  discs2:
+    program: analysis/stem-blender/lead_check.py
+    program_sha256: d5c182911800e4bac0c8654ffbd5223122927a906c6ece3543970ddfd355f36d
+    command: "python3 -B analysis/stem-blender/lead_check.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/stem-blender/lead_check.txt
+    date: 2026-12-25
+    log: test-log-colours#are-stems-discs-subdivided-squares-from-blender
+  cube192:
+    program: analysis/blender-versions/stem_cube.py
+    program_sha256: fadceeb71750403d6dd238d4929650a14fb72125ed941ec707e27dcc38c0994d
+    command: "python3 -B analysis/blender-versions/stem_cube.py"
+    inputs: ["STEM, frame colors"]
+    output: analysis/blender-versions/stem_cube.txt
+    date: 2026-12-25
+    log: test-log-colours#which-version-of-blenders-cube-is-in-stem
+  disc4:
+    program: analysis/stem-blender/remesh.py
+    program_sha256: 06fd4c34bcb8c88270242c2285d155833f32ecc95bed532555cd8136237ece0e
+    command: "BLENDER_PYTHON -B analysis/stem-blender/remesh.py WORK"
+    inputs: ["shapes.py", "data.py", "STEM, frame colors"]
+    output: analysis/stem-blender/remesh.txt
+    date: 2026-12-26
+    log: test-log-colours#are-stems-discs-subdivided-squares-from-blender
+cites:
+  1: {run: squares, says: "The diagonals of the first seven squares are 47 to 265 levels long and cross at 86 to 95 degrees; in the 28,093 groups that move most, frame 6 is 1.83 from frame 1 and opposite corners are 3.65 and 3.85 apart"}
+  2: {run: groups, says: "The corners of 84.5% of the later groups lie on average less than one level from the middle"}
+  3: {run: rounds, says: "The distances agree at 0.976, 0.978 and 0.977 one, two and three rounds later; 579 other places reach at most 0.793"}
+  4: {run: turns, says: "The later rounds are turned by 91.1, 50.3 and 151.7 degrees; the turn explains 95% to 96% of the positions held out"}
+  5: {run: discs, says: "Seven discs of 2,176 faces agree with a square subdivided five times, at 1.04 to 1.15 times the noise"}
+  6: {run: discs2, says: "A separate program finds the discs without being told where they are and explains up to 98.7% of the positions in Blender's order, 29.3% in plain rows"}
+  7: {run: half, says: "The half cube, thickened four times, misses by 1.22 times the noise and explains 83% of the positions"}
+  8: {run: blocks, says: "In every full round blocks 2, 3 and 5 are at most 1.0 level apart, and so are 4, 6 and 7"}
+  9: {says: "A last step, Recalculate Normals Outside, explains block 8 (entry stem_eight_cups_are_half_cube_four_solidify_blender_278)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  10: {run: ball, says: "Boxes with sides of 5.7, 28.6 and 22.7 levels give 0.89 on the boxes not used for the choice, boxes with equal sides 0.64"}
+  11: {run: version, says: "The half cube misses by 1.22 times the noise with the cube of version 2.78 and later, and by 2.59 times with that of 2.74 to 2.77a"}
+  12: {run: cube192, says: "The first 192 squares miss by 1.26 times the noise with the later cube and 2.20 times with the older"}
+  13: {run: breadth, says: "A search for STEM's discs in BREADTH reaches 0.33 to 0.37; in STEM's own later rounds it reaches 0.98"}
+  14: {run: disc4, says: "Disc 4 is the same disc after Remesh with five halvings: 1,446 faces, in order at 1.34 times the noise", place: "the lines beginning \"504 settings\" and \"places in order\""}

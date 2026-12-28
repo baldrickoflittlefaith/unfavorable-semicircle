@@ -1,0 +1,6 @@
+"""DUAL laid flat, 769 points to a row, with the place of GOLDEN's rectangle; and the stripes of GOLDEN beside the same rows of DUAL.  nice PYTHON -B analysis/dual-page/flat.py > analysis/dual-page/flat.txt"""
+import sys, numpy as np; sys.path[:0] = ["analysis/shorter-pages", "analysis/dual-page"]; import kit; from kit import *; from skin import points
+P = points().reshape(769, 769, 3); g = np.fromfile("viewer/composites/one-offs/golden.rgb", np.uint8).reshape(-1, 3); print("GOLDEN frames", len(g), "| DUAL points", P.shape); G = g[:769 * 769].reshape(769, 769, 3).astype(float)
+im, d = sheet(840); im.paste(Image.fromarray(P.round().astype(np.uint8)), (115, 60)); words(d, 115, 42, "DUAL, 769 points to a row", INK, 36); d.rectangle([115 + 489, 60 + 19, 115 + 614, 60 + 121], outline="#ffffff", width=5); im.save("analysis/dual-page/flat.png", optimize=True)
+# does each row of DUAL continue in the next? likeness of a point with the one 769 later, less the mean of its neighbours' distances
+Y = P.reshape(-1, 3) @ [.299, .587, .114]; Y = Y - Y.mean(); print("likeness of brightness at 767 to 771 points:", [round(float((Y[k:] * Y[:-k]).mean() / Y.var()), 3) for k in (767, 768, 769, 770, 771)])

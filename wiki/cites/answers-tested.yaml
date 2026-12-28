@@ -1,0 +1,56 @@
+inputs:
+  "videos.csv": {file: "analysis/videos.csv", sha256: 7db9e0a1e05198c8db6410f25681bdd2b19b54914e28f06b600b112e2d55e7c6}
+runs:
+  even:
+    program: analysis/generator/dist.py
+    command: "python3 -I analysis/generator/dist.py analysis/videos.csv"
+    inputs_said: "the 48,259 numbered titles in `analysis/videos.csv`."
+    date: 2026-12-23
+    log: test-log-letters#are-the-titles-even-draws
+  sun:
+    program: analysis/sources-study/match.py
+    program_sha256: 7b8bf552dfda3a4d0dd73bc8a62a2ab1f9eaad28770fd196aec7e18739e5988a
+    command: "python3 -I analysis/sources-study/match.py analysis/sources-study/kept/brill_clean.png OUT.tsv FOLDERS..."
+    inputs_said: "`A/kept/brill_clean.png`, made by `brill_grid.py` from `june_22_brill_composite.jpg`. 1,171 sun, eclipse and sky images, and 630 others."
+    output: analysis/sources-study/out/brill-scores.tsv
+    date: 2026-12-23
+    log: test-log-pictures#brill-among-public-pictures-of-the-sun
+  record:
+    program: analysis/sources-study/warp.py
+    program_sha256: ed1b9e50eadb1dd1550f3187c2936d853ac24080139d1749046c945358f217f7
+    command: "python3 -I analysis/sources-study/warp.py sources/community-wiki/docs/june_22_LOCK_version.png OUT.tsv FOLDERS..."
+    inputs_said: "`june_22_LOCK_version.png`, 4 Golden Record images (`wp-golden`) and 328 unrelated ones."
+    output: analysis/sources-study/out/lock-warp-scores.tsv
+    date: 2026-12-23
+    log: test-log-pictures#the-golden-record-bent-into-lock
+  verdana:
+    program: analysis/tiny-typeface/real.py
+    program_sha256: 3687c101b9bb3cf7727519a9b5e79c9085401d27634ba7e27523c25a5b72216f
+    command: "python -B analysis/tiny-typeface/real.py FOLDER_WITH_TTF"
+    inputs_said: "the frame colors of both videos; Microsoft's core fonts for the web, unpacked from the project corefonts on SourceForge and not run (Verdana, Arial, Tahoma, Trebuchet MS, Georgia, Times New Roman, Courier New, Andale Mono, Arial Black, Comic Sans, Impact; plain and bold where supplied); DejaVu Sans and Liberation Sans."
+    output: analysis/tiny-typeface/real.txt
+    date: 2026-12-25
+    log: test-log-pictures#are-the-tiny-texts-of-golden-and-harvest-drawn-in-verdana
+  pace:
+    program: analysis/history-pages/claims.py
+    program_sha256: 9713a3aba8ad52c817b265424bb09f35f68f00a1b95f1087bd5e262486882d56
+    command: "python3 -B analysis/history-pages/claims.py"
+    inputs: ["videos.csv"]
+    output: analysis/history-pages/claims.txt
+    date: 2026-12-25
+    log: test-log-original#how-fast-was-each-season-posted
+  seasons:
+    program: analysis/answers_check.py
+    program_sha256: 473e2e471dd7997c4ddeeff57aafb572391d930e25773684fdd653b008db817a
+    command: "python3 -I analysis/answers_check.py analysis/videos.csv"
+    inputs: ["videos.csv"]
+    output: analysis/answers_check.txt
+    date: 2026-12-25
+    log: test-log-letters#the-2022-answers-against-the-videos
+cites:
+  1: {run: even, says: "48,259 titles hold 1,181 equal pairs, where even draws give 1,164"}
+  2: {run: sun, says: "The best picture of the sun scores 1.514 and the best unrelated one 1.41"}
+  3: {run: record, says: "The record's cover fits at 0.881, and 38 of 328 unrelated pictures fit better"}
+  4: {run: verdana, says: "The phrase fits the marks at 0.921, and the best of 1,200 others at 0.571"}
+  5: {run: pace, says: "A million videos in 25 days needs 27.8 a minute; season 1 put up 1,247 in 40 minutes, or 31.3 a minute"}
+  6: {run: seasons, says: "Season 2 has 35 orange, 114 dark blue and 1 other video; the nine colors of season 25; 89% of season 1 is darker than 64 of 255"}

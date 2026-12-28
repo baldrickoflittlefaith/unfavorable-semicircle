@@ -1,0 +1,41 @@
+inputs:
+  "LIMIT": {file: "one-offs/second-channel/LIMIT-lWOQ1qEzM0c.webm", sha256: 9d0033c73ff325f110aec32b6c6fa7b0ca2b90971403ba411744afd9fb77ba14}
+runs:
+  repeat:
+    program: checks/limit/limit_repeat.py
+    program_sha256: dbe2ff2078fcf85d0269dac654c9540e7d9006e03d0b70e4af2aa10d5a7e5739
+    command: "python3 -B checks/limit/limit_repeat.py LIMIT-lWOQ1qEzM0c.webm"
+    inputs: ["LIMIT"]
+    output: analysis/limit-page/cites/limit_repeat.txt
+    date: 2026-12-25
+  sounds:
+    program: analysis/limit-page/returns.py
+    command: "python3 -B analysis/limit-page/returns.py WORK"
+    output: analysis/limit-page/returns.txt
+  copies:
+    program: analysis/limit-page/measure.py
+    command: "python3 -B analysis/limit-page/measure.py MP4 WORK"
+    output: analysis/limit-page/measure.txt
+  mp3:
+    program: analysis/mp3-survey/again.py
+    program_sha256: dbc079c9940092bb466c8c4cdcaf23961493187d3ed2e985969a5fedbb34e1bb
+    command: "GRIDSO=WORK/grid.so python3 -I analysis/mp3-survey/again.py WORK"
+    inputs_said: "all 537 different soundtracks held, from every channel and Twitter. Comparisons: three public-domain tunes, a computer voice and a recorded test voice, none ever an MP3."
+    output: analysis/mp3-survey/again.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#which-soundtracks-were-once-mp3s
+  twelve:
+    program: analysis/limit-page/course.py
+    command: "python3 -B analysis/limit-page/course.py WORK"
+    output: analysis/limit-page/course.txt
+  rates:
+    program: analysis/limit-page/pairs.py
+    command: "python3 -B analysis/limit-page/pairs.py WORK"
+    output: analysis/limit-page/pairs.txt
+cites:
+  1: {run: copies, says: "The WebM has no change in its 100 frames, the MP4 43, and sounds 19 to 24 follow sounds 1 to 6 by 2,317.214 to 2,317.219 seconds"}
+  2: {run: sounds, says: "Counted channel by channel the sound track holds 27 sounds"}
+  3: {run: mp3, says: "The traces of MP3 compression score 61.1 in the WebM and 118.4 in the MP4", place: "the lines LIMIT"}
+  4: {run: repeat, says: "The first six sounds are found again 2,317.20 seconds later"}
+  5: {run: twelve, says: "The edges of the bursts in sound 12 and in the left side of sound 16 differ by 1.68 seconds at most"}
+  6: {run: rates, says: "No low sample rate was found in sounds 1 to 12 and 19 to 24"}

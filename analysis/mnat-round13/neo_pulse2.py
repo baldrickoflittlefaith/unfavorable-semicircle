@@ -1,0 +1,9 @@
+"""Test 8b of CHECKS.txt. nice PY -B analysis/mnat-round13/neo_pulse2.py FOLDER > analysis/mnat-round13/neo_pulse2.txt   (from the project folder; FOLDER holds neo.npy, NEO with the stretching undone, from analysis/unstretched)"""
+import sys, subprocess, numpy as np; SR = 44100; rng = np.random.default_rng(8)
+F = "archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive/Third YouTube/♐NEO.mp4"; x = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-t", "449", "-i", F, "-map", "0:a:0", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, stdin=subprocess.DEVNULL).stdout, "<f4").reshape(-1, 2).astype("f8")
+lev = lambda z, s: 10 * np.log10((z[:len(z) // s * s].reshape(-1, s) ** 2).mean(1) + 1e-9)
+d = lev(x[:, 0] - x[:, 1], SR // 4)
+for w in (6, 8, 10): m = np.convolve(d, np.ones(w) / w, "valid"); k = m.argmax(); mad = np.median(np.abs(m - np.median(m))) * 1.48; print(f"(i) windows of {w/4} s: loudest at {k/4} s, {(m[k]-np.median(m))/mad:.1f} spreads over the middle; next one elsewhere {(np.delete(m, slice(max(0,k-w), k+w)).max()-np.median(m))/mad:.1f}")
+q = np.load(sys.argv[1] + "/neo.npy").astype(float); print("restored", q.shape[1] / SR, "s"); z = q[0] - q[1]; e = np.log(np.sqrt((z[:len(z) // 2205 * 2205].reshape(-1, 2205) ** 2).mean(1)) + 1e-4); per = np.exp(np.linspace(np.log(.3), np.log(5), 300))
+def power(u): u = u - u.mean(); u = u / u.std(); w = np.hanning(len(u)); return np.abs(np.exp(-2j * np.pi / per[:, None] * np.arange(len(u)) * .05) @ (u * w)) ** 2 / (w ** 2).sum()
+p = power(e); L = np.quantile([power(rng.permutation(e[:len(e) // 4 * 4].reshape(-1, 4)).ravel()).max() for _ in range(1000)], .99); b = (per > 1.7) & (per < 2.3); print(f"(ii) restored, left minus right: limit {L:.1f}; strongest {per[p.argmax()]:.2f} s with {p.max():.1f}; between 1.7 and 2.3 s {p[b].max():.1f} at {per[b][p[b].argmax()]:.2f} s")

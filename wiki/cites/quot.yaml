@@ -1,0 +1,31 @@
+inputs:
+  "quot_text.py": {file: "analysis/quot-text/quot_text.py", note: "Helper program", sha256: 0e7ec671745b6ec729b6f448f7d54a13d462fdcf7a0cc4ece58144147d9c4707}
+  "quot_read.py": {file: "analysis/quot-sound/quot_read.py", note: "Helper program", sha256: f457cb7298a0bc4d8135f4f0598d6f667195d895124bc4618060073e94ecafc2}
+  "QUOT": {file: "♐QUOT.mkv", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90QUOT.mkv", sha256: 8fea419ac878a9a18c8d1e95ca2561745bbf41cddd4d3b8d5013abeba1eedbc9}
+  "layouts.py": {file: "analysis/quot-text/layouts.py", note: "Helper program", sha256: 0620508d0673cc4ee118fadd0f5d9456d05ed0ffb5190fd4f6f57e5470c46ca9}
+  "hidden.py": {file: "analysis/quot-text/hidden.py", note: "Helper program", sha256: 54dc26bd93764cb8a750ed7d528530a0a39f397af926d1813b875de8dedd7584}
+runs:
+  fourth:
+    program: analysis/quot-text/lead_every_fourth.py
+    program_sha256: b2f65fdb3dcc1b4d3d31445bc213f0001f1ee67a32890061ccbf1a40f3d723b2
+    command: "python3 -B analysis/quot-text/lead_every_fourth.py"
+    inputs_said: "[[quot|QUOT]], and 10 seconds each of eleven other low sounds. Comparisons: 200 random orders of the same letters, and sounds made by this project in three layouts."
+    output: analysis/quot-text/lead_every_fourth.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#what-does-the-text-in-quots-sound-say
+  align:
+    program: analysis/quot-text/rivals.py
+    program_sha256: 9ff0b59789e09a7359092ad728815891f8b28764af265c4f2ef8d7ee0b4759e7
+    command: "python3 -B analysis/quot-text/quot_text.py QUOT.mkv WORK; python3 -B analysis/quot-text/layouts.py QUOT.mkv WORK; python3 -B analysis/quot-text/hidden.py QUOT.mkv WORK; python3 -B analysis/quot-text/rivals.py QUOT.mkv WORK"
+    inputs: ["quot_text.py", "quot_read.py", "QUOT", "layouts.py", "hidden.py"]
+    output: analysis/quot-text/rivals.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#what-does-the-text-in-quots-sound-say
+  facts:
+    program: analysis/sound-pages/facts.py
+    command: "python3 -B analysis/sound-pages/facts.py"
+    output: analysis/sound-pages/facts.txt
+cites:
+  2: {run: fourth, says: "Reduced to every fourth character, the text gives 94.3% of the letters read before it was known"}
+  3: {run: align, says: "The text explains 97.7% of the values within one step, at a cost of 797 against 4,108 for the best of 200 random orders", place: "outcome F"}
+  1: {run: facts, says: "Rows of 11 frames are most alike, at 0.862, against 0.355 at most in 2,000 random orders"}

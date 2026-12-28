@@ -1,0 +1,92 @@
+WRITTEN BEFORE ANY MEASUREMENT IN THIS FOLDER.
+Q1: is STEM's shape the same object as BREADTH's, or part of it?   Q2: does any other video send one 3D shape more than once, turned?
+
+ALREADY KNOWN when this was written (so not a blind prediction): from analysis/stem-size/: STEM's six discs, their order, radii 7.0, 12.7, 12.4,
+12.1, 12.2, 16.2 levels, thickness about 0.3 levels, and the angles between them (1, 27, 33, 56, 58, 68, 69, 72, 72, 72, 76, 77, 81, 82, 87 degrees).
+From the BREADTH page: three balls inside each other, three discs that cross on the black-white line, each with two of the three colours equal
+(those planes are 60 degrees apart), drawn ring by ring with about 85 saved frames to a turn.
+
+Q1. WHAT "SAME OBJECT" MEANS. All of these are measured inside each shape, so place, size and turn drop out.
+ a. ANGLES. STEM's discs are 0.3 levels thick and 12 to 16 levels in radius, so an angle is good to about 1 to 2 degrees; allow 5.
+    Whole object: three STEM discs with pairwise angles that match BREADTH's three, all within 5 degrees, and crossing on one line.
+ b. RADII. Radius (99th percentile from the middle) good to about 0.5 level in 12, 4%. Ratios of the matching discs to each other, and
+    to the ball radii, must agree within 10%.
+ c. DISC OR RING. Density by distance from the middle (points per unit area, ten steps, as a share of the whole): curves must agree within 20% a step.
+ d. ORDER. Order in which ball(s) and discs come, and the share of all points each takes: same order, shares within 20% of each other.
+ e. PATH. Points per turn of a ring, and rings per disc. Same number per turn (within 5%) after allowing one overall thinning factor.
+ f. POINT ORDER, strongest. Take repeats out of both. For a window of STEM's round (all of it, and each disc) and a window of BREADTH, resample both to the
+    same number of points and compare distances between fixed pairs of places (correlation). Slide over BREADTH, at thinning factors from 1/8 to 8 in small
+    steps, forwards and backwards. Same = a sharp peak above 0.9 that is beaten by nothing at other places, and a turn + one scale fitted on half the
+    points explains over 0.9 of the other half. The bar is what STEM's rounds give each other (0.977). For the null, the same search with other videos'
+    colours as the target, and with STEM discs against each other.
+ SAME OBJECT: a, b and d hold, or f holds.  PART OF IT: f holds for a window, or a and b hold for a subset of discs with a ball.
+ SAME PROGRAM, OTHER OBJECT: a, b or d fail clearly, but e agrees and the density curve c agrees (or discs have the same path rule: rings of a fixed number of
+    points, from the edge in or the middle out).
+ ONLY ALIKE: a, b, d and e all fail.
+ Expectation: angles already known do not hold three 60s together, so I put 10% on same object, 35% on same program, 55% on only alike.
+
+Q2.
+ 1. HOLD. For each video and h = 2..12: share of the large steps (over the 90th percentile and over 2 levels) at each place in h; hold = the h where they sit on one
+    place more than 80% of the time (largest such h whose divisors agree). Else, a place with almost no change = one repeat in h: drop it. Else 1.
+    The colour kept is the median over the hold.
+ 2. SCAN. Fixed random pairs (i, j) both inside a window of the first video/part. s(L) = correlation of |P_i - P_j| with |P_(i+L) - P_(j+L)|. Coarse scan of every lag using
+    smoothed colours, refined to one colour. Pairs are drawn at least 50 colours apart. Windows: several lengths (1/16, 1/4 and 1/2 of the video) and places.
+ 3. CANDIDATE = lag of at least 1,000 colours (or a tenth of the video, for short ones) whose s is above every other lag by a clear step: at least 0.1 over the best lag further
+    than 1% away, or s over 0.9. Multiples of a row width are listed as rows.
+ 4. PROOF. Turn + scale + shift fitted on alternate blocks of the overlap, scored on the others: held-out share explained at least 0.9, or at least 0.3 over the best of
+    20 slid fits. Angle under 5 degrees, no mirror = plain repeat, reported apart. Singular values of a free 3 x 3 fit must agree within 15%, else it is a
+    recolouring, not a turn. If colours lie on a line or a plane the turn is not defined; say so.
+ 5. BETWEEN VIDEOS of a series: the same at lag 0 and small lags (-20 to 20), and at all lags for the shorter ones.
+ 6. KNOWN POSITIVES: STEM (lags 49,032 and its multiples) and LOCUS (pairs of videos 0-1, 2-3, ... are one piece turned or mirrored). Both must come out unprompted.
+
+ADDED AFTER THE FIRST PREDICTIONS, and after a first look at the data (not blind).
+Seen so far: STEM's middles come in runs of 16 (point 16 later is close again), discs of about 2,048 = 128 x 16 middles that look like spokes, from near the middle to the edge.
+BREADTH's points come round after 81 to 85 saved frames, and its small rings make up nearly all of it.
+New fact from the lead (analysis/stem-size/squares.txt): STEM's five pixels per "colour" are a small closed square: four corners and the first again. So STEM is a list of
+49,032 closed four-cornered rings, each with a middle, a size and a facing. What I called colours above are the middles.
+Q1 additions.
+ g. RINGS. For STEM, undo the turns, average the rounds and get middle, radius and facing of all squares, with the noise measured between rounds. For BREADTH, find the ring length
+    (closing: a point is back at itself after n), then middle, radius, facing of each ring. Compare: corners per ring, whether consecutive rings share corners or make tubes
+    (facing along the line from one middle to the next), and the lists of middles and radii in order, including both videos' first rings.
+    SAME OBJECT also needs the ring middles to agree by test f. SAME PROGRAM is supported if both draw closed rings with the first point given again, and tubes follow the same rule.
+ h. Test f is run on ring middles as well as on raw points.
+Q2 addition. For every video test whether groups of n (2 to 12, then up to 200) are closed rings: with repeats out, distance from point 1 to the last of a group against the
+    distance at the same spacing at other places in the group. A held colour gives no excess distance inside the group; a ring has inside distances well above the end-to-end one.
+
+CHANGES AND FINDINGS WHILE GETTING THE METHOD TO WORK (all after looking):
+ - The hold rule with the 90th percentile missed STEM, LOCUS, MOTH and CULLET (video noise and the small squares give many mid-sized steps). Replaced by the best of the 90th, 99th and
+   99.9th percentiles, over 2 levels.
+ - BREADTH's repeats follow an exact 90-frame pattern: 15 repeats, at places 3 9 14 19 30 32 35 46 51 56 67 72 83 85 88. The closing of points has 17 beats in 90 frames, so 17 groups of
+   five points (85) were sent in 90 frames: 10 dropped, then 15 repeats added. BREADTH is therefore also a list of groups of five points. Next: put every frame back at its place in 85.
+ - The search over lags runs on ALL saved frames, not on "held" colours, because the hold is hard to pin down in some videos (DUAL, CULLET, MOTH) and a whole-frame lag does not need it.
+   Windows (fixed before the first run of the search): 16 of a sixteenth of the video, 48 of a sixty-fourth, and 4 of a quarter, spread evenly; forwards and backwards. For each window the three
+   highest lags go to the proof (turn fitted on alternate blocks, scored on the others, against 20 slid fits). Shortest lag: a tenth of the video or 1,000 frames, whichever is less.
+   Counted as a TURNED COPY: held-out share at least 0.9, or 0.3 over the best slid fit and at least 0.5; turn of 5 degrees or more, or mirrored; the three stretches of a free fit within 15% of each
+   other; and thickness of the piece in its thinnest direction over 1 level and over a twentieth of its longest. PLAIN REPEAT: same, but under 5 degrees and not mirrored.
+   RECOLOURED: a free 3 x 3 fit scores at least 0.9 but the turn does not.
+ - After the first six videos: STEM came out by itself (lags 294,192 and 588,384 frames = 49,032 and 98,064 squares), nothing in BREADTH, LOCUS 0 or LOCUS 12 alone (LOCUS's copies are in other
+   videos). MOTH gives hundreds of repeats that are nearly one line of colours: a turn cannot be told there. For speed the proof now uses at most 20,000 points of a stretch; nothing else changed.
+ - Between videos (between.py, written before its first run): (a) each pair in a series, place for place, sliding up to 20 frames; (b) each video's stretches against every lag of its whole series, and of all other
+   videos except MOTH, on every third or sixth frame. Must find LOCUS's eight pieces and ROOT = LOCUS 12.
+ - "Spokes" above was wrong. A STEM disc is drawn a quarter at a time, 16 rows of 16 squares, four quarters for one face, four for the other, then about 256 squares round the rim. inside_compare.py no longer
+   measures spokes; it measures how far each disc reaches in each direction, because the first figure showed that BREADTH's "discs" are longer one way.
+ - stamps.py was added after seeing that STEM's discs D and F match point for point (order.txt, control). It asks whether STEM uses one piece again inside a round, and whether BREADTH does.
+ - The search was stopped after 109 videos and started again: "flat piece" threw away flat sheets, for which a turn can be told. They are now "flat sheet TURNED", "plain repeat, flat", or "line of
+   colours" (nearly a line: no turn can be told). Limits: second spread over 1.5 levels and an eighth of the first, stretches inside the sheet within 15%.
+ - FAILURE OF THE FIRST METHOD ON A KNOWN POSITIVE. Place for place, LOCUS's eight pieces did not come out: 2 to 6% of LOCUS's frames are strays near black, and they spoil both the distances (0.61 at
+   best) and the fit (0.52; 0.99 without them). Two changes, chosen on LOCUS and then applied to everything: distances are capped at the 95th in 100 of the stretch's own, and the fit drops its worst
+   tenth of points six times over, for real and slid fits alike. All searches were run again from the start with these.
+ - To save time MOTH was left out of the every-lag search between videos (it was compared place for place, and inside each video). Its 55 videos are one flat chart, already explained by a formula.
+   The run was stopped after FOND and carried on from LOCUS; between.txt holds both parts.
+ - Seen after the runs: a held-out share over 0.9 is no proof when the slid fits reach 0.9 too (flat, smooth charts: MOTH, FEND 0 and 1). The rule should have asked for the margin as well. Such
+   lines are still printed; the slid number beside them shows why they do not count.
+ - For speed: scan() can also run on the graphics card (TURNED_GPU=1), checked against the first version in gpu_check.txt. The slow part was judge(), so it now looks at 5,000 points of a stretch, not 20,000, and
+   skips the slid fits when the real fit is under 0.5. search.txt up to REVI, and between.txt up to FORM, were made before this.
+ - MOTH is searched on every third frame (lags in search.txt are then in thirds of frames).
+ - SLIM. The search between videos gave SLIM 0 and SLIM 3 as "uneven": held-out share 0.72 at one exact lag, 0.00 one frame to either side and in slid fits. Not predicted. Follow-up (linked.py), written after
+   seeing that: for every pair of videos in a series, and each video with itself, a quick measure at EVERY lag of how well one list of colours is any straight-line map of the other (each list first made
+   uncorrelated with spread 1; the squared 3 x 3 agreement, 0 to 1). A real link is a peak at one lag far above all others. Then the turn is fitted as before. "Turned with noise added" predicts
+   that the three stretches fall short most in the thinnest direction and come out even once the noise in both copies is allowed for; "recoloured" predicts that they stay uneven.
+ - strong.py was written after the results: it keeps lines that beat the slid fits by 0.3 and marks those where leaving the turn out is at least 0.1 worse. BREADTH and the bar shapes in order.txt and
+   order_bar.txt were run again with capped distances.
+ - ROOT (LOCUS 12 with changed colours) comes out "uneven" (root_check.txt): the same points, stretched by 1.09, 1.04 and 0.85 and turned 4 degrees. That is right: a recolouring, not a turned copy.

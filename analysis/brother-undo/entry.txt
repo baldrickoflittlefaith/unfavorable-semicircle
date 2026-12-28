@@ -1,0 +1,31 @@
+No. A rule learned on half of the repeated square gives only 29.9% of the lit pixels in the other half their older brightness, where 75% was asked. The changed picture taken as it stands gives 27.9%. The older state is therefore not restored elsewhere.
+
+**Question:** [[brother|BROTHER]] holds one square twice, and [[test-log-pictures#which-of-brothers-two-equal-squares-is-the-original|only the copy at the corners keeps the few exact brightnesses]] of an older state. Can the change made to the rest be learned from the two squares and undone where no second copy exists?
+
+- **Date:** December 26, 2026. **Status:** run once, after a calibration on made pictures. Two further kinds of rule were added after the result.
+- **Inputs:** the 512 × 512 picture of BROTHER from its 32 WebM videos, with the median of red, green and blue as the brightness. 39,480 pairs of pixels lie at least 10 steps inside the edge of the square. 36,180 were used, because those within 3 pixels of a cut between quarters were left out.
+- **Method, undoing:** the eight brightnesses were joined into three groups, near 64, 124 and 218, beside black. A small network (1,924 weights) learned the older state of a pixel from the 5 × 5 changed pixels around it. It learned on two opposite quarters of the square and was tested on the other two, and then the reverse. It had to call as many pixels lit as are lit in the learning quarters.
+- **Method, the change:** blur, sharpening, and resizing down and up again were fitted from the older state to the changed one. If none explained half of the difference, the change was named noise or an added layer, depending on whether neighboring differences are related.
+- **Run:** `plant.py`, `brother.py` and `later.py` in `analysis/brother-undo/`, which share `undo.py`
+- **Result:**
+
+| Older state of the hidden lit pixels | Right |
+| --- | --- |
+| Rule from 5 × 5 pixels | 29.9% (27.1% and 32.7% in the two halves) |
+| Rule from the pixel's own brightness alone | 23.1% |
+| Changed picture taken as it stands | 27.9% |
+| Rule from 9 × 9 pixels | 28.4% |
+| Rule learned from a quarter of the pairs | 28.2% |
+| Pairs moved by 3 columns; by 40 rows and 40 columns | 16.3%; 12.3% |
+
+- **Result, the change:** not found. The best of the fitted kinds, a blur, leaves 64% of the spread unexplained, where at most 20% was allowed. By the rule the change is named an added layer, because neighboring differences are related (0.23). That name covers any uneven change and is no evidence of a layer.
+- **What follows:** wider surroundings and more pairs do not help. Of the hidden lit pixels 25.6% are nearly black in the changed square, and the rule gives 4.2% of these their state. Elsewhere it is 39.2%.
+- **Control:** 20 made pictures with BROTHER's eight brightnesses, changed in five known ways and sent through H.264 and VP8. The kind of change was named in 18 (16 asked). At least 85% of the lit pixels were restored in 13 of the 16 pictures without an added layer (13 asked). With two drawings laid over, 46% to 53% were restored, below 75% as asked.
+- **Failed checks:** two of three for BROTHER: the 75%, and a lead of 15 points over the pixel's own brightness (6.8 found). The third, that wrong pairs fail, held.
+- **Added after the result:** 500 decision trees and a plain weighted sum, learned on the same pairs, give 29.5% and 28.6%. The trees restore 89% to 97% in four made pictures without a layer. Each of 29 blocks of 24 × 24 pixels fits best without a move, so small uneven moves are not the cause.
+- **Changed in the calibration, before BROTHER was read:** the size of the network, the strengths of the changes, and the planted layer. A sum of two drawings with exact brightnesses can be undone, so a covering layer took its place.
+- **Not run:** the test planned for the rest of the picture. It depended on the 75%.
+- **Could not see:** a change that needs a lost second picture or lost random numbers, one that depends on the place in the picture, and several changes in a row.
+- **Raw results:** `CHECKS.txt`, `gate.txt`, `brother.txt` and `later.txt` in the same folder
+
+::image analysis/brother-undo/undone.png | The same rule on a blurred made picture and on BROTHER, in pixels that it had not learned from. Left: the changed picture. Middle: the older state by the rule. Right: the true older state. The percentages are for all hidden lit pixels

@@ -1,0 +1,25 @@
+Run from the project folder. WORK: an empty folder outside the project. python: one with numpy, scipy and Pillow; for complete.py, completed.py and clipped.py one with torch.
+
+TEST A
+gcc -O3 -march=native -o WORK/frames analysis/mnat-round10/frames.c -lavformat -lavcodec -lavutil
+python -B analysis/mnat-round10/sweep.py WORK LIST 0 1            LIST: one video file a line
+cp WORK/sweep-0.tsv WORK/sweep.tsv
+python -B analysis/mnat-round10/clips.py WORK
+python -B analysis/mnat-round10/sheets.py WORK WORK/left WORK/sweep.tsv blind
+python -B analysis/mnat-round10/plantall.py WORK PLIST 0 1        PLIST: name, tab, flat or picture, tab, file
+python -B analysis/mnat-round10/plantclips.py WORK
+python -B analysis/mnat-round10/overlay.py WORK/overlay.tsv WORK/sweep.tsv
+python -B analysis/mnat-round10/rival.py WORK WORK/rival.png '*LOCUS 4-*' '*LOCUS 13-*' '*CLEAN 0-*' '*BROAD 2-*' '*BREADTH 1-*' 'FEND 1-*' [altref]
+python -B analysis/mnat-round10/squares.py WORK WORK/sweep.tsv 'BROAD 9-' '/♐NODE'
+
+TEST B   (BROAD.npy: the joined sound; FILES: the 189 files; HP, HPS: lines of the older search in analysis/broad-rest)
+python -B analysis/mnat-round10/complete.py BROAD.npy WORK/comp.npy
+python -B analysis/mnat-round10/completed.py WORK/comp.npy FILES WORK/c.tsv [back]      (and n=1024 for the short windows)
+python -B analysis/mnat-round10/clipped.py known BROAD.npy WORK/comp.npy FILES HP HPS WORK/known.npz
+python -B analysis/mnat-round10/clipped.py rest BROAD.npy WORK/comp.npy FILES HP HPS WORK/rest.tsv      (then WORK/restb.tsv back)
+python3 analysis/mnat-round10/placed.py WORK/rest.tsv WORK/restb.tsv 0.8
+python -B analysis/mnat-round10/clipped_figure.py KNOWN.npz REST.tsv analysis/mnat-round10/clipped.png
+
+ADDING THE ENTRIES TO THE LOG
+python3 tools/log_entry.py pictures "Is anything laid into single frames of the videos?" --before "Subtracting one long video from another" --text analysis/mnat-round10/entry-1.txt --answer "Nothing found in 84 million frames"
+python3 tools/log_entry.py files "Do the cut-off parts of BROAD's sound hide more known files?" --before "What lies over the files in BROAD?" --text analysis/mnat-round10/entry-2.txt --answer "Hardly: 7.5 seconds more"

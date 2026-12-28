@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Solving UnfavorableSemicircle</title>
+
+    <!-- Viewport mobile tag for sensible mobile support -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+    <!--STYLES-->
+    <link rel="stylesheet" href="/min/production.min.css">
+    <!--STYLES END-->
+
+    <!--SCRIPTS-->
+    <script src="/min/production.min.js"></script>
+    <!--SCRIPTS END-->
+
+  </head>
+
+  <body>
+      <div class="container">
+        <h1>Solving UnfavorableSemicircle <img src="/icon.png"></h1>
+        <nav class="navbar navbar-default">
+          <div class="container-fluid">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+            </div>
+            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+              <ul class="nav navbar-nav">
+                <li><a href="/">About</a></li>
+                <!--<li><a href="/timeline/">Timeline</a></li>-->
+                <li><a href="/database/">Video Database</a></li>
+                <li><a href="/apidocs/">Database API</a></li>
+                <li><a href="/wiki/">Wiki</a></li>
+              </ul>
+              <ul class="nav navbar-nav navbar-right">
+                <li><a target='_blank' href="http://www.reddit.com/r/UnfavorableSemicircle/">Discussion Subreddit</a></li>
+                <li><a target='_blank' href="https://twitter.com/unfavorablesemi">UFSC on Twitter</a></li>
+                <li><a target='_blank' href="https://www.youtube.com/channel/UCLEBJyqL1KKsKKz_aBqfPaQ/">UFSC on YouTube</a></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+    </div>
+    <div class="container">
+	<header>
+		<h2>Search Database</h2>
+		<p>There are undefined items in the database.</p>
+	</header>
+
+	<div class="row" style="padding-bottom: 5px;">
+		<div class="col-md-12">
+		<button class="btn btn-primary" style="display: none;" id='editsrch'>Edit Search</button>
+			<form action="/database/" method="get" class="form-horizontal" id="sform">
+				<fieldset>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="title">Video title</label>  
+				  <div class="col-md-4">
+				  <input id="input-title" name="title" type="text" placeholder="BRILL" class="form-control input-md">
+				  </div>
+				</div>
+				
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_min">Date Oldest</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_min" name="date_min" type="text" placeholder="2016-02-14 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="date_max">Date Newest</label>  
+				  <div class="col-md-4">
+				  <input id="input-date_max" name="date_max" type="text" placeholder="2016-02-15 00:00:00" class="form-control input-md">
+				  </div>
+				</div>
+	
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="sortby">Sort By</label>
+				  <div class="col-md-4">
+				    <select id="sortby" name="sortby" class="form-control">
+				      <option value="postDate">Date</option>
+				      <option value="name">Title</option>
+				      <option value="length">Duration</option>
+				    </select>
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-asc" value="asc">
+				      Ascending
+				    </label> 
+				    <label class="radio-inline" for="sortway-0">
+				      <input type="radio" name="sortway" id="sortway-desc" value="desc" checked="checked">
+				      Descending
+				    </label> 
+				  </div>
+				</div>
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="page">Page</label>  
+				  <div class="col-md-4">
+				  <input id="input-page" name="page" type="text" placeholder="0" value='0' class="form-control input-xs">
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="thumbs">Show thumbnails</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="thumbs-0">
+				      <input type="radio" name="thumbs" id="thumbs-0" value="0" checked="checked">
+				      No
+				    </label> 
+				    <label class="radio-inline" for="thumbs-1">
+				      <input type="radio" name="thumbs" id="thumbs-1" value="1">
+				      Yes
+				    </label> 
+				  </div>
+				</div>
+
+				<div class="form-group">
+				  <label class="col-md-4 control-label" for="loc">Location</label>
+				  <div class="col-md-4"> 
+				    <label class="radio-inline" for="loc-0">
+				      <input type="radio" name="loc" id="loc-0" value="0" checked="checked">
+				      All
+				    </label> 
+				    <label class="radio-inline" for="loc-1">
+				      <input type="radio" name="loc" id="loc-1" value="1">
+				      Old YT
+				    </label> 
+				    <label class="radio-inline" for="loc-2">
+				      <input type="radio" name="loc" id="loc-2" value="2">
+				      New YT
+				    </label> 
+				    <label class="radio-inline" for="loc-3">
+				      <input type="radio" name="loc" id="loc-3" value="3">
+				      Twitter
+				    </label> 
+				  </div>
+				</div>
+
+
+				</fieldset>
+				<button type="submit" class="btn btn-default">Search</button>
+			</form>
+			<script type="text/javascript">
+				var vars = window.location.search.substring(1)
+
+				if (!String.prototype.format) {
+				  String.prototype.format = function() {
+				    var args = arguments;
+				    return this.replace(/{(\d+)}/g, function(match, number) { 
+				      return typeof args[number] != 'undefined'
+				        ? args[number]
+				        : match
+				      ;
+				    });
+				  };
+				}
+				if (!Date.prototype.UTCoutput) {
+					(function() {
+
+						function pad(number) {
+						if (number < 10) {
+						return '0' + number;
+						}
+						return number;
+						}
+
+						Date.prototype.UTCoutput = function() {
+							return this.getUTCFullYear() +
+							'-' + pad(this.getUTCMonth() + 1) +
+							'-' + pad(this.getUTCDate()) +
+							' ' + pad(this.getUTCHours()) +
+							':' + pad(this.getUTCMinutes()) +
+							':' + pad(this.getUTCSeconds());
+						};
+
+					}());
+				}
+
+				function realURIdec(argument) {
+					argument = argument.replace(/\+/g, '%20');
+					return decodeURIComponent(argument);
+				}
+				if(vars){
+					var QueryString = function () {
+						// This function is anonymous, is executed immediately and 
+						// the return value is assigned to QueryString!
+						var query_string = {};
+						var query = window.location.search.substring(1);
+						if(query=="") return "";
+
+						var vars = query.split("&");
+						for (var i=0;i<vars.length;i++) {
+							var pair = vars[i].split("=");
+							// If first entry with this name
+							if (typeof query_string[pair[0]] === "undefined") {
+								query_string[pair[0]] = realURIdec(pair[1]);
+							// If second entry with this name
+							} else if (typeof query_string[pair[0]] === "string") {
+								var arr = [ query_string[pair[0]],realURIdec(pair[1]) ];
+								query_string[pair[0]] = arr;
+							// If third or later entry with this name
+							} else {
+								query_string[pair[0]].push(realURIdec(pair[1]));
+							}
+						} 
+						return query_string;
+					}();
+
+					$('#input-title').val(QueryString.title);
+					$('#input-date_min').val(QueryString.date_min);
+					$('#input-date_max').val(QueryString.date_max);
+					$('#input-page').val(QueryString.page);
+					$('#sortby').val(QueryString.sortby);
+
+					if (QueryString.sortway=='asc') {
+						$('#sortway-asc').prop('checked', true);
+					}else{
+						$('#sortway-desc').prop('checked', true);
+					}
+
+					if (QueryString.thumbs=='0') {
+						$('#thumbs-0').prop('checked', true);
+						var thumbs = false;
+					}else{
+						$('#thumbs-1').prop('checked', true);
+						var thumbs = true;
+					}
+
+					switch(QueryString.loc){
+						case '1':
+							$('#loc-1').prop('checked', true);
+							break;
+						case '2':
+							$('#loc-2').prop('checked', true);
+							break;
+						case '3':
+							$('#loc-3').prop('checked', true);
+							break;
+						default:
+							$('#loc-0').prop('checked', true);
+					}
+
+					$('#sform').hide()
+					$('#editsrch').show()
+
+					$.getJSON( "/api/database/?"+vars, function( data ) {
+						console.log(data);
+						var arr = data.data;
+						for (var i = 0; i < arr.length; i++) {
+							if(thumbs && arr[i]['media']['thumbnail']){
+								var thumb = arr[i]['media']['thumbnail']
+							}else{
+								var thumb = ''
+							}
+
+							var moreinfo = "<a href='/database/"+arr[i]['id']+"/'>More Info</a>";
+							var date = new Date(arr[i]['postDate']);
+							switch(arr[i]['type']){
+								case 1:
+									var location = "Old YT" 
+									break;
+								case 2:
+									var location = "New YT" 
+									break;
+								case 3:
+									var location = "Twitter" 
+									break;
+							}
+
+							var apndstr = "<tr><td>{0}</td><td>{5}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td></tr>".format(thumb, date.UTCoutput(), arr[i]['name'], arr[i]['length'], moreinfo, location)
+							$('#restablebody').append(apndstr)
+							
+						}
+					});
+				}
+
+				$('#editsrch').click(function () {
+					$('#sform').show()
+					$('#editsrch').hide()
+				}) 
+			</script>
+		</div>
+	</div>
+</div>
+<div class="container">
+	<div class="alert alert-danger" role="alert" id="error" style="display:none;"></div>
+	<div class="row" style="padding-bottom: 5px;">
+		<div class="col-md-12">
+			<table class="table table-hover" id="restable">
+				<thead>
+					<th>Thumb</th>
+					<th>Location</th>
+					<th>Date (UTC)</th>
+					<th>Title</th>
+					<th>Length (ms)</th>
+					<th>More info</th>
+				</thead>
+				<tbody id="restablebody">
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+    <nav class="navbar navbar-inverse container">
+      <div class="container-fluid">
+        <ul class="nav navbar-nav">
+          <li><p class="navbar-text">Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0.</p></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+          <p class="navbar-text">Maintained by: <a href="https://www.reddit.com/user/its_safer_indoors">/u/its_safer_indoors</a></p>
+        </ul>
+      </div>
+    </nav>
+  
+  <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-74312747-1', 'auto');
+  ga('send', 'pageview');
+
+  </script>
+  
+  </body>
+</html>

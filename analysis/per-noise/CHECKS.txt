@@ -1,0 +1,38 @@
+IS THE PATTERN IN PER PERLIN NOISE? Marks written December 25, 2026, before any model was fitted. Looked at before: the brightness and color values of the filled picture, and how much they differ between the loops.
+
+Data. The frame just before each jump to white (frames 46 + 46k, k = 0 to 8), decoded Y plane without conversion, average of the nine loops: 256 brightness values. The color planes hold 8 x 8 values in one
+  coarsely coded block each; they are described and not used for the decision.
+
+Models. All are linear in their free numbers once spacing and place of the grid are fixed; all get a least-squares fit with the same very small damping.
+  GRADIENT  (a) one octave, 2 free numbers a node (the gradient) and one constant; (b) two octaves, spacing s and s/2; (c) a slice through three-dimensional gradient noise, which has 3 free numbers a node.
+            Weights 3t^2-2t^3 (Perlin 1985) and 6t^5-15t^4+10t^3 (Perlin 2002).
+  VALUE     value noise: one free value a node, joined with the same two weights or with half a cosine wave. An enlargement of few pixels by these weights is the same formula, so the two cannot be told apart.
+  BILINEAR  one value a node, straight lines.   BICUBIC  one value a node, Catmull-Rom and B-spline.   COSINES  the lowest cosines, by u^2+v^2.
+  Every grid model may choose spacing (gradient: 2 to 8 pixels, also 10, 12, 16; the others 1.5 to 16) and place of the grid by the same search. No model may use more than 110 free numbers (budget A), or 50 (budget B).
+  A gradient grid of 2 pixels has at least 162 free numbers and is outside both budgets: 256 pixels cannot test it. It is reported as untestable.
+
+Score. The pixels are divided at random into 8 parts of 32. Each part is calculated from the other seven. Error = root mean square over all 256 pixels, each left out once, in brightness levels.
+  E(family) = lowest error of the family. Margin = natural logarithm of (lowest error among the other families / error of the family).
+
+Made pictures, 120 of each of eight kinds: gradient with one octave; with 2 to 4 octaves of half the strength each; slice of three-dimensional noise; value; bilinear; bicubic; cosines (18 to 50 of them, random);
+  and photographs (parts of public test photographs, reduced to 16 x 16 and smoothed). Spacing of the first grid 4 to 8 pixels, half of them on whole fractions of the picture, half anywhere. True Perlin gradients
+  (unit length). Range as in PER, a color ramp from white to purple. Then the same video as PER: 461 frames, squares of 4 x 4 filled in reading order in three frames each, loop of 46, H.264 baseline at 16 x 16,
+  at the bit rate of PER (4.9 kbit/s, quantizer chosen on two trial pictures and then fixed), and the same average.
+  An extra set of 120 gradient pictures with a spacing of 2.5 to 4 pixels shows where the method ends.
+
+Marks.
+ 1 SEPARABLE: at budget A, at least 80% of each of the three gradient kinds have GRADIENT as the best family, and at most 5% of the 600 others do. The same for VALUE (80% of value; at most 5% of the 840 others).
+   If this fails, the answer is that 256 pixels cannot decide, and no statement on PER is made from it.
+ 2 PER IS GRADIENT NOISE: GRADIENT is the best family, its margin is above that of 95% of the 600 other pictures, and its error is no higher than that of 95% of the 360 made gradient pictures.
+ 3 PER IS NOT GRADIENT NOISE of these forms: its error with GRADIENT is higher than in 99% of the 360 made gradient pictures.
+ 4 Otherwise undecided. 2 and 3 are applied to VALUE in the same way.
+Planned second looks at PER only, reported and not deciding: budget B; pixels of 230 and more left out; brightness taken to the power 2.2 and 1/2.2 before the fit (another map from noise to brightness);
+  parts of 2 x 2 neighboring pixels left out together.
+Rival explanation: a rounded photograph, drawing or rendering is smooth as well. Photographs stand for these; if they are often called GRADIENT, mark 1 fails.
+SET WHILE THE VIDEO STEP WAS MADE, December 25, 2026, still before any model was fitted (trial.txt). PER's own copy has quantizer 17 in nearly all frames, and its nine loops differ by 1.26 levels. One encoding of a perfect loop
+  gives loops that are all equal, so PER was compressed at least twice: the upload, then YouTube's copy. The made pictures go through two as well. Set A: upload at 20 kbit/s, which gives PER's 1.26 levels, then quantizer 17.
+  Set B, a poorer upload (constant quality 23, about 4 levels of error). Marks are read on set A. Marks 2 and 3 must hold on set B as well, else "undecided".
+ADDITION, December 25, 2026, after the made pictures were drawn and before any fit was read (made-A.txt): PER is smoother than the made noise. Its step between neighbors is 0.26 of its spread, that of the gradient kinds with
+  grids of 4 to 8 pixels 0.29 or more in 95%. A set C is therefore made in the same way with grids of 8 to 16 pixels (cosines: the lowest 4 to 18; photographs as before) and read with the same marks and the video step of set A.
+  Marks 2 and 3 for PER are read on A, B and C. If PER is outside the range of one set in smoothness, the set that covers it counts first.
+RESULT, December 25, 2026: MARK 1 FAILED in sets A, B and C, for gradient noise and for value noise. By the rule above no statement on PER follows, and the test stops here. The lines on PER in the result files are kept for the record.

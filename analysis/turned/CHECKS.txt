@@ -1,0 +1,45 @@
+DO OTHER FLAT PICTURES HOLD A TURNED PICTURE?  Marks written before calculating (25 December 2026)
+Seen before writing: the pages on the true sizes, BROTHER and JALVINSACH, brother-band/ and brother-level/ (scripts, results), leaning/CHECKS.txt and layouts.tsv. BROTHER is known to have lines at 45 and 135 degrees. Nothing below was calculated for any picture.
+Angles: 0 = level, 45 = rising to the right, 90 = upright, 135 = falling to the right.
+
+INPUTS (pictures.py): exact layouts. BROTHER and CLEAN from analysis/leaning (corrected); RAPID and LOYAL without the first frame, which is shown twice; JALVINSACH with rows moved back by put_back.npy; seasons 4, 5, 7b, 16, 17 from straighten2, both as averaged and as one layout; SECOND at 2,999 wide; the rest from set.npz.
+ Parts of a larger picture already in the list (BRILL 49999, BRINE, NIL, DEPTH) are left out. Lost pixels are filled with a small round average of their neighbours (no direction of its own). Frames: the average, and single frames.
+
+A. DIRECTIONS, deciding measure (measure.py). The picture is cut into round windowed tiles (T = 64 pixels if the short side is 256 or more, 32 from 96, 16 below), half overlapping. For each tile the strength of the detail that lies along each of 180 directions (power spectrum, along each ray, each ring divided by the ring's mean over the
+ whole picture; three colours added), brought to mean 1, so that every tile has one vote. Details of 4 to T/2.5 pixels (T = 16: 3 to 8). Finer detail is left out because one-pixel dots, alternating pixels and dithering have directions 0, 45, 90, 135 by themselves. S = mean over the tiles.
+ COPIES: 1,000. Neighbouring tiles in groups (2T x 2T; T = 16: T x T) are turned together by a random angle. This keeps the texture and the strength of the lines in each group and loses the common direction.
+ FIRST DIRECTION: a local peak of S (highest within 10 degrees) above the 99th percentile of the copies' HIGHEST value over all angles.
+ PARTNER: the highest local peak within 90 +- 10 degrees of a first direction, above the 99th percentile of the copies' highest value in that same range of 20 degrees (one place is asked, so all 180 are not counted).
+ Angle finely: centre of the peak within 6 degrees; error: 200 redraws of the groups.
+ TURNED: first direction and partner differ from 90 by at most 2 degrees, and both lie more than 5 degrees from 0 and 90. If the peak error is over 2 degrees, "within 2" cannot be settled and the picture is called "turned, not settled".
+ And it must hold as well with long detail only (8 to T/2.5 pixels; T = 32: 6.5 to 13; same rule, angle limit 4 degrees): the answer to the rival "one-pixel patterns". For T = 16 this cannot be asked, and such a picture can only be a lead.
+ LEVEL: first direction within 5 degrees of 0 or 90 (with or without partner). A picture can be level and hold a turned pair beside it; both are then said.
+ ONE SLANT: a first direction away from 0 and 90, no partner within the limits. SEVERAL: more than one such without right angle. NONE: no first direction. Under 6 groups: cannot be judged.
+B. SECOND MEASURE, reported beside A, does not decide: histogram of the direction of local structure (gradients softened by 1.5 pixels, weight = strength x agreement), copies made in the same way. "Agrees" = its highest peak within 5 degrees of one of A's directions.
+C. CONTROLS
+ C1 BROTHER must be TURNED with 45 and 135 within 2. If not, the method says nothing.
+ C2 sensitivity: every picture of T = 64 or 32 classed LEVEL with both 0 and 90, turned by this project by 4 random angles from 8 to 82 (nearest pixel, largest upright square inside): share classed TURNED at the right angle (within 2). Asked: 60%. Under that a "none turned" is weak and said to be so.
+ C3 dots: 20 made pictures without directions (soft noise), each drawn in dots in 3 ways (chessboard-like ordered, error passed on, random threshold) at 256 x 256: at most 1 of 60 TURNED.
+ C4 wrong row width: the LEVEL pictures of C2 laid out at 1 and 2 pixels too many and too few: at most 5% TURNED (a shear leaves level lines level and tilts only the upright ones).
+D. ONLY FOR TURNED PICTURES: levelled (nearest and softened, both ways up); do opposite edges join (row to row likeness at shift 0 against all shifts); a block that stands twice: blocks of 48 (or a fifth of the side) laid on the whole picture at all moves, as in brother-level 2b (LATER ADDITION 1 there), above the highest of the same blocks on the picture mirrored; the move by half the size asked separately.
+ Then the size of the level picture that remains, beside 256, 512, 640 x 480, 1024.
+ Rival, also for a passed pair: two unrelated directions of a picture lie at right angles within 2 degrees by chance in about 4 in 180 for each further direction; objects drawn slanted; a pattern of the program that made the dots.
+E. HARVEST's panels are terrain: angles only.
+RESULT OF THE FIRST RUN (measure_first.txt): C1 MISSED. BROTHER shows 44.7 +- 0.1 degrees (2.77, limit 1.71), but no partner at 135 above the copies. No picture was TURNED. By the mark, this run says nothing.
+LATER ADDITION 1 (written before measuring again; how strong BROTHER's 135 is was not looked at). Two changes, for all pictures alike:
+ 1a The copies for the PARTNER were wrongly made: the strong lines of the first direction are turned with everything else and land in the partner's range, so a strong first direction raises its partner's limit. Now the first direction is taken out first, in picture and copies alike: in every tile the 12 degrees on both sides of it are set to the mean of the other angles, and the
+    tile is brought to mean 1 again. Everything else as before (99th percentile of the highest value in the range of 20 degrees). The limit for a first direction is unchanged.
+ 1b Tiles: if the rule gives under 6 groups, the next smaller tile is used (LOYAL, DELOCK, LEE and others were "cannot be judged" for this reason alone).
+ The partner is easier to pass now, so C3 (dots) and C4 (wrong widths) must hold for this version, and one more control: C5, the pictures with one slant or level lines cannot be allowed to gain a pair by the change itself: 60 made pictures, each with lines in ONE random direction only on soft noise: at most 3 TURNED.
+ C1 stays as it is. If BROTHER misses again, no third version is made; it is then said that the measure does not confirm even BROTHER's pair.
+RESULT OF THE SECOND RUN (measure.txt, controls.txt), with addition 1:
+ C1 met: BROTHER TURNED, 44.7 +- 0.1 and 135.3 +- 0.6; long detail 44.5 and 134.5. It was met only after change 1a.
+ C2 MISSED: 4 of 20 pictures turned by this project are called TURNED (60% asked): BRILL 4 of 4; SECOND 0 of 4 by the letter (the right pair each time, but in fine detail only), HARVEST bottom, BRING and STRAND 0 of 4. At least one of the two directions is found in 12 of 20, and in 41 of 52 pictures that have only one. The search for pairs is therefore weak;
+    a turned picture would more often show itself as "one slant".
+ C3 met: 0 of 60 (but dots with the error passed on give one or several slants in 20 of 20: a slant alone is no evidence of drawn lines). C4 met: 0 of 72. A width wrong by one turns upright lines to 43 to 45 or 135 to 138 degrees and gives no second slant. C5 met: 0 of 60.
+ No picture but BROTHER is TURNED, so D has nothing to do by the marks.
+LATER ADDITION 2, exploring only, no marks and no claim (golden.py, explore.py): GOLDEN's top left panel has the pair 135.0 and 45.3, but in detail up to about 8 pixels only, so it missed the mark. It is levelled for people to look at, its four main directions are counted, and blocks that stand twice and joining edges are looked for. RAPID's slant is set beside the lean known from its page.
+NOTE: "C4 met: 0 of 72" above was written while the last lines of controls.py were still running (no pair in the lines seen so far). The finished file gives the same: 0 of 72.
+RESULT OF ADDITION 2: GOLDEN top left: 27 of 110 tiles have one clear direction; 9 lie at 45, 12 at 135, 3 at 0 or 90, 3 elsewhere. The search for blocks that stand twice does not find even BROTHER's known square (0 of 352), so it says nothing about GOLDEN. Its edges do not join (ranks 211 of 376 and 344 of 384), as is to be expected of a panel cut out of a larger picture.
+ RAPID: measured 45.7 +- 0.1, from the page's lean 45.68; no partner (0.70 at 136, under the mean): the background is slanted, not turned.
+LATER ADDITION 3: frames of small videos that were forgotten in pictures.py (extra.py), same rules: REDLOC, LOVE, RECOVER, WINGSET, average of the lit frames.

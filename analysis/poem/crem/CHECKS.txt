@@ -1,0 +1,53 @@
+Written 23 December 2026, before any script here had scored any text against CREM.
+What was already known when this was written: the poem's wording from FEND, the listeners' notes on the CREM page, and the old blind machine
+transcripts in analysis/voice-hunt/results (which already look like lines 1 to 11). So "lines 1 to 11, in order" is a claim made before scoring.
+
+SOUND. First 42 s of CREM. 90 treatments, the same ones as the old speech search: mix/left/right, speed 0.9/1/1.12, five equalisers, noise reduction off/on.
+MODELS. A = wav2vec2-large-960h-lv60-self (read-aloud books). B = wav2vec2-large-robust-ft-swbd-300h (telephone speech). Letters only, no word list, no
+  language model, so a sentence gets no credit for being good English.
+GRID. For each model, the letter probabilities of the 90 treatments are put on one 20 ms clock and averaged (plain mean), plus 1e-5, then logged.
+SCORE. Best-path (Viterbi) CTC log probability of the text, apostrophes and punctuation dropped, mean of A and B. In nats. Higher is better.
+
+TEST 1, whole text. Lines 1-11 in order, against (a) 1000 random orders of the same 11 lines, (b) 1000 passages of other verse, letter count within 1%
+  (half Golden Treasury, half Leaves of Grass; Gutenberg 19221 and 1322). PASS: beats all 2000.
+TEST 2, which lines. Each of the 18 lines alone, free to sit anywhere in the 42 s; time outside it costs nothing, inside it each frame is scored relative to the best
+  letter of that frame. Against 1000 verse stretches with the same number of characters. PASS for a line: in the best 1% (at most 10 of 1000 score as high).
+TEST 3, each line in its place. In the whole text, one line is swapped for each of 1000 verse stretches of the same number of characters, all else fixed, whole audio
+  re-aligned. PASS for a line: in the best 1%.
+TEST 4, same score on other real speech: the poem's test 1 repeated on BROAD, 440-482 s. EXPECT: no pass.
+TEST 5, a different kind of model: Whisper large-v3, lines 1-5 and lines 6-11 against the sound between the start and end that test 1 gives.
+  Score = log p(text | CREM) - log p(text | BROAD, same length from 440 s), mean over mix x speed 1/1.12 x flat/lowcut x noise reduction off/on. Against 100 wrong orders of the
+  same lines and 100 verse passages of the same length. PASS: beats all 200 in both halves.
+WORDS. Each word of lines 1-11 is swapped for each of the 20,000 commonest English words (wordfreq), the rest of the text fixed. Reported: rank of FEND's word overall.
+  "The voice says it": FEND's word ranks in the best 20 (0.1%) with the mean score AND in the best 200 (1%) with A and B each.
+  "The voice says something else": FEND's word fails that, and one other word leads the mean score by 3 nats or more and is first or second in A and B each.
+  Anything else: can't tell. Words of three letters or fewer are listed, but never called.
+READINGS fixed now, compared head to head the same way (settled only if A and B agree on the sign and the mean gap is 3 nats or more):
+  tide/time; drop/drip; "generate clouds"/"generate crowds"; "a storm"/"the storm"/"storm"; message/massage/passage/sausage; "is a message"/"as a message";
+  frightened/enlightened; distilled/instilled/"still"; "the truth is"/"truth is"; "synchronized system is"/"second system is"; lost/last; seeps/sleeps/steeps;
+  "allocated such"/"allocated and such"; "generation will soon arrive"/"generation soon will arrive"; FEND's "wishes"/"witches".
+VOICE. No pass mark. Reported as measured: pitch, pauses and tempo, a speaker-embedding comparison inside CREM and against the letter voice. Answer "can't tell" unless
+  the difference is larger than between halves of the same recording.
+Added before any scoring: the models run in 16-bit (bfloat16) to save time. One treatment compared with 32-bit: mean change in a probability 0.0001. BROAD means BROAD 0.
+Added before any scoring: RAPID, first 54 s. The saved transcripts outside CREM hold one uncommon poem word near speech, "my future" in RAPID (1 of its treatments), a thin lead.
+  The same score: each of the 18 lines free to sit anywhere (as test 2, PASS best 1%), and lines 12-18 in order against 1000 verse passages of the same length (PASS: beats all).
+  REDLOC's "The time is a bad man" (1 of 2 treatments, Whisper heard nothing in the same window) is not followed up.
+
+AFTER TESTS 1 TO 3 AND THE WORDS (results in score-crem.txt; nothing above this line was changed). They did not pass. Test 1: 2 of 1000 wrong orders and 440 of 1000 other
+  verses score as well. No line passes test 3, and only line 16 passes test 2. The letter models hear so little in CREM that the score mostly counts letters: in the word test single letters win every slot.
+  So the word test and the readings of that score are void, whatever they say. RAPID was not run, since this scorer is no use on such sound (rapid.py removed). Test 4 goes ahead.
+TEST 5 is run as written, with SPLIT 19.5 and END 40.7 from test 1. Models in 16-bit, as before.
+
+Written while test 5 was running, before any of its numbers were seen. Only for a half that passes test 5, and with test 5's score unchanged:
+TEST 6, each line in its place. One line of the half is swapped for each of 40 verse stretches of the same number of characters. PASS for a line: beats all 40.
+READINGS 2. The readings listed above, each inside its half. Settled if FEND's reading and the other differ by 3 nats or more and at least 7 of the 8 treatments agree on the sign.
+  Whisper knows English, so a commoner phrase starts ahead; taking away the score on BROAD is meant to remove that.
+TIMES 2. Whisper's own word times (its alignment heads, dynamic time warping) for the poem's text, median of the 8 treatments. No pass mark; the spread is reported.
+The FEND text has since been read again: line 5 has "to the the blue moon". Added to READINGS 2: "to the blue"/"to the the blue".
+
+Test 5, lines 1-5: beats all 100 other verses, but 4 of 100 wrong orders score as well, so it does not pass. By the rule above, test 6 and readings 2 can then settle nothing
+  in lines 1-5. They are run there all the same, for information only, because the times are wanted.
+
+RESULTS IN SHORT. Tests 1 and 3: not passed, no line passes 3 (score-crem.txt). Test 2: only line 16 passes, a line CREM doesn't read. Test 4: no pass, as expected. Test 5: lines 6-11 pass, lines 1-5 do not
+  (whisper-test5.txt), so test 5 as a whole does not pass. Test 6: lines 8, 9, 10, 11 pass; 6 and 7 do not; lines 1, 2, 4 beat all 40, but for information only (whisper-more-1.txt, -2.txt).
+Whisper split point and end came from the letter models, whose own tests failed; Whisper's own times (whisper-times.txt) put line 6 within half a second of the same place.

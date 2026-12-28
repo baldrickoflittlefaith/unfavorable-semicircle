@@ -1,0 +1,107 @@
+For works that reuse an older one: made from the maker's own file, or from a public copy? Written 23 December 2026, before anything here was measured.
+
+WHAT WAS KNOWN OR SEEN BEFORE WRITING
+ The wiki's list of reuse. How many distinct sound files each letter has on YouTube (two common ones in the original series, two in BRILL). DEPTH matches HARVEST within 12 levels (analysis/depth/harvest_exact.txt),
+ 254 of DEPTH's numbers were never posted, and HARVEST has pixels there. DDR DONE's handshake matches ZUFCHO's at 0.96-0.97 and has less high-pitched detail. NODE's and HARVEST's "flags" side by side:
+ different colours, order and width (about 50 against 120 pixels). That is a similar idea, not a copy, so NODE is dropped: there is no reuse to test.
+
+THE LIST (accepted or disputed; would the answer matter)
+ 1 DDR DONE's handshake, 6 Dec 2017, second Twitter account, DISPUTED. From ZUFCHO, LONE, HARVEST, DUAL... Matters most: own file = strong evidence for the account.
+ 2 Voice clips in EL, RIA, LEE, NIL, POINT, Mar 2016 - Feb 2017, first Twitter account, accepted (by the Google+ list). From the original series and BRILL (first YouTube channel). Best measured: 36 clips, several versions each.
+ 3 DEPTH (Twitter, from 16 June 2016) and HARVEST (second YouTube channel, 10 Oct 2016): same picture. Failed DEPTH posts were never public. Dates and pixels can settle it.
+ 4 NIL (Twitter, April 2016) and BRILL (first channel, Feb 2016), BRILL 49999: same picture; numbers BRILL never posted.
+ 5 GOLDEN's stripes from DUAL: GOLDEN came a day BEFORE DUAL, so its maker had DUAL unpublished. Settled by dates.  DELOCK's sound in season 20: two days before DELOCK. The same.
+ Not done: RELOCK from LOCK (accepted; both stories predict the same dropped pixels, and rounding is all that is left). REDLOC from DELOCK (accepted; stretched and distorted). N_ BRILL, ⊕BELT, MAX TEND (accepted; little to learn;
+ MAX TEND may be added to 2, as the method is the same). SERN's voice (disputed, would matter): we hold no sound. ROOT's picture (its sound is already settled). The 2022 pictures: done in analysis/june-2022 and forgery-test.
+
+TEST A, VOICE CLIPS (voice.py)
+ Let O be the maker's file for one letter, V1..Vn the public YouTube versions, T one Twitter version. V = O + its own compression error, T = O + error, or T = V_i + error. All lined up to a fraction of a sample, one loudness and delay each.
+ c_i = share of (V_i - mean of the other V) that is in (T - mean of the other V).  Made from V_i: c_i = 1 and the others low.  Made from O: every c_i near 1/n (for equal errors; the true value is worked out from controls).
+ X = the part of (T group - V group) common to separate versions: mean of (Ta - V1)(Tb - V2) over the sound, a and b different Twitter versions, 1 and 2 different YouTube versions. O cancels, and so do separate errors.
+   Made from O: X near 0.  Made from ONE public version not held here: X near that version's whole error, about the size e of a held YouTube version's error.  X is given as a share of e.
+   (If T was made from V_i, that shows in c_i. If the maker saved the Twitter clips through another lossy step, X rises although the source is O. So a high X is "can't tell", a low X is the strong answer.)
+ Bands: 90-1,700 Hz (the voice), and 4,900-12,900 Hz, separately.
+ Controls, made here with ffmpeg from public versions, sent through AAC 64k mono as Twitter does: K1 from V_i: must give c_i over 0.8 and the rest under 0.3. K2 from a pretend original (the mean of the V, as O; the pretend public versions are
+   that mean saved as AAC at different starts): c all within 0.15 of 1/n and X under 0.2 e. K3 from a pretend public version left out of the list: X over 0.6 e.
+ Marks, on all letters together, and per letter: "from a held public version" c_i over 0.8 for the same version in 30 of 36 letters. "From the maker's file, or a public copy better than any we hold": all c_i under 0.5 and X under 0.3 e.
+   Anything else: can't tell.
+ Identical errors in separate versions would break this (same coder, same start). Checked first: errors of two versions must be correlated under 0.3.
+ Formats that existed on YouTube in 2015-16: MP4 with AAC 96/128k, WebM with Vorbis 128k, Opus 50-160k, 3GP. We hold MP4 only for the first channel.
+ Same method for BRILL against the original series.
+
+TEST B, DDR DONE'S HANDSHAKE (handshake.py)
+ a. ZUFCHO's right side has its peaks cut off. If DDR DONE has sound beyond the cut (wave going on above the flat tops, following the smooth tones on each side), it was not made from ZUFCHO. If its tops are flat at the same places and
+    heights as ZUFCHO's or another public copy's, the cut came first, and that alone doesn't say public or own.
+ b. Then the error test. For each public copy P of the same handshake: least squares filter (short, 64 taps) from P to DDR, and what is left over. Public copies carry separate errors; c as in A among those that share the same cut.
+    From P: what is left must be less than P's own error (from the Vorbis step, or from P against the other public copies). From the maker's file: more.
+ Control: P sent through AAC 128k and AAC 64k (Twitter, then YouTube, as our file went) must pass "from P"; another public copy sent the same way must fail against P.
+ If two copies can't be told apart by the controls: can't tell.
+
+TEST C, PIXELS NEVER POSTED (unposted.py)
+ HARVEST has a pixel at each place where a DEPTH post failed before 10 October 2016. If HARVEST's maker only had DEPTH's public clips, those pixels had to be guessed from neighbours.
+ Measure: how well the nearest known neighbours (left, right, up, down; mean and best single) predict HARVEST there, against the same at places that were posted. Guessed: the error at failed places is far smaller than at posted ones, or
+ equal to a neighbour or average more often. Own file: same error distribution at both. Mark: median error ratio 0.7-1.4 and exact copies of a neighbour within 5 points of the rate at posted places = not guessed.
+ It must also be said what else is only in HARVEST by then: DEPTH had reached about number 13,976 of 30,000. The rest of DEPTH's picture was in HARVEST before Twitter posted it.
+ The same for NIL at the 116 numbers BRILL skipped, using BRILL 49999 (public before NIL) as the rival source: if BRILL 49999 has those pixels, NIL proves nothing.
+Changes after seeing results go below this line, with the reason.
+----
+Before any sound was compared: Twitter has only TWO distinct files per letter. EL, RIA, LEE and NIL are byte-identical (AAC 64k); POINT has its own (AAC 32k). YouTube has four common ones: the original series as AAC 192k (called U192)
+ and 96k (U96), BRILL as 72k (B72) and 96k (B96). U192 is much cleaner than the rest, so c_i can't tell it from the maker's file (the fault seen in root-source K6). A better measure, decided before any number was seen:
+   own(V; P, Q) = mean of (V - P)(V - Q): V's own error, seen from two other versions P and Q. If P or Q was MADE FROM V, it is 0. If not, it is V's whole own error, the same whichever P and Q are used.
+ For each public V: ratio r = own(V; T, Q) / own(V; Q, Q'), with Q, Q' the public versions of the OTHER YouTube series. Made from V: r near 0. Not made from V: r near 1. Marks: under 0.3 and over 0.7 (95% range over the 36 letters
+ must stay on that side of 0.5). X stays: mean of (T - V)(P - W) with V, W from different series.
+ Controls: K1 (made from V, AAC 64k): r under 0.15. K2 (made from a pretend original): r 0.85 to 1.15.
+AFTER THE FIRST RUN (voice_controls.txt). Seen: r is near 0 for U190 with both Twitter versions, and near 0.2 for U94. Not yet an answer: own(U190; B72, B94) also holds whatever error the two BRILL versions SHARE (a lossy save by the maker
+ before BRILL was uploaded), so it is too big a yardstick, and r near 0 only says that Twitter's clips and U190 are closer to each other than to BRILL. The controls K1, K2 passed because our pretend BRILL had no shared step. (K2 fails for
+ the B yardsticks for the same reason: the pretend original was made partly from B.) X is 5.4: the two Twitter files share an error five times larger than any YouTube copy's. So X can't be used: a lossy step of the maker's own, before Twitter, is enough.
+SHARPER TEST, written before it was run (voice_sharp.py). U94 and U190 are two YouTube versions of the same upload, so U190's true own error is
+   E = own(U190; U94, B) , B any BRILL version (BRILL's errors are not in U190 or U94).
+   s(T) = own(U190; U94, T) / E. Made from U190: 0. Made from the maker's file, or from any other version: 1. The same turned round for U94: own(U94; U190, T) / own(U94; U190, B).
+ Marks: s under 0.3, or over 0.7, with the 95% range (letters resampled) on that side of 0.5, for T and for P. E itself must be more than 4 standard errors above 0, or nothing can be said.
+ Controls through the same two lines: a pretend original (mean of U190, B72, B94) saved as AAC 192k (cU) and 96k (cU2), and separately 72k (cB). cT = cU -> AAC 48k (a lossy step of the maker's, big as the real one) -> AAC 64k: s must be under 0.3.
+   cT0 = the pretend original -> AAC 48k -> AAC 64k: s must be over 0.7. The same with 32k for POINT (cP, cP0).
+TEST B, FIRST LOOK (a look at the waves, no marks applied). Every whole copy of the handshake has the same flat tops at the same places: ZUFCHO, CAB (Twitter, late March 2016), HARVEST, DUAL, RUN, DDR DONE. LONE's is cut off harder. So the cut
+ came before all of them and test a says nothing. DDR DONE's first half is altered in places. NEW: RUN (third channel, 5 January 2018, DISPUTED) is much closer to ZUFCHO than to any other copy (0.0007 of the sound; CAB is 0.0016 away), so RUN is
+ added. The distances hint that RUN lacks nothing of ZUFCHO's own error. So this is not blind for RUN; the step test below has not been looked at.
+STEP TEST for RUN and DDR DONE (hs_step.py), written before it was run. ZUFCHO is held as WebM (Vorbis). Its file states the rounding step of each pitch and moment. A sound made from ZUFCHO's WebM must sit near whole numbers of those steps;
+ a sound made from the maker's file, or from any other copy, spreads evenly between them, except where ZUFCHO's own number is 0, which is left out.
+ q = line of the other sound / ZUFCHO's step, after one loudness and delay. H = mean of cos(2 pi q) over lines where ZUFCHO's number isn't 0: 1 = exactly on the steps, 0 = evenly spread. Lines from 60 to 4,000 Hz where the step is
+ at least three times the other sound's typical own error (worked out from its distance to ZUFCHO in lines of that pitch) can't be chosen without favouring a story, so all lines are used, and the same lines for every sound.
+ Real sounds NOT made from ZUFCHO's WebM as controls: CAB (three weeks after ZUFCHO, another website), HARVEST and DUAL (accepted, later, could in principle be). Made here: ZUFCHO -> AAC 96k (as RUN) and -> AAC 64k -> AAC 72k (as DDR DONE)
+ must give H clearly above; CAB -> the same must not. Luck: the same sums with ZUFCHO's steps taken from the wrong block (100 shifts).
+ Marks: "from ZUFCHO's WebM" = H at least half of the matching made-here control and above all 100 shifts. "Not from it" = H inside the range of the shifts while the control stands clear. Otherwise can't tell.
+STEP TEST RESULT (hs_step.txt). ZUFCHO's file is read without error (every line a whole number of steps). RUN: H 0.285 and 0.190 in the two halves, highest of 100 shifts 0.100 and 0.050. CAB 0.053, HARVEST 0.121 (shifts up to 0.165), DUAL
+ 0.010: none of them on the steps. RUN is above all shifts but NOT at half of its made-here control (0.83), so by the mark as written RUN is "can't tell". Reason seen in the numbers: RUN holds more change than one AAC pass (its distance
+ is 0.6 and 1.1 E; the control's 0.05). DDR DONE 0.043 and 0.027, like luck; but its distance is 14 and 5 E, and that much change would wipe the steps out whatever its source. So for DDR DONE this test can't tell, though the mark says "not from it".
+TWO ADDITIONS, written before they were run
+ 1. Matched controls: ZUFCHO's WebM played to 16-bit sound (which cuts everything over full scale: its decoded peaks reach 1.25), then lossy saves of falling rate until the control's distance R-Z is RUN's. H of the control at RUN's distance is the
+    fair comparison. The same from CAB (first half) and from DUAL (second half) as "not from ZUFCHO" controls. Mark: RUN's H at least half the matched control's, in both halves, and above every not-from control and every shift.
+ 2. Share test (hs_share.py), as in root-source: c = how much of (ZUFCHO - other public copy O) is in (sound - O), after one loudness per band of pitch fitted to the mean of the two. Made from ZUFCHO 1, made from O 0, from the maker's file between:
+    E_O / (E_O + E_Z). O = CAB (first half), HARVEST or DUAL (second half). Mark for "from ZUFCHO's WebM": c at least 0.8 against every O. For "not from it": c under 0.6 against every O. Controls as in 1, sent also through AAC 64k and 72k for DDR DONE.
+    Real sounds as controls: HARVEST with O = DUAL, DUAL with O = HARVEST: both should be under 0.6.
+RESULTS OF THE ADDITIONS. RUN passes both marks: H 0.285 and 0.190, where a matched copy we made from ZUFCHO's WebM gives 0.336 (at 0.61 E) and 0.18 to 0.09 (at 0.74 to 1.33 E), and nothing not made from it goes over 0.12; share c 0.98, 0.87, 0.95.
+ DDR DONE fails both ways: c 0.57 (0.22 to 0.88), 0.79, 0.93. Can't tell. (The real control HARVEST against DUAL gives 0.82 with a range of 0.05 to 0.93, so that yardstick is weak, and I don't lean on it.)
+ VOICE, sharper test: not from U94 (s 1.00 and 0.97), not from B72 or B94 (r 1.03 to 1.07). U190: can't tell yet. Its own error is only 6 millionths of the sound, and s is 1.01 with a range of 0.09 to 2.3.
+VOICE, A STRONGER READING OF THE SAME TEST, written before it was run (voice_bands.py). The range is wide because Twitter's clips differ from U190 mostly by their own coarse error and small changes of loudness by pitch. So: work in narrow bands
+ (90-1,700 Hz in 80 Hz steps, 4,900-12,900 Hz in 400 Hz steps), fit one complex loudness per band and letter to U190, and add bands up with weights 1 / (T's distance x U94's distance), the same weights above and below the line. Same marks, both
+ ranges together. Every control must land right: made from the 192k copy under 0.3, not made from it over 0.7. If one of them doesn't, U190 stays "can't tell".
+TEST C RESULT (unposted.txt). All failed posts: the neighbours guess 93.4% of the pixels within 12 levels, posted places 87.9% (83.3 to 92.1), a little outside, because most of the picture there is black and failed posts fall where they fall. Where the
+ neighbours differ (73 pixels) nothing sets the failed places apart: median error 84.5 against 98, within 12 levels of any neighbour 61.6% against 63.1%. So by the mark they were not guessed from neighbours.
+TEST D, written before it was run (later_half.py). DEPTH's second part (numbers 13,977 to 30,000) was posted in November 2016, after HARVEST was public. Was it made from HARVEST's YouTube video? If so it holds HARVEST's rounding, and the two agree
+ better there than in the first part (June-July), which can't come from HARVEST. Measure: share of lit pixels (brightest channel over 40) where the two differ by at most 1, and by at most 3, for equal kinds of colour (cells of 4 x 4 x 4 in colour,
+ present in both parts). Control: HARVEST's colours saved again as a 50 x 50 H.264 clip, as Twitter does, read back, against HARVEST. Marks: "made from HARVEST" = second part at least halfway from the first part's figure to the control's.
+ "Not" = less than a quarter of the way. If the control isn't at least 10 points above the first part, the test can't tell.
+TEST D RESULT (later_half.txt): not from HARVEST's YouTube video. Within 1 level: June-July 43.4%, November 44.3%, a copy of HARVEST 54.1% (9% of the way). Within 3 levels: 69.2, 71.5, 82.2 to 100% (7 to 17% of the way). The control saved
+ twice agrees worse than the real thing within 1 level, so that line can't be used; the other three can.
+TEST C2, NIL and N* BRILL, written before it was run (brill_gaps.py).
+ N* BRILL (second channel, 9 March 2016) has the sound of all 18 BRILL numbers under 5,000 that are missing from the first channel. If those posts failed, they were never public, and N* BRILL needed the maker's files. How sure is "failed"? The pause before the
+ next video: at the 18, against all other places. If they were posted and only lost later, one video sits in the middle of the pause and it is twice the usual, as for a failed post, so the pause can't tell the two apart. Reported, not a mark.
+ NIL (Twitter, from 10 April 2016): at numbers over 5,000 that BRILL lacks and that BRILL 49999 dropped (it keeps 30 of every 38 pixels), no video known to us showed the pixel before NIL. Are NIL's pixels there as unguessable as elsewhere?
+ Measure as in C: error of the neighbours' middle value, failed against 1,000 draws of other places. Mark: inside the 95% range = not guessed. Under 15 such places, or neighbours that already guess well (median error under 10 everywhere): can't tell.
+VOICE, NARROW BANDS RESULT (voice_bands.txt). The controls FAIL: a copy truly made from the 192k version gives 0.37 and 0.71 where under 0.3 was needed. So by the mark U190 stays "can't tell". The real clips read 0.21 (EL to NIL) and 0.35 (POINT),
+ nearer to "made from U190" than to the not-made-from control (1.17, 1.55), but the earlier reading of the same thing gave 1.01 and 1.20 with wide ranges. It is a lean at most. No further version of this test was tried.
+CORRECTION: CAB 942, used as the CAB copy of the handshake, was posted 27 March 2016, one day after ZUFCHO, not three weeks.
+TEST C2 RESULT (brill_gaps.txt): can't tell, both. The 25 pixels are guessed exactly by their neighbours (median error 0). The pauses at the 18 numbers (middle 27 s) lie between one ordinary step (17) and two (34).
+LAST, POINT AGAINST THE EARLIER TWITTER CLIPS (point_from_el.py), written after seeing the distances (POINT lies 0.0009 from the EL clips, those 0.0012 from U190, POINT 0.0014), so not blind. Was POINT made from the public Twitter clips?
+ own(T; P, V) = 0 if POINT was made from T, whatever V. Control: T -> AAC 32k must give under 0.2 of the real value. Mark: above 0 in 30 of 36 letters and the control passes = not made from the public EL-NIL clips.
+RESULT OF THE LAST TEST: POINT 3.4e-4, above 0 in 36 of 36 letters. The control gives 0.8 to 1.1e-4, a quarter to a third of that, where under 0.2 was needed. It fails narrowly, so: can't tell, leaning to "not made from the public EL-NIL clips".

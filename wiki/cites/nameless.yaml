@@ -1,0 +1,34 @@
+inputs:
+  "REDLOC-xYmtkMeqjxk.webm.npz": {file: "analysis/hunt/kept/speech/out/REDLOC-xYmtkMeqjxk.webm.npz", sha256: f7eaed7550e97dc1c39683d86f0cd991c40107ffdb18757b45cabb2666e6e229}
+  "ZUFCHO-VVUJIxHRHUU.webm.npz": {file: "analysis/hunt/kept/speech/out/ZUFCHO-VVUJIxHRHUU.webm.npz", sha256: 2072c86c855fddb3b4b3fb06ea02ff801252b28c1ae8706accf9116e25438a6e}
+  "♐-vYet7yM9Nc4.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐-vYet7yM9Nc4.mp4.npz", sha256: a6778ff4233d4c18f3ace5b869d66ab69b199251a5410cdb7a8e30dfc66c478f}
+  "♐DELOCK-NtbGMcq_dbo.mp4.npz": {file: "analysis/hunt/kept/speech/out/♐DELOCK-NtbGMcq_dbo.mp4.npz", sha256: 3b10b7d464583bb46d04894bdc4104e0fc161453247c4e1ccf829b61e87a89d2}
+  "♐LOCK-P5VLrA8M-Y8.mkv.npz": {file: "analysis/hunt/kept/speech/out/♐LOCK-P5VLrA8M-Y8.mkv.npz", sha256: e1a036017c27a9a6800e427d649b7add9031637e501d60a35662f9969d297ecd}
+  "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz": {file: "analysis/hunt/kept/speech/out/♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz", sha256: ce8a7c33cfc55970de89ad4be2d8f97841f78374e2a8f093004543154eece08a}
+runs:
+  words:
+    program: analysis/voice-page/words.py
+    program_sha256: 397e15ac75da49117828455089704816f52a5e92bd4a914aaa1e2f1177da399d
+    command: "python3 -B analysis/voice-page/words.py analysis/hunt/kept/speech DELOCK REDLOC MAX_TEND vYet LOCK-P5 ZUFCHO"
+    inputs: ["REDLOC-xYmtkMeqjxk.webm.npz", "ZUFCHO-VVUJIxHRHUU.webm.npz", "♐-vYet7yM9Nc4.mp4.npz", "♐DELOCK-NtbGMcq_dbo.mp4.npz", "♐LOCK-P5VLrA8M-Y8.mkv.npz", "♐MAX_TEND MALFORM-rc__oa08k4Q.webm.npz"]
+    output: analysis/voice-page/words.txt
+    date: 2026-12-26
+    log: test-log-letters#how-the-clips-were-cut-from-the-reading
+  times:
+    program: analysis/original-series/upload_times.py
+    command: "python3 -I analysis/original-series/upload_times.py"
+    inputs_said: "`analysis/videos.csv`, and the community's list saved on February 23, 2016, `sources/web-finds/google-sheets/nonbrill_database_2016-02-23.tsv`"
+    output: analysis/original-series/upload_times.txt
+    date: 2026-12-23
+    log: test-log-original#was-there-a-season-26
+  clock:
+    program: analysis/mnat-round2/links/season23.py
+    command: "python3 -B analysis/mnat-round2/links/season23.py CLOCK.tsv"
+    inputs_said: "the headers of all held clips of the first channel. The time is present in 393 of 48,250 clips of the original series, all but one from seasons 19 to 25, and in 20,920 of 29,159 of BRILL (all files up to 21001, and none after)."
+    output: analysis/mnat-round2/links/season23.txt
+    date: 2026-12-25
+    log: test-log-original#does-a-second-clock-in-the-video-files-give-a-better-order
+cites:
+  1: {run: words, says: "The five clips score 0.97 to 0.99 for 1, 0, X, 1 and 0"}
+  2: {run: times, says: "Season 23 has 100 videos, from 00:27:56 to 00:31:05 on January 6, 2016"}
+  3: {run: clock, says: "Seven of the 100 clips change place, and one of 20,000 random changes does as well"}

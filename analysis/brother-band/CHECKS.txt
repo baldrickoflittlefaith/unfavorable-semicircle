@@ -1,0 +1,69 @@
+BROTHER's band of bars: marks written before calculating (25 December 2026)
+Seen before writing: the wiki page, the drawn-letters pictures, the picture at 3 times size, the numbers of rows 372 to 431,
+the histogram of levels, and square2.txt. Known from that: lines look exactly stair-stepped, levels pile up near 0, 66, 126 and 220,
+and the band lies near the edge of the corner copy of the repeated square (c - r near -361). Nothing below was calculated yet.
+
+1. ANGLE
+ Lines: pixels brighter than 30 (largest channel). At every angle in steps of 0.25 degrees, strips 1.5 pixels wide; a line is a run of
+ at least 20 steps along its longer axis, at least 85% of them lit, no gap over 2. Longest first; its pixels are then used up (at least 70% must be unused).
+ Each is fitted by least squares; uncertainty = the larger of the fit error and 0.3/length (rounding to whole pixels), as an angle.
+ 1a control: lines drawn by this program at known angles (0 to 180, lengths 20 to 60), over the same empty ground: 90% must come back within 3 uncertainties.
+ 1b control: the picture with its pixels shuffled within blocks of 8 x 8: false lines must be at most 10% of those found; else only empty-ground lines are used
+    (surroundings within 8 pixels at most 25% lit).
+ 1c "exactly 45": the weighted mean of a group (band, rectangles) within 0.3 degrees of 45 and within 2 uncertainties.
+ 1d "one common turn": band and rectangles differ by under 0.5 degrees and 2 uncertainties. "Several": over 20% of the length of lines on empty ground
+    lies more than 3 degrees from the four directions 0, 45, 90, 135; the directions 0/90 beside 45/135 are reported as two families.
+ Rival: a drawing that simply holds 45-degree lines and was never turned. It predicts the same angles; the angle alone cannot decide this.
+2. FILTER
+ 2a sharp: across the lines on empty ground, at 45 and at 0/90 separately, the pixels beyond the lit core (level under half of the core) hold at most 10%
+    of the brightness, and at least 60% of line pixels lie within 8 of the levels 66, 124, 219. Then outlined last. Control: the same drawing of bars outlined and then
+    turned by 45 degrees (nearest, bilinear, bicubic) by this program must fail 2a for the last two. Nearest is expected to pass; then the speckle's
+    likeness to its neighbours along rows/columns against diagonals is the second test (outlined last: rows/columns greater).
+ 2b which filter: each candidate (one-sided difference, central, Roberts, Sobel, Laplace, zero crossings, largest minus smallest of 3 x 3, middle minus smallest) is run on a flat step at 0 and at 45 degrees.
+    Compared: number of lit lines across an edge, and level at 45 against at 0. A filter is named only if it alone fits both for over half of the lines.
+ 2c inversion: signs count as kept only if there are levels below the ground in over 1% of pixels. Otherwise fill: lit pixels are walls, areas get two shades so that shades change
+    over a wall. Works if at least 80% of wall length parts two shades and the areas of the band are closed (no leak of the ground into over half of the bars).
+    Control: the same on 200 other places of this picture with as many lit pixels (within 25%); and on bars drawn and outlined by this program, which must be recovered to 90%.
+3. SECOND COPY
+ 3a likeness = correlation of brightness, blurred by a Gaussian of 1 pixel, over the band's box (a slanted box along the band), at each of 262,143 moves (cyclic) and
+    against 1,000 random places. Held again if a move beats all 1,000 random places. Only the part inside the corner square is expected to repeat at (-256, +256);
+    the band is therefore split at the square's edge and each part judged by itself. If the inside part passes and the outside does not, the band is cut by the square's edge.
+ 3b mirrored and quarter-turned copies: the same, with the best of all moves against the best for 200 random boxes of this picture.
+ 3c an average of two copies is made only where 3a passes.
+LATER ADDITION 1 (after lines.py ran once): the mean of the lines near 45 came out as 46.07 +- 0.18, though the numbers of the band show plain steps of one pixel. The fit
+ takes strips 1.5 pixels wide, while many lines are two or three pixels wide, so it slides along inside them; the control had thin lines only.
+ lines2.py keeps the same lines and marks and measures the angle again: within 3 pixels of the line, the angle at which the brightness falls into the fewest
+ parallel strips (projection smoothed by 0.7 pixels). Uncertainty: spread between the two halves of the line's pixels (odd and even steps), and at least 0.3/length.
+ Control: drawn lines one, two and three pixels wide with a second one 5 pixels beside them, at angles 40 to 50 and -5 to 5: 90% within 3 uncertainties and mean error under 0.2.
+ The same measure on whole boxes at once (all lines of the band together; every square of 64). Uncertainty for a box: 100 redraws of its pieces of 8 x 8 pixels.
+ "Only a direction" if the box's peak is over the highest of 100 copies with pixels shuffled in blocks of 8.
+LATER ADDITION 2 (before filter.py ran): no edge of the picture is known to have the same height at 0 and at 45 degrees, so 2b's "level at 45 against at 0" cannot be measured.
+ In its place: the levels of neighbouring lit diagonals of one line against each other. The pattern "2 diagonals, a gap of 1, 2 diagonals" was seen in the numbers of the band before.
+LATER ADDITION 3, WRONG INPUT: the array named in the task (BROTHER in pictures.npz, from analysis/shared-sources/set.npz) is not the exact layout. It still holds the 16 surplus
+ colours (the first of each of videos 16 to 31). Down to row 256 it equals analysis/brother-texture/brother-exact.png; below it slides, to 2 columns at row 256 and 16 at row 480.
+ This was noticed because the best of all moves for the band was (256, 246) and not (256, 256), and because lines leaned to 46-47 degrees in the lower half only.
+ Everything is run again on brother-exact.png (every second pixel of it) with the same marks. The first runs are kept in leaning-input/. Boxes in the lower half move left by about 9 columns.
+ Expected before the second run, from the drift of 1/16 pixel a row: the lower lines go from about 46.8 to 45.0, and the inside part of the band repeats at (256, 256).
+LATER ADDITION 4 (after lines, lines2, steps and filter ran on the exact layout, before second_copy.py and fill.py ran on it)
+ - The exact picture is brighter: its three levels are 105, 201 and 255, not 66, 124 and 219. filter.py uses these now; its first run on the exact layout (share 0.05) is void for that reason.
+ - Seen in the numbers of both places, laid out level: the bars of the corner copy end in a straight line at column - row = -360 or -361, and at the middle place they go on beyond it.
+   So the box of second_copy.py moves to column + row 363 to 493, column - row -405 to -355. The split at -363 stays.
+ - fill.py. Walls: pixels over 30; in the average of two copies, a mean over 50. Areas: unlit pixels joined to their four neighbours, and along a bar where the gap between two
+   outlines is a single diagonal (at least 3 steps of it with both sides lit). Areas under 3 pixels count as wall. Two areas meet where a straight walk of 1 to 4 wall pixels, in 8 directions,
+   leads from one to the other; a walk back into the same area counts as not parted. The two shades: the best of 200 starts, changing one area at a time.
+   Marks as in 2c. The bars are judged on the lines column - row = -395 to -368: stretches of 2 or more units between walls that belong to the largest area = leak.
+   For the control places, the same box anywhere in the picture.
+RESULT OF 2c: MISSED. Areas are not closed (91 to 96% of the stretches belong to the largest area), the walls part no more than at other places, and the control with drawn bars missed its own 90% (overlap 0.668).
+LATER ADDITION 5 (before seam.py and shades.py ran)
+ - seam.py. Seen in the level numbers: along the cut (column - row = -360, -361) the corner copy has lit pixels where the middle copy has none and the bars simply go on. If the outline
+   filter ran after the square was copied, the cut itself is an edge and is outlined where copied shapes meet other ground. If the outlines were copied, nothing new is lit there.
+   Measured on all four sides of the corner square, half diagonal 145 to 158: share of pixels lit in the corner picture and not in the middle one, by distance; and the reverse case, lit at the middle square's own edge.
+   Mark for "outlined after the copy": on at least three of four sides one or two neighbouring lines at 149 to 152 have at least twice the share of new lit pixels of every line 3 to 5 further IN,
+   and the same lines moved to 200 random other places of the picture (same shape, lit pixels against the lines 3 to 5 in) reach that in under 5%.
+   Rival: a square pasted with a drawn border predicts the same line, but everywhere along the side, also where both sides are empty: so the share is also given for stretches of the side with nothing lit within 6 pixels.
+   This tests a statement of mnat's on the wiki page (the filter was not applied after the copy); it was not one of the three questions.
+ - levels of the pixels lit in both copies, as a table: no mark, description only.
+ - shades.py, a second try at filling, for viewing only, not a finding: along each line across the bars the shade changes at every outline (lit in over half of 11 lines), starting from the
+   empty ground at the left. It ASSUMES that every outline is one step and that steps alternate. Control: the drawn bars of fill.py, 90% overlap asked. Measure: share of lines that come back to the ground's shade at the right end (chance 0.5).
+RESULTS OF ADDITION 5: seam.py MISSED (1 of 4 sides, 3 asked). shades.py MISSED (control overlap 0.495, 0.9 asked; 0.595 of the lines come back to the ground's shade, chance 0.5): its pictures were deleted.
+LATER ADDITION 6: the cut-out for the rectangles in fill.py lay too low and missed most of them; moved, no mark changed. figures.py draws the raw views and the map; it measures nothing.

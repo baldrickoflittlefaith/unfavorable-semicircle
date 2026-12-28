@@ -1,0 +1,51 @@
+LOVE: is its sound an ordinary song made far too loud and saved as MP3?
+Written 23 December 2026, before any comparison sound was made or measured.
+Honest note: LOVE itself had been looked at once already (histogram, spectrogram, 0.1 s of wave).
+It jumps between two levels, stops at about 16 kHz, and has short silent gaps. So check 1 is not blind for LOVE.
+Its power as a test is only in whether the comparison sounds and season 15 pass or fail it.
+
+MEASURES (same code for every sound, mono, 44.1 kHz; silence = 10 ms pieces with peak-to-peak under 0.01 left out)
+ edge    a jump over 3 samples bigger than half the typical large jump (98th percentile of the 3-sample differences)
+ flat    the stretch between two edges, 2 samples cut from each side, straight line taken off; flat if its
+         standard deviation is under 0.15 of the typical jump and it is at least 4 samples long
+ A  share of non-silent time inside flat stretches
+ B  jump evenness: middle-half spread of the jump sizes / their median (0 = all alike)
+ C  flat lengths: median, 90th percentile, longest
+ D  level at 16.5-20 kHz against 10-15 kHz, dB, and the pitch where the level falls away
+ E  MP3 grid: re-encode / re-analyse at every starting place 0..575; how far the best place stands out,
+    in standard deviations of the others (z)
+
+COMPARISON SOUNDS (a comparison of processes, NOT imitations of a UFSC video)
+ free music and one free speech, gains 0, 20, 40, 60, 80 dB, clipped, MP3, decoded, then Vorbis as YouTube did.
+
+MARKS
+ 1 VERY LOUD.  Yes if LOVE has A >= 0.6 and B <= 0.2, at least one comparison gain passes the same two marks for
+   every piece of music, the same music at 0 dB fails them, and at most 1 in 10 of season 15's noises passes.
+ 2 MP3.  Yes if LOVE has z >= 6 in E, the music with MP3 + Vorbis reaches 6 in at least 3 of 4, and the same music
+   with Vorbis only never does. If the MP3 comparisons do not reach 6, the test is blind: "can't tell".
+ 3 A SONG.  From the times the wave changes sides only (level thrown away). Three signs:
+     a) steady notes sit on a 12-notes-per-octave grid: concentration above all of 200 made-up sets
+        in which each note is moved by a random amount
+     b) a steady beat: best repeat of the onset strength (0.25-2 s) above all of 200 shuffles of 0.1 s pieces
+     c) both signs are present in the clipped music and absent from the clipped speech
+   Song: a and b and c. Speech or other: otherwise say which signs are there.
+ ANSWER "yes" needs 1, 2 and 3. 1 and 3 without 2: "a song made far too loud, MP3 not shown".
+ No title is given unless a separate match to a real recording is found.
+
+ADDED before E was run on LOVE or season 15, using comparison sounds only
+ E as first written (300 blocks, pitches 100-400) was too weak after Vorbis on clipped sound: z 3.8 and 2.6.
+ Now: 1000 blocks from the middle of the sound (or all, if shorter), pitches 96 to 479 (3.7 to 18.4 kHz), average
+ log size at each of 576 starting places, with a running median and the pattern that repeats every 64 places
+ (Vorbis's own trace) taken off. Tried on 8 MP3 + Vorbis sounds: z 6.4 to 37.6, all at the true place.
+ On 2 Vorbis-only sounds: 3.1 and 3.3. The limit of 6 stays. It was chosen before; the pitch range was picked
+ from six on these same comparison sounds.
+ For LOVE also: do three separate thirds of the file agree on one place?
+
+RESULTS, against the marks as written
+ 1 VERY LOUD: not passed as written. A 0.77 passes, B 0.82 fails (limit 0.2). The clipped music passes at 60 dB, fails at 0 dB;
+   none of 18 season 15 noises passes. Added afterwards: B was spoiled by the damaged blocks. In the 56% of blocks that are
+   undamaged B is 0.138, and 1.1% of samples lie between the two levels (comparisons: 3.3-4.2% at 40 dB, 0.8-2.5% at 60 dB).
+ 2 MP3: passed. z 30.3, and 46.1, 36.6, 38.8 in the thirds, all at place 1. Music MP3 + Vorbis: 6 or more in 19 of 20 (5.9 once).
+   Music Vorbis only: never. The unprocessed speech gave 16.5 at another place, so that recording may once have been an MP3.
+ 3 A SONG: not passed as written. a) passed (0.293 against 0.145). b) failed (0.030 against 0.050). c) the slow music
+   ("joy") only just showed a beat, so b) is a weak test. Added afterwards: repeat.py, again.py, tune.py.

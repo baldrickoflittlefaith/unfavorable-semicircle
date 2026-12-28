@@ -1,0 +1,96 @@
+inputs:
+  "point.txt": {file: "checks/posting-machine/point.txt", sha256: cab6ed231d37492f2f4eba09687289eb4c34a009bbba8c48099452f40b4a152f}
+  "POINT_composite.full.png": {file: "checks/point/POINT_composite.full.png", sha256: 5fa34fbcbfae3f5bfad03ea55b93be4e93ace50f4713a4889e71c603a6fbf27e}
+  "surface recovered": {file: "analysis/point-page/recovered.npz", sha256: 6e2b0db0f98a0287096b0ae4ffdff0371c44833066dc538678d4f2df61d599dc}
+  "point-positions.csv": {file: "checks/point/point-positions.csv", sha256: 93eb66260075a7f70d70ef91eceb24a2d02d4a69fd590b4532c533caff4eb826}
+  "9 files, box": {file: "analysis/cited-inputs/point-box.tsv", note: "List of the files that the program read, each with its SHA-256", sha256: b062f3f08fa56317a3c85ad1a3e7cd53fef8f0908f292983274446a00b486cbd}
+  "41 files, dual": {file: "analysis/cited-inputs/point-dual.tsv", note: "List of the files that the program read, each with its SHA-256", sha256: dd2f4c921424884b439adcc845f97ab1b5f4e460f1891c5434f8cf3091b53efd}
+  "point-surface.obj": {file: "analysis/point-page/point-surface.obj", sha256: 04bebaeee5e58b004e0ab64e76fee557571ab34e7bfec2c9e67c6de1f582f766}
+runs:
+  letters:
+    program: checks/posting-machine/random_letters.py
+    program_sha256: 691da20fbea75bc76f8d44c22933cf65a475692cb9d3f639c579769c25121430
+    command: "python3 -B random_letters.py point.txt"
+    inputs: ["point.txt"]
+    output: analysis/point-page/cites/random_letters.txt
+    date: 2026-12-26
+    log: test-log-letters#did-a-random-number-generator-pick-the-characters-of-nil-point-lee-el-and-ria
+  small:
+    program: checks/3d-composites/blender_squares.py
+    program_sha256: bd1e135c81080506e56a5e5c4b725912546b84a35b2b467cbe4a97935b43a1ac
+    command: "python3 -B blender_squares.py POINT_composite.full.png"
+    inputs: ["POINT_composite.full.png"]
+    output: analysis/point-page/cites/blender_squares.txt
+    date: 2026-12-25
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+  boxes:
+    program: checks/3d-composites/box_order.py
+    program_sha256: 08c2fd0c5576adecfbf273548096f8e0b301ccdc9c7f674b790d107054d5e72f
+    command: "python3 -B box_order.py POINT_composite.full.png"
+    inputs: ["POINT_composite.full.png"]
+    output: analysis/point-page/cites/box_order.txt
+    date: 2026-12-25
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+  orders:
+    program: analysis/point-page/orders.py
+    program_sha256: 88e3a1c59d75e3e466d23b34905f2aa0d2147990d35a981e65b07eb6bfada998
+    command: "python3 -B analysis/point-page/orders.py"
+    inputs: ["POINT_composite.full.png", "surface recovered"]
+    output: analysis/point-page/orders.txt
+    date: 2026-12-25
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+  gaps:
+    program: analysis/point-page/walk/gaps.py
+    program_sha256: 9c8e8a03150564625772e0f3a7c1fdcd70be9df4d54bbc44c8d0f88638cba663
+    command: "python3 -B analysis/point-page/walk/gaps.py"
+    inputs: ["POINT_composite.full.png", "point-positions.csv"]
+    output: analysis/point-page/walk/gaps.txt
+    date: 2026-12-25
+  faces:
+    program: checks/point/point_shape.py
+    program_sha256: ba09635b506177e3d4bb75ee59f1e6354ca62404b77c14f059b7dcdfeda96955
+    command: "python3 -B point_shape.py POINT point-positions.csv POINT_composite.full.png"
+    inputs: ["POINT_composite.full.png", "point-positions.csv"]
+    output: analysis/point-page/cites/point_shape.txt
+    date: 2026-12-25
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+  box:
+    program: analysis/point-page/sixteen_box.py
+    program_sha256: a339ae40ec51d3341975862c86c9ef610a88a5a7d91b7981dfdc0333cd7f9101
+    command: "python3 -B analysis/point-page/sixteen_box.py"
+    inputs: ["9 files, box"]
+    output: analysis/point-page/sixteen_box.txt
+    date: 2026-12-26
+    log: test-log-colours#where-do-points-16-left-over-small-faces-belong
+  object:
+    inputs_said: "the community's picture of POINT, all 255,376 known pixels; two saved clips checked frame by frame and the first color of all 3,250. Blender 2.79b, run."
+    output: analysis/point-source/CHECKS.txt
+    date: 2026-12-23
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+  dual:
+    program: analysis/mnat-round15/solids.py
+    program_sha256: c01c00ca13cc5b3cc1c0cf1819fa3001e9692bdc709724b542a2c0081fb9188a
+    command: "python3 -B analysis/mnat-round15/solids.py"
+    inputs: ["41 files, dual"]
+    output: analysis/mnat-round15/solids.txt
+    date: 2026-12-25
+    log: test-log-colours#do-the-3d-models-of-point-and-dual-share-a-part
+  end:
+    program: checks/point/point_end.py
+    program_sha256: f22df6340b0a6e042045be6481a36d0f0e17eaded52ef98dfb1b236f55e45feb
+    command: "python3 point_end.py POINT_composite.full.png point-surface.obj"
+    inputs: ["POINT_composite.full.png", "point-surface.obj"]
+    output: analysis/cite-runs/point-end.txt
+    date: 2026-12-26
+    log: test-log-colours#which-object-did-blenders-remesh-turn-into-point
+cites:
+  1: {run: faces, says: "In 99.0% of the groups of six the third color equals the fourth and the first the sixth, and at most 14.3% if the groups begin elsewhere. The jump after every 16th face is 11.8 levels. Clips and picture agree within one level in 99.0% of 143,000 colors"}
+  2: {run: small, says: "The four small faces in a quarter of a larger one stand in the order that Blender gives"}
+  3: {run: boxes, says: "The larger faces stand in the order of Remesh, one part of the cube after the other"}
+  4: {run: orders, says: "The order of Remesh leaves out 0.23% of the larger faces, the best alternative 12.2%"}
+  5: {run: gaps, says: "After each gap in the numbers the larger faces begin where 44 colors for each missing number would place them"}
+  6: {run: object, says: "None of 28,368 objects made in Blender matched POINT", why: "The number is a sum over several searches, given in the written record, `CHECKS.txt`. `analysis/point-source/run.sh` lists the commands and has not been run from start to end."}
+  7: {run: dual, says: "No piece of POINT with a radius of 50 levels returns in DUAL"}
+  8: {run: box, says: "The 16 small faces left out of the model are one side of a separate closed box of six larger faces"}
+  9: {run: letters, says: "The generator started with 74861000 gives all 5,804 characters. If the row is moved by one place, 157 agree"}
+  10: {run: end, says: "2,667 larger faces and 4 colors are held. The faces leave 20 sides open, and with five more none. The complete list has 256,512 colors in 5,830 clips, and 506 × 506 is the largest square in it"}

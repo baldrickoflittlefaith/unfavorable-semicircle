@@ -1,0 +1,14 @@
+RUNNING THE TESTS (from analysis/brother-notes; PY = python with torch, numpy, scipy, matplotlib; export WORK = an empty folder; export DICT = the dict.npz that analysis/rate-parts/sort.py writes to its folder (that run also writes result files again in analysis/rate-parts); a graphics card; OMP_NUM_THREADS=1, nice)
+PY -B look.py
+PY -B read.py V 0.40                       for V = 0 1 2 4 5 13 15 16 32 45 48, then PY -B read.py 1 0.22 ; the first lines are read.txt ; 3 to 7 minutes each
+PY -B shared.py 16 ; PY -B shared.py 13 ; PY -B rate1.py > rate1.txt ; PY -B test1.py > test1.txt ; PY -B round35.py > round35.txt
+PY -B readwith.py 16 0.40 RATE -2.147 0 212 ; PY -B align.py WORK/notes-16-0.40.tsv WORK/with-16-RATE.tsv > align-16-RATE-part1.txt ; PY -B inside.py > inside.txt
+PY -B readwith.py 16 0.40 RATE -2.147 0 545 (rename its output) ; PY -B align.py WORK/notes-16-0.40.tsv RENAMED.tsv 20 0.8 2.8 > align-16-RATE-whole.txt
+PY -B tempo.py FILES (given up) ; PY -B beat.py WORK/notes-*-0.40.tsv > beats.txt ; PY -B offsets.py A,A B,B (offsets.tsv)
+PY -B join.py > join.txt (void) ; PY -B follow.py BELT > follow-BELT.txt ; PY -B follow.py BROTHER > follow-BROTHER.txt ; PY -B cut180.py > cut180.txt ; PY -B cut180b.py > cut180b.txt ; PY -B click.py > click.txt (says nothing) ; python -B check_join.py > check_join.txt
+for the 28 pairs of same.txt: PY -B readwith.py A 0.40 B 0 ; PY -B same.py A B > WORK/same-A-B.txt ; then PY -B copies.py > copies.txt
+PY -B scores.py ; PY -B rows.py 16 RATE1 > rows-known.txt ; python -B rows_cpu.py 16 RATE1 rows-known-cpu.txt ; python -B rows_cpu.py 13,16,32 0,2,4,5,15,45,48 rows-between-groups.txt ; python -B lead.py lead.txt     (numpy and numba, no graphics card)
+PY -B clips.py ; PY -B figure.py
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py soundtracks "Is the music of ⊕BROTHER one score?" --before "Are RATE's second and third parts one melody, and do they stand in another video?" --text analysis/brother-notes/entry.txt --answer "In part. Seven soundtracks run on into the next, cut every 180 seconds, in three stretches. RATE plays the notes of 16 again at another tempo"

@@ -1,0 +1,38 @@
+inputs:
+  "NODE": {file: "archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive/Third YouTube/♐NODE.mp4", sha256: 641135118977ff2ee2f9c7b9cb23c1c228e67510c67bf033715c3c44c2cf0b52}
+runs:
+  read:
+    program: analysis/node-page/walk/node_read.py
+    program_sha256: 62c5cc87ebdaba42c508a21726bd28bd1528c77c1f9bb30ea6b43ff1bf95fa37
+    command: "python3 node_read.py ♐NODE.mp4"
+    inputs: ["NODE"]
+    output: analysis/disputed-pages/cited/node_read.txt
+    date: 2026-12-25
+  scores:
+    program: analysis/node-page/extra.py
+    program_sha256: e687632fee45e62f6e15bf0a8c1995572f993ed99e83fe045c5de667104e67c5
+    command: "python -B analysis/node-page/extra.py"
+    inputs: ["NODE"]
+    output: analysis/node-page/extra.txt
+    date: 2026-12-25
+  grid:
+    program: analysis/mnat-round18/node18.py
+    program_sha256: 120f276ffd87041505e8e3cd7cb4de7d488530451fa470922ab3aca5a4e762d6
+    command: "python3 -B analysis/mnat-round18/node18.py"
+    inputs_said: "mnat's records at commit 61aed88, and the videos and soundtracks named in the table."
+    output: analysis/mnat-round18/node18.txt
+    date: 2026-12-25
+    log: test-log-files#do-seven-statements-of-mnat-on-tiles-borders-and-tones-hold
+  rectangle:
+    program: analysis/flags/lists.py
+    program_sha256: 91c91e9b83f7babe90c24bd5af2f47669ea21bd5a08394e3d38ab19633a22670
+    reworded: 357993038f1cbc01905814e20b4b2674b4a2767659aee517189e4acc2870a58b
+    command: "python3 -B analysis/flags/lists.py SCRATCH"
+    inputs_said: "HARVEST at 700 to a row, NODE at 699, GOLDEN at 769, DEPTH's composite, and the frame colors of 119 sequences (34.7 million frames), with the columns of the known pictures among them."
+    output: analysis/flags/lists.txt
+    log: test-log-dots#are-the-striped-rectangles-in-harvest-and-node-pieces-of-other-videos
+cites:
+  1: {run: read, says: "209,001 frames remain without the repeats. The likeness is 0.334 at 699, and the two squeals agree at 0.95"}
+  2: {run: grid, says: "NODE's parts stand in no regular grid. For grids with gaps the test found 31 of 40 made for comparison"}
+  3: {run: rectangle, says: "The best places for NODE's rectangle differ by 43 to 50 levels, and by 101 to 113 on the unused half"}
+  4: {run: scores, says: "alexander's score agrees in 15 of 16 notes and A Hidden Waffle's in 12", place: "part 5"}

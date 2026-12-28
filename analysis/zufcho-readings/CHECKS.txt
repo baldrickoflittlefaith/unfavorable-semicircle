@@ -1,0 +1,80 @@
+DOES ANY PUBLISHED READING FIT THE PHRASE IN ZUFCHO'S LEFT CHANNEL BETTER THAN OTHER WORDS OF THE SAME LENGTH?
+Written December 26, 2026, before any program of this folder was written or any score computed. Additions stand at the end, dated.
+
+NOT BLIND. Known: the wiki's page on ZUFCHO with the listeners' readings; ../zufcho-phrase (restored sound, imitation of the damage); that free transcripts in 30 versions gave no stable word (their words were not opened for this test).
+The sound was not listened to.
+
+QUESTION. Choosing in a closed set is easier than writing down freely. Two programs give the probability that a sound was made by a given phrase. Do they prefer any reading published on the wiki's page to 1,000 other phrases?
+
+DATA. ZUFCHO's WebM file (one-offs/second-channel), left channel, first 2.80 s; scored: 0.36 to 2.72 s, as in the clips of ../zufcho-phrase.
+Programs, both from the disk: wav2vec2-large-960h-lv60-self (letters) and wav2vec2-lv-60-espeak-cv-ft (phonemes). Processor only.
+TWO VERSIONS of every sound, by the functions of ../zufcho-phrase/clear.py, unchanged:
+  original: as uploaded, pitches evened out (even), because 95% of the power is rumble under 200 Hz. No repair.
+  restored: tops restored (declip, limit 0.93, window 4096, end 50, highest wave 2.5), hiss taken away (hiss), then evened out.
+A CELL is one program with one version. There are four.
+
+SCORE. L(p, x) = log probability of phrase p given sound x, summed over all alignments (CTC). S(p, x) = L(p, x) - average of L(p, b) over 24 unrelated phrases b, damaged and treated in the same way.
+This takes away the preference for short phrases and for ordinary English. Rank of p = number of its decoys with S at least as high.
+DECOYS. 1,000 for each phrase, seed fixed: each word replaced by one drawn from the 60 words that stand nearest in a list ordered by frequency (the whole words of the BERT vocabulary, on the disk) and have the same number of syllables
+(vowels in espeak-ng's American pronunciation). Never the word itself or a word that sounds the same. For single letters: other letters of the same number of syllables, none twice.
+
+READINGS (wording from the wiki's page; each variant is a reading of its own, so the number of trials is visible):
+  1a I will still love you   1b will still love you   1c Ella will still love you
+  2  pay attention
+  3a is this getting         3b is this getting to you
+  4a and they can hear me    4b and they can hear you
+  5a Andy can hear you       5b and the can hear you
+  6  Daisy King here
+  7  scanning hear you
+  8a O H C F U Z (the title backward)   8b Z U F C H O
+Not scored: "hear me" and "hear you" alone (said of the end only, and contained in others); "azey-kay-yeero" (a spelling of sounds, no words, so no equally common decoys exist); "not English".
+
+ORDER. The gate first. ZUFCHO is scored only if the gate is passed.
+
+GATE: KNOWN CASES, damaged as ZUFCHO is: its spectrum, rumble, hiss, limit (as many samples at the limit), Vorbis (steps of simulate in ../zufcho-phrase/clear.py), each with its own noise.
+  a. 40 made phrases of 4 to 9 syllables, in 10 voices or variants of espeak-ng, spoken at the rate that makes them about 2.2 s long (rate 80 to 200 words a minute, then gaps between words; no change of pitch).
+  b. Human: the two undamaged passages of 16 s that the project holds (last third of ../rapid-voice/known-speech-... and of ../rapid-words/known-reading-...). Words from the programs' reading of the undamaged sound, corrected against
+     the known poems. Cut from the start on, at word limits, into runs of whole words that do not overlap, each the run nearest to 2.18 s among those of 1.7 to 2.6 s; 4 to 10 syllables; all words in the list. All that result are used.
+  A case is PASSED in a cell if at most 10 of its 1,000 decoys score as high as the true phrase (top 1%).
+  MARK: in EVERY one of the four cells at least 24 of 40 made cases and at least half of the human ones. All four, because the mark for the readings below asks for all four: with a cell that cannot hear, "not supported" would say nothing.
+  Reported beside it, no mark, cannot open the way to ZUFCHO: the sum of the four scores in units of the spread of the decoys; the figures at the top 0.1%.
+  SCORER CHECK: the same cases undamaged (evened out, no noise): at least 36 of 40 made ones in the top 1% with each program. If missed, the fault may lie in the scorer or in the made voices, and is looked for first.
+  FALSE ALARMS: every known sound is also scored with the phrase of another case. Expected in the top 1%: about 1 in 100; more than 5% in a cell means that the score favors real phrases over decoys, and the cell fails.
+
+IF THE GATE IS PASSED:
+  SUPPORTED: a reading with at most 1 of 1,000 decoys as high in all four cells, and the highest sum of the four scores among the readings, ahead of the next one that is not a variant of it.
+  CONTROL: ZUFCHO played backward, treated likewise: no reading may pass. If one does, nothing is supported.
+  None supported: the published readings are unlikely, with the share of known cases that would have passed the same mark given beside it.
+IF IT IS NOT PASSED: stop. ZUFCHO is not scored, no mark is moved, and the finding is that these two programs cannot judge words under this damage.
+
+RIVAL EXPLANATIONS. The made voices are clearer than a person, so a gate passed on them alone does not count. A reading could win because some of its sounds fit (the end only): then readings with the same end would win together, which the
+comparison with the next reading shows. The damage may be imitated wrongly: its likeness to ZUFCHO is known only in spectrum, loudness and share of samples at the limit.
+
+CANNOT SEE. Words that nobody has proposed; other languages; a voice changed in pitch or speed beyond ordinary speech; a phrase of which only a part is right; whether listeners, who use more than these programs do, are right.
+Words proposed by the programs are not printed or saved for ZUFCHO.
+
+ADDED December 26, 2026, before any score was computed:
+ - The scored window ends at 2.72 s and a case begins at 0.42 s, so cases longer than 2.28 s would lose their ends. Made and human cases are therefore at most 2.28 s long (2.6 s above for the human ones).
+ - A cell also fails if more than 5% of the wrong phrases (each known sound with the phrase of the case seven places further) lie in the top 1%, as said under FALSE ALARMS.
+
+ADDED December 26, 2026, after the gate (passed in all four cells, gate.txt) and before ZUFCHO was scored:
+ - EASE. The gate shows only that the IMITATED damage can be read through. Whether ZUFCHO is as readable is asked without printing words: average certainty of a program at the steps where it hears a sound at all (its most probable sign is not
+   the blank), and the number of such steps. If ZUFCHO's certainty lies below that of 95% of the 47 known cases in at least two of the four cells, the imitation counts as milder than ZUFCHO, and "none supported" is worded as
+   "not supported, on a sound that the programs hear less well than the known cases", not as "unlikely".
+ - PLANTED READINGS. Each of the 14 readings is also made in one voice, damaged and scored against the same decoys and the other readings: would it have been supported, had it been said? No mark; given beside the result.
+ - ZUFCHO played backward = the two finished versions turned around.
+ - score.py stopped at its last step, in a line that prints the table, after gate.tsv had been written. The line was corrected; the scores were not computed again.
+
+ADDED December 26, 2026, after ZUFCHO was scored. No mark; nothing above is changed by it (after.py):
+ - The sum of the four scores, promised under the gate and left out of gate.txt: for the true phrases, for the wrong phrases, and for the readings on ZUFCHO.
+ - The rule under EASE looked at certainty only. The number of steps at which the letter program hears a sound is lower in ZUFCHO than in nearly all known cases, so the known cases with the fewest such steps are listed apart.
+
+RESULTS, December 26, 2026. (The scores of the single readings are in readings.txt and readings.tsv. Whoever wants to listen to ZUFCHO without being influenced should not open these two or after.txt first.)
+ GATE: MET in all four cells. Made 35, 37, 40 and 40 of 40; human 7, 4, 7 and 6 of 7 (4 needed: one cell only just); wrong phrases in the top 1%: 0, 1, 0 and 0 of 47. Order: original letters, original phonemes, restored letters, restored phonemes.
+ SCORER CHECK: MET, 40 of 40 with each program (human 7 of 7).
+ READINGS: NONE SUPPORTED. None of the 14 has at most 1 decoy as high in all four cells; one cell at most is reached by any.
+ CONTROL, backward: MET, none passes.
+ PLANTED READINGS: 9 of 14 would have been supported; 13 of 14 came first among the readings.
+ KNOWN CASES under the rule for the readings: 32 of 40 made, 3 of 7 human.
+ EASE: 1 of 4 cells below 95% of the known cases (2 would have been needed to call the imitation milder). But the letter program hears a sound at 4 and 6 steps of ZUFCHO; of the 47 known cases 1 and 0 have so few. The rule had not
+   foreseen this. So the more careful wording is used: "not supported", not "unlikely".

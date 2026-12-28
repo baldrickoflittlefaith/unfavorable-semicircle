@@ -1,0 +1,42 @@
+WERE ANY OF THE VIDEOS MADE WITH SHOTCUT (15.09 to 16.05)?   Written 24 December 2026, before anything was measured for this test.
+NOT BLIND: these were read first: analysis/file-habits (frame_rule.tsv, measures.tsv, probe.tsv), analysis/frame-rate, analysis/resampler, analysis/true-sizes-page/against2022.txt
+ and analysis/lock-frames/followup.txt. So the head start of LOCK (0.35), of BROTHER 0 (0.600 to 0.632), of DUAL and BELT (0 to 0.498) and of the works made at 25 (0.500 to 0.665) was known.
+SOURCES, read as text, not run: Shotcut v15.09 and v16.05 (encodedock.cpp/.ui, mltcontroller.cpp, build-shotcut.sh), MLT v0.9.8 and v6.2.0 (producer_avformat.c, consumer_avformat.c, filter_resample.c,
+ filter_avcolour_space.c, mlt_frame.c, mlt_consumer.c, configure), FFmpeg n2.8 and n3.4 (ffmpeg.c).
+
+MARK 1, TWO-WAY: WHICH PICTURE IS SHOWN AFTER A CHANGE OF SPEED. A source of F pictures a second in a project of f: saved frame i shows picture floor(i x F/f + p).
+ Shotcut (MLT, the same line in both versions): (int64)(i / f * F + 0.5), so p = 0.5, worked out in 64-bit floating point. Where i x F/f + 0.5 is a whole number the division can fall just short: at 25 in 30 this
+ moves the repeat by one frame at i = 69, 123, 153, 261, 291, 507 ... (574 times in 40,000 frames).
+ ffmpeg alone: measured with the ffmpeg here on made videos (the rule for constant speed in n2.8 and n3.4 is read as well). At 25 in 30 it repeats the third picture of five (frame 3 of each six, counted from 0), Shotcut the fourth (frame 4).
+ Unity, Blender, Audacity: do not change the speed of a finished video by a rule of their own (Blender shows one source frame a frame).
+ Survives YouTube if the pictures differ. Measurable in LOCK, RELOCK, BRILL 49999, BRINE, BROTHER, HARVEST, FOND, DUAL, BELT and the 12 disputed works made at 25.
+ MEASURE: every p from 0 to 1 in steps of 1/600 is tried. Videos with repeats: share of colour changes (over 4 levels) that fall on a frame that should be a repeat. Videos with pictures left out (LOCK, BRILL 49999, BRINE):
+ likeness to the picture posted in 2022.
+ FITS SHOTCUT: p = 0.5 lies in the range with the fewest wrong changes (at most 0.1% wrong), and ffmpeg's p does not.   FITS SHOTCUT TO THE FRAME: also the misplaced repeats are there: with them, fewer wrong changes than with plain p = 0.5.
+ EXCLUDED: with p = 0.5 over 1% of the changes are wrong (or the likeness falls by 0.01 or more), and another p gives at most 0.1% (or the best likeness).   Otherwise OPEN.
+ A clip trimmed at its start in the project would have another p, but would then not begin with the first picture of its source.
+ RIVAL LEFT: any other program that takes the nearest picture (p = 0.5). Closed editors were not read. So a fit without the misplaced repeats names a rule, not Shotcut.
+ CONTROLS: videos made here by both rules, coded as VP8 and H.264, must be named rightly; the same videos with the frames moved by one must not fit.
+
+MARK 2, ONE-WAY (can only exclude a plain export by Shotcut, since ffmpeg can do everything here):
+ a  sound in one channel. Shotcut writes two and has no control for it. YouTube keeps two equal channels as two (HULL, UPRIGHT, DUAL), so a one-channel copy means a one-channel upload.
+ b  no sound track. Shotcut writes a silent one unless "Disable audio" is ticked. Only if the copy is of a kind that has sound.
+ c  sound and picture that differ in length by over 0.1 s. Shotcut fills both to the end of the project.
+ A video with a, b or c: NOT A PLAIN EXPORT. This does not exclude that Shotcut was used before a last step by another program, or that "ac=1" was typed among the advanced settings.
+ CONTROL: community videos already held.
+
+NOT MEASURED AGAIN: the upper edge of slowed sounds. MLT slows with libsamplerate's fastest setting (half power at 0.79 of half the value rate). analysis/resampler already compared it: none of LOCUS, BRINE 0, fire effect, LOCK fits.
+
+DROPPED, because a rival predicts the same or YouTube removes it: matrix (MLT turns RGB into BT.601 whatever the project says; so does ffmpeg), range, even sizes, label of the matrix, encoder (libx264, aac: the same libraries as ffmpeg), priming silence,
+ sample rate of 48,000, default of 25 a second (also ffmpeg's), chroma halved in width before height, scaling filter (the pictures are plain colours), fades and cuts on whole frames (Blender's editor too),
+ width rounded up to a multiple of 8 (50 becomes 56 when a file sets the project; the width can be typed in by hand).
+Anything added later goes below this line, dated.
+----
+24 December 2026, after speed_rule.txt had been read. Two changes.
+ (a) The limit of 0.1% wrong was too strict: compression alone puts 0.1 to 0.8% of the changes on a repeat (BROTHER, HARVEST, NODE, REVI). SECOND READING, not blind: best p at most 1% wrong, and p = 0.5 at least ten times as
+     often wrong = EXCLUDED; p = 0.5 as good as the best and ffmpeg's rule at least ten times worse = FITS RULE p = 0.5. GEN (1.5% at best) stays open.
+ (b) The ffmpeg here is version 9.1. The code of n2.8 (2015) and n3.4 (2017) counts one picture as one output frame long when "-r" is given for the output and no filter is used, and so may place the repeat elsewhere.
+     old_ffmpeg.py calculates that rule from the source. If it gives p = 0.5 at 25 in 30 and at 14 in 15, then a fit of p = 0.5 is no longer a sign of Shotcut, and only the misplaced repeats remain as a mark of it.
+24 December 2026, after old_ffmpeg.txt had been read: it does give p = 0.5 at 25 in 30 and 14 in 15, so MARK 1 no longer separates Shotcut from ffmpeg there, except by the misplaced repeats. It also hits BROTHER 0, FOND 0, DUAL 0, BELT 0
+ and three BRINE videos, which was not expected. by_product.py lays the rule on all files of these series, as calculated and with one more frame at the start. NOT PLANNED, so it is a lead and no result of this test.
+ The chance that a rule falls by luck into the range that fits: BROTHER 1 in 30, HARVEST 1 in 15, the works at 25 1 in 6, DUAL and BELT 1 in 2.

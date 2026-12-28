@@ -1,0 +1,43 @@
+Written 23 December 2026, before any script in this folder had scored anything. Question: do RAPID, BROAD, ZUFCHO (left side) or REDLOC read lines of the poem?
+
+LINE NUMBERS are those of ../crem/score.py: 18 lines, "Violet orange often gives rise to the blue moon of yesteryear" being one line (5). CREM reads 1 to 11. The unread lines are
+  12 "The time of tommorow is the bed of tracks" to 18 "Ink of its work as already been split". (On the wiki page, which prints 19 lines, these are 13 to 19.)
+  "tommorow" is given to the program as "tomorrow", since a voice can't misspell. Everything else as in score.py.
+SCORE. As test 5 of ../crem/CHECKS.txt: Whisper large-v3, log p(text | this sound) - log p(text | comparison sound, same length), mean of the same 8 treatments
+  (both sides mixed, speed 1/1.12, flat/lowcut, noise reduction off/on). ZUFCHO: left side only. It now runs on the graphics card, still in 16-bit.
+COMPARISON SOUND. HARVEST from 4:42:10 (16930 s), 67 s: the usual voice reading A to Z and 0 to 9 under heavy noise. Real speech, badly distorted, and known not to be the poem.
+  For each length the score uses the mean of 3 pieces spread evenly over those 67 s.
+  Second comparison, used only in round 2: BROAD 0 from 440 s (the one CREM used); for BROAD itself, RAPID 5 to 47 s.
+WHERE IN THE SOUND. The place of a line is not known, so every text gets its best score over all windows. The rivals get the same choice of windows.
+  Single lines: windows of 5 s every 2.5 s, and 8 s every 4 s. Blocks of lines: 16 s every 4 s, and 28 s every 4 s. A sound shorter than the window is used whole.
+RIVALS. 100 stretches of other verse with the same number of characters (within 2), and 100 wrong orders. Wrong orders of a block: its lines in another order; if there are fewer than 100
+  of those, all of them, then the words shuffled inside each line. Wrong orders of one line: its words shuffled.
+PASS, round 1: the text beats all 200. One text passes by luck about 1 time in 200, so round 1 alone proves nothing when many lines are tried.
+PASS, round 2, for whatever passes round 1: 1000 fresh verses, same windows, at most 1 as good, with the first comparison AND with the second.
+"The video reads this line/block" = both rounds passed.
+
+STEP 0, CREM, the known positive. Scored first, alone; nothing else is scored until it is in.
+  C1 lines 6-11 at 19.5-40.7 s, fixed place. C2 lines 8-11 at 26.5-40.7 s, fixed place. Each must beat all 200, or the comparison sound is no good and the work stops to rethink.
+  C3 lines 8, 9, 10, 11 one by one, place unknown, over 0-42 s, through both rounds. How many of the four pass says how good the single-line search is.
+  C4 lines 8-11 as a block, place unknown, both rounds.
+  C5 lines 12-18, singly and as a block, on CREM. EXPECT: no pass. Also lines 1-7 singly, for information.
+  If C3 finds fewer than 2 of 4, a failed single line elsewhere says nothing, and is reported as "can't tell". The same for blocks if C4 fails.
+RAPID, 0-52 s. MAIN TEST: lines 12-18 as a block. Then blocks 12-14, 15-18, 1-5, 6-11; then all 18 lines singly.
+BROAD 0, 447-463 s, 615-626 s, 2960-2974 s, each by itself: all 18 lines singly, and the neighbouring pairs 12+13 ... 17+18 as blocks.
+ZUFCHO left, 0-3.8 s: all 18 lines singly. The whole sound is one window. Lines much longer than CREM's pace allows (3.7 s a line) are scored all the same.
+REDLOC, only if time allows: around the place of the old transcript. MAIN TEST: line 12 (the old "The time is a bad man" is a little like it). Then the other 17.
+IF RAPID FAILS: Whisper runs freely on RAPID, speeds 0.5 to 2, the five equalisers, noise reduction off/on, and on the HARVEST comparison the same way, so its habits show. WEAK: no pass mark, no claim.
+No test is added after seeing a result, except as marked below.
+Added before any scoring: the old REDLOC transcript came from 125-130 s played at HALF speed. So REDLOC is scored at 123-133 s at half speed (20 s of sound for the program), treatments 0.5 and 0.56.
+Added after C1, C2 and C3 were in, before C4, C5 or any other video was scored. C1 and C2 passed both rounds. C3: only line 9 of the four passes (8 and 10 beat every verse, but one shuffle of
+  their own words does as well; 11 is lost). So, by the rule above, a single line that fails elsewhere is "can't tell". BROAD's pieces are too short for four lines, so one control is added:
+  C6 pairs 8+9, 9+10, 10+11 on CREM, place unknown. If fewer than 2 of 3 pass, a failed pair elsewhere is "can't tell" too.
+Added after C6's first two pairs passed, before C4 or C5 were in and before any other video was scored: since pairs are found and single lines mostly are not, RAPID also gets the six
+  pairs 12+13 ... 17+18, and BROAD's pieces get all 17 neighbouring pairs.
+A fault mended here, before any other video was scored: lines 2 and 14 have five words with "the" twice, so only 59 wrong orders exist, and the program waited for ever for the 100th. They get
+  all 59. C5's line 14 onward runs last (job crem3); C4 passed, so the rest goes ahead.
+
+RESULTS IN SHORT. Nothing passes on RAPID, BROAD, ZUFCHO or REDLOC, not even round 1. CREM: C1, C2, C4 and all three C6 pairs pass both rounds. C3: 1 of 4 (line 9). C5: lines 12-18 fail, as expected;
+  of lines 1-7, line 1 passes both rounds, line 2 passes round 1 only. listen.txt: nothing usable from RAPID.
+How it ran: crem.txt stopped after C3 when the card's memory share ran out; the program was changed to work in smaller pieces and the rest is in crem2.txt and crem3.txt. crem2 was stopped after
+  C5's line 13 by the fault noted above. run.sh was written afterwards and has not been run from start to finish.

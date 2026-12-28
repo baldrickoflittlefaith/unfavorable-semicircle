@@ -1,0 +1,48 @@
+WHICH PROGRAMS, AT WHICH SETTINGS, LAY PIECES OF EXACTLY THE LENGTHS MEASURED IN NEO, FORM, RETIO, GOLDEN, SQEN?
+Written 24 December 2026, after the sources of the programs were read and before any table, test or run.
+Not blind. Known: NEO 5,160 samples at 14.8907 times slower, FORM 5,160 at 4.2303, GOLDEN 1,615.8475 raised 3.193 times (analysis/golden-source), RETIO and WINGSET 1,853.0,
+SQEN and RESQEN 11.4860 +- 0.0005 a second = 3,839.5, BERING (a tribute) 2,690.345. SoundTouch's 125 ms rule was already named for the first four by earlier tests. HARVEST and CLEAN have no pieces.
+LIMIT has a beat of 2,048 and no known factor. The factors of NEO and FORM come from the advance of the reader, not from the length. GOLDEN's factor comes from length AND advance: its test is length^2/advance.
+Seen while reading, before the marks: the places of NEO and FORM in the search window lie round 551, the middle of 1,102; the place 0 is rare.
+SOURCES (read as text, none run): SoundTouch 1.3.1 to 2.4.1 (its own repository, 14 versions), the copies in Audacity 2.0.0 to 3.2.0, ffmpeg 3.0 atempo, SoX 14.4 tempo and pitch, mpv/MPlayer/VLC scaletempo, mpv scaletempo2,
+Audacity's and Python's Paulstretch, Rubber Band 1.8.1, SBSMS, SuperCollider PitchShift. Closed or behind an account, not read: Unity, Unreal, Adobe, Sony, elastique, Max.
+MARKS
+T1 TABLE. A rule AGREES if it gives the length within 1 sample (GOLDEN: within 0.2% of 5,160 for length^2/advance) at the soundtrack's own factor, at the program's plain settings.
+   Said with it: number of rules tried; luck = share of 500 to 6,000 samples covered by that mark, times the rules.
+T2 EXACT LENGTH and FADE. In NEO and FORM, the place of the joins along the whole video and the width of the fade are fitted from the waves (piece before against piece after). Work done at 48,000 would give
+   5,616 x 0.91875 = 5,159.70: over the video that is off by over 1,000 samples. PASS for 44,100: length 5,160.00 +- 0.02. Fade: SoundTouch float 352, whole-number build 256, SoX 528. The nearest of these is named only if the fit of the others is clearly worse in all parts of the sound.
+T3 CHOICE OF PLACE. For each join the rule is asked where it would go, from the restored sound; compared with where the video goes. Rules: SoundTouch 1.4; 1.5 to 1.6; 1.7 (Audacity 2.0.6 and later); 1.8 to 1.9.2 (the first place is not weighed down);
+   quick search; 20 ms window; no preference for the middle; SoX's least difference. A rule is NAMED if it gives the place within 3 samples in 70% or more, and leads each other rule by 3 standard errors, in NEO and in FORM.
+   Controls: the rule asked with the tail of another piece; the window turned round; and a sound stretched by this project with the 1.7 rule, saved as AAC and restored by the same way (own4, own15), which must name 1.7.
+   If 1.7 and 1.8 give the same places in over 95%, they are not told apart.
+T4 RUNS. soundstretch 2.4.1, ffmpeg atempo, rubberband (installed) and own versions of the rules of SoundTouch 1.7 and SoX, on speech, at 4.2303 and 14.89 slower and raised 3.193: is the length measured in the output the length predicted? Within 2 samples. Wrong factor and unstretched sound as controls.
+T5 RETIO, SQEN. Every rule that can give the length yields a factor. It counts as found only if the sound itself shows that factor (a copy at that pitch, or repeats at the lag the factor gives) and other factors not. Otherwise OPEN.
+RIVALS are asked last: any program that contains the same version of the library predicts the same.
+Changes and results follow, dated.
+----
+24 December 2026. RESULTS so far, in the order found. (Written in one go; the single steps were not dated one by one.)
+T1 (rules.py, table.txt). 17 rules at 2 rates = 34 cases. One rule agrees with NEO, FORM and GOLDEN: SoundTouch 1.4 to 1.9.2 in its floating-point build, which is Audacity 2.0.6 to 3.2.0. It does so at 44,100 and, within one sample, at 48,000.
+ Not agreeing: SoundTouch 2.x (3,617), whole-number builds (5,256), Audacity up to 2.0.5 (3,088; an older copy of SoundTouch, pieces of 82 ms), SoX (3,088; earlier notes said 3,087), atempo (1,024), scaletempo (2,646, 1,323), the rest.
+ NEO and FORM are one test, not two: the rule gives the same length for every sound slowed to half speed or less.
+T2 (joins.py, course.py). The way of fitting was changed three times before any result was used: the range of places was too narrow (all values at its edge), then the restored sound was built without the outer 1,300 samples of each piece. Control own4 (this project's, 352, 5,160): 352 in 24 of 24 parts but two, 5,160.0001 +- 0.0005.
+ FORM 0: 5,160.0004 +- 0.0003. PASS for 44,100.
+ NEO: 5,159.703 +- 0.002, from 40 of 40 parts. FAIL for 44,100. 5,616 x 0.91875 = 5,159.70: NEO was stretched at 48,000 and converted to 44,100 afterwards. "Joins every 5,160" was right only to the sample.
+ Fade: NEO 352 (middle of 40 parts; 352.8 predicted). FORM: best width 640 to 1,500 in the parts, long tails on both sides. Coders alone do not do that (codecs.py, scratch: AAC 40, MP3 48 + AAC 64, Opus 24 kbit/s: flat rests, core 352). So FORM's fade is NOT read, mark failed, cause unknown.
+T3 (laid.py, remade.py, choice.py). FORM's restored sound stretched again by this project with the 1.7 rule and saved twice as AAC: 1.7 right in 0.885; 1.5/1.6 0.569, no preference 0.619, SoX 0.607, 20 ms 0.779, tail of another piece 0.010. With the 1.8 rule: where 1.8 names place 0, the sound is there in 0.84 (under the 1.7 rule 0.04). So the test works and tells 1.7 from 1.8.
+ NEO: 1.7 right in 0.393 (tail of another piece 0.010); 1.5/1.6 0.034 +- 0.010 less, no preference 0.140 less, SoX 0.139 less; a window of 20 ms 0.016 +- 0.006 MORE. Mark of 0.70 FAILED; also "leads each other rule" fails (20 ms). Where 1.8 names place 0 (55 joins) NEO is there in 0.02: 1.8 to 1.9.2 speak against.
+ FORM 0 and 1: 0.068 and 0.059 (0.009, 0.010). FAILED. ADDED control: the same sound with noise above 11,000 Hz present only while the places are chosen, as loud as the sound: 0.29; twice as loud 0.065; four times 0.016. A coder takes such pitches away, and a computer file has them. So a low share says nothing against the rule, and nothing for it.
+ Tried on NEO and FORM: change of tone (low and high pass, tilt), other loudness: at best 0.41 and 0.11. No use.
+ADDED after T2, not foreseen: the exact change of speed, with the distance corrected (advance.py). NEO: advance 346.216 +- 0.003 = change of tempo -93.29000 +- 0.00006 per cent, 14.9031 times. Luck to lie so near a whole hundredth: about 1 in 80. FORM 0, 1, 2: -76.36105, not a whole hundredth; near a whole thousandth (-76.361), which says little.
+ADDED: GOLDEN. If the pieces were laid at 48,000 the pitch was raised 5,159.70 / 1,615.843. Slope of the phases of the joins (golden_rate.py) and directly (golden_sign.py): 27.292254 +- 0.000004 and 27.292250 +- 0.000005 a second. The earlier value 27.292180 had the sign of the drift turned round. At 48,000, 20.10 semitones give 27.292253. At 44,100, 20.10 gives 27.290666, and the measured rate would be 20.10101 semitones.
+ Luck to lie so near a whole hundredth of a semitone, counting two rates and two fields (semitones, per cent): about 1 in 300.
+T5. SQEN (sqen.py): 3,839.36 +- 0.07, RESQEN 3,839.32 +- 0.15. Not a whole number at 44,100. SoundTouch 1.x raised by 1.1257 (2.05 semitones) would give 3,839.39, but then the sound after a join repeats the sound before it; the control shows this (0.86 against 0.71), SQEN does not (0.68 to 0.75 all round). This closes a gap: the earlier search did not look at repeats under 8 ms.
+ SoX lowered to 0.8043 would give the length; the dip in SQEN is deeper (5.6 dB; a straight fade of unlike sounds gives 3). No factor is known. OPEN.
+ RETIO: 1,853.0 fits SoundTouch 1.x at tempo 1.99 or more, or pitch lowered to 0.502 or less, at 44,100 (48,000 would give 1,852.2, and 0.2 sample destroys the line). SoundTouch 2.x (tempo 1.69 to 1.71) appeared in 2017, after the video. SoX -m at 1.67, and raised pitches (2.7847 and others) stay possible on paper.
+ No copy of the record at the pitches 0.583 to 0.599, 1.666 or 2.785 (layers_retio.txt: at most 5.2 spreads, own pitch 41). The factor is OPEN: pieces are 1,853 for every factor from 1.99 up.
+RULE NOT KEPT: for about five minutes two or three of this test's programs ran at once, because commands went on in the background. They were stopped by task number. The programs used several processor cores.
+24 December 2026. T4 (runs.py, runs.txt). Predicted and measured lengths agree within 1 sample for soundstretch 2.4.1 (3,617; 3,616.2 at 48,000; 3,352 at 1.5 times; 1,132.7 raised), for own versions of the SoundTouch 1.7 rule (5,160; 5,159.7; 4,807; 1,615.8) and of SoX (3,088). PASS.
+ atempo: 1,024 found at 1.5 times. Slower than 2 times it was run several times in a row, and then no line stands out (mark missed). Rubber Band and the unstretched speech: no line (height 6 to 8; pieces 500 and more). Raised by a wrong factor the length is wrong (2,237.6, not 1,132.7).
+ choice.txt: the second run was stopped before FORM 1 and the last controls, the machine being too busy; those lines are from the first run. runs.py was stopped twice and mended for speed; runs.txt is put together from two runs.
+ Neither Audacity nor SoundTouch 1.7 itself was run: they are not installed. The own version follows their source.
+RIVALS: every program with SoundTouch 1.4 to 1.9.2 predicts the same lengths; NEO's places speak for 1.5 to 1.7.1. Round values typed by hand are possible in any of them. Audacity 2.0.6 and later asks for semitones with two decimals and per cent with three.
+CLOSED.

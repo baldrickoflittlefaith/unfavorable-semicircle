@@ -1,0 +1,68 @@
+IS THE SOUND OF RAPID, 0:01 TO 0:49, SPEECH?   Written 25 December 2026, before any test was written or run.
+NOT BLIND. Seen before this was written: spectrograms of RAPID (0 to 6,000 Hz and 0 to 300 Hz), two pieces of its wave, its spectrum in bands, the results in
+analysis/overloaded-layers, analysis/rapid-page and analysis/mnat-round13. Seen in them: a strong band at 25 to 75 Hz without a steady tone; every 0.7 s or so a short tone near
+100 Hz that falls to about 80; a loud band at 400 to 800 Hz that comes and goes. A falling tone near 100 Hz fits a man's voice reading a list, and it fits a drum. So drums whose pitch falls
+are put among the known sounds that are not speech, on purpose. The rule is trained on known pieces only; RAPID's values are not looked at before the rule is fixed.
+No word of RAPID is written anywhere. Of recognisers only: text returned or not, and the score.
+
+STEP 1, DAMAGE (a description, no mark): heights, share cut, jumps, bands, left and right, the two copies, and a MODEL: sound + low rumble + noise, cut to its sign, stored by YouTube's coders.
+ The model is good enough if damaged known speech agrees with RAPID in: share of samples above 0.8 (within 0.05), jumps a second (within 20%), 10%, 50% and 90% points of the jumps in blocks of 50 ms (within 30%),
+ level of 12 bands from 80 to 6,000 Hz (within 4 dB in 10 of 12). Otherwise it is changed, before any classification.
+STEP 2, KNOWN PIECES of 48 s, as long as RAPID's.
+ SPEECH: LibriVox readings (analysis/crem-control/recordings.tsv), one piece a file; the recorded speech of 1933 and computer voices of analysis/unstretched and espeak-ng; words read as a list, one each 0.72 s and other steps.
+ OTHER: 20 dance records of the 1920s, some with a sung refrain; songs in the channel's own videos; tunes made by computer; drums, among them falling ones each 0.72 s; engines and machines made here; noise with a beat;
+ the channel's noises and files played as sound; SINGING made here from the readings (pitch held on notes). Singing is counted as other and also given apart.
+ Speeds: each piece at one of 1, 1, 0.75, 0.5, 1.33 by chance (seed 1). Each is damaged by the model, with its own chance rumble.
+ SPLIT by source, never by piece: a book, a record, a video, a kind of made sound is wholly in training or wholly held out. At least 60 pieces in each half.
+STEP 3, UNDOING: each way of undoing is judged by known damaged speech: the mean likeness of the loudness curves of 15 bands (200 to 4,000 Hz, pieces of 0.4 s) with the undamaged sound. A way is kept if it
+ raises this on training speech by 0.02 or more. RAPID plays no part in the choice.
+STEP 4, RULE. Measures of the damaged piece, by windows of 12 s: strength of the 2 to 8 a second part of the loudness curve; share of time with a pitch of 60 to 300 Hz; share of it that glides; whether the pitch of the low part
+ and that of the upper part (300 to 3,000 Hz) agree; change between pitch and no pitch; jumps between zeros; steadiness of the beat; movement of the strongest band. One logistic model, trained on the training half; the limit set there at equal errors.
+ MARK: on held-out pieces at least 80% of speech found AND at least 80% of the others refused. Drums and singing are given apart. If the mark is missed: UNDECIDED, and stop.
+ One change of the measures is allowed after looking at the TRAINING half by cross-validation. The held-out half is used once.
+STEP 5, only if the mark is met: controls CREM (speech; must be called speech) and a channel soundtrack without speech that is in neither half (must be refused), then RAPID. RAPID's four windows are given too.
+ If a control fails, the answer for RAPID is no firmer than "undecided".
+----
+ADDED, before any known piece was made: the two channels of the MP4 differ only above 4,000 Hz, by noise the coder puts there; the original has one channel. The noise's strength is set once, as the middle of the
+ values fitted on the training speech (10% point of the jumps), and is then the same for every piece; the sound's strength is fitted for each piece to RAPID's number of jumps. Each piece also gets RAPID's balance of bands, by at most 20 dB.
+ So loudness, balance and number of jumps can't tell the kinds apart. Made drums, engines and songs come from two different programs, one for each half.
+ADDED, first model (sharp cut to two heights, noise falling with pitch, Vorbis) MISSES the marks of step 1: 0.87 to 0.90 of the samples above 0.8 (RAPID 0.71) and bands 4 to 7 dB too high above 3,000 Hz. Changed: even noise at all
+ pitches, a cut with a finite slope (8 times too loud against the rumble, not endless), MP3 of 64 kbit/s, then Vorbis. The reasons, all from RAPID: its jumps pass the middle in 3 to 6 samples, most jumps come 2 to 4 samples apart, and
+ its file was once an MP3 (analysis/mp3-survey). The first results are kept in fit-first.txt.
+ADDED: with the second model 11 of 12 fitted readings pass all four marks of step 1 and one misses the bands (fit.txt). Noise 0.104 of the rumble. For time, 5 rounds of fitting for each piece instead of 9.
+ The strength of the sound is held at or under 1.5 times the rumble; most readings reach that limit. So the damage may be a little milder or harsher than RAPID's; a harsher grade (sound at a third of the fitted strength) is made for the held-out speech and given apart.
+ADDED, after the damage was made and the training half was examined by leaving sources out (rule-cv.txt), before the held-out half or RAPID was measured:
+ - Damage: 44 of 53 readings and all 24 lists meet all four marks of step 1. No record and no computer tune does: the jumps of music are spread more evenly than RAPID's, whatever its loudness. The mark cannot be met by them and is not changed.
+ - The rule is fixed: the 39 measures of features.py on the wave with its low part cut and nothing else undone, logistic model with C = 0.3, limit where both errors are equal in the training half (37 of 39 and 52 of 55). The one allowed change is not used.
+ - RAPID counts as SPEECH-LIKE only if the mean of its four windows is above the limit. To say more than "like speech": its score must also lie above that of every held-out drum and beat, and inside the middle 80% of the speech.
+ - Singing passed for speech in 2 of 6 training pieces, so a voice that sings cannot be told apart safely.
+ - Undoing: "learnt gains" (gains.py) raises the likeness by 0.25 on readers it did not learn from, and as well on other sounds. It is used for the clips only.
+ADDED, after the held-out half was used once (held.txt): MARK MET, 41 of 44 speech found (93%), 62 of 64 others refused (97%). Before the controls and RAPID are run:
+ - CREM (its first 40.7 s, repeated to fill 48) and the control without speech are damaged by the same model, and that form counts; the forms as they are in the videos are given beside it. The control without speech is ⊕BELT 2 from 5:22 (samples
+   replayed at other speeds, partly pieces of files; in neither half). RAPID is not damaged again. Its two copies are measured apart, WebM counts.
+ - Harsher grade: the 44 held-out speech pieces with the sound at a third of its fitted strength, same noise. No mark; it tells what a refusal of RAPID would be worth.
+RESULT, before RAPID was measured: CONTROL CREM FAILS in the form that counts (damaged a second time: -1.82, limit 0.90). As it is in the video it passes (+6.32). BELT 2 is refused in both forms, as it must be.
+ By the rule of step 5 the answer for RAPID can now be no firmer than "undecided", whatever its score. A likely reason: CREM has its own strong noise, which the model's balancing of bands lifts; so speech that was already noisy before
+ RAPID's damage is missed. That is a limit of the rule, not a reason to drop the control.
+RESULT: RAPID IS REFUSED: -1.05 (WebM), -0.95 (MP4), limit +0.90; only 1 of the 44 held-out speech pieces lies as low. But the harsher grade finds only 21 of 44, and CREM failed, so this does not exclude speech in noise. UNDECIDED in round 1.
+ Seen in the comparison of measures: the loudness of RAPID's upper part changes much less (0.60) than that of the damaged speech (middle 0.97, lowest tenth 0.86). So the model of step 1 is TOO MILD in one respect which its marks did not check: the depth
+ between loud and quiet. Either there is steady noise with the sound, or the sound has no pauses.
+ROUND 2, written before anything of it was run. ONE more round, no third.
+ - Damage: as before, but steady noise with the piece's own balance of bands is added to the sound BEFORE the cut, as much as brings the measure "loudness: change" down to RAPID's 0.60 (within 0.03). Pieces already at or below it get none.
+   This takes that measure away as evidence for either side.
+ - The same 39 measures, the same C = 0.3, the same way of setting the limit, the same halves. Nothing is chosen. The held-out half is used a second time; no choice was made from its first results.
+ - MARK: 80% of the held-out speech found and 80% of the others refused. Missed: UNDECIDED, stop.
+ - CREM and BELT 2, damaged in the same way, must come out right (speech, refused). If either fails: UNDECIDED.
+ - If all hold: RAPID above the limit = "very likely speech" only if it also lies above all held-out drums and beats, else "speech-like"; below the limit = "not found to be speech; at this damage x% of known speech is missed", x from the held-out half.
+   Where RAPID lies within 0.5 of the limit: undecided.
+RESULT of round 2,, before RAPID was measured with it: MARK MET, 42 of 44 speech (95%), 60 of 64 others (94%; wrong: 2 of 7 drums, 2 of 6 singing). CONTROL CREM FAILS AGAIN (-0.39, limit 0.50). BELT 2 refused (-4.73).
+ VERDICT by the rule: UNDECIDED, whatever RAPID scores. Its score is measured for the record. No third round. A miss against step 1: with the noise added, only 11 of 53 readings and 5 of 24 lists still meet all four marks
+ (mostly the jumps in quiet moments and the balance of bands), so the second model agrees better in one respect and worse in others: RAPID's damage is not fully described by either.
+RESULT, RAPID in round 2: +2.38 (WebM), +2.51 (MP4), limit +0.50, all four windows above it; above all 64 held-out sounds that are not speech (highest 1.34); 17 of the 44 speech pieces lie lower. ROUND 1 REFUSED IT, ROUND 2 CALLS IT SPEECH-LIKE.
+ The turn comes from one change of the damage model, made after RAPID's refusal and after RAPID's measures had been compared with the known ones. Together with CREM's failure this stays UNDECIDED, with a lean to speech.
+ADDED, a description without a mark: does a recogniser (wav2vec2-large-960h-lv60-self) return any letters, and how sure is it (mean of the best probability where it is not silent), and what does the speech detector (Silero) say, on 12 held-out
+ readings of round 2 and on RAPID, before and after "learnt gains". No text of RAPID is printed or kept.
+CLOSED. Undoing (undo.txt, 12 training pieces): only "learnt gains" passes the mark of 0.02 (gains.txt: 0.359 to 0.606). "Steady noise taken off" gains 0.007 and three others lose, so none of them is used; a third clip made with it was deleted.
+ Recogniser (listen.txt): the treatment does not make the words of known speech readable to it (0.2% to 0.9% of the words right). It does return some letters for 11 of 12 known readings and none for RAPID, a difference without a mark.
+ In analysis/mnat-round13/rapid_speech.py "RAPID's share of cut-off samples" was taken as 1.2%, because the coder's overshoot was read as the limit. 71% of the samples lie above 0.8 and nearly all stand at one of two heights. Its grades A to C
+ were therefore much too mild, and "clear speech is excluded" holds only for speech that was not cut as RAPID is.

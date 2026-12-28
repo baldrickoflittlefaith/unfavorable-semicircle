@@ -1,0 +1,13 @@
+No verdict. The method accepted 3 of 10 masks made of ellipses as rectangles, one more than its criterion allows, so it was not applied to LEE's own gray areas. The community's fuller picture was confirmed on the way: it agrees with the saved clips and fills 1,862 missing places.
+
+**Question:** what outlines do the areas without color in [[lee|LEE]] form, and are they rectangles on a grid?
+
+- **Date:** December 26, 2026. **Status:** stopped at the controls. LEE's own outlines were not fitted or scored.
+- **Inputs:** the 7,653 clips held and two older pictures of 128 × 128 pixels, `LEE_composite.png` by Tomas F and `Lee_combined.png` by the community.
+- **Method:** the criteria were written first. Each pixel is gray, colored or undecidable (black, white, pale, missing). The fewest rectangles are fitted to a random half of the decidable pixels and scored on the other half. Made masks at LEE's own 5,115 decidable places, with 1% of the classes exchanged, had to be told apart first.
+- **Run:** `analysis/lee-gray/lee_gray.py` with `older`, `select`, `rect`, `ellipse`, `noise`, `outline` and `grid`
+- **Result, older picture:** where a clip is held, Tomas F's picture has the same class in 4,076 of 4,076 decidable pixels, with a median difference of 1 level of 255. Moved by one row or column it agrees in 96.3 to 97.2%. The community's picture adds 1,862 places to the clips, 979 of them also in Tomas F's. 6,869 of the 16,384 places remain empty.
+- **Control, rectangles:** all 20 made masks of rectangles scored 98.0 to 99.0%, where 97% was required.
+- **Failed checks:** at least 18 of 20 free masks had to stay below 97%, and 17 did. Ten masks of smoothed noise scored 92.4 to 93.9%, but ten of ellipses 94.3 to 97.9%, three of them above the criterion. A grid was recognized in 15 of 20 made masks (18 required), and in none of 20 without one. The test whether an outline follows the picture's own brightness recognized 17 of 20 (18 required), with no false alarm in 20.
+- **Could not see:** whether the gray areas are rectangles, whether their sides share a spacing, and whether they follow the picture. That they look like tall rectangles rests on the eye. Outlines in white, black or missing areas cannot be seen by any such test.
+- **Raw results:** `CHECKS.txt`, `older.txt` and `gate.txt` in `analysis/lee-gray/`

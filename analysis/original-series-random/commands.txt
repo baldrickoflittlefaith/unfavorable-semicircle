@@ -1,0 +1,15 @@
+Run from the folder analysis/original-series-random.  README.txt gives the build lines (gcc with AVX-512; nvcc -O3 -arch=sm_120,
+gpu_search with -DPF_BITS=18); the programs go to build/.  WORK is an empty scratch folder outside the project.
+Earlier runs: README.txt, README_order.txt and CHECKS.txt name each program and its output.
+Run G0, planted check (about 10 s on the card):
+  python3 -B order_plant.py letters 16 1000301 0.25 2 3000 1 new > WORK/p1.txt    (P2-P5 and P6 as listed in CHECKS.txt;
+  P6 with plant_lcg_best.py msvc B 123456789 0.25 1 16 real_best.txt)
+  build/gpu_search WORK/p1.txt 1000000 1048576 8250 raw marks_deep.txt; echo "1000301 2 5" | build/chain_deep WORK/p1.txt
+Run G (the graphics card, 70 to 140 minutes depending on other load):
+  sh run_g.sh
+  python3 -B hits_g.py gpu_all_seeds_best_*.txt deep_tick_best_*.txt gpu_orders_best.txt lcg_all_best.txt > hits_g.txt
+  sh chain_g.sh 0 2 > WORK/c0.txt & sh chain_g.sh 1 2 > WORK/c1.txt; wait; sort -k1,1 -k3,3n WORK/c0.txt WORK/c1.txt > chains_g.txt
+  python3 -B table_g.py gpu_all_seeds_best_[1-8].txt deep_tick_best_*.txt gpu_orders_best.txt    (part of results_g.txt)
+
+Log entry, from the project folder:
+python3 -B tools/log_entry.py letters "Did a common generator, from any seed, pick the letters or titles of the original series?" --before "Did a random number generator pick the characters of NIL, POINT, LEE, EL and RIA?" --text analysis/original-series-random/entry.txt --answer "No seed found among all seeds of .NET's Random, the clock steps and seven one-number generators; only the forms searched"

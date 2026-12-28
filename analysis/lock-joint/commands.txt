@@ -1,0 +1,11 @@
+From the project folder:
+python3 tools/log_entry.py files "Are both programs in LOCK's left side when they are tested together?" --before "Which file is LOCK's right channel?" --text analysis/lock-joint/entry.txt --answer "Yes, in 50 of 50 and 80 of 80 passages, but almost no unused data was left"
+
+The test again (LOCKJOINT = folder with the program files, see files.py; WORK = a scratch folder; PY = a Python with numpy and scipy):
+ffmpeg -nostdin -i one-offs/first-channel/*LOCK-P5* -map 0:a -f f32le WORK/LOCK.f32
+PY -I -B analysis/lock-joint/coverage.py
+PY -I -B analysis/lock-joint/levels.py WORK/LOCK.f32 HEARTHSTONE.exe DOOM3.exe
+PY -I -B analysis/lock-joint/mix.py WORK/A.f32 WORK/LOCK.f32 5834.exe DOOM3Ded.exe 115k     (B: node.exe, gamex86.dll of folder 122, 115k; C: jfxwebkit 8u51, Qt5Widgets.dll, 118k)
+PY -I -B analysis/lock-joint/controls.py A WORK     (then B and C; about 5 minutes each)
+PY -I -B analysis/lock-joint/real.py WORK/LOCK.f32     (about 6 minutes; with the word icons at the end: 1 minute)
+python3 analysis/lock-joint/summary.py analysis/lock-joint/lock/doom.txt

@@ -1,0 +1,2 @@
+PROJECT=$(cd "$(dirname "$0")/../../.." && pwd)
+for l in "s-balloon|high altitude balloon near space earth" "s-iss-sun|sun International Space Station horizon" "s-window|sun aircraft window sky" "s-sunphone|sun lens reflection" "s-ctl-dog|dog portrait"; do a=${l%%|*}; q=${l#*|}; for t in 1 2 3; do [ -f st/$a/sources.tsv ] && [ -s st/$a/sources.tsv ] && break; rm -f st/$a/sources.tsv; rmdir st/$a 2>/dev/null; sleep 30; nice python3 -I $PROJECT/analysis/sources-study/fetch_commons.py st/$a "search:$q" 50 500; done; done

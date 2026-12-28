@@ -1,0 +1,54 @@
+DITHERING: checks. Written 23 December 2026, before any measurement here.
+Known before writing: analysis/speckle (GOLDEN's exact colours; grain independent of the neighbours in most panels). I had also LOOKED at GOLDEN 2022, HARVEST and JALVINSACH whole and at
+eighteen 80 x 80 crops. By eye: a square grid of every second pixel in GOLDEN top right and in the second layer of HARVEST top left; short runs across and down in HARVEST bottom; upright dotted lines
+about 12 apart in JALVINSACH; thin parallel black and white lines in GOLDEN top left, which over-sharpening could also make. So these are not predictions; the marks below are for the measurements.
+
+PANELS (x from, y from, x to, y to). GOLDEN is the 2022 picture (exact colours). HARVEST and JALVINSACH are read off the videos (within a few levels).
+ GOLDEN  TL 0,0,384,376   TR 386,0,769,376   BL 0,386,384,674   BR 386,386,769,674   strip 0,676,769,769
+ HARVEST TL odd rows and TL even rows apart (it is two pictures laced together), 0,2,400,320;  TR 402,2,750,288;  bottom 0,330,676,626;  bottom right 677,330,750,626.  The smooth flag, the lowest band and the text are not dots: left out.
+ JALVINSACH 0,4,500,500.  RAPID 500 x 500 as an extra.
+Dots: each colour (red, green, blue) on its own is "on" if above 40. Plus "lit": any of the three on.
+
+A. PALETTE. Share of pixels that are not black (all three at or under 24) within 3 levels of a colour in: 8 pure; 16 Windows/VGA (0/128/255 and 192 grey); 27 (each colour 0, 128 or 255);
+   64 (0, 85, 170, 255); 216 web-safe; the 48 of the Windows colour box. Fits: 90% or more. The smallest palette that fits is the answer. None: say so, and list the colours.
+B. ORDERED? For every period 2 to 64 across and every period down, separately: does the share of dots depend on the place in the period? Measured as chi-square on (dot minus smooth estimate), squares of 32 x 32 set at random
+   as "fit" or "test". The places found on "fit" must predict "test": correlation above that of 200 random shifts of each 32 x 32 square. Then the full threshold matrix, for Bayer 2, 4, 8, 16 at every phase and the four turns/mirrors:
+   ordered dithering turns a pixel on exactly where picture > threshold. Score = share of dots called right from the smooth estimate and the matrix, on "test" squares, against the same with the matrix at a random phase. Ordered if 90% of the dots are
+   called right and above all wrong phases.
+C. NEIGHBOURS. Pair measure: how often two pixels at a distance (0 to 6 across, 0 to 6 down, both ways) are both on, divided by what the smooth estimate says for independent dots. 84 distances, four dots kinds. Cross measure: the same between red-green, green-blue, red-blue at distances up to 1.
+   Candidates (each dithers the smooth estimate again, and is then measured the very same way, with its own smooth estimate):
+     random, colours apart; random, colours together; Bayer 2, 4, 8; round-dot halftone 4, 6, 8; blue-noise mask 64; Floyd-Steinberg, the same zigzag, Jarvis-Judice-Ninke, Stucki, Burkes, Sierra, two-row Sierra, Sierra Lite, Atkinson, one-way (to the right only);
+     each error diffusion in 8 scan directions (or 4 for zigzag); palettes: 8 pure, 16 VGA, 27, the panel's own commonest 16; and over-sharpening (3 x 3, plus or square, 1 to 8 rounds, on the estimate with a little noise), because it also ends in pure colours.
+   Smooth estimate: Gaussian average of 2.5 or 4 pixels. No finer, or it would keep the dots themselves. Choice of palette, direction, width and rounds is made on the fit squares. Score = root mean square gap between the two lists of measures on the test squares.
+   "Fits": gap no more than twice the gap between the fit and test halves of the real panel itself. "Clearly best": its gap is no more than half of the best gap of any other family (families: random, ordered/halftone/mask, error diffusion, sharpening). Both needed to name a method.
+   Best but not both: "nearest, not shown". None: "none of the known methods".
+   If two error diffusions can't be told apart by the half rule, only "error diffusion" is claimed.
+D. DOES THE METHOD WORK? The same test on two made pictures (smooth estimate of GOLDEN BL and of HARVEST bottom) dithered by each method. It must name the right family in 80% or more, or C is dropped.
+E. SHRUNK OR ENLARGED AFTER? Share of pixels equal to their right-hand neighbour by column, and to the one below by row. Enlarging repeats whole columns or rows: those stand out, evenly spaced. Shrinking a pattern by dropping lines makes its period uneven.
+   Mark: a line spectrum peak above the highest peak of 200 shuffles of the columns.
+F. PASTED. The panel edges in B and E: does the pattern keep its phase across an edge (one dithering of the whole) or not (made apart)?
+Q2 (the smooth picture) and Q3 (order) are descriptions, not tests with marks, except E and F.
+
+ADDED after the first run of the pair measures and the periods (look.txt, period.txt), before the runs they describe:
+ The first pair measures show GOLDEN BL with neighbours that don't avoid each other. All error diffusion makes them avoid each other, so random dots became the main candidate there. Hence three more tests.
+G. A NOISE TILE? Programs often take their "random" thresholds from a fixed tile, used again and again. Autocorrelation of the residue ((dot - smooth)/sqrt(smooth(1-smooth))) at every distance beyond 6 pixels, whole panel, each colour and lit.
+   Mark: above 7 standard errors (there are about 10^5 distances and 4 kinds; chance under one in a million), and not simply the picture's own shape: the neighbours of that distance (2 to 4 away) must be under half as high.
+H. ONE RANDOM NUMBER FOR ALL THREE COLOURS, OR THREE? With one number t per pixel, a colour is on where it is above t. So where red is stronger than green, green is never on without red.
+   Measure: share of pixels, in places where the smooth estimates differ by 0.1 or more, where the weaker is on and the stronger off. One number: about 0 (made picture gives the level). Three: product of the shares. Also the pair measure of colours at the same place, divided the same way.
+I. SAME DOTS IN TWO PLACES? Residues of the four GOLDEN panels against each other, and red against green against blue inside each panel, at every distance. Mark as in G.
+
+FOUND by test E, after which HARVEST is measured again: every 15th column of HARVEST (7 and 8, 22 and 23, ...) is a copy of the one before, 0 of 16,930 lit pairs differing by over 30 levels, in every part including the text and the top row.
+So the finished picture was 700 x 700 and was widened to 750. From here HARVEST means the picture with the copies taken out (700 x 700), panels moved accordingly. The marks stay.
+JALVINSACH's rows and columns: only every second row seems lit by eye; periods 4, 6, 12 stand out. A description of which rows and columns are lit is added (no mark).
+CHANGED after two made pictures, before any result on a real panel: one round of sharpening on a noisy estimate leaves greys and is simply another way of making random dots, so it tied with "random". Sharpening now counts only when
+80% or more of the lit pixels it makes are pure colours, which is what it was put in for.
+
+ADDED after seeing onedice.txt and the smooth pictures (descriptions and extra runs; the marks of C stay the same):
+ In GOLDEN TR, BR, the strip and the top left of HARVEST, the places with odd row AND odd column (counted from 0) hold something else than the other three quarters: a second picture seen through a grid. C can't judge such mixtures.
+ So C is run again on the parts apart: "even rows" (no grid places), and "grid" (the grid places alone, closed up).
+ Also: does the second picture match the first when moved? Best match of the two smooth pictures over all moves up to 60 pixels, 24 turns no, plain moves only.
+ HARVEST bottom: pair measures inside flat areas only (24 x 24 squares with 45 to 98% lit in every quarter and rows of even brightness), so the shapes' edges can't lift them.
+ADDED after parts-move.txt: in flat areas of HARVEST bottom the six middle colours are equally common (11.5% each), as when each colour is a fair coin, and neighbours show faint stripes. Two descriptions: is the pattern built from
+ a row part and a column part (singular values of the +1/-1 picture against 200 shuffles)? Is the share of "on" really a fair coin wherever the picture is dim or yellow?
+ADDED: order of steps. DUAL's scattered points in GOLDEN (analysis/speckle: exact colour used 5 times or fewer, within 6 levels of DUAL's point with the same number): at the odd-odd places or everywhere? If the points went in before the grid
+ they fall on grid places only (or never). An even scatter puts 1 in 4 there. And: share of pure colours in the grid picture and the other one, HARVEST top left.

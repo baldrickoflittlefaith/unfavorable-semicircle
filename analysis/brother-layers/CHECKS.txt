@@ -1,0 +1,65 @@
+DO BROTHER'S SLANTED LINES LEAN BY EXACTLY ONE PIXEL A ROW, AND ARE THEY A SEPARATE LAYER?     Marks written 24 December 2026, before any lean was measured here.
+
+SEEN BEFOREHAND. The picture brother-exact.png, in which slanted lines run both ways: "/" (they move left going down) and "\" (they move right). joins.txt of analysis/brother-texture: best whole shift is -k for rows k apart, k up to 14.
+ Edge likeness of single columns: 0.304 with no row between them, 0.299 with one row.  RAPID's background leans 0.976, not 1.
+
+INPUT. The project's exact layout (layout.py, exact): repeats removed, first colour of videos 16 to 31 dropped, 512 x 512. Rows 0 to 255 lie in videos 0 to 15 and contain no such correction.
+ Brightness clipped at its 97th percentile, minus a running mean of 41 pixels along the row.
+
+1 LEAN. For a lean s the rows are slid back by s pixels a row and added in windows of 64 rows (Hann weight, step 32). The summed squares, waves 20 to 128 per 512 pixels, are greatest at the true lean.
+ Whole-range scan 0.2 to 3 both ways in steps of 0.01, then the top fitted by a parabola in steps of 0.002 within 0.01.
+ Contrast = (top - median of the scan) / (1.4826 x median deviation of the scan). A group is read only if its contrast is at least 8 and its top lies in 0.9 to 1.1; the others are listed as unreadable.
+ Groups, fixed: whole | upper half, lower half | R, G, B | 16 squares of 128 x 128 | 8 bands of 64 rows | each of the 32 videos alone (16 rows; window 16 rows). Both directions. Upright parts: the same at lean 0, scanned from -0.2 to 0.2.
+ CONTROLS. Ground: BROTHER with every row slid by a random amount (own levels and speckle, no lines). Into it are drawn segments of 20 to 100 rows, 1 pixel wide (nearest pixel), lit with BROTHER's own lit colours, leaning
+ 0.97, 0.99, 1.00, 1.01, as many as give the contrast of the real lines. 20 seeds each. The method is sound if the mean is within 0.001 of the planted lean and the spread is at most 0.002.
+ MARK. "Exactly one": the whole, both halves and all three channels lie within 0.002 of 1, and at least 90% of readable squares lie within three times the spread of control squares.
+
+2 LAYER OR DRAWING, if exactly one. The lean alone cannot tell: a line drawn at 45 degrees leans by exactly one as well.
+ a) Edges. A "/" line that leaves at the left edge in row r comes in at the right edge in row r if it belongs to a layer 511 wide, and in row r + 1 if a square picture with 45 degree lines is tiled.
+    A "\" line that leaves at the right in row r comes in at the left in row r + 2 (layer 513 wide) or r + 1 (tiled picture).
+    Measure: 12 pixels along the line on either side of the edge are averaged, and the two lists of 512 values correlated at row steps -6 to 8. Controls: 40 planted textures of each kind on the ground of 1; the decision
+    rule is the larger of the two likenesses. It is usable if at least 90% of the controls of each kind are named rightly. For BROTHER the winner must also exceed all other steps.
+ b) Both directions. A layer 511 wide explains "/" only. If "\" lines are readable by mark 1 and lean by exactly one as well, one layer of 511 does not explain the slanted lines.
+ c) Cover: the contrast in each of the 16 squares. "Covers the whole picture" needs all 16 readable.
+ Verdict "layer 511 wide" needs a) for the layer. "Drawn at 45 degrees" needs a) for the tiled picture. Otherwise undecided on a), and b) and c) are reported.
+
+3 REMOVAL. For each colour channel: L = mean along the line over the m rows above and below, minus the mean over all pixels within a (2m+1) x (2m+1) square; gain by least squares. m from 2, 4, 8, 16, chosen on even-numbered blocks of 32 rows, judged on
+ the odd-numbered blocks. A third of the rows (r mod 3 = 1) is left out of both means and foretold.
+ Useful if the squared error on left-out rows is at least 5% lower than with the square mean alone, and lower than with the same procedure at leans 0.5, 0.75, 1.25, 1.5, 2 (both ways).
+ Saved if useful: the picture without the lines (picture - gain x L where L > 0, not below 0) and the lines alone, 512 x 512. The same for "\". What is depicted is not judged here.
+
+CHANGE 1 (24 December, after lean.py was run once; its results are kept in lean.txt).  Method 1 as written fails. It gives a top at 1.015 with a contrast of 8 for "/" and nothing readable for "\". Few groups pass the mark of 8, and no video alone does.
+ Reason, seen in a trial: rows K apart fit best at a shift of exactly K for every K up to 80, which a lean of 1.015 would not allow (one pixel over at 64). The summed squares also collect curved and thick outlines near 45 degrees, and
+ the controls had no such outlines: sliding the rows at random destroyed them. The spread of the controls (0.0016 to 0.003) also broke the mark of 0.002 in three of four cases. So the lean is measured again, line by line:
+1b In windows of 64 rows (step 32), every path with a lean of 0.90 to 1.10 (steps of 0.005) and every start column is scored by the share of lit pixels (brightness over 40) on it, less the share within 20 pixels of it. A path is a line if it beats every
+ path in 10 copies with rows slid at random. Lines closer than 4 pixels to a stronger one in the same window are dropped. Each line is then fitted by least squares through the lit pixels within 2 pixels of it, three times over.
+ Reported: number, median lean, middle half, and standard error of the median (500 redraws of the lines). Same groups as before (halves, channels, squares, bands, both directions; a group needs 5 lines). For single videos: windows of 16 rows are too short;
+ instead the shift between rows 2 to 14 apart inside each video.
+ New CONTROL ground: BROTHER mirrored left to right, which keeps its outlines and speckle but has its own "/" lines the other way. 60 segments of 40 to 160 rows, 20 seeds, leans 0.97, 0.99, 1.00, 1.01.
+ MARK unchanged: controls within 0.001 on average and spread at most 0.002; BROTHER within 0.002 of 1 for whole, halves and channels; squares within three times the control spread.
+CHANGE 2 (same time). A third explanation was missing. 511 x 513 = 262,143, one less than 512 x 512, and "/" lines stand upright at 511 while horizontal lines stay horizontal at any width. So the WHOLE picture could be 511 wide, with one colour too many,
+ as in RAPID and LOYAL. The left and right edges would then join at 512 by necessity. Tests, set now:
+ d) Speckle has no direction. In the areas without lines the likeness of a pixel with its lower left and lower right neighbours must be equal at the true width, and that with the pixel below equal to that with the pixel beside. Compared at 510, 511, 512, 513.
+    Areas: every 32 x 32 square with 15 to 70% lit and no line of 1b in either direction within 8 pixels. The true width is the one with the smallest difference between lower left and lower right; error by redrawing the squares 1,000 times.
+ e) Horizontal lines that cross the cut between the last and the first column: they go on in the same row in a tiled 512 picture, and in the next row (the next colour) if the picture has another width.
+
+CHANGE 3 (24 December, after 1b was run once; kept in lines.txt).  1b fails too. Its lines scatter by 0.02 to 0.05 in lean, because most windows of 64 rows hold several short lines side by side, curves or speckle, and the fit mixes them. The controls passed, since their lines were long.
+ The threshold of 40 also hid the faintest lines (brightness 12 to 50), which lie on black ground and are the clearest. A print of the pixels, seen before this change, shows single lines on one diagonal, pixel for pixel, for 30 rows and more, in both directions.
+1c Lit = brightness over 10. Windows of 32 rows, step 16, leans 0.90 to 1.10 in steps of 0.01. A line piece needs at least 45% lit on its path and at most 15% lit in the pixels 2 to 6 beside it. It is lengthened at both ends, 8 rows at a time, while at
+ least 3 of the 8 rows are lit on the path (within 1 pixel) and then fitted by least squares through the lit pixels within 1.5 pixels, over its whole length. Pieces of 32 rows or more count; doubles are dropped. The lean of a group is the mean weighted by
+ (length x length x lit pixels), as least squares would weight it; its error by 1,000 redraws of the lines. Also counted: lines whose lit pixels ALL lie on one exact diagonal.
+ Controls: 60 segments of 20 to 100 rows with a share of 80% lit, in BROTHER mirrored and as it is (own lines, known from a run with nothing planted, are left out). The marks stay as they are. Groups with fewer than 5 lines are not read.
+
+CHANGE 4 (24 December, after 1c was run once; kept in single.txt).  1c fails as well: its own controls spread by 0.004 to 0.016, because lengthening joins one short line to a neighbour. Its median lean, 0.9990 for "/", cannot be used by the marks.
+1d Pairs. Kept pixels: brightness over 10 with at most 20% lit in the 13 x 13 around them, which removes speckle and thick outlines. For rows K apart (8, 12, 16, 24, 32, 40, 48, 64) every pair of kept pixels is counted whose sideways distance is K + d, d = -8 to 8,
+ if at least 60% of the rows between them are lit within 1 pixel of the straight path. From the counts at each K a straight ground (fitted at |d| = 5 to 8) is taken off, and the centre of what is left at |d| <= 3 is found. A line with lean s puts this centre at (s - 1) K.
+ The lean is 1 + the slope of the centre over K, each K weighted by the square of its excess, through a free starting value. Error: 500 redraws of the 64 squares of 64 x 64. Controls: in BROTHER mirrored and as it is, 60 segments of 20 to 100 rows, 80% lit, 20 seeds; the
+ counts of the ground without them are subtracted. Marks unchanged. This is the last form of part 1; if it fails, the lean is reported as not measured to 0.002.
+
+RESULT OF PART 1 (24 December).  1d fails its marks: the spread of its controls is 0.003 to 0.006 instead of 0.002, and planted leans of 0.97, 0.99 and 1.01 are read 0.004 to 0.010 too near to 1. As announced, no further form is tried. The lean is one within about 0.01, not within 0.002.
+ The mark "exactly one" is therefore not met, and not refuted. Parts 2 and 3 are run all the same, because they test the layer directly and do not need the third decimal.
+
+RESULT OF PARTS 2 AND 3 (24 December).  d) 512 is the best of the three widths; the difference between lower left and lower right does not vanish there (+0.10), because lines run through the speckle. Only 8 squares met the condition; two wider choices, given beside it, agree.
+ a) both directions: the tiled square picture (step 1), above every other step. b) "\" is not readable by the marks of part 1, so this argument is not used. c) 7 of 16 squares pass the first method and 5 the last, so "covers the whole picture" is not met.
+ e) horizontal lines go on in the same row. Verdict by the marks: drawn at 45 degrees, no layer 511 wide.   3: "/" useful (6% of the error, mark 5%), "\" not (0.4 to 0.5%) and therefore not saved.
+ADDED AFTER LOOKING (24 December).  cut.png shows several lines that stop at the cut, although the edges join on the whole. seam.py was written to count this; no mark was set for it. second_check.py was written after part 2 and has no marks either.

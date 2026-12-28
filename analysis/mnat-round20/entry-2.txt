@@ -1,0 +1,22 @@
+The body of the program is in the sound, as mnat stated. The player of the game engine Unity, version 4.6.5f1, played backwards at 1,500 bytes a second, predicts 457 of 465 blocks of LOCK's left side. Whether other versions would fit as well was not tested.
+
+**Question:** mnat states that the left side of [[lock|LOCK]] plays the file `player_win.exe` of Unity 4.6.5f1 backwards from 372 to 1,643 seconds ([findings.jsonl](https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl), `lock_left_is_doom3_unity_and_hearthstone`, published on December 25, 2026). This project had not held the file. Does it fit?
+
+- **Date:** December 25, 2026. **Status:** run once. The marks were written first.
+- **Inputs:** LOCK; the player from the publisher's installer, with the checksum that mnat gives; the launcher of *Command & Conquer 3* as another program. The files were read as bytes and not run.
+- **Method:** each byte is taken as a height, the row is reversed, and both sounds are cut to 200 to 740 Hz. One minute from the middle of the stretch was sought in the whole program. From the place found, all other blocks of 4,096 bytes were predicted. A block counts if its [[words#term-match-correlation-or-likeness|likeness]] exceeds that of 999 in 1,000 wrong places.
+- **Run:** `lock20.py` in `analysis/mnat-round20/`
+
+| Compared with LOCK | Blocks that fit |
+| --- | --- |
+| Unity's player, backwards, left side | 457 of 465, middle likeness 0.66 |
+| The same, right side | 1 of 465 |
+| Played forwards | 8 of 369 |
+| 0.1% too fast | 14 of 465 |
+| The launcher of *Command & Conquer 3* | 0 of 270 |
+
+- **Result:** the minute has one place in the program (0.78, 47 times the usual value). It puts byte 11,236,452 at the start of the video; mnat calculated 11,236,451.
+- **What follows for the game:** [[lock-sound|LOCK's sound]] also holds the icon of *Hearthstone*, whose program is this player under another name. The stretch tested here lies outside the icon. It names the engine and its version, and does not decide between games made with it.
+- **Failed checks:** moved by one byte, under 5% of the blocks were to fit. One byte early gives 5.6%, and one byte late 52%, with the opposite sign. In this range of pitch neighboring bytes are alike. The place is therefore certain to about one byte.
+- **Could not see:** other versions of the player, which are not held (mnat: at most 259 of 442 blocks for nine others); the second program, Doom 3, which is not held in the version mnat names.
+- **Raw results:** `CHECKS.txt` and `lock20.txt` in the same folder

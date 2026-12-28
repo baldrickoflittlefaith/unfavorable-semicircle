@@ -1,0 +1,11 @@
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from sym import *; import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+f=int(np.load(S+"first.npy"))-5.25; w,s=fit(f,280,160); v=read(w,f,200,200)
+al=read(w,f,680,-20); m=al[:,1:4].mean(1); print("class bytes over 120: rows",(np.flatnonzero(m>120)[[0,-1]]-20),"count",(m>120).sum(),"start %.3f s"%((f+68*(np.flatnonzero(m>120)[0]-20))/2400),"end %.3f s"%((f+68*(np.flatnonzero(m>120)[-1]-19))/2400))
+bg="#0c0c0c"; fg="#e6e6e6"; mu="#9a9a9a"; plt.rcParams.update({"text.color":fg,"axes.labelcolor":fg,"xtick.color":mu,"ytick.color":mu,"axes.edgecolor":"#444","font.size":15,"axes.facecolor":bg,"figure.facecolor":bg})
+fig,(a,b)=plt.subplots(2,1,figsize=(11,14),height_ratios=[3,1.5]); a.imshow(v,cmap="gray",vmin=0,vmax=230,aspect="auto",interpolation="nearest",extent=[0,68,400,200]); a.set_xlabel("place in the row (byte 0 to 67)"); a.set_ylabel("row of the table"); a.set_title("One table in the right channel, 2:00.4 to 2:03.7\n",loc="left",fontsize=17)
+t0=(f+68*200)/2400; t1=(f+68*400)/2400; a.set_title("Right channel, %d:%04.1f to %d:%04.1f, as rows of 68 bytes"%(t0//60,t0%60,t1//60,t1%60),loc="left",fontsize=17,pad=44)
+for x,n in ((2,"class"),(12.8,"name"),(17,"no."),(23.8,"size"),(29.6,"offset"),(48,"always 0")): a.text(x,197,n,ha="center",va="bottom",color="#ffb454" if n in("size","offset") else fg,fontsize=14)
+d=(v[1:,28]-v[:-1,28]-v[:-1,24])%256; d=(d+128)%256-128; r=np.random.default_rng(0); k=np.array([np.histogram((v[1:,28]-v[:-1,28]-r.permutation(v[:-1,24])+128)%256-128,np.arange(-128,129,16))[0] for _ in range(1000)])
+h,e=np.histogram(d,np.arange(-128,129,16)); c=(e[1:]+e[:-1])/2; b.bar(c,h,13,color="#ffb454",label="rows in their order"); b.plot(c,k.mean(0),color="#6cb6ff",lw=2.5,label="sizes shuffled among the rows, mean of 1,000"); b.legend(frameon=False,fontsize=14,loc="upper left"); b.set_ylim(0,h.max()*1.45); b.set_xlabel("offset of the next row − offset − size (lowest byte)"); b.set_ylabel("rows"); [b.spines[q].set_visible(False) for q in("top","right")]
+print("within 32:",(abs(d)<=32).sum(),"of",len(d),"shuffled",k[:,6:10].sum(1).mean(),k[:,6:10].sum(1).max()); plt.tight_layout(); plt.savefig(os.path.dirname(os.path.abspath(__file__))+"/figure.png",dpi=90,facecolor=bg)

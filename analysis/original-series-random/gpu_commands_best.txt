@@ -1,0 +1,30 @@
+Graphics-card runs with the new order (real_best.txt), prepared 25 December 2026, NOT run (the card belongs to another session).
+Run from this folder.  Binaries in build/ as built for the earlier runs (nvcc -O3 -arch=sm_120 X.cu -o X; gpu_search with -DPF_BITS=18).
+Marks unchanged: marks_deep.txt, marks_lcg.txt.  The new order leaves the chance counts unchanged (cpu_score on 10,000 seeds:
+letters with loss 18.5 +- 3.4 in both orders, without loss 1.9 +- 1.0, titles 297.9 +- 11.6), so the marks keep their meaning.
+Times are those of the same commands on real.txt (gpu_all_seeds.txt, deep_tick_*.txt, gpu_orders.txt, lcg_all.txt).
+
+1. Parts 5-8 of all raw seeds (the four not yet run), about 300-330 s each, 22 min in all:
+   build/gpu_search real_best.txt 1073741824 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_5.txt
+   build/gpu_search real_best.txt 1342177280 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_6.txt
+   build/gpu_search real_best.txt 1610612736 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_7.txt
+   build/gpu_search real_best.txt 1879048192 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_8.txt
+2. Parts 1-4 again with the new order (same times, 21 min):
+   build/gpu_search real_best.txt 0 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_1.txt
+   build/gpu_search real_best.txt 268435456 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_2.txt
+   build/gpu_search real_best.txt 536870912 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_3.txt
+   build/gpu_search real_best.txt 805306368 268435456 8250 raw marks_deep.txt > gpu_all_seeds_best_4.txt
+3. Clock-step seeds, 65,536 draws (deep_tick), 8 parts of 17,179,870, about 150-220 s each with this version, 25 min:
+   for i in 0 1 2 3 4 5 6 7; do build/gpu_search real_best.txt $((i*17179870)) 17179870 65536 tick marks_deep.txt > deep_tick_best_$i.txt; done
+4. The five letter orders of gpu_orders.txt, clock steps, 8250 draws, about 140-150 s each, 12 min:
+   for o in 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ* '*0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*' \
+            '*ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789' 'ABCDEFGHIJKLMNOPQRSTUVWXYZ*0123456789'; do
+     echo "== order $o"; build/gpu_search real_best.txt 0 137438953 8250 tick marks_deep.txt "$o"; done > gpu_orders_best.txt
+5. One-number generators (lcg.cu), whole cycles, under 30 s per order in all:
+   for g in msvc ansi borland delphi minstd minstd48271 vb6; do build/lcg real_best.txt $g 4096 marks_lcg.txt; done > lcg_all_best.txt
+6. mt.cu: no saved result of the old order was found in this folder, so neither its command line nor its time is known here.
+   Usage line: build/mt real_best.txt KIND FIRST COUNT DRAWS marks|calib [gaps].  Not prepared further.
+Every HIT line goes to build/chain_deep real_best.txt [ORDER] with "seed step window" (mark 25), as before.
+Not needed: brill.cu (BRILL's clips are ordered by number, not by upload time); season_start.cu's screen (the first 8 videos
+of seasons 16 and 17 are the same in both orders; the orders first differ at video 19 and 17).
+Total about 80 minutes of card time.

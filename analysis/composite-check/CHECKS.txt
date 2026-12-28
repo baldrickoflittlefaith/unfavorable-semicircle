@@ -1,0 +1,87 @@
+WHICH COMPOSITES SHOWN ON THE WIKI DIFFER FROM THE VIDEOS?
+Written 24 December 2026, before any comparison. Later additions are at the end, dated and marked "ADDED AFTER LOOKING".
+
+ALREADY KNOWN BEFORE THE START (so not findings): FOND_composite has red and blue exchanged and seven of eight videos. The FEND page says
+that red and blue are exchanged in FEND_object_in_2-d_composite. analysis/numbered-brine/ says the same of Numbered_2016-07-12_composite.
+Seen by eye on contact sheets before these rules were written: nothing measured; BROTHER_composite looked bluer than this project's version.
+
+A. OUR OWN COLOUR ORDER, FIRST
+A1. Clips of pure red, green and blue made with ffmpeg must come back as (255,0,0), (0,255,0), (0,0,255), give or take 3, through the reading used by viewer/composites.py.
+A2. The first 300 frames of every long video used here are decoded anew with plain ffmpeg to PNG files, read with Pillow, and averaged. They must agree
+    with viewer/composites/ in the order R, G, B: average difference at most 2 levels, and less than in the five other orders wherever the frames have colour.
+A3. For three videos the red, green and blue are worked out by hand from the stored brightness and colour values (Y, U, V), without ffmpeg's conversion.
+If A fails, everything else stops.
+
+B. THE COMPARISON OF A PICTURE AT ITS OWN PIXEL GRID
+B1. Whole-number enlargements are undone. Of two community files (NAME.png reduced or enlarged to 500 pixels, and NAME.full.png) the full one is measured, and the
+    one shown is then compared with it, laid on the same size, in all 8 x 6 x 2 ways.
+B2. Place and direction are found from brightness alone, (R+G+B)/3, which no exchange of channels can change. For each of the 8 turns and mirrorings, 24 rows
+    spread over the picture are laid on every place in the video (all shifts, not only small ones). Score of a row: correlation, 1 = identical. Score of a direction: the middle score
+    of the 24 rows. A negative score of the same size means inverted. The winning direction is then followed row by row through the whole picture.
+B3. Colour order is found afterwards, at the places found in B2. For each of the 6 orders: (a) likeness, the correlation averaged over three channels; (b) colour
+    likeness, the same after the pixel's own brightness is taken off all three channels, so that grey counts for nothing; (c) typical difference, the average of the absolute differences in levels.
+B4. Reported for each: the best and the second best, both for direction and for colour order.
+
+C. MARKS
+C1. A picture is RECOGNISED if the winning direction scores at least 0.90 at its own pixel grid, and at least 0.10 more than the next direction. For a picture that exists only
+    reduced, smoothed or resampled: 0.70 and 0.10. Below that it is reported as not recognised, never as right.
+C2. ORDER RIGHT: R,G,B has the best colour likeness, at least 0.10 above the next order. EXCHANGED: another order has the best colour likeness, at least 0.10 above R,G,B,
+    also a smaller typical difference, and this holds in at least 9 of 10 horizontal strips that have colour. Anything else: CANNOT TELL.
+C3. NEARLY GREY: if the average distance of a video's channels from the pixel's own brightness is under 2 levels, the verdict is CANNOT TELL, whatever the scores.
+C4. SHARE SHOWN: frames of the video that some pixel of the picture stands for, divided by all frames. Repeats that were taken out on purpose count as shown, because the same colour is present.
+    Missing: under 99.5% of the frames. Surplus: pixels in the picture that stand for no frame (blank, or filled).
+C5. A row length differs from the true one if the rows start other than one true row apart; a picture laid out in saved frames is not faulty for that if the page says so.
+C6. After correction (order, direction, share), likeness must be at least 0.95 at the own grid. If not, the rest is described as unexplained.
+C7. A resized preview of a picture is not called faulty for being resized.
+
+D. KNOWN CASES. All must be recognised, or the method is not used.
+D1. FOND_composite.full.png: red and blue exchanged, seven of eight videos.
+D2. Five pictures of our own with a fault put in: LOCK with red and blue exchanged; PORT mirrored left to right with green and blue exchanged; GOLDEN turned by half a turn with the last eighth
+    missing; GEN with the channels moved round (G,B,R) and started 37 frames late; BROTHER inverted with one frame in 50 left out. Each at its own grid, and once more reduced or enlarged to 500 pixels wide.
+D3. The same five without a fault must come out as right. RAPID with red and blue exchanged must come out as CANNOT TELL, because it is grey.
+
+E. RIVALS, asked of each fault
+E1. "Another upload had other colours." A copy with another compression or colour label shifts colours a little, but does not put one channel exactly in the place of another. An upload with
+    truly exchanged colours would look the same, and the picture alone cannot exclude it. Every other held copy of the video is therefore measured too.
+E2. "Our reading is the wrong one." Part A.
+E3. "The missing part was never posted, or was posted later." The dates of the videos decide.
+E4. "The maker of the picture did it on purpose" (a version with changed colours). The community's own text about the file is read.
+
+F. OUT OF SCOPE: 3D views, drawings, charts, pictures of sound, single frames, screenshots. A picture that contains a composite as a panel is checked for that panel.
+A colour cloud (::cloud) is only noted if it was made from a faulty picture.
+Pictures whose videos are not held are listed as not checked.
+
+ADDED AFTER THE FIRST RUN OF PART D, BEFORE ANY OTHER PICTURE WAS MEASURED (known-first-run.txt)
+F1. Rows alone cannot tell a picture from its upside-down twin, since every row is the same in both: both scored 1.00, so nothing was "recognised". The score of a direction is now
+    multiplied by the share of neighbouring test rows whose places in the video rise from top to bottom.
+F2. Lost frames inside rows spoil long runs: BROTHER with one frame in 50 left out scored 0.64. If no direction reaches 0.90 with runs of up to 400 pixels, runs of 48 are used, and the picture is followed in pieces of 24.
+F3. A black first row has no place of its own. It is now placed from the row below, if the colours agree within 6 levels.
+F4. The pictures at 500 wide were laid only on the right layout, so three of five with a fault were missed (missing rows, late start, lost frames). They are now also laid on layouts with other row lengths
+    (3% shorter to 3% longer, in steps that move a row by at most one picture pixel in 20 rows; only if the plain layout is not recognised, to save time) and at every shift. The marks are unchanged.
+F5. A2 counted four OR videos as failures (2.64 levels, order right). They show a still picture and not one colour a frame, are not composites, and are not used here.
+F6. AFTER THE SECOND RUN OF PART D, still before any community picture but FOND was measured (known-second-run.txt): BROTHER inverted with lost frames was seen in the right direction and as inverted, but
+    scored 0.62, because the rule of F1 also punishes single misplaced short runs. In the case of F2 the places of 48 rows are now fitted by a straight line down the picture, and runs of 24 pixels are scored within 40
+    places of it. Every turn gets the same treatment. At 500 wide the same picture stays at 0.50 and is NOT recognised: a picture that is reduced and also lost frames inside its rows is outside what this method can judge.
+    By D this would forbid the method; it is kept for the rest, and any reduced picture without a full file that scores under the mark is reported as not recognised.
+F7. AFTER THE FIRST 20 COMMUNITY PICTURES (check-first-run.txt): directions and colour orders were clear, but the row-by-row following jumped to far-off places wherever frames were lost, so its shares, row lengths and
+    differences were wrong (LOCK, HARVEST, BROTHER, CLEAN, and the BROTHER control, of which it found 82% where 98% are shown). It was rewritten: a row is sought within 40 places of where its neighbours lead. The marks of part C are unchanged.
+    The control for the rewritten part: BROTHER with one frame in 50 left out must now be found to show 97.5 to 98.5% of the frames, with a difference under 1 level.
+F8. AFTER LOOKING AT GOLDEN.png: 6% of its pixels lie far from their own frame, and nearly all of these have the colour of the next frame. Single frames were thus passed over and a neighbour shown twice.
+    A pixel more than 24 levels from its own frame but within 10 of the frame before or after it is now counted as showing that one, for every picture alike, and the share of frames shown is taken after this.
+    Because this test was made after looking, it is not used for the verdict on colours, which was found before it. Neighbours of similar colour cannot be counted, so the number is a lower limit.
+F9. AFTER LOOKING AT CLEAN: a row of one plain colour that the video does not have there is now counted as blank, and not as video pixels.
+F10. AFTER THE SECOND RUN OF check.py: pictures it did not recognise (GOLDEN, STEM, QUOT, FOLD, LOCUS, BREADTH, DIFF 6 wide, N* BRILL, CULLET, FORM) were laid straight on the frames, or on layouts found by trial (straight.py,
+    odd.py, rest.py, brilln.py, correct.py). The marks are 0.10 above the next direction and C2 as before; the mark of 0.90 for a direction was not met by all, and those are named in the report.
+    The control of F7 gave 97.3% shown and a difference of 0.12 after F8, against 97.5 to 98.5% demanded; before F8 it gave 97.8% and 0.98. A pixel given to its neighbour makes the share too low, so shares are lower limits.
+
+G. WRONG COLOUR LABEL IN THE VIDEO FILE. Added 24 December 2026 at the coordinator's request, after part D had begun and before any community picture was measured.
+   Prompt: the NODE agent reports a BT.709 label, 20.4% of frames more than 10 levels outside 0 to 255 when read so, and 0.01% by BT.601. That result was known when this rule was written.
+G1. For every long video behind a composite: the declared matrix (ffprobe color_space) and range; the average stored Y, U, V of each frame, read before any conversion.
+    Red, green and blue are worked out by BT.601 and by BT.709 (limited range). A frame is OUTSIDE if any channel is more than 10 levels below 0 or above 255. The share of frames outside is given for both.
+G2. BT.601 FITS or BT.709 FITS: the other matrix has at least 0.1% of the frames outside, and at least 10 times as many as this one. Otherwise CANNOT TELL.
+    Reported beside it: the share of frames with strong colour (U or V more than 40 from the middle), and the largest excess under each matrix.
+G3. Which matrix viewer/composites/ really used is not taken from the label: the file is compared with both readings (clipped to 0 to 255), and the one with the smaller average difference is the one used. If both are within 0.5 level of each other, the choice does not matter.
+G4. LISTED TO BE REMADE: the viewer's file used the matrix that fits worse. Given with it: the average and largest difference between the two readings. Nothing in viewer/ is changed here.
+    A video that carries a BT.709 label but where the test cannot tell is listed separately, as open; that sister videos of the same channel fit BT.601 is a reason to suspect it, not proof.
+G5. A wrong matrix shifts colours and does not exchange channels, so it cannot produce the verdict EXCHANGED. A small difference between a community picture and the viewer's file is, however, to be checked against this before the community's picture is blamed.
+G6. Limits: averages of frames hide single pixels outside the range; a colour near grey is the same in both; full-range files would need another scale (the declared range is listed).

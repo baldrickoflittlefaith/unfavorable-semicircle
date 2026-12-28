@@ -1,0 +1,82 @@
+inputs:
+  "BRILL 49999 (long)": {file: "one-offs/second-channel/♐BRILL 49999-D9X9r2QYFlc.webm", sha256: fd2995cac535245154e4f3dda6ed244a3017f7a5465e0fcf73728a591d3f4032}
+  "season 15, 150399": {file: "archive-org/first-channel-clips/original/♐150399-asCwB_I-1r0.mp4", sha256: b6a159ebb40879bfbf259b4c1ce6f10cffbeb7048f517f5c9d15a9e7a9a5b336}
+  "picture of 2022": {file: "sources/community-wiki/docs/june_22_brill_composite.jpg", sha256: e0b8d4f3b9cb00f1e1adb2c98bf4b6938e786b4e89a45ac971de414081bfa349}
+  "♐100453": {file: "archive-org/first-channel-clips/original/♐100453-9zdcg1wzGYU.mp4", sha256: a5c51d726f700c04c47345a315be6cae1718aa6bed760b55d4352dc932e14416}
+runs:
+  library:
+    program: analysis/mnat-files/cover.py
+    program_sha256: 03e38b11b393f91b66714ebc6d4296bb9b7402234f5d48cc92a463c5e664e845
+    command: "python3 -B cover.py WORK/a.f32 jfxwebkit.dll"
+    inputs_said: "the saved video, and `jfxwebkit.dll` from five Java packages on archive.org (`files.txt`). None was run, and none is kept."
+    output: analysis/mnat-files/cover.txt
+    date: 2026-12-24
+    log: test-log-files#is-javafxs-web-library-played-in-brill-49999
+  unreal:
+    program: analysis/brill49999-package/waves.py
+    program_sha256: c803208cba82a648825bd283b0aa0bb5acdfec1214329c613f1616f21b9e43d2
+    command: "python3 -B analysis/brill49999-package/waves.py NOISE.pkl WORK WORK/waves.pkl"
+    inputs_said: "the WebM copy; the 18 other-than-fire noises of season 15; the beginnings of 11,061 public Unreal files already held; the first 1,024 bytes of 607 more; seven of these whole, from Software Heritage."
+    output: analysis/brill49999-package/waves.txt
+    date: 2026-12-24
+    log: test-log-files#which-unreal-files-are-played-in-brill-49999
+  table:
+    program: analysis/brill49999-signal/pairs.py
+    program_sha256: 0349986d08879beb39a1c84739e43b8a3eba1c4872d862bba18ba3908af902b0
+    command: "B49999=WORK python3 -B analysis/brill49999-signal/pairs.py"
+    inputs_said: "the WebM copy. YouTube's MP4 of the same video, in the 2023 archive, was not used; [[test-log-files#does-the-second-copy-of-brill-49999-settle-its-voice-its-bytes-and-its-pictures|a later test]] found that it gives the same noise."
+    output: analysis/brill49999-signal/pairs.txt
+    date: 2026-12-24
+    log: test-log-files#what-is-the-noise-in-brill-49999
+  blocks:
+    program: analysis/brill-blocks/restore.py
+    program_sha256: bc97e3e3bae367aa6f94c9e209e5b317cfa2707e1695a83c286de91cb4686690
+    command: "python3 -B analysis/brill-blocks/restore.py WORK"
+    inputs_said: "the WebM copy; `jfxwebkit.dll` of Java 8 update 66; `libcef.dll` and `Qt5WebKit.dll`, which [[brine|BRINE]] plays; the known clips of [[unknown-voice|the usual voice]]."
+    output: analysis/brill-blocks/restore.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#can-the-sound-of-brill-49999-be-put-back-in-order
+  voice:
+    inputs_said: "the WebM (Vorbis, about 101 kbit/s) and the MP4 (AAC, 96 kbit/s); the known clips of [[unknown-voice|the usual voice]]; `jfxwebkit.dll` of Java 8 update 66 and four other builds; tables of 1,713 public Unreal packages; the noise of ♐150399."
+    date: 2026-12-25
+    log: test-log-files#does-the-second-copy-of-brill-49999-settle-its-voice-its-bytes-and-its-pictures
+  settings:
+    program: analysis/fresh-reader/brill49999_settings.py
+    program_sha256: 8b18c8c60c7f75fbd622100b77c822969584d4bfe9fefbaacab0ca6b3cdcb005
+    command: "python3 brill49999_by_hand.py FOLDER; python3 brill49999_settings.py FOLDER"
+    inputs: ["BRILL 49999 (long)", "season 15, 150399", "picture of 2022"]
+    output: analysis/fresh-reader/brill49999_settings.txt
+    date: 2026-12-25
+  measure:
+    program: analysis/brill49999-page/measure.py
+    program_sha256: 1ea1309e25b8f78c3d34afc0430084b6a6e9bbbddc8fd1e5c73c4445291a18d4
+    command: "python3 analysis/brill49999-page/measure.py FOLDER"
+    inputs: ["BRILL 49999 (long)", "season 15, 150399", "picture of 2022"]
+    output: analysis/brill49999-page/measure.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#are-the-shifts-of-the-offset-in-brill-49999-joins-and-is-the-voice-copied-with-its-background
+  offset:
+    program: analysis/brill49999-page/offset.py
+    program_sha256: 6d91fe79cf82ed6ac49373540d769a6f950d160958ca0e73b06fe5dee99a205a
+    command: "python3 analysis/brill49999-page/offset.py FOLDER"
+    inputs: ["BRILL 49999 (long)"]
+    output: analysis/brill49999-page/offset.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#are-the-shifts-of-the-offset-in-brill-49999-joins-and-is-the-voice-copied-with-its-background
+  voice-lot:
+    program: checks/unknown-voice/voice_in_video.py
+    program_sha256: c73b8380ada51d860f2b9dc83c32b92933cd95ef51b38a68f35c215f3ac24917
+    command: "python3 -B voice_in_video.py 49999 \"♐BRILL 49999-D9X9r2QYFlc.webm\""
+    inputs: ["BRILL 49999 (long)", "♐100453"]
+    output: analysis/brill49999-page/voice_in_video.txt
+    date: 2026-12-25
+cites:
+  1: {run: settings, says: "The likeness with the picture of 2022 is 0.987 at 38.00 pixels a second and 0.57 at 37.98 and 38.02", place: "first three lines"}
+  2: {run: unreal, says: "34 of 54 blocks of the clip ♐150399 lie on one line in this video"}
+  3: {run: table, says: "The columns for size and offset obey Unreal's rule at 11.0 standard deviations above shuffled rows"}
+  4: {run: library, says: "30 of 30 pieces of the sound fit the calculated byte of jfxwebkit.dll"}
+  5: {run: blocks, says: "The strongest clicks of the second half lie on the grid that was fitted on the first half; the map places 1,647 of the 1,690 blocks"}
+  6: {run: measure, says: "The mirror at 583.5025 seconds is place 744 of the grid, and the voice returns after 675 and 1,143 whole blocks", place: "parts 2 and 3"}
+  7: {run: offset, says: "20 of the 40 largest jumps of the level on the right side lie within 25 milliseconds of the grid"}
+  8: {run: voice, says: "Which characters are said, in two separately compressed copies of the video", why: "The reading was put together from the outputs of several programs in `analysis/brill49999-two/`, which the test log names in order. No single output holds all of it."}
+  9: {run: voice-lot, says: "The likeness of the five characters at the three places; of 1,459 places taken by lot the best character has 0.52 at most, and 17% reach 0.22"}

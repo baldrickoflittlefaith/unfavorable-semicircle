@@ -1,0 +1,10 @@
+RUNNING THE TESTS (from the project folder; PY = python with numpy, scipy and matplotlib; OMP_NUM_THREADS=1, nice; WORK = a scratch folder outside the project)
+python3 -I analysis/sn-bars/extract.py WORK      (makes NAME.y.npy and NAME.uv.npy)
+PY -B analysis/bar-marks/headers.py WORK > analysis/bar-marks/headers.txt
+PY -B analysis/bar-marks/step0.py WORK > analysis/bar-marks/step0.txt ; the same for step0b, step0c, step0d, step0e, step0f, step0g (in this order)
+for K in rate belt, for P in trial calib count: PY -B analysis/bar-marks/control.py WORK K P > analysis/bar-marks/control-K-P.txt
+PY -B analysis/bar-marks/real.py WORK > analysis/bar-marks/real.txt ; PY -B analysis/bar-marks/matched.py WORK > analysis/bar-marks/matched.txt
+PY -B analysis/bar-marks/decide.py trial > analysis/bar-marks/decide-trial.txt ; the same with count ; PY -B analysis/bar-marks/figure.py
+
+ADDING THE ENTRY TO THE LOG (from the project folder; tried on a copy)
+python3 tools/log_entry.py colours "What links the marks under the bars of BELT and RATE?" --before "Do other videos hold a list of corners that was not noticed?" --text analysis/bar-marks/entry.txt --answer "The compression. Unlinked marks compressed the same way are linked as strongly. A weak order would have been overlooked, above all in RATE"

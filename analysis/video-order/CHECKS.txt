@@ -1,0 +1,69 @@
+CHECKS for "which results rest on the order of the original series". Written December 25, 2026, before any test below was run in the better order.
+
+SEEN BEFORE THIS WAS WRITTEN: the published figures in the old order; analysis/straighten/order.txt; copies.txt (how many neighbors change).
+KNOWN LIMIT: the better order was selected because it makes neighboring colors more alike. A color test in it is therefore slightly favored. The letters, titles and dots had no part in the selection.
+
+ORDERS. OLD = analysis/videos.csv (time of the file). NEW = season() in analysis/straighten/st.py (earlier of the file's time and the listed time less 6 s, less 4 s in seasons 15 to 17).
+Every program is the one of the entry, not changed, run in both orders (copies.py). First condition for all: OLD gives the published figure. If not, this is said.
+A STATEMENT STANDS if the criterion its own entry used gives the same answer in NEW. A NUMBER CHANGES if the page quotes a figure that is different. A CONCLUSION CHANGES if the criterion gives another answer.
+
+T1  Is NEW smoother? Mean color step between neighbors, seasons of 50 or more. Yes: smaller than by file time and by listed time in at least 18 of 20.
+    Control: 200 copies in which the same moves are given to other videos of the season; NEW below all of them.
+T2  Pairs of neighboring sounds (letters-page/draw.py, checks/letters). Unrelated: P of the grid above 0.01. A sound follows itself, and the whole reading follows itself: within two
+    standard deviations of chance. The excess of OLD (834 for 779; 40 for 20) is an effect of the wrong order if both are inside in NEW.
+T3  Links at every distance to 3,000 (hunt/letters/stats.py). Nothing: strongest expected at least 0.05 times by chance.
+T4  Seasons 6, 9, 10 as bits (hunt/letters/bits.py), runs, distances, periods: same mark. Words: no more than twice the expected number at any length with 5 or more expected, none of 8 letters or more.
+T5  Letters against color, dot and title of the same video and its neighbors (hunt/pictures/battery.py, b2.py). Nothing: strongest expected at least 0.05 times in its group, season 9's repeats of a dot excepted.
+T6  Dots: does a place depend on the one before (hunt/pictures/dots.py). No: no season above 3.5 standard errors.
+T7  Row widths: parts/widths.py, original-series-page/measure.py part 6, checks/original-series/season_rows.py, mnat-round13/seasons.py. Clear: fewer than 1 copy in 100 as deep in both programs (the page's criterion).
+    Weak: at most 1 in 20 in one program. Width of a season: the deepest distance.
+T8  Season 7 begun twice (parts/restart.py, checks/season-7). Stands: opening above all shuffled copies and at least three times the best later stretch; no other pair of runs above 4 standard errors.
+T9  Division into 26 series (parts/breaks.py). Stands: 25 breaks at the same joins, no break inside a season.
+T10 One picture through all seasons (parts/together.py). No: at least 5% of the swaps as high.
+T11 Season 7 merged (merge/): line-up, share held in the opening, row distance. The marks of merge/plan.txt.
+T12 Season 20: the same slice twice in a row, against 5,000 shuffles. Random: inside the middle 95%.
+T13 Season 11, row length and shapes (skill-share/shapes.py). The marks of its CHECKS.txt, 1B and 1C.
+T14 Season 23: order by the time in the header against OLD and NEW: how many places differ, and which is smoother.
+T15 Texts quoted in the order of posting: first 100 sounds, small seasons, black videos of season 11.
+T16 The same picture in two seasons (hunt/creator/s4.py): no pair above 0.5 but the known ones. Other pixel orders (hunt/creator/orders.py): no order other than rows above 4.7, except those published.
+    Two versions of 0 and 1 (var2.py): long runs remain, no link to character. Shift along the season (hunt/drift.py): reported.
+T17 Pause by character, season 17 and others (mnat-repo/first/seven_letters.py): correlation with the length of the sound, reported beside OLD.
+T18 Anagrams and special subsets (anag.py, special.py): no more than expected. Words of five letters or more read straight along the seasons, against 200 shuffled copies: inside 95%.
+T19 Reach of the search for original clips inside long videos (lost-frames/onedot.py): a made video of a season in NEW, searched with OLD. Reach kept: the fullest band passes the entry's rule (20 or more, 10 times the middle one).
+T20 Colors read as text (colour-text/scan.py), season files only: below 0.84, the lowest of the known texts.
+
+NOT REPEATED: searches with keys, substitutions or one series as key (sweep.py, sweep2.py, dictrun.py, keyblk.py, b36.py), and searches for a generator (prng.c, lcg.c, triples.py, lossy.py, clock_steps.py, starts.py). Rule of the project. Listed in the report.
+
+LATER ADDITIONS, December 25, 2026. The first round was cut off and is repeated from the beginning; its marks above are unchanged. Its finished parts of T2 to T6 and T18 had been read when this was written.
+In NEW the grid of neighboring sounds has an unevenness of 1,451 (P about 0.001), which misses the mark of T2, and the whole reading follows itself 32 times where about 20 are expected. F1 to F4 look for the reason.
+F1  Exact chance: 10,000 shuffles of the sounds within each season, for the full grid, the 36 single characters, and the 26 letters; in OLD, NEW and the listed order.
+F2  Season by season, and the seasons with half their neighbors changed (3, 4, 5, 7b, 8, 11, 13, 14, 2) against season 16 (13%). A text or cipher should not depend on this; an error of order should be weaker in 16.
+F3  The grid is divided into a symmetric part (a then b as often as b then a) and an antisymmetric part. Late clocks that depend on the length of a sound move it behind its neighbors and make the antisymmetric part uneven.
+    Which cells: long sounds against short ones, with the lengths in analysis/mnat-repo/first/voice_lengths.tsv.
+F4  Distances 1 to 200 by the same measure: how many reach the P of distance 1. A link between neighbors is taken as a lead only if P of the 36 characters is below 0.001 and distance 1 is the highest of the 200.
+    Otherwise the result is reported as unusual at one place among the more than 20 tests here, with its P.
+F1 to F4 were run: P of the 36 characters 0.0019 (0.001 asked), distance 1 is second of 200. By the rule above this is no lead, and is reported with its P.
+F5  Written after F1 to F4. The 6 and 4 seconds of the better order are a choice. The unevenness and the color step are measured for 0 to 12 seconds. A real link between neighbors would be strongest where the colors are smoothest; an accident need not be.
+T21 (dated December 25, 2026, before its run) Other pixel orders in the seasons without a known width (rerun-shapes/t2_orders.py). None: no season passes that program's own mark (above all 200 copies, both halves above 3, above 4.7).
+F6  (dated December 25, 2026, after T16 was read, before its run) T16 is missed twice in NEW: season 4 has 5.2 at serpentine 990 (4.7 allowed), and seasons 1 and 22 correlate at 0.56. T21's program, which has shuffled copies, is run for seasons 4, 5, 7, 9, 15, 16, 17 too:
+    a lead only if above all 200 copies and in both halves above 3.
+F7  Seasons 1 and 22, and every pair with 22 or 12: the same best correlation when the shorter season is cut in pieces of 5 to 10 videos and shuffled (500 copies). A lead only if fewer than 1 in 1,000 for the whole table of pairs, so none of 500.
+F7 was run: seasons 1 and 22 are chance (89 of 500). For long partners only 100 copies were made by an economy in the program, which cannot decide the rule. The pairs with no copy as high (22 with 5 and 7, 12 with 7 and 16) are repeated with 500 copies,
+    and with 500 copies of longer pieces, 20 to 30 videos, because these seasons also have slow changes of color. Same rule, for both kinds.
+F8  (dated December 25, 2026, before its run) checks/original-series/season_rows.py has 1 of 60 copies as deep for season 17 in NEW, too few copies to apply "fewer than 1 in 100". The same function with 1,000 copies of both kinds for seasons 4, 5, 7b, 15, 16, 17 and 9, OLD and NEW. Clear stays "fewer than 1 in 100" in both kinds and in widths.py.
+
+RESULTS, December 25, 2026 (OLD -> NEW). Files: results.txt (older programs), small.txt, neighbors.txt, seconds.txt, rows.txt, twice.txt, twice-more.txt, figures.txt.
+T1  Met for the clocks, just: smoother than both in 18 of 20 (not 2 and 22). MISSED for the control: below all 200 copies in 15 of 20 (not 2, 12, 15, 22, 23). which_order.py, which breaks ties in another way, gives 16 of 20.
+    Independent of color steps: the openings of 7a and 7b fit better in NEW (T11).
+T2  MISSED. Grid 1,342 -> 1,451, P 0.18 -> 0.002. A sound follows itself 834 -> 786 (779 expected): met. The whole reading follows itself 40 -> 32 (19 expected), P 0.0045: missed.
+T3  Met. Strongest expected by chance 1.88 -> 0.35 times in 100,044.   T4 Met. Words of five 77 -> 91 of 99.5, of six 7 -> 1 of 4.8, none longer.   T5 Met but for the known effect in season 9.   T6 Met.
+T7  Clear in NEW: 4 (68, 69), 5 (70), 7b (77), 16 (99). Season 17 (93 to 95) is clear in widths.py and against full shuffles, but 13 of 1,000 copies in pieces of six are as deep (F8): it misses the mark there by a little.
+    Weak: 15 (15), 9 (66, only in one program). Seasons 3, 6, 8 and 13 come near 1 in 20 in widths.py or measure.py, each in one program only; with 20 seasons this is expected.
+T8  Met. 43 -> 44 in the same order, later at most 7 -> 8, backwards 10. No other pair above 2 standard errors.   T9 Met, the same 25 breaks.   T10 Met, 34% -> 22% of swaps as high.
+T11 As before: mark a met, c missed (halves 72 and 77). Fit of the openings: score 107 -> 142, half of the pairs within 6 -> 3 places. Together 327 -> 328 pixels.
+T12 Met, 6 -> 7 (6.7 expected).   T13 No width and no shapes, as before: rows of 58 above 96.2% -> 55.9% of the copies, rows of 90 above 37.1% -> 90.7%.
+T14 The header order is still the smoothest of season 23: 61.46, OLD 63.57, NEW 63.14.   T15 The texts change, see small.txt.
+T16 MISSED as written (season 4 5.2 at serpentine 990; seasons 1 and 22 0.56). Not leads by F6 and F7: copies reach 5.9, and 89 of 500 copies are as high. Other pairs with 12 and 22 are reached by copies in longer pieces.
+T17 Season 16 0.695 -> 0.641, season 17 0.903 -> 0.890, season 7 0.440 -> 0.446.   T18 Met. Anagrams 9 and 1 -> 10 and 0; 7 words of five or more, 5.5 expected.
+T19 Reach kept: 2,598 to 5,539 clips in the fullest band with the old list, 3,056 to 5,628 with the new.   T20 Met, 0.45 at most.   T21 Met, none.
+F1 to F5 No lead: P 0.0019 for the 36 characters. At 0 to 5 seconds the unevenness is 1,289 to 1,337, at 6 seconds 1,388; the colors are smoothest at 4 seconds, not at 6. No difference between long and short sounds.

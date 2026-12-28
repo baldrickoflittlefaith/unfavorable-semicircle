@@ -1,0 +1,6 @@
+"""Where in the calculated list does FEND stop?   PYTHON -B analysis/fend-page/walk/stop.py WORK OLDWORK   For FEND's squares after the five complete boxes: the place in Blender's list of the nearest calculated square."""
+import sys, numpy as np; sys.path.insert(0, "analysis/dual-faces"); from points import fend; from scipy.spatial import cKDTree
+f = fend(sys.argv[1])[2 + 3 * 29403:]; f = f[:len(f) // 3 * 3].reshape(-1, 3, 3).mean(1); z = np.load(sys.argv[2] + "/sheet-8-SMOOTH.npz"); x = z["V"][z["F"]].mean(1); mid = np.array([127.5, 127.5, 98.5]); b = lambda p: ((p > mid) * [4, 2, 1]).sum(1); B = b(x)
+print("calculated: box 6 (right, top, light) runs from place", np.flatnonzero(B == 5)[[0, -1]].tolist(), "| in it up to place 289,722:", (B[:289722] == 5).sum(), "| of boxes 1 to 5 up to there:", (B[:289722] < 5).sum())
+last = f[np.flatnonzero(b(f) == 5)]; last = last[-4300:]; d, i = cKDTree(x).query(last)
+for a in range(0, len(last), 400): q = i[a:a + 400]; print("FEND's squares %d to %d of box 6: nearest calculated place, 10%% %d, middle %d, 90%% %d | red %.0f to %.0f, green %.0f to %.0f" % (a + 1, a + len(q), *np.percentile(q, [10, 50, 90]), *np.percentile(last[a:a + 400, 0], [2, 98]), *np.percentile(last[a:a + 400, 1], [2, 98])))

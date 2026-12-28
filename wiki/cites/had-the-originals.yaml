@@ -1,0 +1,23 @@
+inputs:
+  "lock.npy": {file: "analysis/turned-cause/lock.npy", sha256: 5ab725b716153cabb790bc80c0251058cfb73c5fc5ef787734cc797827aa6c00}
+  "coverage_rows.tsv": {file: "analysis/brill-genuine/coverage_rows.tsv", sha256: 7305d6520311af82a2c2850851c59fc34032bbd04af21f3ad63e9699d6ae1bec}
+runs:
+  lost:
+    program: analysis/turned-cause/lost.py
+    program_sha256: 758bb08cb6245617e1925f9185817e8c4caa2acd8226475235f76d517be10b0c
+    command: "python3 -B analysis/turned-cause/lost.py"
+    inputs: ["lock.npy"]
+    output: analysis/turned-cause/lost.txt
+    date: 2026-12-25
+    log: test-log-pictures#are-the-pixels-of-lock-that-only-the-2022-copy-shows-genuine
+  rhythm:
+    program: analysis/brill-genuine/rhythm.py
+    program_sha256: d5f0a02fa0ff17f01bb550932c060bf4243b2f2b3b79db1e5c936804ea159a02
+    command: "python3 -B analysis/brill-genuine/rhythm.py"
+    inputs: ["coverage_rows.tsv"]
+    output: analysis/brill-genuine/rhythm.txt
+    date: 2026-12-25
+    log: test-log-pictures#are-the-840-rows-of-brill-that-only-the-2022-copy-shows-genuine
+cites:
+  1: {run: lost, says: "The quarter turn is 0.105 and 0.107 in the copy of 2022", place: "the lines \"copy of 2022 as posted\""}
+  2: {run: rhythm, says: "The rhythm of the columns has a strength of 11.2 below row 160", place: "THE COPY OF 2022, line 1"}

@@ -1,0 +1,48 @@
+inputs:
+  "RUN": {file: "archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive/Third YouTube/♐RUN.mp4", sha256: 7ec53a3e0f2e1631d9c04c38ef5979a6f5f8d2e43e12565122b1792e492c73e2}
+  "chords4.json": {file: "analysis/run-song/chords4.json", sha256: 624c43c3312d2e2abe06a0cdb93497a8a6e72fb03cbc425bc9ef08997c9d1a48}
+  "PORT": {file: "♐PORT.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Third%20YouTube/%E2%99%90PORT.mp4", sha256: d766f6f8ad9901b8cfcf87bb6e7e80dcc77432f2c6e6ff695990cb2609207952}
+  "NODE": {file: "♐NODE.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/Third%20YouTube/%E2%99%90NODE.mp4", sha256: 641135118977ff2ee2f9c7b9cb23c1c228e67510c67bf033715c3c44c2cf0b52}
+runs:
+  read:
+    program: analysis/run-page/walk/run_read.py
+    program_sha256: 8ade6382514a61f3682e5433f179b40cfe9d43dc229e02e9274151fa0c04aca7
+    command: "python3 run_read.py ♐RUN.mp4"
+    inputs: ["RUN"]
+    output: analysis/disputed-pages/cited/run_read.txt
+    date: 2026-12-25
+  chords:
+    program: analysis/run-song/compare.py
+    command: "python3 -I -B analysis/run-song/compare.py songs choco-data.zip"
+    inputs_said: "RUN, 0:10 to 2:25. The chord collection [ChoCo](https://github.com/smashub/choco) v0.1.0, 20,167 songs (CC BY 4.0, two parts CC BY-NC-SA 4.0). 126 soundtracks held by this project, the first 10 minutes of each. NODE's melody."
+    output: analysis/run-song/compare-songs.txt
+    date: 2026-12-24
+    log: test-log-soundtracks#which-chords-lie-under-runs-noise-and-which-song-are-they
+  echo:
+    program: analysis/mnat-sounds/echo.py
+    program_sha256: c983ec105e589c998aa5478fa81a3e9eeea0d9cba01445f84e2c084029d1f75e
+    command: "python3 -B analysis/mnat-sounds/echo.py"
+    inputs: ["RUN", "PORT", "NODE"]
+    output: analysis/mnat-sounds/echo.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-run-port-and-node-hold-an-inverted-echo
+  handshake:
+    program: analysis/reuse-source/run.sh
+    command: "bash analysis/reuse-source/run.sh PYTHON WORK"
+    inputs_said: "the [[handshake|handshake]] in [[run|RUN]], [[ddr-done|DDR DONE]], [[zufcho|ZUFCHO]] (WebM), [[harvest|HARVEST]], [[dual|DUAL]] and one [[cab|CAB]] clip. The clips of all 36 characters from EL, RIA, LEE, NIL and POINT on Twitter, and from the original series and [[brill|BRILL]] on YouTube."
+    date: 2026-12-23
+    log: test-log-soundtracks#were-runs-handshake-ddr-dones-and-twitters-voice-clips-made-from-youtube-copies
+  chords2:
+    program: analysis/run-song/chords_b.py
+    program_sha256: f13bd389ffd3a0b6720ea44ae892fe725852f57396f363cba5b408be1a091aaa
+    command: "python3 -B analysis/run-song/chords_b.py RUN.mp4"
+    inputs: ["RUN", "chords4.json"]
+    output: analysis/run-song/chords_b.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#which-chords-lie-under-runs-noise-and-which-song-are-they
+cites:
+  1: {run: read, says: "The first 180 pixels of RUN spell the sentence, eight black or white pixels to a letter"}
+  2: {run: chords2, says: "Two programs agree on root and kind of all 24 chords, where chance gives 5.3"}
+  3: {run: chords, says: "None of the 20,167 songs has the turn from the first part to the second"}
+  4: {run: echo, says: "The noise is an inverted echo that feeds itself"}
+  5: {run: handshake, says: "RUN's handshake was made from ZUFCHO's WebM version"}

@@ -1,0 +1,51 @@
+STEM: do the seven large squares or the five rings (squares 29,055 to 29,214) come from a standard Blender shape and a short series of steps?
+Written December 26, 2026, before any program of this folder read a color of STEM.
+
+SEEN BEFORE WRITING. stem.md; the STEM entries of test-log-colours.md; CHECKS.txt and results of stem-blender, stem-ball, stem-rings, stem-size. So for the seven squares: middles, sides (135, 133, 120, 186, 78, 64, 37),
+ directions. For the rings: only "larger, irregular", "large and long", "five groups of 32, angles not in order". Not seen: their colors, places or order. Blender 2.78c was started on empty scenes and on a circle of 32 edges extruded five
+ times: it lists 160 faces in five rings of 32, each in the order (s + 5 i) mod 67 with its own s. No STEM data was used in that.
+
+ALREADY TRIED, NOT REPEATED. Seven squares: against the normals, middles and sizes of the eight discs, shared corners, fixed ratio of sizes (seven.txt). Rings: place on the open edges of the half cube (stem-rings, stopped at its controls).
+ Discs, half cube, version of the cube, Remesh counts for lump and rest.
+
+DATA. viewer/composites/one-offs/stem.rgb. Rings: three rounds, laid on each other (joins.align), averaged. Squares: corners as in data.corners (frames 1+6, 2, 3+4, 5); sent once.
+MEASURE, as in the entries on the discs and the half cube: MISS = root mean square distance (three directions) between list and data, in order; NOISE = of the average of three rounds, from their differences; the face middles are compared.
+ Squares have no rounds: there all 28 corners are compared, and NOISE = scatter of the corners about the best exact square of each face (5 free numbers left a face), three directions together.
+
+CRITERION (all of it): miss at most 1.5 times the noise (or 0.25 levels, if larger); and the same list slid by one face, or with its faces shuffled (20 times), misses at least 1.5 times as far; and no negative control is accepted.
+ Not told apart: rivals under 1.5 times the best miss. A part is "from Blender by a short series" only if this holds. If not: "no candidate meets the criterion".
+
+LISTS (Blender 2.78c, run; objects of half side or radius 1).
+ STARTS, 24: plane; cube; circle of 32 filled with one face, and with a fan; grid of 2, 3, 4, 5, 6, 7, 8, 9 (default) faces a side; cylinder of 32, 16, 8; cone 32; torus 48 x 12 (default) and 32 x 8; UV sphere 32 x 16 (default), 16 x 8, 8 x 6; icosphere 1, 2; monkey.
+ STEPS, 38: subdivision surface 1 to 5; simple subdivision 1, 2; delete one half (6: by the middle of the face, along x, y, z); Solidify, offset -1, thickness 0.2, 0.5, 1, 1.41; Mirror x; Array of 2 along x; Remesh blocks, smooth, sharp at depth 2, 3, 4, 5, scale 0.9;
+  Wireframe 0.2; Bevel 0.2; Cast to a sphere, factor 1; Screw 360 degrees about z, 16 steps; extrude everything along the normals by 0.5; inset the region by 0.2.
+ SERIES: every start with 0, 1 and 2 steps: 24 x (1 + 38 + 1,444) = 35,592. And three steps for the starts plane, cube, filled circle, grid 9, cylinder 32, UV sphere 32 x 16 with the 14 steps subdivision 1, 2, 3, six halves, Solidify 0.2 and 1.41, extrude, inset, Mirror: 6 x 2,744 = 16,464.
+ 52,056 series. Lists of over 6,000 faces, empty lists and exact repeats are left out and counted.
+FITS.
+ F1. RINGS, 160 faces in a row, every start in every list: turn or mirrored turn, shift, one scale.  F2. the same with a free linear map and shift (an object scaled on three axes, sheared).
+ F3. SQUARES, seven four-cornered faces in a row, every start in the first 1,000 faces: common first corner and way round (8), turn or mirrored turn, shift, one scale.  F4. the same with a free linear map.
+ F5. SQUARES, directions only: one common turn, but middle and size of every face free (each was moved and scaled). F3 is contained in F5.
+ F6. SQUARES, one step repeated: each face is the one before under one and the same linear map and shift (Array with object offset, Screw, Spin); miss over 24 corners against 1.5 x noise x root 2.
+ F7. RINGS as an edge pulled out five times. Base: an open edge of 32 sides from Blender: circle 32; square subdivided 3 times; grid of 8; the six halves of the cube subdivided 3 times; UV sphere 32 x 16 halved. Sides numbered as in Blender's edge list. Order in a ring: the edge list; round the ring from any
+  place, both ways; or (s + 5 i) mod p, p = 37, 67, 131, 257, any s, both ways, s free for each ring. Between the steps the loop may be moved, turned, scaled and sheared: the middles of a ring are a linear image of the base's side middles. One base and one kind of order (with one p) for all five rings; miss over the 160.
+  F7 is met only if also the corners, with the six loops shared between neighboring rings (72 free numbers), miss at most 1.5 times the noise of a corner.
+ F8. ORDER ALONE, second class, never called "explained": the sides' order round the ring by angle (in the ring's flattest plane) against the orders of F7: share of the 32 within one place of the prediction, best start; averaged over the rings at least 90%, and above all of 1,000 sets of random orders.
+CONTROLS.
+ Positive, same search and same lists: C1, disc F, its first 160 faces (23,551 on), must be found by F1 with "plane, subdivision 5" within the criterion, and the whole 2,176 (without the rim's start) by "plane, subdivision 5, extrude". C2, half cube, its first 160 faces (25,727 on): "cube, subdivision 3, half". C3, squares: two planted sevens drawn from the lists, with noise of the measured size and, for one, free
+  middles and sizes: found by F3 and F5. C4, F7 on the real rims of the five large discs (128 sides, base the square subdivided 5 times, p = 257).
+ Negative, same search: rings with their 640 corners shuffled among themselves (3 times); rings with their faces shuffled (3 times); squares with their 28 corners shuffled (3 times); seven squares of the same sizes and middles turned at random (3 times). None may be accepted by any fit. For F7 200 shufflings of the faces inside each ring.
+ If a positive control fails, a "no" of that fit is worth nothing and is reported as undecided.
+LIMITS KNOWN NOW. Faces taken out of the middle of a list, other thicknesses, moves by hand of single corners, longer series and imported objects are not seen. No name for the object is asked or given.
+CORRECTION before any color of STEM was read: the steps named above are 37, not 38 (a slip in counting; the list itself is unchanged). So 24 x (1 + 37 + 1,369) = 33,768 series, and with the 16,464 of three steps 50,232.
+NOTE before any color of STEM was read: the first run of gen.py ran out of its 3 GB (subdividing 5 times twice makes millions of faces). Lists that would pass 26,000 faces are no longer built but counted as over the limit of 6,000. No list of the search is changed by this,
+ except where a half is taken twice of a list of over 26,000.
+NOTE before any color of STEM was read: Blender 2.78c crashed in the editor's extrusion without a window. "Extrude" and "inset" now call the operators under it (bmesh.ops.extrude_face_region, inset_region), and the new points are moved by 0.5 along their normals.
+NOTE before any color of STEM was read: the crashes came from the program's own way of taking a half (a mesh without edge numbers). The half is now taken by Blender's bmesh.ops.delete, faces only. The order of the faces kept is the same.
+ADDED AFTER f7.txt WAS READ (F7 and F8 missed: 1.77 x and 63%). No criterion is changed and no candidate is added. Asked only: can F7 and F8 pass a true case of this size? (power.py) P1: the eight real rims of the half cube's units (32 sides each) through F7 and F8, base "cube, 3 times, half z-".
+ P2: 100 planted sets of five rings: the best model of f7.txt with shared loops, plus the measured noise of a corner and the known shortfall after jumps (0.8 levels at corner 1, 0.5 at the others), three rounds, whole levels. If fewer than 90 of 100 pass F7 or F8, that test's "no" is undecided. A positive control of this kind was missing in the plan.
+RESULT (score.txt, f7.txt, power.txt, whole.txt, kinds.txt). No criterion was changed.
+SQUARES: no candidate meets the criterion. F3 22.7 x the noise at best, F4 21.2, F5 13.2 (values of F5 over 6 x are not driven to their least), F6 16.0; limit 1.5. Noise of a corner 2.89 levels. Shuffled or turned squares do as well: 21.5 to 24.4, 21.0 to 23.3, 10.8 to 19.3. C3 held: both planted sevens found, 1.02 x (F3) and 0.93 x (F5).
+RINGS, F1 and F2: no candidate meets the criterion: 3.41 x and 3.20 x at best, noise 0.752. C1 held (1.06 x; both sides of the disc, 2,048 faces, 1.07 x). C2 held (1.19 x), but its list slid by one misses only 1.3 x as far, so that clause (1.5) would refuse this known part. No negative control accepted.
+RINGS, F7: missed, 1.77 x at best (cube 3 times, half z, address order mod 257), corners 2.36 x. C4 held (0.90 to 1.09 x). 200 shufflings: 3.26 x at best. UNDECIDED by the rule of the addition: planted cases pass by middles 100 of 100, by corners 61 of 100, and of the half cube's eight real rims three miss 1.5 x (1.54, 1.52, 2.52).
+RINGS, F8: missed, 63% (limit 90%; random at most 37.5%). UNDECIDED: planted cases pass 1 of 100.
+Seen, no verdict: each ring is sent roughly once round (77.9% explained inside the rings, shuffled at most 24.9%). The order that Blender 2.78c gave a bare circle of 32 pulled out (mod 67) misses 3.29 x.

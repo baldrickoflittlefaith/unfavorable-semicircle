@@ -1,0 +1,23 @@
+inputs:
+  "HOLDOUT": {file: "one-offs/second-channel/HOLDOUT.webm", sha256: 802f4ebaf4914d64bba04ebfb6df306ec4cdb8db97367e2a9c18da49de3e510a}
+  "RESET STRANGE YD-234123114.mp4 (MP4)": {file: "one-offs/second-channel/RESET_STRANGE_YD-234123114.mp4", sha256: f76098161ca84de0d61cf74260804f4f69e588cb461f065ead96a52f79612f8c}
+runs:
+  copies:
+    program: analysis/holdout-page/v2/two_copies.py
+    program_sha256: c28afe1c3e40cc5e586a3043c7a45c47c782affd05dff79b5b81c18ffe122dfc
+    command: "python3 -B analysis/holdout-page/v2/two_copies.py"
+    inputs: ["HOLDOUT", "RESET STRANGE YD-234123114.mp4 (MP4)"]
+    output: analysis/holdout-page/v2/two_copies.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#is-holdout-built-from-pieces-and-does-reset-strange-yd-repeat-it
+  text:
+    program: analysis/holdout-page/read_holdout.py
+    program_sha256: 68f8fad2dbd90d95eae7aff850bebbec0826b4e8a808a9f16f995f9bf15563dc
+    command: "python3 -B analysis/holdout-page/read_holdout.py RESET_STRANGE_YD-234123114.mp4"
+    inputs: ["RESET STRANGE YD-234123114.mp4 (MP4)"]
+    output: analysis/holdout-page/reset-strange-yd.txt
+    date: 2026-12-26
+cites:
+  1: {run: copies, says: "HOLDOUT and RESET STRANGE YD have a likeness of 0.989 to 0.990 at seven places, 72.6 milliseconds apart"}
+  2: {run: text, says: "The noise of RESET STRANGE YD spells 5,495 characters, the poem almost eight times"}
+  3: {says: "HOLDOUT and RESET STRANGE YD spell the same text (entry holdout_noise_clips_spell_extended_poem)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}

@@ -1,0 +1,45 @@
+DO THE STRAY DOTS OF THE LONG VIDEOS, ADDED UP, DRAW A PICTURE OR A WORD?   December 26, 2026
+Written before the gate was made and before any map of a real video was looked at or measured. Failures stay. Later notes are dated and at the end.
+
+KNOWN BEFORE
+ Earlier tests of evenness: ../dots-survey (480 frames a video, 25 large squares, no shapes possible), ../brill-dots (BRILL, place by place, even), ../lock-frames (LOCK, even),
+ ../hunt/creator (RELOCK: crowded in the top row, taken for compression), the clips of CAB, MUL, LEE, EL and RIA. No earlier test added up the dots of a whole long video place by place.
+ A first look at the method (not in this folder) used four drawings, called old-... in drawings.py. They and practice.tsv served to choose the measure below. They do not count.
+ Of the real videos only bytes, dots a frame, share of darker dots and brightness have been read (strength.txt and the log of real.py).
+ Changed during practice: the MP4 imitation draws a pattern of its own in the first coding block. Evening is therefore done inside each block of 16 x 16 (see measure.py).
+
+DOT      A pixel over 10 levels from the frame's middle brightness, over 0.3 of the strongest within 5 x 5, and the strongest within 3 x 3 (count.py). Rule of ../dots-survey plus the last part.
+MADE     make.py: background and brightness of a real MP4 (5 x 5 median), ten new opaque dots of random color a frame, repeated where the real video repeats a frame; coded as an upload
+         (H.264, crf 18), then as H.264 baseline and as VP8. How hard: strength.txt. The made MP4 has fewer bytes than YouTube's and at most 1.1 times its dots, the made WebM about 59 bytes
+         (YouTube 47 to 66). All made videos are made by us.
+LENGTH   100,000 frames: 200 stretches of 500 frames spread evenly over the whole video, or all if it has fewer. Made videos have the same length, or that of the real video if shorter.
+MEASURE  measure.py: map evened, average evened map of other videos taken away, 200 fullest of the inner 48 x 48 places, neighbors among them. For real videos "other" = all other series judged
+         here, each series once; for made ones = the 20 maps without a drawing (one map never counts among its own others).
+VIEWS    whole; odd and even frames; odd and even stretches of 500; first and second half.
+LIMITS   For each format from the 20 made maps without a drawing: WHOLE = their highest whole value; HALF = the value that 5% of their 120 half values exceed.
+HIT      In BOTH formats the whole is above WHOLE and all six halves are above HALF.
+GATE     Eight drawings and words not used before, each in 5% of the dots, on eight different series: at least 7 hits. Of the 20 maps without a drawing (each against the limits of the other 19)
+         and of 10 further ones: no hit. If this fails, no real map is judged.
+A REAL HIT COUNTS only if (a) its cleared map correlates under 0.3 with that of every other series in the same format (else: compression), (b) no more than twice the expected share of its 200
+         places lies on the edges of the 16 x 16 blocks, (c) it stays above HALF in the brighter and in the darker half of the stretches (else: tied to the video's own colors).
+         If four or more series hit, the imitation does not match YouTube's compression and the test is void. Shapes are reported as shapes, without saying what they show.
+CONTROLS LOCK (one dot a frame, known to be even, one copy only: must stay under WHOLE), N* BRILL (its dots are those of the BRILL videos, known to be even: must not hit).
+         For every real map also: value after the dots of each stretch are moved together by a random step (in the frame, wrapping round); no hit allowed.
+JUDGED   Single videos of 40,000 frames or more: MOTH 0, 30, 33; LOCUS 0 to 3; STEM; BREADTH 0, 1; BROAD 0 to 9; DUAL 0 to 9; FEND 0 to 19; FOND 0 to 7; GOLDEN; HARVEST; JALVINSACH; RAPID; DIAGONAL;
+         RELOCK; N* BRILL. Added up over the series: LOCUS, MOTH, BREADTH, BROAD, DUAL, FEND, FOND, CLEAN (8), SLIM (4), BROTHER (32 numbers), BRINE (16), the ten six-digit numbers.
+         For the average map a series counts once, by its added-up map.
+CANNOT SEE Less than about 5% of the dots in a drawing; an area merely without dots; a drawing that is there only for a small part of a video; blots without edges larger than 16 pixels; the order of
+         the dots; the other 52 MOTH and 12 LOCUS videos; dots too faint for the rule.
+
+RESULT AND LATER NOTES, December 26, 2026
+GATE     Passed: 8 of 8 drawings, 0 of 20 and 0 of 10 maps without one (gate.txt). The rule was not changed afterward.
+MAPS     77 maps from 135 videos. One meets the limits: JALVINSACH, in both formats and all halves (real.txt). It passes (a) and (b). It FAILS (c) as written: the brighter half gives 0.83 and 0.72,
+         below the HALF limits of 0.88 and 0.77. The condition does not suit this video: the ground is black in the middle of 496 of its 498 stretches, so that the "brighter half" was the first two
+         stretches only. By the letter of the rule the hit does not count.
+ADDED    After seeing the hit, without criteria set beforehand: band.py, switch.py and same574016.py. They look at the plain counts, without evening. The band they show needs no limit: about 97 to 99.9%
+         of the clear dots on black frames and 94 to 96% on colored ones lie in 3 of 50 rows (even: 6%).
+BLIND TO Evening by rows and columns removes a straight line across the whole frame. band.py therefore also compares the plain row and column totals of all 135 videos with the made ones: only JALVINSACH.
+CONTROLS LOCK 0.84 (limit 1.06), N* BRILL no hit, no hit after the dots were moved. The first two are weak: LOCK has five dots a place, and N* BRILL shows each picture for many frames (planted.txt: 0 of 8).
+PLANTED  planted.py, added after the result: the gate's drawings laid into the real counts. In MOTH and RAPID 0 of 8 meet the whole rule, because their MP4 copies, which Google wrote in 2020 and 2021,
+         have an uneven grain that the imitation lacks. Their WebM copies alone show 8 of 8. For these two the answer therefore rests on one format. A single FOND video shows 3 of 8, all eight FOND
+         videos added up 7 of 8. The other series, N* BRILL apart, show 8 of 8. This check leaves out what the coding would do to the drawing itself and is no second gate.

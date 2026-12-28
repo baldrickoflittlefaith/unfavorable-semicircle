@@ -1,0 +1,14 @@
+RUNNING THE TESTS (from the project folder; PY = python with numpy, scipy, onnxruntime, matplotlib; OMP_NUM_THREADS=1, nice; D = analysis/mnat-round19)
+SILERO = silero-vad 6.3, the ONNX file; FDR = fdr.npy, recorded speech, both as in round 17. DUAL = work folder of analysis/dual-faces (decode.py). OLD = its Blender folder work/ (chart3.npy, sheet-8-SMOOTH.npz). PIECES = folder with pieces-on.npy and pieces-off.npy (analysis/fend-page/walk/pieces.py). RAR = folder with +BELT 4, 14 and 15 from the archive of 2023. No Blender is run.
+1: PY -B D/knocks19.py SILERO FDR > D/knocks19.txt ; PY -B D/knocks19b.py all FDR > D/knocks19b.txt ; PY -B D/knocks19c.py FDR > D/knocks19c.txt ; PY -B D/knocks19d.py FDR > D/knocks19d.txt
+2: PY -B D/fend19.py DUAL OLD > D/fend19.txt ; PY -B D/fend19b.py DUAL OLD > D/fend19b.txt ; PY -B D/fend19c.py DUAL OLD PIECES D/fend-lid.png | sed -n '/^2c/,$p' > D/fend19c.txt ; PY -B D/fend19d.py DUAL OLD PIECES WORK/look.png | sed -n '/^LOOK/,$p' > D/fend19d.txt
+   *-oldlist.txt: the same programs with the first 50,000 frames of each video, before the correction
+3: PY -B D/belt19.py > D/belt19.txt ; PY -B D/belt19b.py > D/belt19b.txt ; PY -B D/belt19c.py stabilitory-newing-BELT RAR > D/belt19c.txt ; PY -B D/belt19d.py > D/belt19d.txt
+4: PY -B D/limit19.py > D/limit19.txt ; PY -B D/limit19b.py > D/limit19b.txt
+cd D ; python3 -B sentences_check.py
+
+ADDING THE ENTRIES TO THE LOG (from the project folder)
+python3 tools/log_entry.py sound "Is anything voice-like left when the knocks of season 12 are removed?" --before "Is there speech that everyone missed?" --text analysis/mnat-round19/entry-1.txt --answer "No, down to a third of the knocks' loudness for one character. Whispering cannot be judged"
+python3 tools/log_entry.py colours "What is the lower layer in FEND's second list?" --before "Why has FEND more squares than the calculated list?" --text analysis/mnat-round19/entry-2.txt --answer "The lid with which Blender's Remesh closes the open surface"
+python3 tools/log_entry.py soundtracks "Does a high layer jump where BELT's soundtracks meet?" --before "Are the BELT soundtracks pieces of one recording?" --text analysis/mnat-round19/entry-3.txt --answer "From 14 to 15, by one loop of 4.545 seconds. From 4 to 14 undecided. No link with the picture"
+python3 tools/log_entry.py soundtracks "Does a passage of LIMIT's sound 16 return, and can Paulstretch be told apart?" --before "Do two Paulstretch runs on LIMIT's own sounds give its returns?" --text analysis/mnat-round19/entry-4.txt --answer "A return after 35.63 seconds is likely. The program cannot be settled with the files held"

@@ -1,0 +1,26 @@
+inputs:
+  "work-folder.sh": {file: "analysis/work-folder.sh", note: "Helper program", sha256: aee3a691f287c2ed7cad8e9761e2bef3c7083ca3a251f9753e02641684ad5930}
+  "lib.py": {file: "analysis/hunt/pictures/lib.py", note: "Helper program", sha256: cdde62edeafe6f1ca493fd5ddb41c5dd105abed217ee130c9c2960edf09a7c0e}
+  "tab.npz": {file: "analysis/layout/tab.npz", sha256: e76844cbbb0270fc49fa58acdbf704791e9466190f8058bac46d3f1361fbe4a6}
+  "nil.html": {file: "analysis/tweets/nil.html", sha256: 007690cb029dbddd1664aff0133d2311cd5bc157e3d8f8785c9045e6f1797e4c}
+  "nil.txt": {file: "transcripts/nil.txt", sha256: a6ac874736d41520601dcc0eb47068e6ce562a9b3a998a7f80710997a0af7091}
+runs:
+  counter:
+    program: analysis/twitter-pages/counter.py
+    program_sha256: cfe09bef62c5a038e114cc7cf421c159193b6b626789f0609e88f3cb97d8354a
+    command: "python3 -B analysis/twitter-pages/counter.py"
+    inputs_said: "The pages and tweets saved by the Wayback Machine, with the account's count of its tweets"
+    output: analysis/twitter-pages/counter.txt
+    date: 2026-12-26
+    log: test-log-files#were-the-missing-tweets-ever-online
+  likeness:
+    program: analysis/hunt/pictures/nil.py
+    program_sha256: 374c701fd397640d8904911b54f01ceb6c2f79991a36573acdea4248501d5a69
+    command: "bash analysis/work-folder.sh WORK; python3 -I WORK/hunt/pictures/nil.py"
+    inputs: ["work-folder.sh", "lib.py", "tab.npz", "nil.html", "nil.txt"]
+    output: analysis/log-checks/outputs/nil.txt
+    date: 2026-12-26
+    log: test-log-letters#brills-picture-against-nils-and-their-letters
+cites:
+  1: {run: counter, says: "The account's count rose by 28,674 between April 11 and June 6, 2016, while NIL went through 29,249 numbers"}
+  2: {run: likeness, says: "The colors of the first 6,322 clips agree with those of the BRILL videos of the same number at 0.998", place: "lines 1 and 2"}

@@ -1,0 +1,1 @@
+S = [('("BRINE","LEE","xor rev"),("GOLDEN top left, first","DELOCK still","perm b by a"),("BRING","EL","perm a by b"),("NIL","BROTHER","xor rev"),("GOLDEN top left, first","DEPTH","prod")', '("NIL","BROTHER","xor rev"),("BRINE","BROTHER","perm b by a")')]

@@ -1,0 +1,60 @@
+inputs:
+  "BRING": {file: "one-offs/second-channel/♐BRING-XmpxptOVfi4.webm", sha256: c8c8415796a11f53fa8d3dc51c409f7aa68d1594e59ad06d3f8f149b76cb15a0}
+  "BRING (MP4)": {file: "one-offs/second-channel/♐BRING-XmpxptOVfi4.mp4", sha256: 9f27cdab20f4d1e75743c3b4170e85f69cea6b10e3249312be0216ea06e70e01}
+  "bring.rgb": {file: "viewer/composites/one-offs/bring.rgb", sha256: 2843037b568406f01d3fa90e606739d542df7182e1aeb06789d65e1495966878}
+  "one-offs/rapid.rgb": {file: "viewer/composites/one-offs/rapid.rgb", sha256: 6cb661108c7b586b39e6f49db2097375870a7305196a764139adfaf534412e67}
+  "fold.rgb": {file: "viewer/composites/one-offs/fold.rgb", sha256: 02774628a6bb55468dff8cba0ecc38ed058ff808bee0097b188da83caa8a0ef2}
+  "LANYARD": {file: "♐LANYARD-s-H9-8YWU9c.mp4", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90LANYARD-s-H9-8YWU9c.mp4", sha256: 43e39faebca2fed7ebc188ff0534ea916a1eb585c1f1891f1c901f51215ee179}
+runs:
+  dots:
+    program: analysis/least-known/bring_dots.py
+    program_sha256: 64d07874aeb92bf4c6a28d0d8d997844ea66cb5a6b9870f670a971db0454511a
+    command: "python3 -B analysis/least-known/bring_dots.py"
+    inputs: ["BRING", "BRING (MP4)"]
+    output: analysis/least-known/bring_dots.txt
+    date: 2026-12-25
+    log: test-log-dots#does-the-video-format-change-the-dots-and-with-them-the-comparison-with-the-disputed-accounts
+  mix:
+    program: analysis/bring-unmixed/others.py
+    program_sha256: 012b4f7ff6ec685084db83fb97d49d13aa0746051e7b3265fcf593315b133d63
+    command: "python3 -B analysis/bring-unmixed/others.py"
+    inputs_said: "the mean color of every frame of BRING's WebM, laid out at 147 × 147 without the first three pixels. For the last part, 16 pictures not tested before, and then all flat pictures."
+    output: analysis/bring-unmixed/others.tsv
+    date: 2026-12-25
+    log: test-log-pictures#how-is-bring-mixed-with-its-quarter-turn-and-what-is-left-without-the-copy
+  place:
+    program: analysis/bring-place/marks.py
+    command: "python3 -B analysis/bring-place/marks.py NAME FITS.npy..."
+    inputs_said: "BRING at 147 × 147 with every second pixel empty; [[golden|GOLDEN]]'s bottom right and top left panels, both woven pictures of HARVEST's top left panel, and [[jalvinsach|JALVINSACH]] with its rows moved back; the satellite mosaics Sentinel-2 cloudless 2020 and 2016 by EOX; the water map JRC Global Surface Water."
+    output: analysis/bring-place/marks.txt
+    log: test-log-pictures#can-brings-place-be-found-on-a-map-and-does-another-picture-show-the-country-around-la-grande-4
+  line:
+    program: analysis/mnat-repo/pictures/small.py
+    program_sha256: 7ec927eeca60cbbd0bd2217240bb8edde0affd807a61a24fa6ee52b105ca77dd
+    command: "python3 -B analysis/mnat-repo/pictures/small.py"
+    inputs: ["one-offs/rapid.rgb", "fold.rgb", "LANYARD", "BRING", "BRING (MP4)"]
+    output: analysis/mnat-repo/pictures/small.txt
+    date: 2026-12-26
+  check:
+    program: checks/bring/bring_picture.py
+    program_sha256: 58f7f3deb1bd272417513f81f5e36abd60427d4f86eea894cff389ccca1bf671
+    command: "python3 -B checks/bring/bring_picture.py '♐BRING-XmpxptOVfi4.webm'"
+    inputs: ["BRING"]
+    output: analysis/bring-page/cites/bring_picture.txt
+    date: 2026-12-25
+    log: test-log-pictures#which-other-flat-pictures-hold-a-copied-part-of-themselves
+  turn:
+    program: analysis/copied-parts/bring.py
+    program_sha256: dcef7291315fd7daf27c1e1fac5e652a70b4bb061b7099c833371e548aeb53e8
+    command: "python3 -B analysis/copied-parts/bring.py"
+    inputs: ["bring.rgb"]
+    output: analysis/copied-parts/bring.txt
+    date: 2026-12-25
+    log: test-log-pictures#which-other-flat-pictures-hold-a-copied-part-of-themselves
+cites:
+  1: {run: check, says: "A row lasts 73.5 frames, and the picture at 147 × 147 agrees with its own quarter turn"}
+  2: {run: mix, says: "The turned copy was mixed in by averaging, with shares of 0.81 and 0.19 in black and white pixels"}
+  3: {run: place, says: "The search around La Grande 4 gives 0.211 for the best area and 0.202 for the next"}
+  4: {run: dots, says: "A typical frame of the WebM has 4 stray dots and the fullest 10; the MP4 has 0.02 a frame"}
+  5: {run: line, says: "The line at 258.4 Hz is a multiple of the block rate of the compression"}
+  6: {run: turn, says: "The brightness of the picture agrees with its own quarter turn at 0.115", place: "block \"A2/A4 brightness\""}

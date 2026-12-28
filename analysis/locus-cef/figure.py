@@ -1,0 +1,11 @@
+"""figure.py DLL DIR: likeness of the soundtracks and the library along the file, blocks of 4,096 bytes, on the one line of each soundtrack (place.py). Grey: the same soundtracks backwards."""
+import sys, pathlib, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+H = pathlib.Path(__file__).parent; exec((H/"place.py").read_text().split("for t, p in D.items()")[0]); BL, OR, IN, MU = "#3987e5", "#d95926", "#ffffff", "#c3c2b7"
+fig, ax = plt.subplots(figsize=(12, 5.4), facecolor="#0c0c0c"); ax.set_facecolor("#0c0c0c"); N = {3: "3, 10", 1: "1", 15: "15", 12: "12, 7", 8: "8", 0: "0, 5", 13: "13", 4: "4", 9: "9, 11"}
+for t, p in D.items():
+    u = np.fromfile(f"{sys.argv[2]}/F{t}.bin", "u1"); R = [like(u, p+d, 4096) for d in (-1, 0, 1)]; k = R[0][1]; r = np.max([q[0] for q in R], 0); x = (p+4096*np.arange(len(r)))/1e6; z, kz = like(u[::-1], p, 4096); c = BL if t in (3, 1, 15, 12, 8) else OR
+    ax.scatter(x[kz], z[kz], s=2, color="#8f8e86", lw=0); ax.scatter(x[k], r[k], s=4, color=c, lw=0); ax.text(x.mean(), 1.09, N[t], color=IN, ha="center", va="center", fontsize=10.5); ax.plot([x[0]+.08, x[-1]-.08], [1.04, 1.04], color=c, lw=3, solid_capstyle="butt")
+for a, b, n in ((0.001024, 54.116352, "machine code"), (54.116352, 68.475904, "constants and texts"), (68.475904, 73.048064, "other")): ax.barh(-.3, b-a-.12, left=a+.06, height=.1, color="#2c2c2a"); ax.text((a+b)/2, -.3, n, color=MU, ha="center", va="center", fontsize=9.5)
+ax.set(xlim=(-.3, 73.4), ylim=(-.38, 1.16), xlabel="Place in libcef.dll, in millions of bytes. The numbers above are LOCUS videos", ylabel="Likeness"); ax.set_yticks([0, .5, .95], ["0", "0.5", "0.95"]); ax.xaxis.label.set_color(MU); ax.yaxis.label.set_color(MU); ax.tick_params(colors=MU, length=0); ax.grid(axis="y", color="#262625", lw=.8); ax.set_axisbelow(True); [s.set_visible(False) for s in ax.spines.values()]
+h = [plt.Line2D([], [], marker="o", ls="", color=c) for c in (BL, OR, "#8f8e86")]; fig.legend(h, ["First run of cuts", "Second run of cuts", "The same sound backward"], loc="lower center", ncol=3, frameon=False, labelcolor=IN, fontsize=9.5)
+fig.tight_layout(rect=(0, .06, 1, 1)); fig.savefig(H/"locus_cef.png", dpi=130, facecolor="#0c0c0c")

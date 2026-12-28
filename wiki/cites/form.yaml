@@ -1,0 +1,42 @@
+inputs:
+runs:
+  stretch:
+    program: analysis/stretching/undo.py
+    program_sha256: 4822e9f39d1cf0f957794a1d35d89196d5267dba9a5bd8320e4d82cc2eb20ba3
+    command: "bash analysis/stretching/run.sh WORK PYTHON"
+    inputs_said: "[[neo|NEO]], [[form|FORM]] 0 to 2, [[harvest|HARVEST]], [[limit|LIMIT]] (WebM), [[clean|CLEAN]] 0 and 1. Comparisons: three public-domain tunes, a computer voice, a recorded test voice and a public speech."
+    output: analysis/stretching/undo.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#how-were-neo-form-harvest-limit-and-clean-stretched
+  restored:
+    program: analysis/unstretched/run.sh
+    command: "bash analysis/unstretched/run.sh EMPTYFOLDER PYTHON"
+    inputs_said: "[[neo|NEO]], [[form|FORM]] 0 to 2, and the 579 different soundtracks in `analysis/depth-elsewhere/list.tsv`."
+    date: 2026-12-23
+    log: test-log-soundtracks#what-were-neo-and-form-before-they-were-stretched
+  single:
+    program: analysis/mnat-repo/third/rgba.py
+    program_sha256: 44c1807f329dfe03b03d25441bc3a34ac6c7b9d7f6a69ea529edb687808462e9
+    command: "python3 -B analysis/mnat-repo/third/rgba.py FORM2.npy OUTFOLDER"
+    inputs_said: "the third channel's videos from archive.org, AZO 0 also from the channel, and the restored sounds of [[form|FORM]] from `analysis/unstretched/`."
+    output: analysis/mnat-repo/third/rgba.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#do-mnats-results-on-the-third-channel-hold
+  search:
+    inputs_said: "the restored sound of FORM 2, from `analysis/unstretched/`. Public file lists on archive.org and GitHub."
+    date: 2026-12-23
+    log: test-log-soundtracks#what-moves-in-forms-pictures-and-which-game-are-they-from
+  restored3:
+    program: analysis/unstretched/file_checks.py
+    program_sha256: 725dc8f2d977f81bbd90cde856dd59a7cdfb187c231f11c8ad07a587e70b21ab
+    command: "python3 -B analysis/unstretched/file_checks.py WORK"
+    inputs_said: "[[neo|NEO]], [[form|FORM]] 0 to 2, and the 579 different soundtracks in `analysis/depth-elsewhere/list.tsv`."
+    output: analysis/unstretched/file_checks.txt
+    date: 2026-12-23
+    log: test-log-soundtracks#what-were-neo-and-form-before-they-were-stretched
+cites:
+  1: {run: stretch, says: "All three videos are cut into pieces every 5,160 samples"}
+  2: {run: restored, says: "Each video holds 14 minutes 57 seconds of sound, and a block of 11 minutes 27 seconds comes twice in a row"}
+  3: {run: restored3, says: "15 of 16 tones stand at exact fractions of 44,100 Hz"}
+  4: {run: single, says: "2,048 samples is the best row length from 44.3 to 68.1 seconds of the restored sound"}
+  5: {run: search, says: "None of about 630,000 listed files has a fitting size", why: "The search used lists of files fetched from public sites, which are not kept here. Its programs are in `analysis/form-game/search/`, and no saved output holds the count."}

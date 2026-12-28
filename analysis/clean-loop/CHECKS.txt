@@ -1,0 +1,66 @@
+WHAT DOES THE SHORT LOOP AT THE END OF CLEAN'S RIGHT CHANNEL SAY?   December 25, 2026
+Marks are written before each run. Failures stay. Later changes are dated and say what was known at that moment.
+
+KNOWN BEFORE: analysis/mnat-round7/gap7.txt, analysis/mnat-round8/edge8*.txt, analysis/mp4-copies/loop_*.txt. The middle of the loop is one tone of 83.33 Hz (height 8.60 to 8.72) on a constant of 72.0 (YouTube's MP4);
+ loops of 3 to 6 values with silence outside miss the edges by 1.1 to 1.4, though the noise is 0.2 to 0.5. So the model of the edges was wrong, not the copy.
+FILES: CLEAN 0 and 1, YouTube's MP4 of the 2023 archive ("rar"), and the WebM. Pulse: odd_rar.py of analysis/mp4-copies, run again today (208 of 208 control characters right). No picture of it is new.
+SEEN TODAY BEFORE THE MARKS (wave drawn, no fit made): the wave runs smoothly from the text into the loop, without a jump. What is left at both edges after the steady tone is taken off is a ripple that dies away over 60 ms, with a
+ period of about 7.1 ms by eye. A pulse for 3 values at 250 a second would ring at 119 Hz (8.4 ms), for 4 at 333 at 159 Hz (6.3 ms), for the 300 a second of the text before it at 143 Hz (7.0 ms).
+THOUGHT FROM THIS: the loop was already part of one sound with the text when that sound was slowed to 300 values a second. Its bytes then do not lie on a grid of 3 or 4 a round. Whatever was in the loop went through a filter that ends at
+ 143 Hz, and only the constant and the tone of 83.33 Hz pass it. The loop lasts 126 values of the 300 a second, 35 rounds of 3.6.
+
+STEP 1, THE GRID (grid.py)
+ 1a RIPPLE. Frequency of the ripple at each edge (one damped tone fitted to what is left from 6 to 60 ms inwards). MARK for a grid: all four values (two edges, CLEAN 0 and 1, rar) within 4 Hz of its cut, and 8 Hz or more from the others.
+ 1b ONE MODEL, both edges at once: known text on the 300 grid as far as "stabilit", then N values that are samples of one steady tone (constant, height, phase and round free, no other freedom), then silence, all through the measured pulse. Fitted from 30 ms
+   before the join to the end of the sound. Rivals: 3, 4, 5 and 6 free values at 83.33 n a second (the old model, start and end free). MARK: misfit under 0.6 in rar and at least 2 times smaller than every rival, CLEAN 0 and 1.
+ 1c VALUES. The 126 values solved free on the 300 grid. If they were characters, they would lie on whole numbers: share within 0.25 of a whole number, against the known text solved in the same way (control: over 85 %) and against chance (50 %).
+   TEXT ON THE 300 GRID is refuted if the share is under 65 % and the control over 85 %.
+ 1d THE LOOP'S OWN EDGES. The difference of the 126 values from the steady tone near both ends. Over 4 times the scatter of the middle = the loop has edges of its own, which may tell where in the round it begins. If under: they tell nothing.
+STEP 2, THE TEXTS (texts.py; its marks are written after step 1 and before step 2)
+RESULT OF STEP 1, FIRST RUN (grid_first.txt)
+ 1a PASSED: 142.0, 142.4, 141.4 and 142.5 Hz (rar), WebM 141.7 to 142.5 Hz. The ripple is that of 300 values a second at both edges, also at the END, where no text stands near. Not 119 Hz (3 values), not 159 Hz (4 values).
+ 1b MISSED (misfit 2.0) and the control of 1c FAILED (28 % of the known text right), so nothing else of this run counts. Two causes, found on the known text alone:
+  the place of the text was sought in steps of 0.1 ms, too coarse (misfit 0.69; at 0.05 ms and with volume and constant fitted on this very text 0.24), and the free values were pulled toward silence instead of toward their neighbors.
+ SEEN: the FIRST value after "stabilit" is about 23 above the steady tone, on all files; the last is 3 to 4 under it. So one value at each end does not belong to the steady tone.
+CHANGED, one second form, set before its run (grid2.py):
+  volume, constant and place from the text before the loop (0.05 to 0.235 s), place fitted without steps. Free values are pulled toward the steady tone (known text: toward its mean), ridge 1e-4 as before.
+  1b2: the first and the last value free, all others samples of the steady tone. The rivals (n values at 83.33 n a second, silence outside) get the same help: the known text's own wave runs on under them, and one free value more at each end. The mark is unchanged: under 0.6 in rar, every rival at least 2 times worse.
+  1c, 1d: marks unchanged; 1d leaves out the first and last value.
+RESULT OF STEP 1, SECOND FORM (grid2.txt; lines of CLEAN 0 and part of CLEAN 1 read when this was written)
+ 1b2 MISSED: misfit 0.50 (CLEAN 0) and 0.37 (CLEAN 1), under 0.6, but the best rival (4 values, now with the text's wave and one free value at each end) is only 1.26 times worse, 2 asked. The loop is 126 values of 300 a second and then silence.
+ 1c CONTROL FAILED again (27 % of the known text right, error 1.6): single values in a row of 126 are not solved well enough, because the filter lets nothing through between 143 and 150 Hz. So 1c decides nothing.
+ 1d (second form) SEEN: less the steady tone the first values are +24.6 -2.8 +1.4 -0.6 +0.4 -0.3: an edge that dies away in turns, as a filter at 143 Hz makes it when the loop itself begins there. So the loop has edges of its own, and they may tell something.
+
+STEP 2, THE TEXTS (texts.py). Written before its run.
+ MODEL, two steps. (1) A loop of n characters at 83.333 n a second, n = 1 to 6, begins at t0, silence (128) outside, N characters (35 rounds or any other number). It is sampled at 300 a second through the measured pulse, whose cut lies at the lower of the two rates.
+   (2) These 126 values follow the known text and go through the pulse of 300 a second, as in step 1. Free: t0 and N (nuisance), then the n characters. Volume and constant come from the known text.
+ 2a WHICH n. Characters free. MARK: one n has a misfit of at most 1.2 times that of the 126 free values of step 1c, and every other n one at least 1.5 times larger than it, in CLEAN 0 and 1 (rar).
+ 2b CONTROL, the mark that decides whether anything can be read. (a) Every piece of 1 to 6 characters in a row of the channel's known words (greet in capitals, stabilitory, hold, testing, no_results, the full stops), made into loops through the same two steps with random t0;
+   (b) random texts of 1 to 6 characters. To each is added what the model leaves over on 0.42 s of the known text elsewhere in the same file (real noise of the copy). At least 40 of each length. t0 and N are fitted on the even turns of 12 ms, the texts are compared on the odd turns, over all texts of the code (32 to 126, 10 and 13).
+   A turned round text (APG for GAP) counts as the same loop. MARK: the right text first in 90 % for that length, both with n given and with n open.
+ 2c THE LOOP. Only a length that passes 2b is read. Else the texts that fit nearly as well are counted, and the shortest are listed: all within a log-likelihood of 3 of the best (noise from the same leftovers).
+ THOUGHT BEFOREHAND: only a constant and one tone pass the filter, so the middle gives three numbers and the place of the start a fourth. Four or more characters are likely to have many equal texts. A negative answer is then a property of the sound, not of the test.
+RESULT 2a (model.txt). MARK MISSED in all four files. 1 and 2 characters are out (misfit 5.9 to 6.4). 3 miss by 0.73 to 0.93, 4 by 0.41 to 0.68, 5 by 0.23 to 0.61, 6 by 0.19 to 0.59; the 126 free values by 0.12 to 0.48. More characters fit better each time, and none is 1.5 times better than the next.
+ SEEN: with 3 characters the free values are 65.1 71.0 80.1 (CLEAN 0) and 64.9 70.9 80.0 (CLEAN 1), near A, G, P, but at a start 0.48 of a character after the join, and the misfit is 3 to 6 times that of the free values.
+ADDED AFTER THIS, no part of the marks above (cut.py): RIVAL WITHOUT TEXT. One steady tone (constant, height, phase) cut hard at a place t_c and t_e and then sampled at 300 a second. It has five free numbers, fewer than three characters with t0, N (5) and as many as... no letters at all.
+ It stands for (i) a loop of many characters at a higher rate, of which the filter leaves one tone, and (ii) a loop of any length cut out of a longer one. If it fits as well as or better than 3 and 4 characters, in CLEAN 0 and 1, the sound shows no sign of single characters, and the edges cannot name a text.
+RESULT cut.py (cut.txt). The tone cut hard, five free numbers, misses by 0.43, 0.20, 0.36 and 0.60: less than 3 characters (0.86, 0.73, 0.80, 0.93) and 4 (0.52, 0.41, 0.56, 0.68), and the same as 5 (0.43, 0.23, 0.38, 0.61), which have seven free numbers. It begins 0.06 ms from the first place of the 300 grid.
+2b and 2c, HOW THE CONTROL IS RUN, set before it: CLEAN 0, rar. All integer texts are searched exactly (sphere decoder in decode.c; characters 10, 13, 32 to 126), at every t0 (steps of 0.05 character) and N.
+ CHANGED before the run: the odd turns hold neither edge (the first and the last turn are both even), so a text would be judged where it cannot show itself. Each half of the turns now fits t0 and N once and the other half scores; both scores are added.
+ The 30 best texts of the whole-loop fit are scored so, with the right one added to them. "First" = no other text (turned round ones count as the same, and GAPGAP as GAP) has a better score.
+ Reported too: misfit of planted loops, to compare with the real 0.86 and 0.52; and with n open, whether the right n is first.
+ Texts within log-likelihood 3 of the best: difference of the squared misfit x 120 independent values (0.42 s x 2 x 143 Hz) / (2 x noise squared), noise from the leftovers of the known text.
+FIRST RUN OF THE CONTROL (control_first.txt), stopped after three lengths of the known words: right text first 100, 92 and 68 % for 1, 2 and 3 characters. FAULT FOUND: planted right texts missed by up to 1.57 with a noise of 0.3 (highest leftover 0.88). The places t0 stand 0.05 character apart, up to 0.1 ms wrong,
+ and a loop with a tall tone (three times that of the real one) then misses by its own slope. This works against the right text, so the run is not counted.
+CHANGED: t0 in steps of 0.01 character for scoring at every length, and for the search up to 4 characters; search for 5 and 6 at 0.05 as before. loop_first.txt is run again in the same way. Marks unchanged.
+RESULT 2b (control.txt). Right text first, length given / open: known words 1: 100/100, 2: 98/98, 3: 72/72, 4: 68/60, 5: 65/60, 6: 35/35 %; random texts 100/100, 100/100, 85/82, 50/50, 65/65, 52/48 %. MARK PASSED for 1 and 2 characters, MISSED for 3 to 6.
+ The real loop has neither 1 nor 2 characters (misfit 6.3 and 5.9; planted right texts at most 0.88). So by 2c NO TEXT IS READ.
+RESULT 2c (loop.txt). Best of three characters is AGP in both files (0.86 and 0.73). GAP, the same marks the other way round, is not among the first twelve. Four, five and six characters: 0.57 and 0.46, 0.45 and 0.25, 0.43 and 0.21, none a word.
+ADDED AFTER THE RESULT, no mark (extra.py), two questions about the control itself:
+ X1 does the poor score come from the judging by halves? The same planted loops judged by the misfit of the whole loop.
+ X2 would a loop of 3 to 6 characters look like the plain tone? The tone cut hard is fitted to the planted loops: how often it fits better than the right text. In the real loop it does against every text of 3 and 4 characters in both files, and of 5 and 6 in both or one.
+RESULT extra.txt. X1: judged by the whole loop, 78, 78, 60 and 35 % of the known words of 3 to 6 characters and 82, 75, 70 and 45 % of the random texts come first: still under 90 %, so the way of judging is not the cause.
+ X2: against planted loops of 3 characters the plain tone misses at least 1.00 times as much as the right text (one of 80 a hair better), of 4 at least 0.95 times, of 5 at least 0.96, of 6 at least 0.79. In the real loop it misses 0.50 (CLEAN 0) and 0.28 (CLEAN 1) times as much as the best three characters,
+ 0.75 and 0.44 as the best four, 0.95 and 0.80 as the best five, 0.99 and 0.96 as the best six. So the real loop does not behave like a loop of 3 or 4 characters made in these two steps. 5, 6 or more, or a loop of any length cut out of a longer sound, stay open.
+RATE, a remark: the round is 12.0002 and 11.9995 ms. Four characters would need 333.33 a second. The rates known in CLEAN are whole numbers; 333 and 334 a second would give 12.012 and 11.976 ms.
+SLIPS: the figure was first written into analysis/mp4-copies by a wrong folder name, and moved here. An empty result of grid.py's control (1c) stays unsettled: single values cannot be solved in a row this long, and nothing rests on it.

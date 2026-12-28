@@ -1,0 +1,20 @@
+Yes, very likely. The lines of MOTH's second stretch are those of a phaser with 24 stages and feedback, as mnat proposed. One setting for the whole stretch gives the two highest lines at eight moments within 1.5%. At 361.8 seconds the course of the lines turns back, while the noise itself does not run backwards.
+
+**Question:** this project had found the phaser likely, but could not tell 24 stages from 8 to 12. Does one setting explain all the lines, and why do they turn?
+
+A phaser sends a sound through a row of stages, each of which delays every pitch by a different part of a wave, and adds the result to the original. With feedback, a part of the result is sent through the row again. The pitches that arrive back in step grow louder, which gives narrow bright lines. A slow wave moves them up and down.
+
+- **Date:** 25 December 2026. **Status:** run once, in several steps. The marks for each step were written before it. The model with feedback was thought of after the bright lines had been read.
+- **Inputs:** [[moth|MOTH]] 0 (WebM), the 679 seconds from 1:55:00, two channels
+- **Run:** `moth_loop.py`, `moth_loop2.py`, `moth_top.py`, `moth_mirror.py` and `moth_mirror_plant.py` in `analysis/mnat-round14/`; the steps before them are `moth_turn.py`, `moth_turn2.py`, `moth_turn3.py`, `moth_half.py`, `moth_texture.py`, `moth_rate.py`, `moth_stages.py` and `moth_lines.py`
+- **Method:** 24 stages, whose feedback comes back one sample (1/44,100 second) late, put a line wherever the phase turned in the loop is a whole number of turns. One number sets all lines of a moment. Its course over time was compared with the slow wave of the program Audacity, as remembered; its source was not consulted.
+- **Result, number of stages:** of 312 models (2 to 40 stages, 0 to 3 samples late, both signs of the feedback) this one agrees best with the spectrum, with a likeness of 0.569. Without the delay it is 0.560, with 22 stages 0.512. Three planted phasers of 10, 12 and 24 stages were each read correctly.
+- **Result, course:** 0.997 rounds in 1,000 seconds, beginning at the highest point, with a depth of 97 on a scale to 255. The middle error is 0.6% in each half.
+- **Result, prediction:** this course, taken unchanged, gives the two highest lines at eight moments. All 16 were heard within 2%, the worst at 1.4%. Without the delay 9 are missed, with two samples 14. At 362 seconds the lines are calculated at 4,115 and 390 Hz and heard at 4,067 and 388.
+- **Result, turn:** a wave of this speed would turn at 500 seconds by itself. The lines turn at 361.83 seconds, in a sharp corner, and retrace their course.
+- **Result, the sound at the turn:** the noise after the turn is not the earlier noise played backwards. The likeness is at most 0.06. In a control, the first half followed by itself reversed, it was 0.92 to 0.97.
+- **Failed checks:** the first model, a slow wave that turns by itself, was fitted wrongly, because moments near the turn had been left out. A comparison by the mean height of the lines put 24 stages in 51st place, because models with one or two lines win it. In the comparison that replaced it, 24 stages were best or nearly best at 13 of 37 moments, where 25 were asked. At a third of the moments the single number was read wrongly.
+- **Could not see:** why the course turns at 361.8 seconds, what the noise was before the effect, and whether the program was Audacity. As remembered, its phaser moves the two channels against each other; here they move together.
+- **Raw results:** `CHECKS.txt` and the `.txt` files of the same names
+
+::image analysis/mnat-round14/moth-course.png | Top: the pitches that are louder than their surroundings. Bottom: the 14 highest lines calculated from one setting of the phaser, laid over them

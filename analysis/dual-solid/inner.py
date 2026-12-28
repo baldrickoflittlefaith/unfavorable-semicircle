@@ -1,0 +1,6 @@
+"""Do the data hold surfaces inside the solid?  PYTHON -B inner.py WORK DATA SOLID.npz"""
+from work import *; from scipy.spatial import cKDTree
+W,data,f=sys.argv[1:4]; T=tris(data) if os.path.isdir(data) else tris(W,data); m=T.mean(1); z=np.load(f"{W}/{f}"); V,F=z["V"],z["F"]; e=V[F]; c=e.mean(1); n=np.cross(e[:,2]-e[:,0],e[:,3]-e[:,1]); n/=np.linalg.norm(n,axis=1)[:,None]+1e-9
+t=cKDTree(c); d,i=t.query(m); s=((m-c[i])*n[i]).sum(1); print(f,"triangle middles to surface: rms %.2f; 50/90/99%%"%np.sqrt((d**2).mean()),np.quantile(d,[.5,.9,.99]).round(2),"| over 3 levels inside %.4f, outside %.4f; over 5: %.4f, %.4f"%tuple([(x&(d>k)).mean() for k in (3,5) for x in (s<0,s>0)]))
+g=t.query(c[::50],1)[0]; q=cKDTree(m).query(c[::20])[0]; print("   surface without a triangle within 3 levels: %.4f, 5: %.4f"%((q>3).mean(),(q>5).mean())); inn=(d>5)&(s<0); np.save(f"{W}/inner.npy",m[inn]); b=np.histogramdd(m[inn],bins=[np.arange(0,257,32)]*3)[0]; k=np.argsort(-b.ravel())[:6]; print("   where: cubes of 32 levels, corner and number",[(tuple(int(32*x) for x in np.unravel_index(j,b.shape)),int(b.ravel()[j])) for j in k])
+u=(s>0).mean(); print("   list position of those over 5 levels inside, share in each tenth",np.histogram(np.nonzero(inn)[0],10,(0,len(m)))[0]/max(inn.sum(),1))

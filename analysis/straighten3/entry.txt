@@ -1,0 +1,28 @@
+Not shown for any of the three. Each fails a mark fixed beforehand. Season 3 remains a lead.
+
+**Question:** in [[test-log-sizes#does-a-trained-model-of-pictures-place-the-videos-better|the test before]], these seasons scored above all ten scrambled copies, but by less than the margin required. Does the result hold with more copies, and with copies that keep the slow change of colour?
+
+- **Date:** 25 December 2026. **Status:** run once. The number of copies was reduced for lack of time before any season was run. One repetition was added after a result had been seen.
+- **Inputs:** the colours and upload order of seasons 3, 9, 10 and 11, and 12 public-domain pictures not used in the design of the program.
+- **Method:** the program of the test before, unchanged, at the same widths. A fifth of the videos is hidden, and the score states how much closer their colours are to the video above than to those beside it. There are four kinds of copy: pieces of 20 to 60 videos in random order; rows as posted, each turned round by a random amount; every video moved by up to half a row; and full shuffling. The second and third keep the slow change of colour.
+- **Mark:** the true order must score above every copy of every kind.
+- **Run:** `python analysis/straighten3/run.py LIST...`, then `report.py`. The lists are in `CHECKS.txt`. About 3.5 hours on a shared graphics card.
+
+| Score on hidden videos | Season 3 | Season 9 | Season 10 |
+| --- | --- | --- | --- |
+| True order, five folds | 0.229 | 0.173 | 0.058 |
+| Highest copy in pieces | 0.239 (of 40) | 0.159 (of 40) | 0.045 (of 16) |
+| Highest copy with turned rows | 0.155 (of 6) | 0.183 (of 6) | 0.067 (of 6) |
+| Highest copy with moved videos | 0.127 (of 6) | 0.086 (of 6) | 0.030 (of 6) |
+| Highest shuffled copy | 0.079 (of 4) | 0.096 (of 4) | −0.008 (of 2) |
+| Copies as high as the true order | 2 of 56 | 1 of 56 | 1 of 30 |
+| Known pictures above every copy | 8 of 12 | 7 of 12 | 4 of 4 |
+
+- **Result, season 3:** the mark is missed. The copies had two hidden fifths each and the true order ten, so the copies scatter more. With all five fifths for every copy, the true order (0.229) stands above all 56, the highest of which scores 0.178. This repetition was begun after the failure had been seen and does not replace it.
+- **Result, season 9:** the mark is missed. The season scores above all copies in pieces, but one of six copies with turned rows scores higher. The repetition with five fifths was not run.
+- **Result, season 10:** the mark is missed in the same way. Four known pictures with the season's colours, length and an assumed loss of 35% score 0.128 to 0.389, all above the season.
+- **Control:** season 11 scores 0.022, and 6 of its 16 copies score as high.
+- **Season 7:** season 7a holds videos that 7b lost, which proves 45 places of loss without any use of rows. The new layout of 7b leaves a gap within three steps of 76% of them; the same places shifted along the series give 72%. At the exact step it is 20% against 28%. The layout is therefore not confirmed at 7b's opening.
+- **Limits:** the widths were first chosen on the true order, which favours it. The known pictures were placed with their width given, so the share recognised is an upper bound. By chance alone, at least one of the three seasons would pass in up to about 1 of 10 such tests.
+- **Could not see:** whether seasons 3 and 9 pass with new copies that have five hidden fifths each; whether other widths change the result.
+- **Raw results:** `CHECKS.txt`, `report.txt`, `report-all-folds.txt`, `runs.tsv` and `seven.txt` in `analysis/straighten3/`

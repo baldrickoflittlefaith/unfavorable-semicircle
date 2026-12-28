@@ -1,0 +1,16 @@
+From the project folder. PY = Python with numpy, scipy, Pillow, matplotlib, torch. OMP_NUM_THREADS=1.
+PY -B analysis/small-picture-leads/rapid_width.py > analysis/small-picture-leads/rapid_width.txt
+PY -B analysis/small-picture-leads/rapid_phase.py > analysis/small-picture-leads/rapid_phase.txt
+PY -B analysis/small-picture-leads/rapid_borders.py > analysis/small-picture-leads/rapid_borders.txt
+PY -B analysis/small-picture-leads/rapid_source.py > analysis/small-picture-leads/rapid_source.txt
+PYTHONPATH=analysis/small-picture-leads PY -B analysis/small-picture-leads/rapid_below.py | grep '^rows .*best moves' > analysis/small-picture-leads/rapid_below.txt
+PY -I analysis/speckle/build.py WORK/PICS.npz
+for n in loyal_weave loyal_lines loyal_rival loyal_last; do PYTHONPATH=analysis/small-picture-leads PY -B analysis/small-picture-leads/$n.py WORK/PICS.npz > analysis/small-picture-leads/$n.txt; done
+PY -B analysis/small-picture-leads/neo_plant.py WORK; PY -uB analysis/small-picture-leads/neo_search.py WORK > WORK/log
+PY -B analysis/small-picture-leads/neo_tally.py WORK > analysis/small-picture-leads/neo_tally.txt; PY -B analysis/small-picture-leads/neo_wave.py WORK > analysis/small-picture-leads/neo_wave.txt
+PY -B analysis/small-picture-leads/figures.py > analysis/small-picture-leads/figures.txt
+PY -B analysis/small-picture-leads/neo_plant2.py WORK2; PY -uB analysis/small-picture-leads/neo_search.py WORK2 only
+Log entries:
+python3 tools/log_entry.py files "How wide is the small picture in RAPID's bar?" --before "Were this project's tests against mnat's findings fair?" --text analysis/small-picture-leads/entry-rapid.txt --answer "Very likely 148 pixels, in three columns; not a table of colors. Source not found"
+python3 tools/log_entry.py soundtracks "Is NEO's restored sound in another soundtrack at another speed?" --before "How were NEO, FORM, HARVEST, LIMIT and CLEAN stretched?" --text analysis/small-picture-leads/entry-neo.txt --answer "Not found in 556 soundtracks at 1/8 to 8 times the speed"
+python3 tools/log_entry.py dots "Is a second picture woven into LOYAL?" --before "Do GOLDEN's scattered points come from all ten videos of DUAL?" --text analysis/small-picture-leads/entry-loyal.txt --answer "Likely in the top left quarter, in alternate rows; not seen in the other three"

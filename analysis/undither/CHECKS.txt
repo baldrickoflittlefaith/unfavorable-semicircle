@@ -1,0 +1,41 @@
+UNDITHER: the best smooth pictures of GOLDEN's panels. Marks written 24 December 2026, before any fit.
+Looked at before: GOLDEN itself, enlarged; the older averages in analysis/dithering/; the counts in panels.txt; the shares of dark and bright dots in the strip by row and column.
+
+INPUT. The copy of June 2022 (exact dot colours). Outside the text it differs from the video by more than 16 levels nowhere.
+PANELS (rows, columns, counted from 0; last one left out). Each panel has its own list of dot colours ("classes"): black, and every exact colour with 1% or more of the lit places (15 levels of 48 around it). Everything else is masked.
+  top left       0-376,   0-384    odd-row odd-column places masked (second picture: its half-strength dots are missing)
+  top right      0-363, 385-769    first picture only; DUAL's rectangle masked. The line of text and what lies below it are left out
+  bottom left  386-674,   0-384    all places
+  bottom right 385-674, 385-769    first picture only, all classes
+  bottom right, bright dots 385-769, 385-769    the whole square. In the strip a dark dot counts as "no bright dot"
+  strip, even rows; strip, odd rows  676-769, 0-384    bright dots only; the rows of the other set are masked, a dark dot counts as "no bright dot"
+  Reason for the last rule, seen before the fits: in odd rows DUAL's dark dots fill 33% of the even and 22% of the odd columns, but the bright dots 13.6% and 14.1%. If DUAL covered bright dots the shares would be 13.6 and 15.8. The bright dots therefore lie on top. The dark red of the panel below row 674 cannot be told from DUAL's and is not drawn.
+  In all panels: places with DUAL's colour (within 6 levels) at the same row and column masked.
+
+WHAT IS ESTIMATED. For each place the chance of each class. One random number per pixel couples the colour channels; the chances of whole colours hold this coupling without a formula. For the bottom left panel (8 pure colours) the formula is tried too: chance of a colour = lowest density of its lit channels - highest density of its unlit ones.
+SCORE. Mean natural log likelihood of the left-out places, all classes together, in thousandths of a unit per place. Leave-out sets: 8 random sets, each 20% of the usable places; the fit sees the other 80%.
+BLOCKS. 32 x 32 pixels, drawn at random, half for choosing, half for the report. Settings are chosen by leave-out sets 1 to 3 on the choosing blocks; the report uses sets 1 to 8 on the report blocks.
+METHODS. All mixed with a small weight of the panel's mean mixture (a setting), so that no chance is 0.
+  plain   Gaussian average, widths 1 to 11 pixels. Also with the formula in the bottom left. The baseline is the better of these.
+  adapt   average that grows outwards only over places that agree so far (Polzehl and Spokoiny, adaptive weights)
+  tv      highest likelihood with a penalty on total variation (of the square roots of the chances); second kind: penalty on bends, not on slopes
+  patch   non-local averaging: places whose surroundings are alike in a first smooth picture are averaged
+  vote    a set of round and long, thin averages in 8 directions; at each place they are weighted by how well they foretold the dots nearby, each dot without itself
+  mix     weighted mean of the best of each kind, weights fitted on the choosing blocks
+MARKS
+ M1 BETTER THAN PLAIN, per panel: mean gain over the baseline on the report blocks > the standard deviation of the gain between the 8 sets, AND the 95% range of the gain when whole report blocks are drawn again (1,000 times) lies above 0. Else "no better than a plain average", and the plain average is the picture. Also reported: gain over the plain width that is best on the report blocks themselves (hindsight).
+ M2 CONTROLS: 5 made pictures (3 photographs that come with the Python packages, 2 smooth random fields), 288 x 384, brightness ranked to the bottom left panel's estimate, dithered with one random number per pixel. With the settings of the bottom left panel the chosen method has a smaller true error (root mean square, in levels of 255) than the plain average with the same panel's width in at least 4 of 5. Also reported: against the plain width with the smallest true error.
+ M3 DO RANDOM DOTS FIT? Lit places counted in cells of 2 x 2, 3 x 3 and 4 x 4; squared deviation from the estimate (made without that cell's fold, 5 folds) over its expected value. 0.9 to 1.1 in all three = random dots fit. Below = dots spaced more evenly than chance; above = detail that the estimate misses. The made pictures must give 0.9 to 1.1.
+ M4 TRUST: 12 new dot pictures drawn from the estimate, fitted again; error = root mean square difference from the estimate, in levels. Good if on the made pictures the true error lies within a factor 1.5 of this, for places grouped by brightness.
+ M5 LOST SHADES: white is lost where a disc of 5 pixels radius (about 81 places) holds only dots of one channel's full strength; black where it holds none. With n places and no dot, the shade is under 3/n of 255 (95%).
+NAMES. Nothing is said about what a panel shows.
+
+CHANGES
+ 1. 24 December. A first try on the bottom left (one leave-out set, choosing blocks only) and one on the odd rows of the strip (stopped after the choosing step) had their best settings at the ends of the lists. Lists widened before the full runs: vote reach to 25, vote strength from 0.1, patch strength to 32, thin averages of 16 x 4 pixels, round ones of 16. Report blocks had not been looked at.
+ 2. Same time. "tv, formula" added: total variation of the three densities under the formula for one random number (bottom left and strip).
+ 3. 24 December, before any result on them: HARVEST and JALVINSACH added (panels.py, extra). Their colours carry the video's noise, so every channel is rounded to 0, 128 or 255 and the 14 commonest colours are the classes; finer greys are lost. HARVEST's striped rectangle is masked. In JALVINSACH the grid and the other upright lines are masked and each row is moved back by the shift of analysis/jalvinsach-whole/shifts.npz.
+ 4. 24 December, after the results of three panels of GOLDEN and before any on HARVEST: for HARVEST and JALVINSACH only plain, patch and vote are tried, to save time (adapt and tv were below the plain average in every panel finished by then).
+ 5. 24 December, after the scores: parts.py added, to see whether the gain of "vote" comes from round averages alone or from the long, thin ones. It changes no choice. The first enlargements show fine hatching in places where the thinnest averages win; it may be the order of the dots and not detail of the original.
+ 6. 24 December, after parts.txt: in the bottom left, bottom right and the odd rows of the strip the averages under 2 pixels across add 0.04, 0.08 and 0.3 to the gain, less than the spread, but they draw the hatching. smoother.py draws these panels without them, as an extra picture. The chosen estimates are unchanged. HARVEST's top right is drawn 4 times enlarged, not 3.
+ OUTCOME of the marks: M1 passed in all 7 panels of GOLDEN, 4 of HARVEST and JALVINSACH. M2 passed (5 of 5; one by 0.01 level). M3 cannot decide: 3 of 5 made pictures miss it as well (up to 1.28). M4 FAILED: the foretold error counts chance only, and the true one is 0.4 to 3.1 times as large. M5: see clip.txt.
+ The clock times of changes 1 and 3 to 6 were corrected at [time] from the times of the files; they had been written down by guess.

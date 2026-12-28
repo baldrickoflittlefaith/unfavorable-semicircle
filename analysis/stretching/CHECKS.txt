@@ -1,0 +1,62 @@
+HOW WERE NEO, LIMIT, HARVEST, CLEAN AND FORM STRETCHED?   Written 23 December 2026, before any comparison sound was made and
+before any of the five sounds was decoded for this test.
+Not blind. Known from the pages and logs: ben's fractals' and Chris's opinions (Audacity, low quality); LIMIT's copies agree a little better every
+2,048 samples and leave 99.5% over; CLEAN's stretches are the same wave 4, 4, 4 and 7.81 times slower; HARVEST has a 625 Hz buzz,
+one value per 70.56 samples. FORM 2's Audacity pictures by Chris are on its page.
+
+THE METHODS AND THE MARK EACH SHOULD LEAVE (from how they work)
+ P  plain slowing          The wave is only drawn out. Everything above (old limit / slowing) is empty, with a sharp edge, or holds only mirror
+                           images of what is below. If the slowing was done crudely, the output is a staircase or straight lines between points
+                           at a steady distance, and that distance is the slowing. Best proof: another copy at another speed with the same wave.
+ C  cut-and-overlap        Pieces of the sound are copied whole and joined by short fades, at a steady step. So (i) the sound just heard comes back
+    (SoundTouch, atempo)   as the same wave a bit less than one step later, and (ii) the joins sit on an even grid, to the sample.
+                           Step minus lag = how far the reader moved on = step / slowing. That gives both settings.
+ V  phase vocoder/sub-band No copied pieces, no sharp grid of joins, not band-limited. Tones stay steady and clean.
+ R  Paulstretch            Fresh random phases for each block, half overlapping. So no copied waves, loud starts smeared over one block, and
+                           the pattern changes on an even grid of half a block. Two runs on one sound differ in wave and agree in loudness.
+RULE  A method is named only if its own mark is present and those of the others absent. The numbers for "present" are set from TRAINING sounds,
+ written below before the TEST sounds are made, and are then fixed. The test: at least 9 of 10 TEST sounds named correctly for a method.
+ If a method fails that, it can't be named for the five sounds; they get "can't tell" for it. "Can't tell" on a TEST sound counts as not correct.
+ Not-stretched sounds are in the TEST too: at most 1 in 10 may be named as stretched.
+SOUNDS  TRAINING: saints, joy (public-domain tunes, fluidsynth), robotvoice (espeak-ng). TEST: greensleeves, alsavoice, fdr (a public speech).
+ Slowing between 1.5 and 20 times. Then AAC 128 or Vorbis 104 kbit/s, the kinds YouTube used.
+PROGRAMS soundstretch 2.4.1 (the real SoundTouch), ffmpeg atempo, rubberband 4.0 (two engines), ffmpeg resampling, and Paulstretch written
+ from its published method. SBSMS (Audacity's high-quality option) is not on this computer and nothing may be installed.
+CLAIMS
+ NEO    ben's fractals is RIGHT if NEO passes C and its step is that of SoundTouch with settings Audacity gives it; and separately, if a sound
+        followed by silence stretched that way shows the same speeding-up and dead stop. WRONG if another method is named. Otherwise not settled.
+ FORM 2 Chris is RIGHT on "slowed" if any method is named, and right on "Audacity's low quality" if C passes with SoundTouch's step.
+ LIMIT  "two Paulstretch runs" is LIKELY if pairs made by two Paulstretch runs give, inside their own range (lowest to highest of the pairs made),
+        all of: left-over, loudness difference by third-octave, spread of single cells, strength of the beat, and how flat the beat is
+        over line-ups; measured with the scripts of analysis/limit-copies unchanged. If one is outside, it is said which.
+No sound is read as text, data or codes.
+
+ADDED after the TRAINING sounds and before any TEST sound was made or any of the five sounds decoded. The rule is name() in marks.py. In order:
+ C  a line in the "copied from a little later" series at 40 times its surroundings or more, at a step SoundTouch can make: pieces of 125 ms (version in Audacity
+    2.1) or 90 ms (version 2.4) for slowing of 2 times or more, less an 8 ms join (5160 or 3617 samples); shorter pieces for slowing under 2, if slowing fits.
+ C? copied pieces 60% of the time or more, but no such step. (ffmpeg's atempo steps 1,024 samples, the same as AAC and Vorbis blocks, so its step can't be claimed.)
+ P  corners at a steady distance all through (line 1,000 or more; 8,000 for distances under 5), or an edge under 10 kHz: fall of 25 dB, and 65 dB less above it.
+    The edge alone could also be a tone control or an old recording. So it is "band-limited, fits plain slowing", not proof.
+ R  a line in the "spectrum changes" series at 60 times its surroundings at exactly 2,048, 4,096, 8,192 or 16,384 samples, and copies under 20%.
+    Steps of 1,024 or less aren't tested, for the same reason as above.
+ -  none of these. V has no mark of its own in the training sounds, so rubber band stretching looks like "not stretched". It will not be named.
+ Changed on the way: my first version of the cut-and-overlap test picked up the beat of the tunes; hence listed steps only. The first Paulstretch window was half as long.
+ Mended after a first pass over 53 of the training sounds, still before any test sound: the corner rule missed slowing under 5 times. Now: line 8,000 or more; or
+ 1,000 or more with half of the corners within 3 samples (or 1.8 times an even spread, if less). R wrongly named one training sound, a tune slowed 1.61 times.
+
+RESULT OF THE TEST (110 sounds, test.tsv), before the five sounds were decoded: see known.txt. SoundTouch 20 of 20 and crude plain slowing 20 of 20 can be named, with
+settings. Not-stretched: none of 10 named. Clean plain slowing, atempo and rubber band can't be named. Paulstretch missed two, both with a step of 8,192 (values 45 and 50, mark 60).
+SECOND TEST, written now, for Paulstretch only, because LIMIT's known step is 2,048 and its sounds last about 15 s: new pieces of the TEST sounds, other slowings.
+ A: 10 of 60 s with step 2,048 or 4,096. B: 10 of 15 s with step 2,048. C: 20 of 15 s without Paulstretch (5 each: none, fine, rubber2, rubber3). Same rule and mark. Paulstretch may be named
+ for that step and length if 9 of 10 are right and at most 1 in 10 of C is named R.
+
+ADDED after the five sounds were measured (real.tsv). Results by the rule: NEO and FORM 0-2 C, HARVEST P (corners every 8.82 samples), LIMIT no mark (values 0.5 to 9 and one 45, mark 60).
+EXTRA TESTS, not part of the rule, written before they were run:
+ E1 LIMIT is mostly low notes, with codec hiss above. In 9 of its 24 sounds the best step in the "copied from later" series is within 5 samples of 2,048 (noticed after). Repeat the
+    R test with only the pitches that hold sound (within 40 dB of the strongest), on LIMIT's 24 sounds and on 15 s of ordinary sounds with and without Paulstretch (test 2, B and C).
+    Counts if at least half of LIMIT's sounds of 15 s or more reach the highest value any C sound gives.
+ E2 HARVEST: straight lines with corners every 8.82 samples = 5,000 points a second. Fit such lines; left-over at the best start against the worst start and against 8.60 and 9.04.
+    Then see in the points themselves whether every 8th one stands out (8 x 8.82 = 70.56, the known 625 a second).
+ E3 NEO, FORM: follow the reader from piece to piece (undo.py). Slowing = 5,160 / average move. Check: the put-back sound must have lost the 5,160 mark.
+OUTCOME OF THE EXTRAS: E1 fails: 7 of 16 LIMIT sounds of about 15 s or more are over 2.4, the highest C value (8 needed). E2 and E3 pass. LIMIT claim: left-over, loudness and beat
+inside the range of Paulstretch pairs; spread of cells (7.55 to 7.87 dB; pairs 7.53 to 7.79) and flatness (.77 to .87; pairs .50 to .76) outside. So "likely" is NOT passed as written.

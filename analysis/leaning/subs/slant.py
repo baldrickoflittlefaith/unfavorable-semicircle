@@ -1,0 +1,1 @@
+S = [('for n, side in (("DELOCK still", "rows"), ("SN BROTHER", "columns"), ("HARVEST top left, first", "rows"), ("HARVEST", "rows"), ("RAPID", "rows"), ("RAPID, 499 wide", "rows"), ("BROTHER", "rows"), ("BROTHER, 511 wide", "rows")):', 'for n, side in (("BROTHER", "rows"), ("BROTHER, 511 wide", "rows"), ("CLEAN", "rows")):')]

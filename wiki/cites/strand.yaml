@@ -1,0 +1,22 @@
+inputs:
+  "24 files, later": {file: "analysis/cite-runs/strand-later-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: 9e072cf1d9d18110209e8b7c40ae04962fe82d97ce65ea518c3e1c883b7e2116}
+runs:
+  later:
+    program: analysis/twitter-pages/later.py
+    program_sha256: 2e50de20f3a88d6610055f57fc02a579aec2c4473eccdbca19701e2c28c38585
+    command: "python3 -B analysis/twitter-pages/later.py WORK"
+    inputs: ["24 files, later"]
+    output: analysis/twitter-pages/later.txt
+    date: 2026-12-26
+    log: test-log-sizes#row-widths-of-fmi-revi-and-strand
+  counter:
+    program: analysis/twitter-pages/counter.py
+    program_sha256: cfe09bef62c5a038e114cc7cf421c159193b6b626789f0609e88f3cb97d8354a
+    command: "python3 -B analysis/twitter-pages/counter.py"
+    inputs_said: "The pages and tweets saved by the Wayback Machine, with the account's count of its tweets"
+    output: analysis/twitter-pages/counter.txt
+    date: 2026-12-26
+    log: test-log-files#were-the-missing-tweets-ever-online
+cites:
+  1: {run: later, says: "The likeness of rows of STRAND 0 and 1 without the repeats is best at 599"}
+  2: {run: counter, says: "The account's count of its tweets was 5,830 after SECOND and 6,030 at the end"}

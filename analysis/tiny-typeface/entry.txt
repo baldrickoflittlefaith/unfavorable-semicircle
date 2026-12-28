@@ -1,0 +1,34 @@
+GOLDEN's line is drawn in Verdana at 4 pixels: 0.921, against 0.562 for the next typeface and 0.571 for the best of 1,200 other phrases. HARVEST's line is probably Verdana too, at 5 pixels (0.937), but DejaVu Sans comes close (0.909). The missing letters "ge o" were drawn and then covered or cut away.
+
+**Question:** are the tiny lines of [[golden#the-text|GOLDEN]] and [[harvest#the-sentence-about-art|HARVEST]] drawn in the typeface Verdana, which program draws in this way, and why are four letters of HARVEST's sentence missing?
+
+- **Date:** 25 December 2026. **Status:** run once. Marks written before the typefaces were opened; later additions are dated in `CHECKS.txt` in the order they were made.
+- **Inputs:** the frame colours of both videos; Microsoft's core fonts for the web, unpacked from the project corefonts on SourceForge and not run (Verdana, Arial, Tahoma, Trebuchet MS, Georgia, Times New Roman, Courier New, Andale Mono, Arial Black, Comic Sans, Impact; plain and bold where supplied); DejaVu Sans and Liberation Sans.
+- **Method:** the drawing of [[test-log-pictures#do-goldens-marks-alone-show-the-words-there-is-always-more|the earlier test]], unchanged: letters not fitted to the pixels, widths rounded to whole pixels, every pixel over 2 of 255 is letter, outlined, row averages removed. The letters and widths now come from the real files. The 1,200 other phrases are the same.
+- **Run:** `python -B analysis/tiny-typeface/real.py FOLDER_WITH_TTF`, then `gap.py`, `words.py`, `programs.py` and `figure.py` in the same folder. `programs.py` also needs an empty folder.
+
+| Typeface | GOLDEN's phrase, 4 pixels | Best of 1,200 others | HARVEST's sentence, best size |
+| --- | --- | --- | --- |
+| **Verdana** | **0.921** | 0.571 | **0.937** (5 pixels) |
+| DejaVu Sans | 0.562 | 0.483 | 0.909 (5) |
+| Arial | 0.432 | 0.519 | 0.489 (6) |
+| Liberation Sans | 0.432 | 0.519 | 0.484 (6) |
+| Tahoma | 41 columns wide, not 51 | – | 0.421 (6) |
+| Times New Roman Bold | 0.435 | 0.443 | 0.048 (6) |
+| All others | 0.378 at most, or a wrong width | – | 0.183 at most |
+
+- **Marks met:** the phrase had to lead all others by 0.10 in the whole and in the first half (0.350 and 0.341). Verdana had to lead every other typeface for GOLDEN by 0.05 (0.359). In rounds 2 and 3, which no fit had used, the phrase had to lead 1,000 others by 0.10 (0.786 against 0.449). HARVEST had to reach 0.85 with Verdana first.
+- **Mark missed:** for HARVEST, Verdana leads DejaVu Sans by 0.028, where 0.05 was asked. From HARVEST alone the typeface is therefore not named.
+- **The imitation was right:** all 57 widths taken from memory agree with the file.
+- **Single words:** of 613 exchanged words none fits better. THREE and THEME still equal THERE, and NONE equals MORE.
+- **The gap:** none of 204 drawings (all typefaces listed, 4 to 8 pixels, three ways of placing) leaves the place empty. The parts before and after the gap lie in the same row and at the right distance, so the line is one piece. If a black box is laid over columns 426 to 436 of the finished drawing, all pixels in columns 421 to 442 agree with the video. If the four letters are left out instead, 9 differ: the last mark beside n is cut off, and one edge of the o is left. The box was the best of about 150 places and widths; the next best leaves 2 differences. This comparison was added after the pixels had been seen and had no mark. Who or what removed the letters, and how far the box reaches up and down, is unknown.
+- **Punctuation:** the comma (0.937), the semicolon (0.932) and a question mark for the dash (0.922) cannot be told apart. Brackets (0.676), a hyphen, a long dash and no comma are excluded by the margin of 0.074.
+- **Programs:** both lines are drawn in this way by Java 2D, cairo and Pango (widths in whole pixels), Firefox and Pillow, each 0.921 and 0.936. ImageMagick, FFmpeg, librsvg and Ghostscript are not above 0.595 as they were called here. LibreOffice gave no usable picture. Five programs agree, so none is identified. Verdana comes out the same with fitting to the pixels switched on or off at these sizes, so "not fitted" is a property of the typeface here and no trace of a program.
+- **Ideas, not tested:** Verdana's file asks Windows to smooth letters of up to 8 pixels without fitting them, and Windows' older text drawing (GDI) uses widths of whole pixels, so it may give the same line. GDI+, Paint.NET and GIMP could not be run. Which program made the outlines was not examined.
+- **Could not see:** Segoe UI, Calibri and Microsoft Sans Serif, which are not free. Newer versions of Verdana. Verdana is supplied with Windows and macOS and can be installed elsewhere, so it does not show the system.
+- **Raw results:** `CHECKS.txt` and the `.txt` and `.tsv` files in `analysis/tiny-typeface/`
+
+::image analysis/tiny-typeface/tiny-typeface.png | Both lines: the video, real Verdana, and the second-best typeface
+::evidence analysis/tiny-typeface/real.txt | all typefaces and sizes
+::evidence analysis/tiny-typeface/gap.txt | the held-out rounds and the missing letters
+::evidence analysis/tiny-typeface/programs.txt | the programs

@@ -1,0 +1,103 @@
+FRAME RULE. Written on 25 December 2026, after rule.py (numbers only, no video read) and before any measurement of this folder on a video.
+
+ALREADY TRIED, NOT REPEATED
+ analysis/shotcut (old_ffmpeg.py), analysis/speed-origin (rules.py): the rule of ffmpeg 2.8 to 3.4, calculated from its source, gives BRINE's pixels with 0.982 to 0.996 on the picture of 2022, other rules 0.89 at most; it fails for LOCK,
+   RELOCK and BRILL 49999, which keep the first picture on the nearest place (0.99997 for LOCK). BREADTH, CLEAN and BRING were not tried there.
+ analysis/first-frames: today's ffmpeg with a lateness; BRINE needs 0.3 to 0.8 frames, BREADTH at most 0.4. "BRINE has one frame fewer than predicted."
+ analysis/true-sizes-page (dropped.py): LOCK, BRINE and CLEAN with an even rule, 20 starts, all speeds. pictures-study/expand.py: today's pictures of CLEAN and BRINE: pixel floor((n + 0.5) x F / 30).
+ breadth-page/walk/copies.py: BREADTH, entry floor((102 n + 414) / 90), counted within groups of six.
+NOT BLIND. By sum, floor(17 n / 15 + 4.6) is the same as the rule below with E = 2.1, up to whole groups of six; the counts are known; BRINE's fit to the old rule is known. New for BRINE are only the exact limit, the end and the missing frame.
+
+THE RULE (rule.py). Picture k is due at place t = 30 k / F. It is written at the next free place n unless t < n - E; then it is left out. E is the only number.
+ ffmpeg 2.8 to 3.4: E = 2.1 for every video, nothing free. Today's ffmpeg: E = 1.1 + 30 / F (BRINE 1.641, BREADTH 1.982, CLEAN 2.068), plus a lateness L common to all. First picture on the nearest place: E = 0.5.
+ A video cannot tell all E apart, only cells: BRINE 1/37, BREADTH 1/17, CLEAN 1/31, LOCK 1/19 of a frame. The cell of 2.1: BRINE 2.081-2.108, BREADTH 2.059-2.118, CLEAN 2.097-2.129.
+ PREDICTIONS WITHOUT A FREE NUMBER: old rule 5,407 (BRINE, no frame missing), 788,571 (BREADTH), 31,713 (CLEAN, + 1 for the repeated first frame = 31,714). First pictures left out: BRINE 5, BREADTH 18, CLEAN 66.
+ Rivals: even spreading (floor((n + p) F / 30), p free), the nearest picture (p = 0.5), today's placement, the fps filter with each rounding (last picture on each place), today's ffmpeg with L. An even rule with free p equals the rule
+   with some E after the start; what the rule adds is (1) p from nothing, (2) a start without losses.
+
+MEASURES
+ V. Vertical likeness: pairs of frames whose pixels are exactly one row apart (BRINE 1,000, CLEAN 512, BREADTH 96 = the next ring of the shape), correlation of the colour (mean of red, green, blue). Only pairs inside one video. Joins apart.
+ D. Direct (BRINE, LOCK, RELOCK, BRILL 49999): mean log(3 + distance in levels) to the picture posted in 2022.
+ Q. BREADTH: share of neighbouring frames equal within 1 level where the rule expects a corner sent twice, less that share elsewhere.
+ E is scanned over all cells from 0 to 3.2. TRAINING half: videos of even number. TEST half: odd number. (BREADTH: video 0 and 1.) The winner of the training half is judged on the test half.
+
+1. PLANTING FIRST (plant.py). BROTHER's picture (512 x 512, no lost pixel, likeness 0.35) sent as CLEAN, 8 videos, with a doubled first frame; the picture of 2022 sent as BRINE; a made list of rings with corners 1 2 3 3 4 1 as BREADTH; each with
+   errors of 1.5 levels (standard deviation), 20 values of E at random from 0 to 3.2. A video "can be told" if the exact cell is found (modulo the period of the losses for V) in at least 18 of 20. The loss in likeness for 1, 2, 5, 10 cells is stated.
+2. THE THREE VIDEOS (scan.py). PASS for the old rule in one video: the best cell contains 2.1 in the training half and in the test half. ONE RULE is accepted only if all three pass. Today's ffmpeg passes only if one L fits all three cells.
+   CLEAN: is the first frame repeated after the losses (frames 1 to 31,713 follow E = 2.1), or does a late film cause both at once (the doubling counts as a place: frames 1 on follow E = 2.1 + 0.697 - 1 = 1.797)? The two are 9 or 10 cells apart.
+   CONTROLS: as many losses at random places, one in each period; the rule moved by 1, 3, 5 and 10 frames; both must score below the rule in both halves. Bootstrap over groups of 10 rows: the rule against the second best cell, 95% range.
+3. PICTURES (draw.py). Before = today's placement, after = the rule. Stated: share of pixels that change place, by how many columns, likeness, strength of upright edges (mean difference left-right at the best columns / middle column).
+   "Visible" if the likeness rises by 0.02 or more; otherwise the text says that nothing visible changes.
+4. BRINE's frame: the old rule needs none. Three readings with today's rule: one frame lost at the start, inside (every place tried), at the end, against the old rule, by D and V. "No frame is missing" passes if the old rule beats all of them in at
+   least 14 of 16 videos, by D and by V summed over the 16.
+5. OTHERS (others.py): the same scan for LOCK, RELOCK, BRILL 49999 and BRING. The old rule HOLDS if its cell wins, FAILS if another cell wins in both halves (upper and lower half of the picture). DUAL and BROTHER have repeated, not lost pixels: the same
+   old program must give their repeats; share of the colour changes that fall on a repeat, under 1%, first frame of BROTHER 16 to 31 taken off.
+WHO. If CLEAN's repeated frame is YouTube's (DIAGONAL's copies disagree) and the losses do not count it, the losses came first, in another step. This speaks for the creator's side but does not exclude two steps at YouTube. YouTube with one rule
+ for all predicts that BRINE, BREADTH and CLEAN follow LOCK's rule, E = 0.5. An old ffmpeg at YouTube for some uploads predicts the same lists as the creator's ffmpeg: this rival cannot be excluded here.
+
+ADDITION 1, written on 25 December 2026 after plant.txt and the first run of scan.py, before fine.py.
+Seen: planting: exact cell in 60 of 60. BRINE: D gives the cell of 2.1 in all 16 videos and in both halves; V does not (2.595, that is one cell below in the pattern of losses, and 2.622; difference 0.0007 and 0.0003): mark FAILED by V, passed by D.
+ BREADTH: Q gives the cell of 2.1 in both videos, over all frames and over the first 200; V gives 2.000 in video 0 (difference 0.0001) and is failed there. CLEAN: V gives 2.097 in the even videos and 2.065 in the odd ones, together a tie (0.0000,
+ 95% range -0.0008 to 0.0008): mark FAILED. 2.065 to 2.097 is the cell of today's ffmpeg, so CLEAN does not tell the two programs apart so far. The rival "one late film causes both" (1.774) is lower by 0.0086.
+MISTAKE FOUND: the control "losses moved by m frames" was built from a list that begins at frame 10 of the rule, so that "-10" was the rule itself. Corrected in scan.py: the losses come m frames later or earlier. The whole program is run again.
+ F (fine.py). Between two neighbouring cells only the frame beside each loss changes its pixel. So for each step between cells, only the pairs with this frame count: is the frame more like the pixel above and below it at the one place or at the
+   other? Measure: difference of log(3 + distance), over all losses of a video; the sign for each video, and mean / standard error over groups of 10 rows. The step from 'loss before the frame' to 'loss after it' is found where the sign changes.
+   Known cases first: BROTHER's picture sent as CLEAN (E = 2.1) and BRINE, where D gives the answer. A rival cell is excluded for CLEAN if the difference is 3 standard errors or more. If less: CLEAN stays undecided between the two programs.
+   For CLEAN the neighbour one pixel to the side may be as like as the one above (blocks of two pixels, slanted lines); therefore the likeness at the distances 510 to 514 is stated too.
+
+ADDITION 2, written on 25 December 2026 after fine.txt and the corrected scan.txt, before stamps.py.
+Seen: F: the known case is right on both sides of 2.097 (-3.0 and +4.9 standard errors). CLEAN is a tie between the cells 2.065 and 2.097 (+0.0034, +1.1) and clear on both sides of the two (-2.4, +2.8). F cannot be used for BRINE. So CLEAN stays
+ UNDECIDED between the two programs by its own rule. The known case gives -0.033 and the other steps about 0.03, so a tie is itself strange: it is what a mixture of both places would give.
+ IDEA, after seeing this: in CLEAN the limit is met almost exactly. At every loss the picture due is 2.0968 places behind, the limit is 2.1. If the film handed to ffmpeg had times rounded to whole milliseconds (Matroska, WebM, FLV; one
+ millisecond is 0.03 frames), part of the pictures would pass the limit and part not, and the arithmetic says which. The rounding is worth at most 0.015 frames. BRINE's distances to the limit are 0.019 and 0.008, so there also some losses would move.
+ BREADTH's are 0.041 and 0.018, so none would.
+ G (stamps.py). Lists for E = 2.1 with times in whole milliseconds, no free number. (1) BRINE: at the frames where this list differs from the exact one, D at both places, 16 videos. (2) CLEAN: at each loss, the measure of F signed by the list's
+   prediction. PASS in a video series if the millisecond list is better by 3 standard errors; EXCLUDED if the exact list is better by 3. Control: the same number of early losses at random (1,000 times), rounding down and up instead of to the nearest,
+   and the known case (BROTHER's picture sent by each of the two lists). The same rounding is a finding only if BRINE and CLEAN do not contradict each other or if each stands alone at 3 standard errors.
+
+ADDITION 3, written on 25 December 2026 after stamps.txt, before beside.py.
+Seen: G: whole milliseconds are EXCLUDED for BRINE (-13.3 standard errors; the exact list is better). For CLEAN the idea could not give a mixture: 31 pictures last exactly 1,000 milliseconds, so the rounding is the same at every loss. The idea is
+ dropped. The tie of CLEAN remains (+1.5 standard errors).
+ H (beside.py). A stronger measure for the same question, with a control in CLEAN's own picture. The frame beside a loss is predicted (least squares) from its two neighbours in the row and from pixels -2 to 2 of the two rows above and below, once
+   for "the loss follows this frame" and once for "the loss precedes it". Fitted on places in the middle between two losses, where one pixel is taken out by hand, so the truth is known; odd groups of ten rows fit, even ones test, and the reverse.
+   Measure: difference of the squared errors divided by their variance, summed over all losses of a video. CONTROL: the same sum for pixels taken out by hand, before and after: how often is a whole video told rightly?
+   DECISION for a video only if its sum lies beyond zero by 3 standard errors and the control is right in all 16 cases (8 videos, 2 truths). ONE decision for CLEAN: the sum over 8 videos. If the videos disagree at 3 standard errors, the losses do
+   not lie at the same places in all videos, and this is stated.
+
+ADDITION 4, written on 25 December 2026 after beside.txt, missing.txt and others.txt, before joins.py.
+Seen: H: on BROTHER's picture the measure is right for all 32 whole videos taken out by hand and all 16 made ones; in CLEAN's own picture only in 10 of 16, so by its own rule CLEAN stays UNDECIDED (the sum of all 8 videos leans to the old rule, +3.1).
+ 4: no frame of BRINE is missing under the old rule; it is better in 16 of 16 videos. 5: LOCK, RELOCK, BRILL 49999: the old rule FAILS by D and by count (49,344 and 39,475); V cannot see it there, because at 38 a second the lists of E = 0.5 and 2.1
+ lose the same pixels apart from the start. BRING: the count excludes the old rule (10,807 against 10,806 held) if the picture is 147 x 147; its V is the same for every E. The line "BRING, row of 147 pixels" was senseless (every second pixel is lost,
+ so no two frames are an odd number apart) and is taken out of others.py, as is the comparison with other starts for the repeats.
+ A RIVAL FOR CLEAN NOT THOUGHT OF BEFORE: YouTube's rule of LOCK (E = 0.5) on a film that begins 1,024 samples late also doubles the first frame in the same step. Without its first frame the video then follows E = 0.5 + 0.697 - 1 = 0.197. In V this
+ is one cell from the old rule (equal lists come back every 30 cells), so V hardly excludes it.
+ J (joins.py). (1) COUNTS for a film of 32,768 pictures under each account, against 31,714. (2) The joins: rows of 512 run on from one video to the next; the last two rows of a video against the first two of the next, moved by -6 to 6 pixels.
+  Under the old rule 0 must be best; under the rival with a film long enough for the count, 2 or 3. PASS only if the best shift beats the second by 2 standard errors (Fisher); otherwise the joins cannot tell. Control: BROTHER's picture.
+
+ADDITION 5, written on 25 December 2026 after joins.txt, draw.txt and a look at frame-rule-pictures.png, before seam.py.
+Seen: J: by count only ffmpeg's two programs give 31,714 for a film of exactly 32,768 pictures; the joins of CLEAN are best at shift 0 (0.243, next 0.229) but not by 2 standard errors, and the known case has its best at 2 (its lines run at 45 degrees),
+ so the joins CANNOT TELL. Pictures: no likeness rises by 0.02, so by its mark nothing visible changes inside the pictures. By eye the drawing of CLEAN shows one difference: three coloured columns at the left edge go away when the rule is used.
+ K (seam.py). In a picture sent in rows the last pixel of a row is followed by the first of the next, and there the picture jumps. The mean step between neighbouring pixels is measured for each of the 512 columns, frames beside a loss left out, each half
+  of the videos apart. The rule predicts the jump between column 512 and column 1 of its own numbering, in every video. The rival with E = 0.197 numbers every pixel 2 higher (or 1), so there the jump would stand at 2 (or 1) after the edge, and the film would
+  not begin with the first pixel of a row. PASS if the largest step of all 512 stands at 512|1 in both halves. Only a jump among the 5 largest elsewhere: not decided. Control: BRINE (known by D), 1,000 columns, same prediction.
+
+ADDITION 6, written on 25 December 2026 after seam.txt and a look at the columns beside the edge of CLEAN (look.py in the scratch folder), before border.py.
+Seen: K FAILED as written: the largest step of CLEAN is at 510|511 or in the middle, not at 512|1, where it is unusually small (1.81, middle 3.48). The reason, seen afterwards: with the rule column 512 is black in 96% of the rows and column 1 in 89%, while
+ columns 511 and 2 are black in 19% and 45%. CLEAN has a black line of one pixel at its right edge, and in six videos one at its left edge. With today's ffmpeg column 512 is black in 94%. NOT BLIND for these totals. BRINE has no such line.
+ M (border.py). A black line of one pixel measures each loss that falls beside it directly. (1) Share of pixels brighter than 15 levels in column 512, for every cell of E, in even and in odd videos. The lowest must be the cell of 2.1 in both.
+  (2) The rows in which ffmpeg's two programs put different frames on column 512: under the right program the frame is black, under the wrong one it comes from column 511. DECIDED if the two counts differ with p < 0.001 (exact sign test), and the
+  sign is the same in both halves. (3) The other cells that lose the same pixels (1.129, 3.065, 0.161) put the line on another column; that the line lies on the last column of the row speaks for the numbering of the rule, not as proof.
+
+ADDITION 7, written on 25 December 2026 after border.txt, before size.py.
+Seen: M: 15 of 16 frames are black where only the old program puts them on the line, 4 of 16 where only today's does; 27 of 32 votes, p = 0.00006, same sign in both halves: DECIDED for the old program (E = 2.1). In the even videos the
+ cells 2.129 and 2.161 tie with it in the total; the measure F had put 2.129 below 2.097 by 2.8 standard errors.
+ P (size.py). The page true-sizes says that nothing excludes other widths of CLEAN at other speeds. The black line returns once in each row, so it measures the length of a row in frames far better than the likeness. A line that starts at frame a and
+  returns every b frames is laid on all 8 videos (the same a and b, every video begins afresh), frame = a + b r rounded down, a over the whole row, b from 495 to 496.1. Measure: share of bright frames on the line. b is allowed if the best a gives
+  at most twice the lowest share. Then all pairs of speed (30.25 to 66 in steps of 0.25) and whole width are listed whose row length is allowed. 512 at 31 (495.4839) must be allowed, otherwise the size falls. A rival is excluded if its row
+  length is not allowed. Widths at twice the speed (1,024 at 62) have the same row length and cannot be excluded in this way.
+
+RESULTS, written on 25 December 2026 after all runs.
+Seen: P: 11 of 264 pairs of speed and width are allowed by CLEAN's black line, 512 at 31 among those that fit best. The pair that led on the page by likeness (863 at 52.25) is just allowed; the next five of that list: four excluded, one just allowed.
+ MARKS. 1 passed (60 of 60). 2: by V failed in all three videos as written (best cell one or a few cells away, by 0.0007 or less); by D passed for BRINE (16 of 16), by Q for BREADTH (both videos), by M for CLEAN (added after seeing the line).
+ 3: under 0.02 in all three, so no visible change inside the pictures; CLEAN's edge changes. 4 passed (16 of 16 by D; V 0.8745 against 0.8451 at most). 5: fails for LOCK, RELOCK, BRILL 49999; holds for BROTHER and DUAL; BRING not by count.
+ F, H, J (joins), K: undecided or failed, as noted above. G: excluded for BRINE.

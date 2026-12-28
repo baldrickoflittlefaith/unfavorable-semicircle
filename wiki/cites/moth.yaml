@@ -1,0 +1,104 @@
+inputs:
+  "MOTH 0": {file: "♐MOTH 0-ajEWrLnaQfQ.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90MOTH%200-ajEWrLnaQfQ.webm", sha256: cc16bdddc84e9058eba9cb0cb3ea86ff29fb577e75bb89c8420dd961a923e73a}
+  "MOTH 55": {file: "♐MOTH 55-4J8WBi3Npwo.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90MOTH%2055-4J8WBi3Npwo.webm", sha256: ce739fe4366b0e629ae8a48d401cb2a803c174371edf49471a267ccd31a4dc0f}
+  "55 files, order": {file: "analysis/cite-runs/moth-order-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: 46fe3198bc5736b7b7bac59b1517c033bf25ff89e4ed156ca37d457cad717e2c}
+  "55 files, every": {file: "analysis/cite-runs/moth-every-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: 46fe3198bc5736b7b7bac59b1517c033bf25ff89e4ed156ca37d457cad717e2c}
+  "15 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/moth-last.tsv", sha256: 977a6b559e3fb87255436e6804a91fd637b59975767728368d58565f780b59fb}
+  "9 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/moth-flattened.tsv", sha256: dea3ab39bbc2444a7833d2490d9339f5656757b0a673f90427836ea198b60871}
+  "81 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/moth-handshake.tsv", sha256: 800669c8564993776c371dd7064cf459cc95ec2a857339eeee5dde03a0759495}
+  "MOTH 47": {file: "archive-org/unfavorablesemicircle_201912/youtube2/♐MOTH 47-F2Z8wAX79hw.webm", sha256: 4e15bbb679273f0ba72e7b162d7d036f6212d5e0c2fac0e75282e234602f727e}
+  "MOTH 5": {file: "archive-org/unfavorablesemicircle_201912/youtube2/♐MOTH 5-Nd4uu6bueh4.webm", sha256: f46dd8ce0eff99e588e1e88d89af1841daa338741bbfab59b48c3c493141caa4}
+runs:
+  every:
+    program: analysis/moth-page/walk/every_frame.py
+    program_sha256: da0cb7696f2e14c0d02ac3d97608df58c139bf24cecbf2fe2a6bea17decc6a4b
+    command: "python3 analysis/moth-page/walk/every_frame.py"
+    inputs: ["55 files, every"]
+    output: analysis/moth-page/walk/every_frame.txt
+    date: 2026-12-26
+    log: test-log-colours#does-every-frame-of-moth-follow-the-formula
+  last:
+    program: analysis/ramps/moth_last.py
+    program_sha256: 0c6c045e75afcc88688717f89965859fc1addacabc0a9743391c073128400612
+    command: "python3 -I analysis/ramps/moth_last.py"
+    inputs: ["15 files"]
+    output: analysis/ramps/results/moth-last.txt
+    date: 2026-12-26
+    log: test-log-colours#do-the-last-three-moth-videos-follow-the-formula
+  phaser:
+    inputs_said: "[[moth|MOTH]] 0 (WebM), the 679 seconds from 1:55:00, two channels"
+    output: analysis/mnat-round14/CHECKS.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#do-moths-sloping-lines-come-from-one-setting-of-a-phaser
+  source:
+    inputs_said: "[[moth|MOTH]] 0 (WebM), the 678 seconds from 1:55:00.5, two channels; as controls two public speeches, the music of [[delock|DELOCK]], [[redloc|REDLOC]], [[retio|RETIO]] and [[love|LOVE]], a program file and program texts; for the phaser elsewhere also [[harvest|HARVEST]], [[fend|FEND]], [[broad|BROAD]], [[recover|RECOVER]], [[wingset|WINGSET]] and [[limit|LIMIT]]"
+    output: analysis/moth-unphased/CHECKS.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#what-was-moths-noise-before-the-phaser
+  repeats:
+    program: analysis/frame-rate/moth.py
+    program_sha256: e3657ed255496b5c6b13f938199bc1e3b730d47e7fb0783e5b89c18b24e435d5
+    command: "python3 -B analysis/frame-rate/moth.py WORK/out"
+    inputs_said: "340 video files, 45.8 million frames, among them 17 of MOTH's 54 videos. For the other 37, one mean color for each frame."
+    output: analysis/frame-rate/results/moth.txt
+    date: 2026-12-24
+    log: test-log-files#which-repeats-are-a-change-of-speed
+  handshake:
+    program: analysis/handshake-page/spans.py
+    program_sha256: b1ff1dc0ff08adb713fb62d3c36e16c93f0b34f78d15d1e8349dc341b8fff0c4
+    reworded: ce113b50f148624e6257e93563e3369ac6fe155834293a1c77a8ce3e4f14661e
+    command: "python3 -B analysis/handshake-page/spans.py"
+    inputs: ["81 files"]
+    output: analysis/handshake-page/spans.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#every-copy-of-the-handshake-and-which-part-it-holds
+  chart:
+    program: analysis/moth-page/walk/chart.py
+    program_sha256: a568cbc1362b6f3207f4f0cbfc36351f8a805512a98a4e0b91b276a0c534005e
+    command: "python3 chart.py \"♐MOTH 0-ajEWrLnaQfQ.webm\" \"♐MOTH 55-4J8WBi3Npwo.webm\""
+    inputs: ["MOTH 0", "MOTH 55"]
+    output: analysis/moth-page/walk/output.txt
+    date: 2026-12-25
+    log: test-log-colours#does-every-frame-of-moth-follow-the-formula
+  order:
+    program: analysis/mnat-repo/solids/moth_order.py
+    program_sha256: ea854c5b7de9247cc34ab726dacd9afc5a9a6bb42ff3232d1d318eb3297f7de2
+    command: "python3 -B analysis/mnat-repo/solids/moth_order.py"
+    inputs: ["55 files, order"]
+    output: analysis/mnat-repo/solids/moth_order.txt
+    date: 2026-12-26
+    log: test-log-colours#do-mnats-findings-on-the-3d-shapes-hold
+  flattened:
+    program: analysis/piecat-list/tests.py
+    program_sha256: 9bfd355c0cbb1e043e783a0d7dbee84ec519420d7b66af37f536370b65684e0d
+    command: "python3 -B analysis/piecat-list/tests.py"
+    inputs: ["9 files"]
+    output: analysis/piecat-list/tests.txt
+    date: 2026-12-26
+  top:
+    program: analysis/mnat-round14/moth_top.py
+    program_sha256: 00d892c87b95ca92101101dba899f1b911ba916c42e1ff80f2a0d81c8d525db4
+    command: "python3 -B analysis/mnat-round14/moth_top.py"
+    inputs: ["MOTH 0"]
+    output: analysis/mnat-round14/moth_top.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-moths-sloping-lines-come-from-one-setting-of-a-phaser
+  same:
+    program: analysis/moth-page/walk/same_sound.py
+    program_sha256: 652d0e40a1837bda80f0d81d8869f63bd44de626b21dc11e3a7d2dbebc5538e7
+    command: "python3 -B analysis/moth-page/walk/same_sound.py"
+    inputs: ["MOTH 0", "MOTH 47", "MOTH 5", "MOTH 55"]
+    output: analysis/moth-page/walk/same_sound.txt
+    date: 2026-12-26
+cites:
+  1: {run: order, says: "The order of a grid of 99 × 99 squares that is subdivided, split and subdivided three times agrees with MOTH's at all 2,509,056 places; the rule for the colors, the quarters of the squares, and the distance of each video from the average sheet"}
+  2: {run: every, says: "Every frame of the 55 videos against the chart: average miss 1.2 to 2.0 levels, none above 12"}
+  3: {run: chart, says: "Frame 10,000 of MOTH 0, and the frames of MOTH 55 predicted from the chart of MOTH 0"}
+  4: {run: last, says: "MOTH 52, 53 and 54 predicted from the chart of MOTH 0 to 10"}
+  5: {run: repeats, says: "In each group of six frames the fourth repeats the color of the third with other stray dots", why: "The program reads one row of measures for each frame of the videos, which `run_frames.sh` in the same folder makes. These files are not kept, and their SHA-256 was not noted."}
+  6: {run: handshake, says: "The opening holds the first part of the handshake"}
+  7: {run: phaser, says: "One setting of a phaser with 24 stages gives the two highest lines at eight moments within 1.5%", why: "The figure stands in the written record of the test, `CHECKS.txt`. It rests on a chain of programs in `analysis/mnat-round14/`, which the test log names."}
+  8: {run: source, says: "Plain noise sent through the same phaser and limit gives a wave like MOTH's", why: "The comparison is a chain of seven steps, whose results stand in the written record of the test, `CHECKS.txt`. `commands.txt` in `analysis/moth-unphased/` gives the commands in order."}
+  9: {run: flattened, says: "MOTH 0 fills 0.997 and MOTH 1 0.989 of the smallest parallelogram around it, and DIAGONAL at most 0.908 from 2,000 directions. The control written beforehand failed, and a second one, added afterward, supports the result (analysis/piecat-list/control.txt)", place: "block 3"}
+  10: {run: top, says: "The two highest lines, calculated and heard, at eight moments; with a feedback one sample late none of the 16 is more than 2% off"}
+  11: {run: same, says: "The sounds of MOTH 5, 47 and 55 have a likeness of 1.0000 with that of MOTH 0 at 25 places in both channels; 40 seconds away it is −0.45 to 0.25"}

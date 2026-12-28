@@ -1,0 +1,32 @@
+None was found. The test that finds RUN's echo passes in none of 245 windows of GEN, COEF and DIFF with both sides together. Between 69 milliseconds and 0.8 seconds an echo with 5 to 15% of the sound's height would have been seen. At 20 milliseconds the limit is 10 to 30%, and shorter echoes cannot be excluded.
+
+**Question:** is the sound of [[gen|GEN]], [[coef|COEF]] or [[diff|DIFF]] added to itself upside down after a delay, as [[test-log-soundtracks#do-run-port-and-node-hold-an-inverted-echo|the noise of RUN is]]? All four stand on the disputed [[third-channel|third channel]].
+
+::image analysis/third-echo/curves.png | Likeness of a sound with itself, with all pitches made equally strong, at every delay from 5 milliseconds to 1 second. An inverted echo is a single line downwards, as in RUN at 377.4 milliseconds. The dashed line is the limit. COEF and DIFF reach it at delays that change from one half of the window to the other. In the lowest curve this project added an echo to GEN
+
+- **Date:** December 25, 2026. **Status:** run once. Criteria written before the run; a form for short delays was added later and failed.
+- **Inputs:** GEN (38:07, MP4), COEF (4:12, MP4, one channel), DIFF (0:41, WebM). Control: [[run|RUN]]. Comparison: 33 other soundtracks, among them RETIO, LIMIT, DELOCK and NEO, at up to six places each.
+- **Method:** the functions of the test on RUN, read from its programs without change: the level of the sound plus its copy, and the likeness after all pitches are made equally strong, for every delay from 5 milliseconds to 1 second. Windows of 13.5 and 46 seconds (DIFF 41), the lengths used for RUN, through the whole of each sound. A window passes if its lowest value lies 8 spreads under zero and at the same delay in both halves, or if the sum is quieter than the sound at that delay. An echo needs over 5% of the windows and three in a row with one delay.
+- **Run:** `python -B analysis/third-echo/echo3.py null`, and the same with `sounds`, `planted`, `sides` and `short`; then `figure.py`
+- **Control, RUN:** passes, with −7.53 decibels at 377.38 milliseconds from 0:10 and −1.11 at 376.56 from 0:48.
+- **Control, other sounds:** 3.5% of 115 windows of 13.5 seconds pass. Of the long windows 11.4% did, so their limit was raised to 14 spreads by the rule set beforehand (4.5%).
+- **Result, both sides together:** 0 of 169 short and 0 of 49 long windows of GEN, 0 of 18 and 0 of 5 of COEF, 0 of 3 and 0 of 1 of DIFF.
+- **Result, single sides:** GEN's left side passes in 6 of 169 short windows and 1 of 49 long ones, its right side in 1 and 0, and DIFF's sides in none. The delays differ, from 22 to 64 milliseconds, and never stay for three windows.
+- **Result, one side in the other**, the kind found in [[port|PORT]]: none in GEN or DIFF. A planted one of 0.5% was found in GEN and one of 2% in DIFF.
+- **Rival:** in GEN the sum falls below the level of the sound in most windows, −1.25 decibels in the middle, although unrelated sounds give +3. Its wave repeats about every 14 milliseconds, so that a shift by half a period turns it over. No echo is needed for this.
+- **Smallest echo that would have been found** in at least 90% of the windows, as a share of the sound's height, for the better of the two window lengths:
+
+| Delay | GEN | COEF | DIFF |
+| --- | --- | --- | --- |
+| 8 ms | not found at 70% | 50% | 70% |
+| 20 ms | 30% | 10% | 15% |
+| 68.8 ms | 15% | 5% | 10% |
+| 150 ms | 15% | 10% | 10% |
+| 376.4 ms | 15% | 5% | 10% |
+| 800 ms | 15% | 10% | 10% |
+
+- **Failed checks:** the added form for delays under 60 milliseconds. It found planted echoes less often than the unchanged test, and decides nothing.
+- **Could not see:** echoes of about 8 milliseconds or less, unless they are nearly as strong as the sound. A listener's idea that COEF was made with [[coef#the-sound|a comb filter of very short echoes]] is therefore not tested. Also unseen are an echo whose delay changes within 13.5 seconds, and one lasting much less than that. The echoes were planted in the finished sounds, not before YouTube's compression.
+- **Raw results:** `CHECKS.txt`, `null.txt`, `sounds.txt`, `planted.txt`, `sides.txt` and `short.txt` in `analysis/third-echo/`
+
+::evidence analysis/third-echo/echo3.py | the test, its comparison and the planted echoes

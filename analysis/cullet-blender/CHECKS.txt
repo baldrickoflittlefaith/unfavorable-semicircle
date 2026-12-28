@@ -1,0 +1,83 @@
+CULLET against Blender: marks, written 23 December 2026 before any Blender was run or any source file fetched for this test.
+
+Seen before writing: everything in analysis/cullet-shape/ (so the order inside a coarse face is known: a ring of 4 blocks that share the middle, 4 rows of 4, corners 1 2 3 4 = this place, next row,
+ next row and column, next column; top side of a block = left side of the next). NOT seen: how the coarse faces of any part follow each other, and where each starts, beyond counts and places in the list.
+Expected from memory, not checked: Blender up to 2.79 (CCGSubSurf.c) writes corner blocks like these; Blender from 2.8 writes 8 rows of 8 for a face of four corners; the old STL writer splits a face 1 2 3, 3 4 1.
+ So test A is a check of a remembered rule against data already seen: it can fail, but it is no blind prediction. Test B is blind.
+
+A. INSIDE A COARSE FACE. Every program's 64 small faces, each corner named by its place on the 9 x 9 net. "Same" = the same list, place by place, corner by corner, after the one choice of which corner of the coarse face
+   is first and which way round (8 choices, one for all coarse faces). Mark: 100%. Lists: Blender 4.2 (run), Blender 2.78 (rule read from its source), OpenSubdiv (documented child order), another free program (source).
+   If two programs pass, "can't be told apart" is the most to be said.
+B. ORDER OF THE COARSE FACES in a part. From CULLET: list of coarse faces in the order sent, corners in the order sent (block 1 holds corner 1). "Same" = there is one renaming of the corners that turns the
+   program's list into CULLET's, all faces, all corners in order. That is one symmetry for the whole part. Two directions allowed (mirror); stated which. Weaker levels, reported apart: (i) order of faces only, start corner free;
+   (ii) order up to where the list starts. Weaker levels don't count as "same".
+   Cube: 6! x 4^6 = 2,949,120 lists of one direction, 24 turnings of the cube: 122,880 different. One tried shape = 1 in 122,880 by chance; order only: 720/24 = 30, so 1 in 30, which says little.
+   Shapes to try, fixed: cube as added; for the 1x1x3 boxes: loop cuts 2, along each axis; two extrusions of one end; bevel of the four edges round one direction (gives 5+... faces: only if 14); grid extruded.
+   Boxes 2x2x4: subdivide / loop cuts in each order (6 orders of three directions); extrusions. Drums: cylinder 32 with n-gon caps, and three loop cuts / insets / extrusions of a cap, each order. Open boxes 8x4x4: cube with one side deleted and loop cuts, each order.
+   Every construction tried is counted and reported. A part "agrees" if any passes in full. Chance is multiplied by the number tried.
+   4.2 is not 2.78: for each construction that passes, the source of the 2.78 operator is compared.
+C. NOISE. One made part of each kind: CULLET's own coarse meshes, subdivided three times, Displace with Clouds (new texture, all defaults), Normal, middle 0.5, texture coordinates Local, strength set so the spread equals CULLET's.
+   Then rounded to whole levels and put through smooth.py and noise.py unchanged. Same with Voronoi, Musgrave, Marble, Wood, Magic, Stucci, Noise, defaults.
+   Marks: share on the normal 0.71 +- 0.08; correlation by distance within 0.15 of CULLET in 80% or more of the filled cells. Coordinates Local and Global, both reported. Nothing else is varied.
+   Rival that must be told apart: any solid noise of the same grain along normals passes too. So a pass = "allows Blender", not "is Blender".
+   Before or after scaling: if before, the noise in a stretched part is stretched with it: its size along an axis goes with the part's size along that axis. Compare parts of the same cage: spread of the displacement against part size.
+D. ANSWER. "Blender made it" is not on offer. On offer: "A and B agree with Blender of version X; these rivals do not / do too / were not tested".
+
+FIRST ADDITION, after the coarse lists of parts 0, 1, 4, 6, 7, 29, 30 and 33 were printed, before any construction was run. Seen: the cube of part 29 fits, by eye, the table in Blender 2.78's source on all 24 corners.
+ Seen in parts 30 and 33: faces come in fours that start at one shared corner. That is what the same corner-block rule gives at ONE subdivision (one face per corner, starting at the middle).
+ So: UNDO one subdivision. Four (n) faces in a row with the same first corner, and corner 4 of each = corner 2 of the one that the rule names, are one coarser face, whose corners are the third corners. Then compare the coarser list.
+ Mark for the undoing: every face of the part falls in such a ring. Rival shapes for the coarser list, fixed now: rods, 10 faces: cube with one loop cut, or one end extruded. Open boxes, 32 faces: undo once more, 8 faces: the same box less one side.
+ The small boxes: 20 squares drawn first, then sides, sides, 20 lids, sides: tried as squares extruded three times, in one go of 20, against loop cuts.
+ Version test: cube tables of 2.70, 2.75-2.77, 2.78-4.2 are different in the source; each is compared with part 29 in full.
+ The way each face becomes six points (corners 1 2 3, 3 4 1) is known from cullet-shape; compared with Blender's STL writer (source), a third, separate mark.
+
+SECOND ADDITION, after the first run of build.py and compare.py. Seen: the cube agrees corner for corner; no other construction does. FAULT found: build.py gave the extrusion only faces, not their edges and corners as the editor does, so the old
+ face stayed and the lists have 11 and 16 faces, not 10 and 14: the planned extrusions were NOT tested. build.py mended. Also seen: the uncut drum in 4.2 has one lid at place 31 of its list, and so has CULLET (the only 32-cornered face among the sides).
+ search.py: since the planned hand-picked constructions fail, all sequences of plain modelling steps up to a set depth, from a cube or a square (extrude a face, loop cut 1 or 2, delete a face, fill holes), with and without saving between, and for the drum
+ (loop cut 1 to 3, extrude, inset, delete a lid, fill). Mark unchanged: corner for corner, whole part, either direction. Number of lists tried is reported and multiplies the chance. Depth is set by time (10 minutes), not by result.
+
+THIRD ADDITION, before extrude.py was run. Read in the 2.78 source: extrusion makes the side faces in the order of a hash table keyed by the MEMORY ADDRESS of each edge (bmo_extrude.c, boundary_map). So their order can't be compared corner for corner:
+ it changes with the address. But it has a rule. Address / 16, modulo the table's size (131 places for 80 entries), an edge being 80 bytes: place = (s + 5 i) mod 131 for edge number i, s unknown.
+ CULLET's 20 small boxes: 20 squares, 80 sides, 80 sides, 20 lids, 80 sides, the 80 mixed in threes. Seen by hand on the first dozen: edge numbers go up by 26, 26, then down by 53. 5 x 26 = 130 = -1 modulo 131, which is why this is tried.
+ MARK: the whole order of the first 80 sides (between squares and lids) is the rule's, all 80 places, for one s (131), one direction (2), one order of the four edges in a square (24): 6,288 tries against 80! orders.
+ Rival tables, same test: every step 1 to 130 and every size from 81 to 400, to see whether 5 and 131 stand out or many pairs do. The real Blender 4.2 (editor's own extrude, 20 squares) must meet the same mark: control.
+ The second and third 80 are the same test but their edges may be numbered otherwise; reported, no mark.
+
+FOURTH ADDITION, after hash.py ran. Seen: MISSED by CULLET as set (0 of the 6,288), met by all 10 runs of Blender. Seen in the printed orders: the squares of CULLET don't share one order of their four edges (box 17: 0 1 2 3, box 18: 0 3 2 1). The mark
+ supposed that they do. Also seen, no mark was set for it: the levels in list order (squares, 20 middle sides, 80 lower sides, 20 upper sides, 60 middle, 20 lids, 60 upper) are the same in CULLET and Blender. The 20 stand where the deleted lids were.
+ New test, weaker and set after looking: (a) the box numbers alone, 80 places, one s, one direction. Same rival tables. (b) stronger: give the real Blender 20 squares whose edges are listed in the order read from CULLET's FIRST 80 sides, and extrude three times
+ at many memory addresses. Then all 280 faces, corner for corner. The later 200 faces are not used in the making. MARK: one run with all 280 the same. Reported: runs tried, and the best run if none.
+
+FIFTH ADDITION, after replay.py ran 400 times: MISSED, never more than 23 faces the same from the start. Looked at why: in CULLET the side faces of some boxes start "corner, up, up, next corner" and of others "corner, next corner, up, up".
+ That is one box turned over as a whole and one not: what Blender's "recalculate outside" does to a box whose square faced the other way. Read from the FIRST 80 sides only, one yes/no a box. replay.py now draws each square with the side it needs,
+ extrudes up three times and recalculates the normals. Used from CULLET: order of edges and the side of each square (from faces 40 to 119 of the 280). Not used: faces 20 to 39 and 120 to 279, 180 faces. MARK as before: all 280 in one run; also reported by stretch
+ of the list (20 middle, 80 lower, 20 upper, 60 middle, 20 lids, 60 upper), and with the control order.
+
+Note, before the next run: MISSED again as set (0 of 1,000), but the 1,000 runs met only 7 different addresses modulo 131. In every run the 80 lower sides were CULLET's, corner for corner, up to where the round starts (that is the address).
+ replay.py now keeps a random number (0 to 300) of other meshes alive, only to reach more addresses. Nothing else changed; mark unchanged.
+
+SIXTH ADDITION, after 1,500 runs: the 80 lower sides come out exactly CULLET's in 7 runs, at the right address. All 280: still 0. Seen by hand: the middle sides are made in the order "20 backwards, then the 60" (freed places are filled last first), and
+ in that order they are the same round again, in CULLET and Blender, each with its own start. Three starts must be right at once, so 280 of 280 is about 1 in 131 x 131 x 131 if each has its own address.
+ So a test free of the address: each of the three rounds of 80 (put in the order they were made), corner for corner, start of the round free. MARK: all three rounds 80 of 80, and squares and lids 20 of 20, in every run. The upper two rounds were not used in the making.
+ Then the starts: how many of CULLET's three were met by some run; and do any runs have all three.
+
+Note before search.py was run. Seen by hand in the drum: with Blender's 32 sides called s1 to s32 in its own order, CULLET's list is s1, s30 down to s2, a lid, s31, s32, 96 sides, the other lid; the plain cylinder of Blender is s1 to s30, a lid, s31, s32, the other lid.
+ The lid at place 31 and s31, s32 after it are the same; the middle runs backwards, and the last lid comes after the cuts. A partial likeness, seen after looking, not a pass.
+
+Test C, fixed before running (noise): the texture's grain is 0.25 in the object's own units, so the size of a unit in levels must be fixed. From the plain cube, part 29: Blender's new cube is 2 units a side; its coarse sides in CULLET are 14.9, 14.7 and 17.9 levels,
+ so 1 unit = 7.9 levels. One value, not searched. The start is the smooth surface found by cullet-shape (smooth.pkl), one mesh, so Local and Global are the same thing here. Strength is set to give the spread along the normal after smooth.py (one correction).
+ Rounded to whole levels, then smooth.py and noise.py unchanged. Types: Clouds, Marble, Wood, Magic, Stucci, Voronoi, Musgrave-like not in 4.2's list if absent, Distorted Noise, Noise (random), Blend.
+
+FAULT in search.py: the first planted control had a middle state of 14 faces, which the search does not go beyond, so it could not be found. Replaced by one inside the range (cut, delete, extrude) before the counted run. The first counted part (cube, 205,595 sequences) had found nothing.
+
+RESULT.
+A. Blender 2.78 and 2.79 (same loop in both sources): 256 of 256 corners in place. Blender 4.2.23, run: 8 of 256. OpenSubdiv level by level: 14. Generic level by level: 4. So rows of four inside corner blocks are the old Blender library's (CCGSubSurf), used by its
+   Subdivision Surface up to 2.79 and not from 2.80. Wings 3D: its source divides level by level too; its exact list was not worked out. Programs with closed source: not tested.
+B. Cube (part 29): SAME, 24 of 24 corners, one list tried; 1 in 122,880 by chance. The table of 2.70 and that of 2.75 to 2.77 fail; that of 2.78 to 4.2 passes.
+   Twenty small boxes: first mark of the third addition MISSED, then, with edge order and turning read from 80 of the faces, all 280 faces corner for corner in 2 of 6,000 runs (4 of 6,000 in an earlier run of the same script, not kept), the three rounds in all 6,000.
+   Control with plain edge order: 0 of 1,000. The edge order and turning are 2 fitted choices a box; 180 faces were not used.
+   Drum, rods, open boxes: NONE. Rods undo once (turned over), open boxes twice, every face, by the one-step corner rule: they were subdivided and applied before.
+C. Noise: MISSED by all ten textures. The one correction of strength that was planned was not made (spread 1.53 to 1.69 against 1.82, but for Blend). The size of a unit is an assumption, so this does not exclude Displace.
+   Before or after scaling: in the 20 boxes the displacement along the longest-varying axis (size 13 to 79 levels) grows as size to the power 0.23; before scaling asks 1, after scaling 0. Nearer to after. The other two axes vary too little to tell. No mark had been set.
+D. A and B agree with Blender 2.78 or 2.79. The video is of 19 June 2017; 2.79 came out in September 2017.
+NOT PLANNED: six points a face, 1 2 3 3 4 1, are the two triangles 1 2 3 and 3 4 1 that 2.78's STL writer makes of a square face (io_mesh_stl/blender_utils.py). 722 x 722 counts all six. The page's reading of the fourth frame as a repeat from 25 to 30 frames a second predicts the same six.

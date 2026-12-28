@@ -1,0 +1,52 @@
+DO THE COLOURS OF ANY OTHER VIDEO HOLD TEXT, READ WITH ONE VALUE FOR EACH TRUE PIXEL AND EACH WOVEN PICTURE BY ITSELF?
+Marks. Written 23 December 2026, before any measurement here. Known before writing: scan.txt (the first test: NEO, AZO, DIFF, next best 0.61), the wiki pages on true sizes and woven pictures, and textfit's first figures.
+
+UNITS. Every .rgb in viewer/composites (to the end of the file), as saved, and again with the repeats removed at the speed in analysis/frame-speed/speeds.tsv and on the page of true sizes. Repeats are averaged; the phase is the one where fewest repeats change.
+ 25 a second: PORT, RUN, NODE, CFO, GEN, COEF, REVI, AZO, DIFF, CULLET, STEM, CRIMP, FMI, STRAND. BROTHER 23, FOND 4, HARVEST 14 of 15, RETIO 28, N-BRILL 21 of 25, DUAL 15 and 5, FEND 10, LOCUS 15 and 5, the MOTHs as in speeds.tsv.
+ Series that make one picture are also joined. Pictures of known width are also read down the columns.
+ Woven parts, each alone: FOND bands and lines, JALVINSACH even and odd rows, GOLDEN and HARVEST by panel: the grid (odd row and odd column) and the rest. FMI and STRAND are decoded again from the saved videos.
+ Twitter: EL, RIA, LEE (also CAB, MUL, NIL) in number order, places of missing clips left out AND closed up. 10 April in number order and in posting order (668 clips). POINT by its time stamps.
+READINGS of one unit, each giving a row of characters:
+ N  two channels as the halves of a byte (6 orders, rounded or cut) ; the same after exchanging the two rules for colour (BT.601 and BT.709), because AZO 0 is mislabelled
+ W  one channel, or the brightness, as a whole byte; halved; with the top bit turned
+ P  red, green, blue one after another (and blue, green, red); whole and halved; 3+3+2 bits of the three in one byte
+ S  halves of a byte from two successive values of one channel (2 starts, 2 orders, rounded or cut); from all three channels in turn
+ Q  two bits a value, four values a byte ; B  one bit a value (above 128), 8 starts, 2 orders, as is and reversed; nine values a character with the first left out (as PORT); one bit from each of the three channels in turn
+ Each row in full and as every 2nd, 3rd, 4th and 6th character from every start; forwards and backwards.
+ If one byte takes 10% or more of a row, it is the RESTING value: the row is read again with each run of it as one space, and again without it.
+ Lines of fixed length: see mark L.
+SCORE. English letter pairs learnt from this wiki's own pages (four fifths), not from the known cases. A row is cut into pieces of 128 characters, end to end (64 or 32 in short rows). For each piece: the share that can be printed, the number of different characters, and
+ E = mean log2 of the chance of each character given the one before it, by the table for neighbours; for full rows also by the tables for characters 2, 3 and 4 apart (every 2nd, 3rd or 4th character of a text, as in QUOT). Capital = small letter. A space after a space is not counted.
+ LIMIT for E: the value that 99% of pieces of the wiki's other pages (one fifth) reach after 5% of their characters are replaced by random bytes. Set by the program from those pages, one limit for each table and length. No limit is moved afterwards.
+MARKS
+ 1. A piece PASSES with 85% printable, 10 different characters (8 in pieces of 32) and E at its limit or above.
+ 2. A FIND: pieces with even numbers are used for finding, odd ones for checking. The same reading must pass in 25% of the even pieces or in 4 of them, and then in the same way in the odd ones; it must do so in neither shuffled copy A nor any natural picture. (With fewer than 8 pieces: at least one even and one odd.)
+ 3. ANYTHING LESS that passes in an even and in an odd piece, or two pieces next to each other, is read by eye and listed, not claimed.
+ L. LINES: in rows with 80% printable, line ends (10 or 13) at least 10 times and half or more of the gaps equal: listed, read by eye.
+ M. SHORT MARKS as in PORT: a grey value, then eight black or white; four or more printable characters in a row. Whole length, both directions, both bit orders, black and white exchanged. Shuffled copies give the chance.
+KNOWN CASES must pass mark 2: NEO, AZO 0 to 4, DIFF. PORT, RUN, NODE must pass M. If one fails, the program is mended and all is run again.
+CONTROLS. A: each unit with its values shuffled within 1,024 neighbours. B: each unit in blocks of 8 values, blocks shuffled (keeps the smoothness; a real text will survive in part, so B is only reported). Natural pictures: photographs that come with program packages, not from this case, at 500 to 1000 wide.
+ PLANTED: held-out wiki text put into the colours of GOLDEN and FOND by this project, in several of the ways above, with an error of 1 level (spread). Says what the program can see.
+TINY TEXT. textfit.py unchanged is run first. Then the same functions, fonts, seed and other sentences: HARVEST with its 50 repeated columns taken out (700 wide); GOLDEN with the grid places left out of the average over the seven copies.
+ MARK: the sentence holds if it fits better than 95% of the others (60 for HARVEST, 150 for GOLDEN).
+Anything added later goes below this line, with date and reason.
+----
+23 December 2026, after the first trial on four videos only (DIFF, AZO 0, PORT, BERING), before any other video was read. Seen: DIFF and AZO 0 are read, PORT's "help me" is found. Two faults in the marks:
+ a. BERING passes with pieces such as RRRRbbRRRBBBRRQ. Ten different characters is far too few. CHANGED: the least number of different characters (capital = small) and the largest share one character may have (blanks not counted) are now set like the limit for E: what 99% of clean pieces of the wiki's held-out pages reach.
+ b. A shuffled TEXT keeps the letter counts of a text, so AZO's own shuffled copy passes, and mark 2 as written would refuse AZO. CHANGED: in place of "neither shuffled copy A", the reading's mean E over its printable pieces must be above that of the same reading of copy A by 0.05 or more and by 5 standard errors (this is the order of the letters, which shuffling destroys).
+    For a text in a small part of a long video (fewer than 25% of pieces but 4 or more in both halves), the count must be 4 times that of copy A, and the pieces are read by eye.
+ The natural pictures stay as they were: none may meet mark 2.
+ Also: the letter tables and limits are made once and kept in letters.npz, because the wiki pages are being edited while this runs (the first limit moved from -5.68 to -5.61 between two trials).
+23 December 2026, after the planted texts and the photographs, before looking at any result of the videos themselves (they were being read meanwhile).
+ The photographs refuse the branch "4 or more pieces in both halves": up to 0.8% of the pieces of a photograph pass in the worse half, always as "every 2nd, 3rd or 4th character", with a best piece 1.21 above the limit. Planted English has its best piece 2.1 to 2.6 above it.
+ CHANGED: under 25% of the pieces, a reading counts only if it goes beyond every photograph: more than 0.8% passing in the worse half, or a best piece more than 1.21 above the limit. What does so is read by eye. The 25% branch is unchanged; no photograph meets it.
+ One picture of the list (color.jpg) could not be opened and was left out. Five photographs remain.
+23 December 2026, ADDED after the main run: complete copies of LOCK, BRILL and GOLDEN posted in 2022 and the community's picture of STRAND, because their videos lost pixels or are not held. Same marks. The videos and these copies: 611 units.
+OUTCOMES, 23 December 2026.
+ KNOWN CASES: NEO, AZO 0 to 4 and DIFF meet mark 2 (93 to 99% of pieces, 100% in DIFF). PORT, RUN and NODE are found by M; M finds one other run of four, in a shuffled copy.
+ MARK 2, 25% branch: met by the known seven only. EL, MUL, RIA (as listed in clips/) and season 1 have 25% or more of their few pieces passing but fail on the order of the letters: shuffled they do as well (gain at most 0.07, 0.4 standard errors). Next: GOLDEN's top right panel down the columns and SLIM 0 and 2, all 0.244 in the worse half; their shuffled copies reach 0.207, 0.390 and 0.506, so this comes from which colours are used, not from their order.
+ BEYOND THE PHOTOGRAPHS: 52 units outside the known cases. All written out in eye.txt and read by eye: runs of neighbouring letters (a smooth change of colour) or letters without words. No text. EL, LEE, MUL and RIA pass often, but no more than their shuffled copies.
+ L: only GEN (208 apart, its own height), DUAL (769, its own width) and one MOTH (4) have even distances of 4 or more. Edges of pictures, or too few to mean anything. Distances of 2 and 3 are the three channels of one grey value.
+ PLANTED: whole bytes are read with an error of 0.6 levels and lost at 1.0; the halves are read at 1.0. 600 characters in the middle are found; 200 only if they fill a piece (1 of 2).
+ TINY TEXT: textfit repeated: 0.223 and 0.233, as in the log. HARVEST 700 wide: 0.224, none of 60 better: MARK MET. GOLDEN without the second picture: 0.222, 137 of 150 better: MARK NOT MET.
+ NOTE: the files viewer/composites/clips/ of the Twitter series hold the stored brightness and colour values (Y, Cb, Cr), not red, green and blue: a grey clip of EL is 150, 128, 128 there. The rows "clips/..." read those numbers, the rows "twitter/..." the colours. Neither holds text.

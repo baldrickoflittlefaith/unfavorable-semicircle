@@ -1,0 +1,61 @@
+FOND: which closed surface agrees with all 7,600 squares of its list at once? Written December 26, 2026, before FOND was scored.
+Known before writing: the published figures of analysis/mnat-repo/solids and analysis/fond-page/surface. fond_order.py, fond_place.py and fond_fill.py were repeated for step 1; nothing new was calculated on FOND.
+
+QUESTION
+  Remesh sets one square on every edge of its grid whose two ends lie on different sides of the surface. The list is therefore fixed by one yes or no (inside or outside) for each of the 65 x 65 x 65 grid corners.
+  Is there one such assignment whose squares, in Remesh's order, agree with FOND's list in number (count) and in direction, and does it predict squares that were hidden?
+DATA
+  viewer/composites/series/fond-0.rgb to fond-7.rgb, read by fond_load.py: 45,600 colors, 7,600 squares. Only colors with red, green and blue of 12 or more are used, and only their direction from black.
+  Order: six halvings, black 1.25, 1.5 and 1.4 boxes inside the corner of the cube, as published. The order is graded very likely, not proven; every result here rests on it.
+METHOD (closed.py)
+  A. Count: a chain over all 762,048 edges in Remesh's order. Its state is the number of squares used so far, so that the squares between two others must be as many as their numbers say. A square without usable colors still takes a place.
+  B. Closure: a minimum cut chooses inside or outside for every grid corner. Its boundary has no open edge. The side from which a square is listed says which end of its edge is inside.
+  A and B are repeated in turn. The start is the published placing (fond_place.py, then fond_fill.py), made again from the list in question.
+SETTINGS
+  Free settings (error of a direction, cost of a square without support, width of the band, number of rounds) are chosen on three practice objects only, and are then the same for the planted objects, FOND and the shuffled list.
+  Ten starts: each keeps a random 60% of the starting squares, and moves black by up to 0.1 box a direction. A square is kept if at least 9 of 10 starts give it the same edge.
+STEP 1, REPEAT. The three programs must give their published figures.
+STEP 2, GATE FOR THE COUNT RULE. Data: the published 4,220 squares. A side of a square that no other square shares must be closed by one of three edges. The count allows this if at least one of the three lies between two
+  placed squares with a free number between them. Measure: the share of open sides for which it is allowed. Compared with (a) six planted objects placed by the same programs, (b) the same six after 10% of their squares, at random,
+  were taken out of the list and the rest renumbered. Mark: FOND lies nearer to the mean of (a) than to that of (b), and (a) and (b) do not overlap. If (a) and (b) overlap, the gate cannot decide. If FOND is nearer to (b),
+  the count is dropped and closure alone is used.
+STEP 3, PLANTED CASES. Six closed objects made here, of about 7,600 squares each, listed in Remesh's order by analysis/remesh-order/rule.py. Lost colors: exactly the places at which FOND's are lost. Brightness: that of FOND's color at the same place.
+  Error of direction: drawn from the differences between FOND's two colors for one corner. Black is moved by up to 0.15 box from the assumed place. Mark: in each of the six, at least 90% of the boxes that hold the surface are found by 9 of
+  10 starts. The share of the found boxes that are right is reported as well. If one object fails, the test stops there, and FOND is not run.
+STEP 4, FOND. Marks:
+  M1. 10% of the 4,220 placed squares are hidden (all six colors taken out before the first program runs). At least 80% of them are predicted with the middle of their edge within one box of the published place. No prediction counts as a miss.
+      Reported beside it: the same for the simple guess "the place of the nearest square in the list that is placed", and the angle between the hidden colors and the predicted corners, which does not depend on the published place.
+  M2. At least 6,000 of the 7,600 squares are placed by 9 of 10 starts.
+  M3. The planted objects pass step 3.
+  M4. FOND's squares in random order, treated in the same way, fail M1 and M2.
+  The answer is yes only if all four are met.
+IF TIME ALLOWS: seven halvings, final step only.
+CANNOT SEE
+  What the surface shows. Whether the order is right (it is assumed). Detail finer than a box. Squares that Remesh dropped from the list. A closed surface always looks plausible: parts without a color of their own rest on closure alone and are marked.
+
+SETTINGS FIXED December 26, 2026, on the three practice objects, one start each, before any planted object and before FOND: band of 60 numbers on either side; squared error 0.05 (corner known from another square) and
+  0.14 (not known) box; chance 0.001 of a square that fits nothing; cost 2.0; five rounds. Practice (six rounds): 7,384, 7,557 and 7,504 of 7,600 squares right. While the program was being written the chain broke off twice on practice3, because the band
+  lost the right count; the counting was corrected (a constant for each square, a wider range of small numbers), not the marks.
+
+STEP 2, RESULT, December 26, 2026: undecided by its own rule. Whole lists 0.924 to 0.970 (mean 0.944), lists with 10% left out 0.907 to 0.935 (mean 0.919): the two overlap. FOND has 0.961, nearer to the whole lists. The rule for this case was not
+  written down beforehand. Decision, taken before any planted object was solved: go on with the count, since a wrong count would show in M1, where hidden squares can only be placed by count and closure.
+
+CHANGE, December 26, 2026, during step 3: with the band of 60 the program broke off at start 0 of planted1, because for a moment the right number lay 65 away from the expected one. The band is now 120. This is a limit of memory and not a
+  choice between results; no other setting was changed, and all planted objects were begun again. It was found on a planted object, not on a practice object, and FOND had not been run.
+CHANGE 2, the same day, still before FOND: with the band of 120 all ten starts of planted1 still broke off. The cause was the arithmetic: chains with less than 1e-40 of the total were dropped, and across 100 squares in a row
+  without a starting place the right chain falls below that before its rivals pay for the squares they have skipped. The limit is now 1e-290. A shortcut that skips places farther than two boxes from every color was added for speed; the first
+  two rounds of planted1 are the same with and without it. The model, the settings and the marks are unchanged. The first planted runs (nothing placed in 10 of 10 starts of planted1) are not counted, since the program had not finished them.
+
+ADDED, the same day, before FOND was run: SEVEN HALVINGS (seven.py). The published starting program works for six halvings only. Six and seven are therefore both begun from the longest rising chain of fond_order.py, on FOND with the 10% hidden.
+  The expected error in boxes is raised for seven, since a box is half as large. Compared: the angle between the hidden colors and the corners predicted for them, and the share under 1.5 degrees. No mark; the number of halvings with the smaller
+  angle is favored only if all starts agree.
+
+STEP 3, RESULT: passed. 98.6 to 99.7% of the boxes in each of the six objects.
+CHANGE 3, after FOND and the hidden squares had been scored: on the shuffled list fond_fill.py was stopped after about seven minutes in its first round, because with only 156 squares left its search is far longer than on a real list. The shuffled list
+  therefore starts from the 1,203 squares of fond_place.py, that is with more squares and not fewer.
+ADDED after the figure had been seen: a loose piece of 6 squares, none with a color of its own, is left out of the figure and the model. Brightness against distance is reported as on the page; it has no mark.
+CHANGE 4: with closed.py all ten starts of the shuffled list broke off as planted1 had done, for want of small numbers. That is a failure of the program and no result about the list, so it does not count for M4. shuffled.py is the same calculation
+  in logarithms, which cannot break off in this way. On start 0 of FOND it gives the same figures as closed.py in every round. The shuffled list was run again with it.
+
+STEP 4, RESULT. M1 met: 95.5% of 422 hidden squares within one box (simple guess 34.8%). M2 met: 7,395 squares. M3 met. M4 met for M2: 2 squares placed. M1 was not run on the shuffled list; with 2 squares placed it cannot be met.
+SEVEN HALVINGS, one start instead of several, for want of time: six halvings recover the surface from the simple start, seven do not (6 squares after two rounds, then the program breaks off). No made object was tried with seven, so this decides nothing by itself.

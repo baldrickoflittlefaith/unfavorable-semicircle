@@ -1,0 +1,280 @@
+inputs:
+  "HOLDOUT": {file: "HOLDOUT.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/HOLDOUT.webm", sha256: 802f4ebaf4914d64bba04ebfb6df306ec4cdb8db97367e2a9c18da49de3e510a}
+  "marked.txt": {file: "analysis/holdout-page/marked.txt", sha256: a86ba080a37ade3b6adebf4e3859f14803eb1fa41f9e67fb5b7db742c09de129}
+  "poem.txt": {file: "analysis/poem/poem.txt", sha256: d2d4da269b794c9c53a754c93dd4a69a68211e8a19602fae415bed76d4b7a444}
+  "join_order.txt": {file: "analysis/holdout-page/join_order.txt", sha256: f6a196953ce8ed2614a330a83a44ee24edc05b268df3a6b49cb25648c3859747}
+  "text.txt": {file: "checks/holdout/text.txt", sha256: cdcd21c9855faa3168fcdb806daa441bd302c2ddeae9a63ad1b0dac3d68fdd3c}
+  "numbers_test.txt": {file: "analysis/holdout-file/numbers_test.txt", sha256: bd5df7acb14ff2ac246e73a6e56cbdb66760ee86e6cd22630b855fc001cbf93c}
+  "RESET STRANGE YD": {file: "one-offs/second-channel/RESET_STRANGE_YD-234123114.mp4", sha256: f76098161ca84de0d61cf74260804f4f69e588cb461f065ead96a52f79612f8c}
+  "breaks of the first study": {file: "analysis/holdout-file/text.txt", sha256: 3c13e519ec7c021c41d898a0dea0b89e3fa523bbb043efcaacc8b28830e320f4}
+  "azo-0.txt": {file: "analysis/widths-and-delock/texts/azo-0.txt", sha256: d3a9bb3aeb286d78524b3c5e8d910ce3485ddf5a298b85d3651fca874f7db6d2}
+  "azo-1.txt": {file: "analysis/widths-and-delock/texts/azo-1.txt", sha256: 158109fb53abafd26a5a88a8ccbd32216d150bdb6c0093b1743e02a7cf3654ce}
+  "azo-2.txt": {file: "analysis/widths-and-delock/texts/azo-2.txt", sha256: 1877ac18f5bbd6edb8386b79c2fb0673fefae3ff0ea9ab58921d845ed17abca5}
+  "azo-3.txt": {file: "analysis/widths-and-delock/texts/azo-3.txt", sha256: 4a060b032ea755162b49a9e29f8f28007f93a7713b4efd756b3d16739c292b08}
+  "azo-4.txt": {file: "analysis/widths-and-delock/texts/azo-4.txt", sha256: c51680da8108ad54a8ad9fc284648c4b973887a562a80065552e42cd58e012f3}
+  "neo.txt": {file: "analysis/widths-and-delock/texts/neo.txt", sha256: 80ce68f16a7fee167e11a7fc0da64bdcbff5ac934d927eeeb0110e929b8d815a}
+  "35 files": {note: "List of the files that the program read, each with its SHA-256", file: "analysis/cited-inputs/holdout-frames.tsv", sha256: ece2adbbf4aa9096c6a83c14173fe4ccadfe1f817a5c15a3f71ae00924db9e87}
+runs:
+  read:
+    program: checks/holdout/read_holdout.py
+    program_sha256: 68f8fad2dbd90d95eae7aff850bebbec0826b4e8a808a9f16f995f9bf15563dc
+    command: "python3 read_holdout.py"
+    inputs: ["HOLDOUT"]
+    output: analysis/holdout-page/holdout.txt
+    date: 2026-12-26
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  joins:
+    program: analysis/holdout-page/join_order.py
+    program_sha256: cd872f868824983ed78a3cb255c442d6c598bf1416c9f5ebacbf55d7e5987a7d
+    command: "python3 -B analysis/holdout-page/join_order.py"
+    inputs: ["marked.txt"]
+    output: analysis/holdout-page/join_order.txt
+    date: 2026-12-25
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  blocks_rule:
+    program: analysis/holdout-page/blocks_rule.py
+    program_sha256: a21b761bbfa1b1ea8bdcb15c0a07604b633009d384a362937f0b4746c94498ba
+    command: "python3 -B analysis/holdout-page/blocks_rule.py"
+    inputs: ["poem.txt", "join_order.txt"]
+    output: analysis/holdout-page/blocks_rule.txt
+    date: 2026-12-25
+    log: test-log-files#why-do-holdouts-23-blocks-differ-in-length
+  blocks_rule2:
+    program: analysis/holdout-page/blocks_rule2.py
+    program_sha256: 9253dd47007c4028a32c2d5e9418c9542f010efe86a14d677a5aac429c08df70
+    command: "python3 -B analysis/holdout-page/blocks_rule2.py"
+    inputs: ["poem.txt", "join_order.txt"]
+    output: analysis/holdout-page/blocks_rule2.txt
+    date: 2026-12-25
+    log: test-log-files#why-do-holdouts-23-blocks-differ-in-length
+  blocks_rule3:
+    program: analysis/holdout-page/blocks_rule3.py
+    program_sha256: 01c5ccd29190bbd9ca6bfdcb473b50330c99b44bc81789bc58d6352c13a8c9b8
+    command: "python3 -B analysis/holdout-page/blocks_rule3.py"
+    inputs: ["poem.txt", "join_order.txt"]
+    output: analysis/holdout-page/blocks_rule3.txt
+    date: 2026-12-25
+    log: test-log-files#why-do-holdouts-23-blocks-differ-in-length
+  rebuild:
+    program: analysis/holdout-page/rebuild_holdout.py
+    program_sha256: 8b8f925f810ad43328084f37d296d279d6137094960f9179f0abf7aef0a46f04
+    command: "python3 rebuild_holdout.py text.txt"
+    inputs: ["text.txt"]
+    output: analysis/holdout-page/rebuild_holdout.txt
+    date: 2026-12-25
+    log: test-log-files#why-do-holdouts-23-blocks-differ-in-length
+  sorts:
+    program: analysis/holdout-page/sorts.py
+    program_sha256: 4ccb47a0f1879bb3d52b643490c148ab1f3c9bd81f1d0e17b68013ea2509ec89
+    command: "python3 -B analysis/holdout-page/sorts.py"
+    inputs: ["numbers_test.txt"]
+    output: analysis/holdout-page/sorts.txt
+    date: 2026-12-25
+    log: test-log-files#in-what-order-were-holdouts-noises-cut-and-from-what
+  copies:
+    program: analysis/holdout-page/v2/two_copies.py
+    program_sha256: c28afe1c3e40cc5e586a3043c7a45c47c782affd05dff79b5b81c18ffe122dfc
+    command: "python3 -B analysis/holdout-page/v2/two_copies.py"
+    inputs: ["HOLDOUT", "RESET STRANGE YD"]
+    output: analysis/holdout-page/v2/two_copies.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#is-holdout-built-from-pieces-and-does-reset-strange-yd-repeat-it
+  example:
+    program: analysis/holdout-page/example.py
+    program_sha256: 01e76640c089fd460d16e3c385aa52f73026c881a72696680ccc5caf2654e34e
+    command: "python3 -B analysis/holdout-page/example.py one-offs/second-channel/HOLDOUT.webm"
+    inputs: ["HOLDOUT"]
+    output: analysis/holdout-page/example.txt
+    date: 2026-12-25
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  reset:
+    program: checks/holdout/read_holdout.py
+    program_sha256: 68f8fad2dbd90d95eae7aff850bebbec0826b4e8a808a9f16f995f9bf15563dc
+    command: "python3 read_holdout.py RESET_STRANGE_YD-234123114.mp4"
+    inputs: ["RESET STRANGE YD"]
+    output: analysis/holdout-page/reset-strange-yd.txt
+    date: 2026-12-26
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  still:
+    program: analysis/fresh-reader/holdout3_by_hand.py
+    program_sha256: 32d021cb8346d259c24c995a3747d1c3204b38ad97db195fe4490b71520a6b78
+    command: "python3 -B analysis/fresh-reader/holdout3_by_hand.py one-offs/second-channel/HOLDOUT.webm --plain"
+    inputs: ["HOLDOUT"]
+    output: analysis/fresh-reader/holdout3_plain.txt
+    date: 2026-12-25
+  moved:
+    program: analysis/fresh-reader/holdout3_by_hand.py
+    program_sha256: 32d021cb8346d259c24c995a3747d1c3204b38ad97db195fe4490b71520a6b78
+    command: "python3 -B analysis/fresh-reader/holdout3_by_hand.py one-offs/second-channel/HOLDOUT.webm --shift=3"
+    inputs: ["HOLDOUT"]
+    output: analysis/fresh-reader/holdout3_shift3.txt
+    date: 2026-12-25
+  order:
+    program: analysis/holdout-page/lead_check.py
+    program_sha256: 30038eb12d0d53a7bcb19bf0bd9c472186c58229e531d0a539c67f8d5d046ea3
+    command: "python3 -B analysis/holdout-page/lead_check.py"
+    inputs: ["breaks of the first study", "poem.txt"]
+    output: analysis/holdout-page/lead_check.txt
+    date: 2026-12-25
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  frames:
+    program: analysis/second-pages/measure.py
+    program_sha256: 0a7849eec697bd1dc20f40144314ce9317ab9f09b4a76ff6291b56f1b80bcca6
+    command: "nice python3 -I analysis/second-pages/measure.py"
+    inputs: ["35 files"]
+    output: analysis/second-pages/measure.txt
+    date: 2026-12-26
+  wave:
+    program: analysis/holdout-page/join_group.py
+    command: "python3 -B analysis/holdout-page/join_group.py LETTERS.npz KEY.npy KINDS.npz BYTES.npz KERNEL.npy"
+    inputs_said: "The averages of all copies of each noise and the places of their 5,000 values a second, from `analysis/holdout-file/run.sh`; the full reading of the alphabet."
+    output: analysis/holdout-page/join_group.txt
+    date: 2026-12-24
+    log: test-log-files#in-what-order-were-holdouts-noises-cut-and-from-what
+  clock:
+    program: analysis/holdout-page/one_cut.py
+    program_sha256: cd0824d26e467d28553e1737e117f2da1cf6245a9664ee568cc293f2689c0d8e
+    command: "python3 -B analysis/holdout-page/one_cut.py LETTERS.npz KEY.npy KINDS.npz BYTES.npz"
+    inputs_said: "The averages of all copies of each noise and the places of their 5,000 values a second, from `analysis/holdout-file/run.sh`; the full reading of the alphabet."
+    output: analysis/holdout-page/one_cut.txt
+    date: 2026-12-24
+    log: test-log-files#in-what-order-were-holdouts-noises-cut-and-from-what
+  capitals:
+    program: analysis/holdout-page/four_capitals.py
+    program_sha256: 8d2bb2b898e33c94f4bd14ab53272fb170d17638735518b0b3b1ccaf32d50173
+    command: "python3 -B analysis/holdout-page/four_capitals.py LETTERS.npz KEY.npy KINDS.npz BYTES.npz"
+    inputs_said: "The averages of all copies of each noise and the places of their 5,000 values a second, from `analysis/holdout-file/run.sh`; the full reading of the alphabet."
+    output: analysis/holdout-page/four_capitals.txt
+    date: 2026-12-24
+    log: test-log-files#in-what-order-were-holdouts-noises-cut-and-from-what
+  distance:
+    program: analysis/holdout-source/coordinator_check2.py
+    program_sha256: f6f810c01c5650d370a426530a43029c33c07fdf371ecfae9108d1e44ad9f614
+    command: "python3 -B analysis/holdout-source/coordinator_check2.py FILE"
+    inputs_said: "The averaged noises and their bytes from `analysis/holdout-file/`, and the Unreal Engine packages held by the project."
+    output: analysis/holdout-source/coordinator_check2.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  source:
+    inputs_said: "The averaged noises and their bytes from `analysis/holdout-file/`, and the Unreal Engine packages held by the project."
+    output: analysis/holdout-source/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  names:
+    program: analysis/holdout-source/entries.py
+    program_sha256: be1b52f3a158190bfb64a5f13ebefe9ef199938b16c49203633e3d83c5287467
+    command: "python3 -B analysis/holdout-source/entries.py POINTS.tsv NAMES.txt"
+    inputs_said: "The averaged noises and their bytes from `analysis/holdout-file/`, and the Unreal Engine packages held by the project."
+    output: analysis/holdout-source/entries.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  blueprints:
+    program: analysis/holdout-source/coordinator_check.py
+    program_sha256: 7a471d77143ffd05447cfa9d2ffd1f77b5be00f0d730e2ccf42be373a3e17276
+    command: "python3 -B analysis/holdout-source/coordinator_check.py FILE..."
+    inputs_said: "The averaged noises and their bytes from `analysis/holdout-file/`, and the Unreal Engine packages held by the project."
+    output: analysis/holdout-source/coordinator_check.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  dither:
+    program: analysis/holdout-source/dither.py
+    program_sha256: 732e1b10dcc7002d982a1e73c336bcec2c42fc700beb504c22f7d30f04da8489
+    command: "python3 -B analysis/holdout-source/dither.py BYTES.npz LETTERS.npz KEY.npy"
+    inputs_said: "The averaged noises and their bytes from `analysis/holdout-file/`, and the Unreal Engine packages held by the project."
+    output: analysis/holdout-source/dither.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  solver:
+    command: "bash analysis/holdout-file/run.sh WORK PYTHON TORCHPYTHON"
+    inputs_said: "`HOLDOUT.webm`, and `analysis/poem/poem.txt` for the comparison."
+    output: analysis/holdout-file/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  others:
+    program: analysis/spelled-sounds/run.sh
+    command: "bash analysis/spelled-sounds/run.sh WORK PYTHON TORCHPYTHON DEPTHWORK"
+    inputs_said: "581 soundtrack files, 557 of them with enough sound to measure; the samples of ⊕BELT and ⊕BROTHER; the 6,563 clips of DEPTH with sound."
+    output: analysis/spelled-sounds
+    date: 2026-12-24
+    log: test-log-soundtracks#do-other-soundtracks-spell-a-text-as-holdout-does
+  signals:
+    program: analysis/data-signals/run.sh
+    command: "PY=python3 REAL=DOWNLOADS S=WORK sh analysis/data-signals/run.sh"
+    inputs_said: "575 of 581 soundtrack files, whole length, left, right, and left minus right."
+    output: analysis/data-signals
+    date: 2026-12-24
+    log: test-log-sound#standard-signals-with-detectors-tried-on-real-recordings
+  formats:
+    program: analysis/holdout-source/rivals.py
+    program_sha256: 2867796a43df1583aea007fca20bc26d13e2798bff606a16228d38ade2103c01
+    command: "HOLDOUT_WORK=WORK HOLDOUT_OUT=OUT python3 -B analysis/holdout-source/rivals.py READING.mp3"
+    inputs_said: "One sound of this project, saved in five number formats."
+    output: analysis/holdout-source/rivals.txt
+    date: 2026-12-24
+    log: test-log-files#which-file-was-holdout-cut-from
+  fresh:
+    program: analysis/fresh-reader/holdout3_by_hand.py
+    program_sha256: 32d021cb8346d259c24c995a3747d1c3204b38ad97db195fe4490b71520a6b78
+    command: "python3 -B analysis/fresh-reader/holdout3_by_hand.py HOLDOUT.webm holdout.md; the same with --plain, and with --shift=1, 2, 3 and 5; then with RESET_STRANGE_YD-234123114.mp4"
+    inputs: ["HOLDOUT", "RESET STRANGE YD"]
+    inputs_said: "also the text of this page (`holdout.md`), with which the program compares what it reads. The output is an extract: lines that a new run also gives are left out."
+    output: analysis/fresh-reader/holdout3_by_hand.txt
+    date: 2026-12-26
+  solver35:
+    program: analysis/holdout-file/row.py
+    program_sha256: 2acbf3814ddb6f87eb6ab2f38249b232ee7244eefb94c61b0ac21498fd782deb
+    command: "python3 -B analysis/holdout-file/row.py KINDS.npz"
+    inputs_said: "`HOLDOUT.webm`, and `analysis/poem/poem.txt` for the comparison."
+    output: analysis/holdout-file/row.txt
+    date: 2026-12-24
+    log: test-log-files#what-are-holdouts-one-second-pieces-and-do-they-hold-anything
+  blind:
+    program: checks/holdout/solve_holdout.py
+    program_sha256: 175de58dc139a7191c0d0305a7f71d7d5e9d5d74c9539e587a3cfd776e9e122d
+    command: "python3 -B solve_holdout.py HOLDOUT.webm text.txt"
+    inputs: ["HOLDOUT", "text.txt", "azo-0.txt", "azo-1.txt", "azo-2.txt", "azo-3.txt", "azo-4.txt", "neo.txt"]
+    output: analysis/holdout-page/solve_holdout.txt
+    date: 2026-12-26
+    log: test-log-files#can-holdout-be-read-without-the-poem
+cites:
+  1: {run: read, says: "The sound consists of 5,495 pieces of 1.000139 seconds, copies of 34 different noises. A piece has a likeness of 0.925 or more to its own noise and of 0.202 or less to any other", place: "second and third line"}
+  2: {run: example, says: "533 of 533 places outside the key hold the character of the known poem. In random orders of its words at most 11.3% agree", place: "part C"}
+  3: {run: joins, says: "One order of the 23 blocks joins all 22 borders. The order as played fits 18, files numbered from 1 fit 16, and 100,000 random orders 7 at most"}
+  4: {run: blocks_rule, says: "Files of 250 stored characters give all 23 borders. The next best of 2,400 settings gives 13"}
+  5: {run: wave, says: "The wave of a noise runs on into the next: on average 12% of 400 other starts fit as well, where the limit was 33%", place: "last line", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  6: {run: clock, says: "The first values of all 34 noises lie within 0.26 of a sample of one unbroken cut. In 10,000 random orders 8 do at most", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  7: {run: distance, says: "The noises for l and n fit a public Blueprint 677 bytes apart in 40 places, and at any other distance up to 3,000 bytes in 2 at most", place: "last block", why: "The public Blueprints are not kept, and their SHA-256 was not noted. `CHECKS.txt` in `analysis/holdout-source/` describes them."}
+  8: {run: source, says: "The noises for l and n each match a public Blueprint at a likeness of 0.971", place: "step 7", why: "The figure stands in the written record of the test, `CHECKS.txt`, which also gives the order of the programs in `analysis/holdout-source/`."}
+  9: {run: dither, says: "The noise of the silent channel agrees with that of Audacity within 0.010. Seven other kinds miss by 0.093 or more", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  10: {run: copies, says: "HOLDOUT and RESET STRANGE YD have a likeness of 0.989 to 0.990 at seven places, 72.6 milliseconds apart"}
+  11: {run: frames, says: "All 142,625 frames, at 25 a second, have the color (0, 0, 0)", place: "the block HOLDOUT"}
+  12: {says: "HOLDOUT is compared to the signal of a pager", author: "ZUSCO_", published: 2017-06-25, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/6jbk9k/", copy: "https://web.archive.org/web/20170811063743/https://www.reddit.com/r/UnfavorableSemicircle/comments/6jbk9k/new_video_holdout/"}
+  13: {run: signals, says: "A search for modem, fax and similar signals decoded no message", why: "The run read 575 soundtracks with several programs. No list of them with SHA-256 was made, and the versions of the programs were not noted."}
+  14: {run: example, says: "Pieces 734 to 744 are read as \"bureaucracy\", each at 0.927 to 0.988. Piece 734 has 0.974 with the noise for b and 0.139 with the next noise", place: "part B"}
+  15: {run: read, says: "The key from the first 100 characters names 24 noises and reads 5,174 pieces", place: "fourth line, and the count after it"}
+  16: {run: still, says: "Without movement of the waves the opening alone reads 2,900 pieces", place: "third line"}
+  17: {run: moved, says: "A movement of 3 samples of 11,025 a second either way, 0.27 thousandths of a second, gives the full text"}
+  18: {run: capitals, says: "The place in the cut allows B or Y for B, H or K for H, only S for S and only F for F, leaving out letters with a noise of their own", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  19: {run: solver, says: "A program without the poem put 53% of the letters into dictionary words, where 80% was required", place: "the results of December 24, 2026", why: "The figure stands in the written record of the test, `CHECKS.txt`. The programs are listed in `analysis/holdout-file/run.sh`."}
+  20: {run: order, says: "A second program with a rule fixed beforehand places all 23 blocks. The order as played fits 2, and 100,000 random orders 8 at most"}
+  21: {says: "The same order of the blocks, with the counts 22, 18 and 16 (entry holdout_files_joined_in_alphabetical_order)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  22: {run: rebuild, says: "The poem and the rule alone give all 5,495 characters that are read from the sound", place: "last line"}
+  23: {run: blocks_rule2, says: "Texts with 30 silent characters at random places give 19 borders at most in 100,000 trials", place: "part (a)"}
+  24: {run: blocks_rule3, says: "With the 11 marks at random places none of 100,000 texts gives all 23 borders", place: "part (a)"}
+  25: {run: sorts, says: "The three kinds of noise form five stretches in the order a to z, A to Z. 100,000 random orders have nine at least"}
+  26: {run: names, says: "Three names can be read in the noises: EdGraphSchema_K2, Kismet.AllClasses.FunctionIcon and AddMovementInput", why: "The list of names, taken from public Unreal packages, is not kept, and its SHA-256 was not noted."}
+  27: {run: source, says: "The best of 16 public Blueprints with AddMovementInput agrees in 23% of its length, where 60% was required", place: "step 13", why: "The figure stands in the written record of the test, `CHECKS.txt`, which also gives the order of the programs in `analysis/holdout-source/`."}
+  28: {run: blueprints, says: "In six Blueprints 26 to 33% of 46 other stretches fit, backward 2% at most", why: "The public Blueprints are not kept, and their SHA-256 was not noted. `CHECKS.txt` in `analysis/holdout-source/` describes them."}
+  29: {run: reset, says: "RESET STRANGE YD gives the same 5,495 characters"}
+  30: {run: others, says: "No other of 581 soundtracks was found to spell a text in this way", why: "The run read 581 soundtracks and the clips of DEPTH with several programs. No list of them with SHA-256 was made, and the versions of the programs were not noted."}
+  31: {run: blocks_rule, says: "With all settings open the best of 1,000 random texts gives 18 borders, where 15 was the limit", place: "last line"}
+  32: {run: example, says: "Counts of the characters that set the key and of those that test it: 24 and 76 in the opening; 533, 10 and 30 in the rest of the poem", place: "part C"}
+  33: {run: read, says: "The space is the most frequent character, with 937 pieces, and F the rarest, with 7", place: "the list of counts at the end"}
+  34: {run: joins, says: "The breaks divide the sound into 23 blocks of 237 to 242 pieces, and each block but one has exactly one possible successor"}
+  35: {run: solver35, says: "One noise makes up 17.1% of the pieces and never stands beside itself", place: "RESULT, ROW", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  36: {run: clock, says: "The space fits place 52 of the list, and also -11, 12, 55, 95, 115 and 118", place: "last line", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  37: {run: blocks_rule2, says: "A turn has 738 stored characters, and the 23 files hold 5,750", place: "last line"}
+  38: {run: formats, says: "Files of 24 and 32 bits are refused, and those of 16 bits pass", why: "The program reads a recording and working files of `control.py` in the same folder. They are not kept, and their SHA-256 was not noted."}
+  39: {run: fresh, says: "A program written from the page alone reads 5,495 of 5,495 characters. Smaller movements of the wave give fewer"}
+  40: {run: dither, says: "About 80% of neighboring heights in a silent channel lie on different sides of zero. Audacity gives 78% for a sound saved once", why: "The program reads averages of the noises that `analysis/holdout-file/run.sh` makes from the video. They are not kept, and their SHA-256 was not noted. One step of that list, `copies.py`, needs a graphics card."}
+  41: {run: blind, says: "A program without the poem agrees with the reading at 97.5% of 1,560 characters, at 2.1% with the pieces in random order, and solves 9 of 10 passages of other books", place: "the lines after COMPARED"}

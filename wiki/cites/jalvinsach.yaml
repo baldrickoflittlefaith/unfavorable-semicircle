@@ -1,0 +1,82 @@
+inputs:
+  "jalvinsach.rgb": {file: "viewer/composites/one-offs/jalvinsach.rgb", sha256: 08bc1abe3f592165a78ea452b696fa9673085aebb4d0887f4dcaafa91704239c}
+  "harvest.rgb": {file: "viewer/composites/one-offs/harvest.rgb", sha256: 4cdd6b83a7a9bdc903a422014309ac5fb1459d1c93ab412b67804b98ba53d6b9}
+  "jal.s16": {file: "jal.s16", sha256: a98e9062b7c0af00f349e336af8314681587e0818444f6863e6b624af8dc8367}
+  "JALVINSACH": {file: "one-offs/second-channel/JALVINSACH-H1YIGZS9Ozs.webm", sha256: 102ce009eaade7b6baeb584a7ff8c68ef476f1485fd87d39b0c1973abc1b734a}
+  "jal.rgb": {file: "jal.rgb", sha256: d02167bc8114d142a22a75a717e56c8a9cc281dc04fad46fc02c730e80a6c979}
+  "HARVEST.rgb": {file: "viewer/composites/one-offs/harvest.rgb", sha256: 4cdd6b83a7a9bdc903a422014309ac5fb1459d1c93ab412b67804b98ba53d6b9}
+  "574016.rgb": {file: "viewer/composites/one-offs/574016.rgb", sha256: 1cdbc43a0f7aea35b53abbe97ccfe9b1e80d1dc7f3ba7f540e3fdfa7cab153e1}
+  "put_back2.txt": {file: "analysis/jalvinsach-whole/put_back2.txt", sha256: 4a99b380213abada9fd62b123728f6d61f1ee5927fff83a4423cbcbfffcefc6b}
+runs:
+  check:
+    program: analysis/jalvinsach-page/check.py
+    program_sha256: a73c09b7ee011e2e9c50b054816c41bcadbfc363dd5248e86df2938cc3a3e9d5
+    command: "python3 -B analysis/jalvinsach-page/check.py"
+    inputs: ["jalvinsach.rgb", "harvest.rgb"]
+    output: analysis/jalvinsach-page/check.txt
+    date: 2026-12-25
+    log: test-log-pictures#was-jalvinsachs-first-row-written-over-the-picture-or-added-above-it
+  example:
+    program: analysis/jalvinsach-page/v2/example.py
+    program_sha256: b16287a50f8c9f1834dee193fc478071dd2ef67272578199f48c9339374b84f2
+    reworded: b429827372b4cfb4c605778f6ad7a1bac85d1d001856b613fd0d614cfc059bc0
+    command: "python3 -B analysis/jalvinsach-page/v2/example.py jal.s16 105"
+    inputs: ["jal.s16", "jalvinsach.rgb", "harvest.rgb"]
+    output: analysis/jalvinsach-page/v2/example.txt
+    date: 2026-12-25
+  firstrow:
+    program: analysis/jalvinsach-first-row/check.py
+    program_sha256: e160624547e3d02d779fc8d1ea4e870c6c3f8dbb0718f2728ac03a03af0fee79
+    command: "python3 -B analysis/jalvinsach-first-row/check.py"
+    inputs: ["JALVINSACH"]
+    output: analysis/jalvinsach-first-row/check.txt
+    date: 2026-12-25
+    log: test-log-pictures#does-the-first-row-of-jalvinsach-belong-to-the-picture
+  byhand:
+    program: analysis/fresh-reader/jalvinsach_by_hand.py
+    program_sha256: 8df4b5acee639f5607fd366c887ad316554128cc017218bbde95b3139356c8d0
+    command: "python3 -B analysis/fresh-reader/jalvinsach_by_hand.py FOLDER HARVEST.rgb 574016.rgb put_back2.txt"
+    inputs: ["jal.rgb", "HARVEST.rgb", "574016.rgb", "put_back2.txt"]
+    output: analysis/fresh-reader/jalvinsach_by_hand.txt
+    date: 2026-12-25
+  width:
+    program: analysis/harvest-marks/jalvinsach_width.py
+    program_sha256: 31fcc67c787be2380625627f4e6c675f9e1184e34062c80119cfa9b0fc5ecd54
+    reworded: acaa29520e808ce4557d5b251f1a60b10f320718b0995d61030f8011c283734a
+    command: "python -B analysis/harvest-marks/jalvinsach_width.py"
+    inputs: ["jalvinsach.rgb"]
+    output: analysis/harvest-marks/jalvinsach_width.txt
+    date: 2026-12-26
+    log: test-log-sizes#is-jalvinsach-one-picture-1000-pixels-wide
+  layers:
+    program: analysis/jalvinsach-whole/run.sh
+    command: "sh analysis/jalvinsach-whole/run.sh PY PHOTOS SAMPLES WORK"
+    inputs_said: "the frame colors of JALVINSACH and HARVEST, and `analysis/shared-sources/set.npz`."
+    date: 2026-12-24
+    log: test-log-pictures#what-is-jalvinsachs-picture-made-of
+  sound:
+    program: analysis/jalvinsach-layers/run.sh
+    command: "bash analysis/jalvinsach-layers/run.sh WORK PYTHON TORCHPYTHON"
+    inputs_said: "JALVINSACH's soundtrack, 2:18:53. For comparison 567 soundtracks, ZUFCHO's handshake and the voice's full reading."
+    date: 2026-12-23
+    log: test-log-soundtracks#what-lies-under-jalvinsachs-grinding-noise
+  starts:
+    program: checks/soundtracks/known_repeat.py
+    program_sha256: f2de09b2ea166f7ee0d5b9d4c7ef181aa04a6dfc3aac0330ff8e85f57df8c3c3
+    command: "python3 known_repeat.py JALVINSACH-H1YIGZS9Ozs.webm left 3790 4500 3609.522 6480 6925 3609.522 7440 8110 7264.266"
+    inputs: ["JALVINSACH"]
+    output: analysis/proof-chains/out/jalvinsach-repeat.txt
+    date: 2026-12-25
+    log: test-log-soundtracks#which-soundtracks-play-a-passage-again-and-is-fonds-passage-in-any-of-them
+cites:
+  1: {run: byhand, says: "The colors of frames 1,000 and 2,000 apart resemble each other; the 773 frames of 574016 differ from the first row by about 1 of 255 levels", place: "parts SIZE and FIRST ROW"}
+  2: {run: width, says: "The mask and the grid cross the middle of the picture in step"}
+  3: {run: check, says: "The place of the grid in rows and columns, and the 1,110 frames missing from the community's picture"}
+  4: {run: example, says: "Row 2 was moved 18 pixels to the right; ten values of the two sounds from 600.112 seconds"}
+  5: {run: layers, says: "The picture consists of a streak, the marks of HARVEST and a grid; the borders of the streak move together with 0.70"}
+  6: {says: "The frames of 574016 open JALVINSACH (entry tw_574016_is_jalvinsach_opening)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  7: {run: firstrow, says: "The first row is lit over 91% and does not follow HARVEST's marks"}
+  8: {run: sound, says: "The soundtrack is the sum of two sounds, and its handshake is slowed 51.4 times"}
+  9: {says: "The rate of 933.57 values a second and the repeated sound (entries jalvinsach_sound_was_stretched and jalvinsach_sound_contains_a_loop)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  10: {says: "ANSWERS describes JALVINSACH as \"layered noise/patterns, includes modified Golden Record\"", author: "@unfavorablesem", published: 2022-06-09, address: "https://twitter.com/unfavorablesem/status/1534873756119736321", copy: "https://web.archive.org/web/20220609122354/https://twitter.com/unfavorablesem/status/1534873756119736321"}
+  11: {run: starts, says: "The sound returns after 3,609.522 and 7,264.266 seconds at all 33 places tested, at 0.42 to 0.58, against 0.25 at most one second further on"}

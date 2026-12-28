@@ -1,0 +1,24 @@
+season 17, 100 wide, fold 2: hidden score as it stands | new method | empty places | expected right pairs
+  true order 1: 0.157 | 0.628 | 895 | 0.66
+Traceback (most recent call last):
+  File "analysis/straighten2/season.py", line 24, in <module>
+    y=np.ascontiguousarray(mk(x,np.random.default_rng(sd)),np.float32); p,A,d=everything(net,y,W,hid=hid,seed=sd); print(f'  {nm} {sd}: {straight(y,z,W,hid):.3f} | {straight(y,p,W,hid):.3f} | {p[-1]+1-n} | {np.nanmean(certainty(p,A,W)):.2f}',flush=True)
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "analysis/straighten2/method.py", line 12, in everything
+    q=settle(net,x,W,st,sweeps=sweeps,hid=hid,seed=seed,log=lambda i,q,m:keep.append(q.cpu().numpy().copy())); Z=np.concatenate(keep[2:]+[S]); p,A=consensus(Z,W); d['first']=p
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "analysis/straighten2/place.py", line 68, in g
+    try: return f(*a,**k)
+                ^^^^^^^^^
+  File "~/.venvs/speech/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "analysis/straighten2/place.py", line 140, in settle
+    N=int(pos.max())+1; tail=(R+below+2)*W+2*M+2*DM; C=canvas(x,v,pos,W,pad,N+pad+tail); st0=ph*W+int(torch.randint(0,W,(1,),device=D,generator=g))-W; st=torch.arange(st0,N,space*W,device=D); B=len(st)
+                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: device-side assert triggered
+Search for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

@@ -1,0 +1,9 @@
+"""runs.py WORK : step 4. The gap (16 steps) splits the moving kind into zero and not zero. Lengths of the runs, rows, and what stands before a string. Numbers only."""
+import sys, pickle, warnings, numpy as np
+warnings.simplefilter("ignore"); W = sys.argv[1]; S = 128.
+def runs(b): e = np.flatnonzero(np.r_[True, b[1:] != b[:-1], True]); return [(bool(b[a]), int(z-a)) for a, z in zip(e[:-1], e[1:])]
+for n, s in enumerate(pickle.load(open(f"{W}/strands.pkl", "rb"))):
+    M = s["M"]; k = np.isfinite(M).sum(0); m = np.nanmedian(M, 0); m[k < min(3, len(M))] = np.nan; p = int(np.nanstd(m[1::2]) > np.nanstd(m[::2])); o = m[p::2]*S; c = m[1-p::2]*S; L = min(len(o), len(c)); o, c = o[:L], c[:L]
+    if np.isfinite(o).sum() < 1500: continue
+    f = np.isfinite(o); r = runs(np.where(f, o > 16, 0)*1+2*~f*1 > 0) if 0 else runs((o > 16)[f]); T = np.array([l for b, l in r[1:-1] if b]); Z = np.array([l for b, l in r[1:-1] if not b]); st = np.cumsum([l for _, l in r]); st = np.array([a for (b, l), a in zip(r[:-1], st) if r and not b and l >= 2]); u = (o > 16)[f].astype(float); u -= u.mean(); g = o[f]-o[f].mean(); a = np.array([(np.corrcoef(u[:-d], u[d:])[0, 1], np.corrcoef(g[:-d], g[d:])[0, 1]) for d in range(2, min(400, len(u)//2))]); j = a[6:, 0].argsort()[::-1][:4]+8
+    d = np.diff(st); print(f"strand {n}, {len(M)} playings, {f.sum()} places | not-zero runs {len(T)}: middle {np.median(T):.0f}, of 1: {(T==1).mean():.2f}, 5 and more {(T>=5).mean():.2f}, lengths 10/90% {np.quantile(T,[.1,.9])} | zero runs middle {np.median(Z):.0f}, of 1 {(Z==1).mean():.2f}, 10/90% {np.quantile(Z,[.1,.9])} longest {Z.max()} | best rows (places) {[(int(q), round(float(a[q-2,0]),2)) for q in j]} | string starts apart: even places {np.mean(d%2==0):.2f}, by 4 {np.mean(d%4==0):.2f}, by 8 {np.mean(d%8==0):.2f} of {len(d)}")

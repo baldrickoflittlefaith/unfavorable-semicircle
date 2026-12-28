@@ -1,0 +1,172 @@
+inputs:
+  "LOCK.f32": {file: "LOCK.f32", sha256: 14324efe741318fcbbb8c0c36ac5414f326de095069c1904176947fcace586e9}
+  "iPhone icon": {file: "sources/community-wiki/docs/hearthstone-heroes-warcraft-2015-04-27.png", sha256: ce9f9728a25617e8c88cb5b8e95fd9adadbc5afe709a586d30d4cf64a6f7b3cd}
+  "Hearthstone.exe": {file: "9166.exe", sha256: 743ac7d514afdc9015dba74b2e3a45460a236a1cbbbcc784699c4865fae33dce}
+  "DOOM3.exe": {file: "DOOM3.exe", sha256: 0582aa5652a3eda51d82d6afea0f7df11a35e4dcd5b764223efb545c6c2307a8}
+  "LOCK": {file: "one-offs/first-channel/♐LOCK-P5VLrA8M-Y8.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "common.py": {file: "analysis/mnat-repo/files/common.py", sha256: b3c31e0e7eedc9c09a03b208a2916c9d19eaa4391b5c51d5ba728b98299c5fac}
+  "analysis/lock-ico/sources.txt": {file: "analysis/lock-ico/sources.txt", note: "Addresses and SHA-1 of the programs that were read. They are not kept", sha256: ec7d01e040af34b33da542fd78cf125189a6d096299f048f5f1756e19b689c46}
+  "analysis/lock-right2/sources.txt": {file: "analysis/lock-right2/sources.txt", note: "Addresses and SHA-1 of the files that were compared. They are not kept", sha256: 660295aafde07e0b74deeb23b300d0495620dd9a4546e373dc036b792e3ae5f2}
+  "analysis/lock-icons/sources.txt": {file: "analysis/lock-icons/sources.txt", note: "Addresses and SHA-256 of the files that were read, among them the patch that holds DOOM3.exe. They are not kept", sha256: aeecce19c9e1a02f39079046430ceedc1a87ded70e01a6074ccad1c00fa075da}
+  "100453": {file: "archive-org/first-channel-clips/original/♐100453-9zdcg1wzGYU.mp4", sha256: a5c51d726f700c04c47345a315be6cae1718aa6bed760b55d4352dc932e14416}
+runs:
+  icon:
+    program: analysis/lock-sound-page/walk/measure.py
+    program_sha256: ac1a87162c6476268f85ff343475d76f40160fe2a797de4ea93c92034c876bc7
+    command: "python3 -B analysis/lock-sound-page/walk/measure.py LOCK.f32"
+    inputs: ["LOCK.f32", "iPhone icon"]
+    output: analysis/lock-sound-page/walk/measure.txt
+    date: 2026-12-25
+    log: test-log-files#can-locks-hearthstone-icon-be-read-in-color
+  shift:
+    program: analysis/lock-sound-page/walk/shift.py
+    program_sha256: ed1ad7b0eb685ac48c4d90ada6193fd53f1b4b58e3c1531bbc0b8e8015763819
+    command: "python3 -B analysis/lock-sound-page/walk/shift.py LOCK.f32"
+    inputs: ["LOCK.f32", "iPhone icon"]
+    output: analysis/lock-sound-page/walk/shift.txt
+    date: 2026-12-25
+    log: test-log-files#what-happens-to-hearthstones-icon-in-lock-while-the-voice-speaks
+  example:
+    program: analysis/lock-page/worked_example.py
+    program_sha256: 6ca46c460158fae935b0a2d243a360fb9b8f2ea0e9501dff47910c2dd7083f20
+    command: "python3 -I -B analysis/lock-page/worked_example.py LOCK.f32 Hearthstone.exe DOOM3.exe"
+    inputs: ["LOCK.f32", "Hearthstone.exe", "DOOM3.exe"]
+    output: analysis/lock-page/worked_example.txt
+    date: 2026-12-25
+    log: test-log-files#which-file-is-the-hearthstone-icon-in-locks-sound
+  places:
+    program: analysis/lock-page/places.py
+    program_sha256: 0bc135cec01ed29b25ef2bdac6d8f91edef6d5c42ac3a084d28bb76fa26b6b92
+    command: "python3 -B analysis/lock-page/places.py LOCK.f32 Hearthstone.exe DOOM3.exe"
+    inputs: ["LOCK.f32", "Hearthstone.exe", "DOOM3.exe"]
+    output: analysis/lock-page/places.txt
+    date: 2026-12-25
+    log: test-log-files#do-pieces-of-locks-sound-lie-where-they-should-in-both-programs
+  under:
+    program: analysis/lock-sound-page/second/under_icon.py
+    program_sha256: a95d48ae6824abc5f368163ff8bace44d9196c36d8007bfb30f98df7efba8cb9
+    command: "python3 -B analysis/lock-sound-page/second/under_icon.py LOCK.f32 Hearthstone.exe DOOM3.exe"
+    inputs: ["LOCK.f32", "Hearthstone.exe", "DOOM3.exe"]
+    output: analysis/lock-sound-page/second/under_icon.txt
+    date: 2026-12-25
+    log: test-log-files#is-doom-3s-program-under-hearthstones-icon-at-210-in-lock
+  letters:
+    program: analysis/lock-sound-page/second/letters_dark.py
+    program_sha256: e24e3fd9b27e31da6cdf141951a2ade4b2ee0eb22973a27ec7ab55bf9182cdfc
+    command: "python3 -B analysis/lock-sound-page/second/letters_dark.py LOCK.mkv DOOM3.exe PICTURE.png"
+    inputs: ["LOCK", "DOOM3.exe", "common.py"]
+    output: analysis/lock-sound-page/second/letters_dark.txt
+    date: 2026-12-25
+  sizes:
+    program: analysis/family-pages/read_lock_icon.py
+    program_sha256: bc6b3f338446b797924c988afa699d6e2e5c7e5a2d10974b2bd0446564121b64
+    command: "python3 analysis/family-pages/read_lock_icon.py LOCK_VIDEO"
+    inputs: ["LOCK"]
+    inputs_said: "the copy of LOCK held; the genuine icon of April 2015, for comparison and for the starting place only."
+    output: analysis/family-pages/read_lock_icon.txt
+    date: 2026-12-26
+    log: test-log-files#can-locks-hearthstone-icon-be-read-in-color
+  version:
+    program: analysis/lock-ico/online.py
+    program_sha256: 737c5aeb951bbf8f7b10d887ad5a080829a15dee110f26271f764be4b1363e85
+    command: "python3 -I -B analysis/lock-ico/online.py LOCK.f32 PROGRAM ..."
+    inputs: ["LOCK", "analysis/lock-ico/sources.txt"]
+    inputs_said: "LOCK's left channel, builds of `Hearthstone.exe` from 2013 to August 2015, three installers and a launcher. Addresses and hashes are in `sources.txt`. The files were never run and are not kept."
+    output: analysis/lock-ico/online.txt
+    date: 2026-12-23
+    log: test-log-files#which-file-is-the-hearthstone-icon-in-locks-sound
+  doom:
+    program: analysis/lock-icons/lead_check.py
+    program_sha256: d2c8fe30afd35f573693a9318bd63bcc2e18cbb9228eef6d186be118f57f7952
+    reworded: 42c3e5fc9f238d102adb7331d9f8df811e1c2b65c8cfd8bff89fee56ec7a3070
+    command: "python3 -B analysis/lock-icons/lead_check.py LOCK.f32 DOOM3.exe CONTROL.exe"
+    inputs: ["LOCK", "analysis/lock-icons/sources.txt"]
+    inputs_said: "this project's copy of LOCK, left channel; 70 files from id Software's public Doom 3 source; two programs from Doom 3's official 1.3.1 patch, never run; 478 unrelated pictures and shapes. Addresses and hashes are in `sources.txt`. The files are not kept in the project."
+    output: analysis/lock-icons/lead_check.txt
+    date: 2026-12-23
+    log: test-log-files#where-do-locks-cube-ball-and-star-come-from
+  end:
+    program: analysis/lock-page/doom_stop.py
+    program_sha256: 947c0e1bce5f1476c801bc3fdd2e83f23f267b22cfac4cc00843751fbec74ec6
+    command: "python3 -B analysis/lock-page/doom_stop.py LOCK_VIDEO DOOM3.exe"
+    inputs: ["LOCK", "analysis/lock-icons/sources.txt"]
+    inputs_said: "the left channel of LOCK, in the player's MP4, whose sound this project converted from the held file, from 1,494 seconds on, and `DOOM3.exe`, version 1.3.1."
+    output: analysis/lock-page/doom_stop.txt
+    date: 2026-12-24
+    log: test-log-files#where-does-doom-3s-program-end-in-lock
+  cut:
+    program: analysis/lock-voice-jump/edges.py
+    program_sha256: c3bc51562128dc9c15aefab0fbe7ac1b1eab274dba0a99778f17c4a46983909c
+    command: "python3 -B analysis/lock-voice-jump/edges.py LOCK_VIDEO"
+    inputs: ["LOCK"]
+    output: analysis/lock-voice-jump/edges.txt
+    date: 2026-12-26
+    log: test-log-files#was-the-voice-in-lock-cut-into-the-finished-sound
+  beneath:
+    inputs_said: "the held copy of LOCK (Opus); ♐100453, which reads the whole alphabet; the first clip of each of the 36 characters in the original series; `Hearthstone.exe` build 9166 and `DOOM3.exe` 1.3.1; 45 long videos."
+    output: analysis/lock-under-voice/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-files#what-lies-beneath-the-voice-in-lock
+  silences:
+    program: analysis/lock-silences/report.py
+    program_sha256: 8fca7ea7b539896e2f606598c2cf2dd84c8924ef4c238f85a505d890a3c34e2b
+    command: "python3 -B analysis/lock-silences/report.py WORK"
+    inputs_said: "the right channel of the held copy of LOCK (Opus); 4,274 different files of 150,000 bytes and more, 8.9 billion bytes: Doom 3's patches and demo, `Hearthstone.exe`, Shotcut, Chromium libraries, Microsoft packages, Java, Unreal files, saved pages. None was run."
+    output: analysis/lock-silences/search.txt
+    date: 2026-12-25
+    log: test-log-files#do-the-silences-of-locks-right-channel-identify-the-file
+  search:
+    inputs_said: "LOCK's right channel, and 2,748 files from Doom 3's official patches and demo and from other free programs. Addresses and hashes are in `sources.txt`. The files are not kept."
+    date: 2026-12-23
+    log: test-log-files#which-file-is-locks-right-channel
+  search2:
+    program: analysis/lock-right2/screen2.py
+    program_sha256: 6c9489310fef901a1bbffcd0385b75f0428c1d60cf808fcc9f4388f5198c09e7
+    command: "python3 -I -B analysis/lock-right2/screen2.py LOCK.f32 FOLDER_OR_FILE ..."
+    inputs: ["LOCK", "analysis/lock-right2/sources.txt"]
+    inputs_said: "LOCK's right channel, and 146 files (2.05 GB): the programs, libraries, data files, tables and packages of builds 8834 and 9166, rebuilt from the publisher's update server; launchers, installers and Battle.net's update agent, 2013 to 2016; Doom 3's programs and libraries again. Addresses and hashes are in `sources.txt`. The files were never run and are not kept."
+    output: analysis/lock-right2/screen2.txt
+    date: 2026-12-23
+    log: test-log-files#is-locks-right-channel-another-file-of-the-hearthstone-folder
+  marks:
+    program: checks/lock-sound/lock_marks.py
+    program_sha256: cfa2ae023b538061b271db96615b0dbcdadb2a4d47b76a01f9c4751b8f6242d9
+    command: "python3 -B checks/lock-sound/lock_marks.py '♐LOCK-P5VLrA8M-Y8.mkv'"
+    inputs: ["LOCK"]
+    output: analysis/lock-sound-page/cites/marks.txt
+    date: 2026-12-26
+    log: test-log-files#do-the-file-marks-in-locks-sound-show-hidden-files
+  quiet:
+    program: checks/lock-sound/lock_right_silences.py
+    program_sha256: 5a37be6f3ce89354ef4735943486db8d3e328155edd96e0721936599f3bac0fc
+    command: "env PYTHONPATH=checks/shared python3 -B checks/lock-sound/lock_right_silences.py '♐LOCK-P5VLrA8M-Y8.mkv'"
+    inputs: ["LOCK"]
+    output: analysis/lock-sound-page/cites/quiet.txt
+    date: 2026-12-26
+  hum:
+    program: checks/lock-sound/lock_beneath.py
+    program_sha256: 4a88b3f722340ddcf2b5c87b06e80c269f375255ceba04042b33f93144de2ef1
+    command: "env PYTHONPATH=checks/shared python3 -B checks/lock-sound/lock_beneath.py '♐LOCK-P5VLrA8M-Y8.mkv' '♐100453-9zdcg1wzGYU.mp4'"
+    inputs: ["100453", "LOCK"]
+    output: analysis/lock-sound-page/cites/hum.txt
+    date: 2026-12-26
+cites:
+  1: {run: icon, says: "The colors of the icon agree with the genuine icon at 0.87, 0.86 and 0.91; the right side fades out above 300 Hz"}
+  2: {run: sizes, says: "The icon is stored at nine sizes, each at its calculated place"}
+  3: {run: example, says: "Four seconds from 15:29 fit Hearthstone.exe best at the calculated byte, 9,836,951, and the left side changes where the zeros of DOOM3.exe end"}
+  4: {run: places, says: "Of 40 pieces of the sound, 38 lie at the calculated place in Hearthstone.exe and 29 in DOOM3.exe"}
+  5: {says: "The program is the Windows player of Unity 4.6.5f1: 438 of 442 pieces fit (entry lock_left_is_doom3_unity_and_hearthstone)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  6: {run: version, says: "586 of 598 pieces lie at the expected place in the versions of May and June 2015"}
+  7: {run: doom, says: "33 of 40 stretches of DOOM3.exe fit best within a second of the calculated time"}
+  8: {run: under, says: "With Hearthstone's program subtracted, the piece at 2:10 fits DOOM3.exe best at the calculated byte"}
+  9: {run: end, says: "DOOM3.exe stops at about 27:22.6, in the middle of its code"}
+  10: {run: cut, says: "Both sides break off at 26.2 seconds and return at about 33.9"}
+  11: {run: shift, says: "The icon is read 223 bytes later before the voice than after it"}
+  12: {run: beneath, says: "A further sound lies in the pauses between the letters, on both sides", why: "The finding rests on several programs in `analysis/lock-under-voice/` together, which the test log names in order. The results stand in the written record of the test, `CHECKS.txt`."}
+  13: {run: silences, says: "The right side falls silent 13 times, each time at the lowest height of GSM, and none of 4,274 files matches", why: "The 4,274 files that were compared are not kept, and no list of them with SHA-256 was made."}
+  14: {run: search, says: "None of 2,748 files matches the right side", why: "The search was made in four runs of several programs in `analysis/lock-right/`, and no output holds the total. The files searched are not kept here."}
+  15: {run: search2, says: "None of 146 further files matches the right side"}
+  16: {run: letters, says: "The table of letters in DOOM3.exe fits the sound at 25:19.87 with 0.59, elsewhere at most 0.22"}
+  17: {run: marks, says: "The marks of file types are as frequent as patterns without a meaning", why: "The first count was made with several commands. `checks/lock-sound/lock_marks.py` repeats the main counts from the video alone."}
+  18: {run: quiet, says: "The right side has 13 silences between 4:51 and 25:03, one at the start and one from 26:30 to the end, which begins after 213,223 bytes; the left side has none"}
+  19: {run: hum, says: "On the right side a tone of 58.1 Hz, switched on and off every 11,815 samples, lies in the pauses between the letters; the pauses are far louder than those of the clip"}

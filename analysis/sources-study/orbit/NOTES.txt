@@ -1,0 +1,42 @@
+BRILL: could it be a camera's "black sun", or the space station's HDEV cameras?      23 December 2026
+Target: sources/community-wiki/docs/june_22_brill_composite.jpg. Cleaned grey: out/brill_clean.png, made by ../brill_grid.py.
+LOCK target: sources/community-wiki/docs/june_22_LOCK_version.png.
+
+FILES
+lists/videos.tsv      158 public YouTube videos: group, address, upload date, size, bytes, sha256. groups: blackdot, hdev, balloon, sunphone, control
+lists/frames.tsv      3,744 frames (24 per video, evenly spaced): seconds, bytes, sha256
+lists/stills.tsv      still pictures: page or NASA id, date, bytes, sha256. c- wp- n- d- are from the first search, s- are new (s-ctl- = unrelated)
+lists/codec-photos.tsv, lists/dots.tsv, lists/search-*.txt (the YouTube searches and all their results)
+raw/                  every score. Paths in them are those of the temporary work folder
+The pictures and videos are NOT kept in the project (about 2.4 GB). YouTube can re-encode a video, so its hash may differ on a new download.
+
+REPEAT (W = an empty work folder, PY = python with numpy 2.5.5 and opencv-python-headless 5.1.0; also ffmpeg 9.1, yt-dlp 2026.12.12)
+ mkdir -p W/out W/st W/big W/ctl ; PY ../brill_grid.py <target> W/out
+ 1 grid     PY blocks.py W/out/brill_clean.png <target> ; PY fine_grid.py <target>                    -> blocks.txt, fine_grid.txt
+ 2 codec    cd W; python3 -I fetch_big.py ; PY codec_test.py <target> ctl big/*.jpg                   -> codec-scores.txt
+ 3 videos   cd W; for each line of lists/videos.tsv: bash get_videos.sh GROUP ID                       (640x360 or smaller)
+ 4 stills   sh fetch_stills.sh W/st ; bash fetch_stills_retry.sh (searches that failed the first time) ; first set: ../image-lists and ../NOTES.txt
+ 5 scores   bash run_all.sh PY W                                    -> raw/lm-frames.tsv raw/match-frames.tsv raw/holes-all.tsv
+ 6 old set  PY landmarks.py W/out/brill_clean.png OUT <the first search's folders>                     -> raw/lm-first-images.tsv
+ 7 dots     PY dot_compare.py brill_clean.png dots.jpg W/frm lists/dots.tsv ; PY around_dot.py brill_clean.png W/frm lists/dots.tsv -> around-dot.txt
+ 8 LOCK     PY lock_filters.py <LOCK> OUT <wp-golden> ; again with <d-records d-cds n-ctl-jupiter n-ctl-saturn n-ctl-galaxy>  -> raw/lock-*.tsv
+Settings are in the first lines of each script.
+9 scale    PY scale.py <target>                                                                       -> scale.txt
+10 summary PY summary.py raw/FILE.tsv (summary.txt has all three)
+
+RESULTS
+HDEV: 26 videos in the hdev group, 25 really from the station (FMgFG_PEcHo is a time-lapse from the ground). In 16 the sun is visible in the sheet
+  hdev-frames.jpg: always a white star, often with a vertical streak, never a dark centre. holes.py flagged 67 spots in this group; two per video were
+  viewed (holes-checked.jpg): lettering, a recorder window and spacecraft parts. Known from NASA papers: 720p, one CCD and three CMOS cameras.
+Black sun is real in cheap cameras: J4amibSF8zA (2014) and aDBjpv2Kb5s (November 2015) are dashcams (black-sun-examples.jpg).
+  Dot about 10-12 of 360 lines there (3%). BRILL's dot is 33 x 26 of 1000. dots.jpg, around-dot.txt.
+  Against: round the real dots the picture is burnt out flat (100% of pixels at one level +-2), round BRILL's it is not (42%).
+  That compares an equalised picture with unprocessed ones, so it is a hint, not a proof.
+Layout: an unrelated frame (0.734) scored above BRILL against itself (0.727); best candidate 0.672. The layout score cannot pick out an original.
+Whole picture: best candidate 1.498, best unrelated 1.358. The first search's best was 1.51. The high ones are any bright spot over a smooth gradient.
+Size: 906 px, enlarged 1.10x, fits better than 453 px, enlarged 2.21x: BRILL has the 10.67 px beat of a 906 px picture (6 and 9 times background)
+  and no clear 2.21 px rhythm (2 and 4 times). A 453 px copy enlarged without smoothing shows it over 100 times. A smooth 2.21x enlargement would hide it.
+  So 906 is likely, not certain. A 906 px square does not fit in a 720-line frame unless that was enlarged first.
+Unexplained: the strongest grey rhythm is 4.41 px (4 px at 906). No codec tried (JPEG, WebP, H.264, MPEG-4, VP8) gave the target's pattern.
+  An original about 227 px wide, enlarged four times, would have that spacing; not tested.
+LOCK: best Golden Record picture 1.288; 40 of 348 unrelated discs score as high or higher, best 1.499 (Jupiter).

@@ -1,0 +1,17 @@
+Where the comparison images came from, and how to repeat the tests.
+
+image-lists/*.tsv   one list per downloaded folder: file number, size or date, upload date of the current version, page or NASA id.
+  wp-*  pictures in Wikipedia's Sun, Sunlight, Sunspot, Solar eclipse (as of 1 Feb 2016) and Voyager Golden Record (1 July 2015) articles
+  c-*   Wikimedia Commons categories; d-* gramophone records and CDs. Commons sets are NOT filtered by date.
+  n-*   images-api.nasa.gov, items dated before 14 Feb 2016. n-ctl-* are the controls (Jupiter, Saturn, Mars, nebulae, galaxies, aircraft, clouds)
+  t-*   standard test images: sipi.usc.edu/database (misc, aerials, textures, sequences), imageprocessingplace.com standard_test_images.zip,
+        r0k.us/graphics/kodak (24), links.uwaterloo.ca/Repository (12)
+Coastlines: GSHHG 2.3.7, soest.hawaii.edu/pwessel/gshhg
+queries-*.txt are the shell lists of the searches used; many Commons searches failed (server busy).
+The images themselves are not kept here, only small thumbnails inside the sheets in out/.
+
+Needs numpy and opencv (a throwaway uv environment was used). Each script's first lines say how to run it.
+BRILL: brill_grid.py -> brill_hue.py -> match.py -> show.py     LOCK: warp.py
+BROTHER: pictures.py -> edges.py                                FEND: pictures.py -> fend_mask.py -> islands.py
+
+Mistake fixed on the way: match.py first ranked equal values in pixel order, which made fake gradients in black areas. All scores in out/ are from the fixed version.

@@ -1,0 +1,69 @@
+DOES THE "CORNER" METHOD OF PAINT SHOP PRO'S SEAMLESS TILING GIVE THE MARKS OF BROTHER'S TILE?   December 25, 2026
+Written before any program of this folder was run. Failures stay. Later changes are dated and named below.
+
+KNOWN BEFORE: all figures of BROTHER below (brother.md, analysis/mnat-repo/pictures/square2.txt, analysis/mnat-round12/levels.txt, analysis/mnat-round13/corner_rows.txt). It can also be reasoned beforehand that a command that reads one picture and copies part of it leaves two equal copies; the run tests this with softening and compression added.
+
+WHAT THE SOURCES SAY (read before writing; no source gives a formula, a shape in pixels, or says which part is copied)
+ help v21, v24:   Corner "blends the image at the corners"; Edge "blends the edges of the image"; Mirror "mirrors the edges of the image"; Linear / Curved = "a linear corner" / "a curved corner" when Corner is selected; Width "sets the width of the tile"; Transition "lets you determine the degree of blending when the Edge option is selected"
+ scripting v22:   Corner "Creates a seamless tile by blending the image's corners"; Corner Style = "Type of the blending area (corner blend)", default Linear; Width 0 to 100, default 50; Transition 0 to 100, default 50; offsets -100 to 100, default 0; default method Corner, default direction Bidirectional
+ tutorials:       Corner with Transition 50 and Linear (parchment texture); Corner with Transition 0 to 50 (seamless tiles). So Transition is set for Corner too, against the help.
+READING TESTED (a reading, not a published fact): the picture moved by half its size is laid over the corners. Linear = straight border |down| + |across| = r from the corner; Curved = round border. All borders together are a diamond or a disc round the point where four tiles meet.
+FREE, because no source gives them: the unit of Width (r = Width% of 256, or of 512, or the side of the diamond = Width% of 512), what Transition measures (share of r over which the copy fades), and on which side of the border it fades (inside, or half inside and half outside).
+
+MARKS, each measured on BROTHER and on every made tile by the same code (measure.py, from square2.py, older_colours.py and copied_parts.py of this project)
+        mark                                                          BROTHER          passes if
+ M1  move with the greatest likeness of the picture to itself        256, 256         256, 256
+ M2  half diagonal of the square that stands twice                   150              147 to 153
+ M3  hard edge: share of the whole fall in equal lit places that
+     happens between the ring of 10 pixels inside and outside        0.89             at least 0.75
+ M4  the corners were laid on top: likeness across the border at
+     the middle square less that at the corners                      0.19             at least 0.10
+ M5  equal lit places inside the square                              0.316            0.20 to 0.45
+ M6  exact brightnesses: share of lit values on the levels of the
+     corner square; corner, middle, rest                             0.83 0.28 0.33   corner at least 0.70, the other two at most 0.45
+ M7  opposite edges join within the copied corners, not between      ranks 2, 2 and   within: both ranks at most 10 of 512;
+     them                                                            71, 319 of 512   between: both ranks above 20
+ M1 to M4 and M7 are the GEOMETRY. M5 and M6 are the TWO STATES.
+ Only the measures are facts. "Older state", "laid over", "made into a tile on purpose" are conclusions of the wiki.
+
+VERDICT, on six line pictures (mostly dark, eight brightnesses, not tiling), at one and the same setting
+ FITS:            all seven marks in at least 5 of 6.
+ GEOMETRY ONLY:   M1 to M4 and M7 in at least 5 of 6, and M5 or M6 fail in at least 5 of 6 at every setting. Then the command alone, used on one picture, does not make the tile; a further step would be needed.
+ DOES NOT FIT:    no setting passes the geometry in 5 of 6.
+ CANNOT BE TOLD:  the control fails, or anything between.
+ Contradiction by itself: M5 at 0.60 or more at every setting that passes the geometry.
+ A fit shows that such a method could make the tile, not that this program was used.
+
+METHODS COMPARED, same pictures, same marks
+ corner       styles linear and curved; r at Width 25, 29, 30, 50, 58, 59, 75, 100 in the units 256 and 512, and Width 41, 42, 50 as side; r limited to 256; fade 0, 5, 10, 25, 50, 100 % of r, two sides
+ edge         blend of the picture with itself moved by half, in a band along the edges: 5, 10, 25, 50, 100 % of 256 wide
+ mirror       one quarter mirrored into the other three; and mirrored strips along the edges
+ offset       the picture moved by half and nothing else
+ diamond      a mask by hand with sides of 212 pixels, hard edge, one state (the same as corner without fade)
+ two states   the same mask, but the picture was changed first and the corners come from the unchanged one = THE CONTROL: must pass all seven in at least 5 of 6, otherwise the measures cannot tell. The change is tuned to give M5 near BROTHER's value, so M5 is no evidence for it.
+ turned       a level picture of 512 x 512 turned by 45 degrees; its empty corners are filled from its middle, one state
+
+ORDINARY TEXTURES: four drawn by the program (clouds, cells, grain, bricks). They are bright everywhere, so M5 and M6 do not apply as written. M1 to M4 and M7 are reported, and do not enter the verdict.
+COMPRESSION: one line picture as corner (r 150, no fade) and as two states, sent as 262,144 frames of 50 x 50 pixels of one colour each through H.264 and then VP9, colour read from the middle 26 x 26. Mark: no pass or failure may change.
+WIDTH: the integer Widths that give a half diagonal of 150 to 151 are counted for each unit, and how much of that would be chance.
+
+NOTES ADDED AFTER measure.py WAS RUN ON BROTHER, BEFORE ANY MADE PICTURE (December 25, 2026)
+ 1. The videos are VP8, not VP9: the second compression of the test is VP8.
+ 2. M6 on the published picture (8 bits, levels read by the program) gives 0.87, 0.39, 0.39 with 9 levels; the figures above came from the decoded values. The mark is not changed.
+ 3. A tutorial (AnotherJo) also gives Corner, Curved, Transition 0. The hard edge therefore has a published setting, if Transition acts on Corner.
+CALIBRATION, before the run of all methods (December 25, 2026). Made with separate pictures (seeds 1, 2 of a first drawing, then 101 to 124), corner r 150 without fade and the control only.
+ 4. The first pictures had too few outlines: neighbouring slanted lines were less alike than in BROTHER, and M4 was decided by chance. They were redrawn with more long lines, and the change of the control was made coarser.
+ 5. The size of the square was fitted with a floor of 0.12 for equal places (square2.py). A perfect copy then came out too large. The floor is now halfway between the middle of the picture and an unrelated move. BROTHER still gives 150 and passes all seven.
+ 6. Moves by less than 32 rows and columns are left out of M1 (8 before): long slanted lines repeat themselves there.
+ 7. In 24 trial pictures the control passed single marks in 88 to 100%, so all seven at once in 5 of 6 was too strict for the measures. The verdict now uses TWELVE new pictures (seeds 11 to 22), and "at least 5 of 6" is replaced by "at least 9 of 12" everywhere.
+ 8. Two orders are added: the picture changed before the command, and changed after it (both one state for the two squares).
+
+RESULT (run.txt, compress.txt, December 25, 2026). GEOMETRY ONLY, by the mark written above.
+ Control: all seven marks in 10 of 12 (9 asked). HOLDS.
+ Corner, 264 settings: 5 pass the geometry (Linear, no fade, r 148 to 154). In these, equal places are 99% or more in every picture (contradiction by itself from 60%), and M5 and M6 pass in 0 of 12. No setting passes all seven marks in any picture.
+ Every fade of 5% of r or more fails, mainly by M4. No setting of Curved, edge, mirror or offset passes.
+ Diamond by hand, one state, is the same operation as Corner in the reading tested: the marks cannot tell them apart.
+ Turned picture with filled corners: M1 to M4 in 12 of 12, M7 in 7, so geometry in 7 of 12, below the mark; M5 and M6 in none.
+ Picture changed after the command: M5 in 12, M6 in 0. Changed before it: both in 0.
+ Compression changed no pass or failure. The picture used for it failed M4 in its two-state form, before and after.
+ Width: 59 (r = 59% of 256 = 151) comes within 1.5 pixels, the other units give none. In that unit some Width always comes so near, so this is no evidence.

@@ -1,0 +1,6 @@
+"""The lead's count of tunnels in SLIM's solid, apart from the agent's program. Points of inside.csv that touch along a grid line are joined. Euler's number = points - links - ... : for a solid made of joined points, squares of four and cubes of eight, chi = points - links + squares - cubes = pieces - tunnels + pockets. python3 -B lead_check.py (with scipy)"""
+import csv, numpy as np; from scipy.ndimage import label
+R = [r for r in csv.reader(open("analysis/slim-mesh/inside.csv")) if r and r[0].lstrip("-").replace(".", "").isdigit()]; p = np.array(R, float)[:, :3].astype(int); p -= p.min(0) - 1; G = np.zeros(p.max(0) + 2, bool); G[tuple(p.T)] = True
+P = G.sum(); a = lambda g, ax: np.logical_and(np.take(g, range(g.shape[ax] - 1), ax), np.take(g, range(1, g.shape[ax]), ax))
+X, Y, Z = a(G, 0), a(G, 1), a(G, 2); E = X.sum() + Y.sum() + Z.sum(); F = a(X, 1).sum() + a(X, 2).sum() + a(Y, 2).sum(); C = a(a(X, 1), 2).sum(); chi = int(P - E + F - C)
+n = label(G)[1]; o = label(~G, np.ones((3, 3, 3)))[1] - 1; print(f"points {P}, links {E}, squares {F}, cubes {C}; chi {chi}; pieces {n}; pockets closed even across corners {o}; tunnels = pieces + pockets - chi = {n + o - chi}"); print("pockets closed only along grid lines:", label(~G)[1] - 1)

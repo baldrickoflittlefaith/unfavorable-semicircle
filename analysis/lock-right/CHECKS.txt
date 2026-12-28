@@ -1,0 +1,53 @@
+Marks for "which file is LOCK's right channel?" Written 23 December 2026, before any file was decoded or compared.
+
+Known beforehand: the sound repeats every 11,815.4 samples (160 at 650 a second) and changes 141 times. The left channel is DOOM3.exe 1.3.1 backwards.
+Reasoned beforehand: libsndfile, which Audacity uses to import raw data, leaves its buffer alone when a GSM frame of 33 bytes doesn't start with a
+0xD in its first four bits. So the last good frame is heard again, exactly. About 1 frame in 16 is good in random bytes.
+First guess: the end of DOOM3.exe, its table of addresses (.reloc), backwards. Half of its bytes there are 0x30 to 0x3F, so about 1 frame in 32
+would be good: about 165 in 5,300 blocks, near the 141 counted.
+
+A. Decode the whole file as GSM 06.10 with the rule above, from byte 0. Cut the result into slices of 100 frames (16,000 samples, 24.6 s when slowed).
+   Look for each slice in the whole right channel, forwards and backwards, by plain likeness (normalised correlation, 1 identical).
+   A slice counts as found if its best place anywhere is within half a block (0.12 s) of ONE straight line shared by all slices, slope fixed by the 11,815.4.
+   Slices that are silent or that hold fewer than two different good frames are left out, and counted. Steady stretches can match a block or more off,
+   so slices off the line by whole blocks are reported separately and not counted as found.
+   MATCH: at least 80% of the slices that the line puts inside LOCK are found, there are at least 10 of them, and the median likeness is at least 0.5.
+   NEAR MISS: 30 to 80%. Below that: no match.
+B. Luck: the same file with its 33-byte frames shuffled, the same file with its bytes shuffled, and DOOM3Ded.exe. Each must stay under 20%.
+C. A better decoding must also explain the changes: the good frames of the file, on the line, against the 141 changes measured without it.
+D. If A fails for every file of the patch, the same with byte offsets 0 to 32, then the Microsoft packing (65 bytes, two frames), then other formats.
+E. If a file matches: does a rival predict the same? Other decoders (ffmpeg: silence or an error on bad frames; WAV49 packing) and other versions of the file.
+F. Whatever is tried is counted, and changes made after seeing a result are noted here.
+Note before any result was seen: the first run was stopped because it was too slow. It now tries 2 starting points within a sample, not 4, and the shuffled files use every 8th slice.
+Change after seeing results: without the next step, DOOM3.exe gave 5% (forwards) and 7% (backwards), no match. The sound's own slopes show it went through
+a filter that removes everything below about 4.9 Hz (decay.py). That filter is now applied to the decoded files, forwards in time. Marks unchanged.
+D2. Added after DOOM3.exe failed from byte 0, before any file was screened this way. In this decoder only a frame that starts with 0xD changes the sound, so the
+   list of blocks that change is a fingerprint of the file, whatever the decoder does with the rest. Screen: phi (correlation of the two yes/no lists)
+   between LOCK's changes and a file's good frames, at every place, all 33 byte offsets, both directions. Blocks 0 to 119 are left out: their block edge is elsewhere
+   (edges.txt), so something else is laid over them. A CANDIDATE is phi 0.5 or more; it must then pass A. Luck is the best phi of shuffled files.
+Change after seeing results: the first list of changes was wrong. Drawn as a picture, blocks 580 to 676 are one held pattern, but the noise on its loud part
+passed the .03 mark at every block. A change is now judged by likeness: the steps of a block, smoothed over 3 old samples, against those of the block before,
+with a likeness under 0.7, or loudness going from silent to not silent. Blocks 107 to 138 hold a different pattern, so the list starts at block 140.
+All files screened so far are screened again. The mark stays phi 0.5.
+G. Direction, set before measuring: GSM makes sound in four parts of 40 samples, and a loud part rings on into a quiet one, never before it. In held patterns
+   the jumps from quiet to loud should sit just after the 40-sample edges in file order. Count sharp starts by place within the 40, read both ways; the control is
+   DOOM3.exe decoded, where the direction is known.
+H. Turning the format round, marks set before running. If the file is played backwards, the held pattern at blocks 6106 to 6459 is the first good frame of the file, so the
+   decoder starts it from rest. A search looks for the 260 bits that best make that pattern, through a decoder written for this and checked against libsndfile.
+   Error: share of the pattern's power (70 lowest of 80 pitches) left unexplained. Controls: the same pattern read forwards; three other long patterns, which
+   don't start from rest, read backwards; same number of tries each. The frame counts as READ if its error is under 5% and at most a quarter of the best control.
+After a short run (300,000 tries): all five patterns fit to 1.7-3.5%, controls included, so the 5% mark means little; the 'quarter of the best control' mark decides. Longer run: 10 million tries, shifts -1.5 to 0.5 in steps of 0.25, controls 5535 and 3510 only.
+I. Icon layout, before measuring: find where the 256 and 192 pixel copies start and end in time. A Windows icon file stores each copy as a 40-byte header, 4-byte pixels bottom row first, then a 1-bit mask. Played backwards the gap between the two must be 40 + 4,608 bytes, 3.10 s. Raw texture data would halve the sizes (256, 128) and leave no gap. Pass: gap within one row (0.5 s) of 3.10.
+Added after the 256 and 192 copies passed: looks for 128, 96 and 64 pixel copies after them. A 128 copy would begin at 277.38 + (40 + 2,048) bytes = 278.77 s, a 96 copy at 278.18, a 64 copy at 277.75 s.
+J. Does the Hearthstone layer stop with the icon (an icon file) or go on (a program)? The steps of raw 8-bit sound at 32.000 samples a byte beat at exactly 1,500 Hz, those of DOOM3.exe at 1,467.98 Hz. Strength of that beat in the size of the steps, per 20 s, against nearby pitches. An icon file with the usual 48, 32, 24 and 16 pixel copies would be over by about 371 s. Set before measuring: 5 times the neighbours counts as present.
+gsm.py was stopped after the shuffled controls; DOOM3Ded.exe and all other files were tested with screen.py only. changes.txt holds the first, wrong list of changes and is kept as a record. J can't be read: the right channel, which should have no beat at 1,500 Hz, has one too, so it may come from the Opus coding.
+
+RESULTS AGAINST THE MARKS
+A no match. DOOM3.exe from byte 0: 1 of 47 slices on the line forwards, 2 of 53 backwards (mark 80%). B shuffled: 1 of 5 to 1 of 8 slices, too few to be a good yardstick.
+C not reached, no file matched.
+D2 no candidate among 1,146 different results. Best 0.270, mark 0.5. DOOM3.exe 0.145 on the first list of changes, 0.119 on the corrected one. Calibration on known stretches of DOOM3.exe:
+   the right place found in 4 of 5, at 0.73 to 0.98. The fifth, in the program's data, was missed at 0.32.
+G failed as a test: it can't tell the direction of DOOM3.exe either.
+H failed: the pattern read backwards leaves 0.9% of the power, but forwards leaves 1.2% and the controls 0.8% and 1.2%. No byte was read out, and the direction is unknown.
+I pass: 175.98 to 179.08 s is 3.10 s. The 128, 96 and 64 pixel copies follow at 278.78, 323.26 and 348.21 s.
+J can't be read.

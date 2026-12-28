@@ -1,0 +1,41 @@
+FLASH TIMING: marks written 23 December 2026, before any of the three soundtracks was decoded or looked at.
+The picture changes were measured first and are not altered afterwards.
+
+PICTURE CHANGES
+WINGSET: 42 changes (43 stretches). RETIO: 49 changes. A RETIO change is a frame where some cell jumps by most
+of the full range. Smaller jumps (whole picture, 3 to 19 levels on average, against 36 to 66) are the
+compressor refreshing itself, and are not counted.
+
+QUESTION 2: DO THE CHANGES FALL ON SOUND EVENTS?
+Score: average distance in time from each change to the nearest event.
+Comparison: the same changes slid round the video by every other whole number of frames (4,280 shifts for
+WINGSET, 6,089 for RETIO). Time wraps round at the end of the video for changes and events alike.
+Pass mark: the real position must be better than 95% of the shifts (share of shifts as good or better: under 5%).
+Otherwise the answer is no.
+
+Main test, one for each video, same detector: SOUND STARTS.
+  Mono, 44,100 Hz. Hann window 2,048 samples, step 441 (10 ms). Power summed in 40 bands, evenly spaced in
+  log pitch, 60 to 12,000 Hz; in dB, floored 60 dB below the loudest band value. Rise = sum over bands of
+  the positive difference between a frame and the frame 20 ms earlier. Subtract the running median (1 s).
+  Take peaks from the highest down, at least 150 ms apart, until there are 2 per second of video.
+Extra tests (reported, cannot turn a main "no" into a "yes"):
+  E1 loud spots, both videos: level in 50 ms windows, peaks from the loudest down over the running 5 s median,
+     at least 300 ms apart, 1 per second.
+  E2 beats, RETIO only: Ellis's dynamic-programming beat tracker on the same rise curve, tempo from its
+     autocorrelation between 60 and 200 a minute with his usual preference for 120, tightness 100.
+     Also reported: how strong the beat is (autocorrelation at that tempo).
+  E3 bursts, WINGSET only: the level goes 6 dB above its overall median after at least 200 ms below that.
+     Fewer than 10 bursts: not tested.
+  E4 RETIO's main test again with tomasfra's 56 changes.
+The best-fitting shift is also reported, for interest only. Some shift always fits best.
+Nothing here can see a link to something other than starts, loud spots, beats or bursts, a link
+affecting only a few changes, or a link with a delay that varies.
+
+QUESTION 3: LIMIT
+From the WebM's sound, placed by its own timestamps. Level in 50 ms windows. A sound is any stretch more than
+10 dB above the file's median level; stretches less than 2 s apart are joined; joined sounds under 0.5 s
+are listed apart as clicks. If the background is digital silence, the line is -70 dBFS instead.
+Pitch range: the band that holds the middle 90% of the energy, over the background.
+Same recording: every pair is slid over each other as waves (whole file rate 11,025 Hz, overlap at least half
+the shorter one), forwards and backwards. Best match 0.5 or more (1 = identical): same recording.
+Copies at another speed would not be found.

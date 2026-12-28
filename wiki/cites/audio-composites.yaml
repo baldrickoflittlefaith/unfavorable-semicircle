@@ -1,0 +1,56 @@
+inputs:
+  "LOCUS2.npy": {file: "LOCUS2.npy", sha256: 2f8a73bb35cdeaa3652a29ab955e25145b34728374e8d733c1a5ba778e69f573}
+  "LOCUS2.aac.npy": {file: "LOCUS2.aac.npy", sha256: 7306dc027eb1087c0c6c4913ef3543307b45594544ecad58ef0794e2418254b9}
+  "LOCK": {file: "one-offs/first-channel/♐LOCK-P5VLrA8M-Y8.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "line.txt": {file: "analysis/brine-cef/line.txt", sha256: 8a101c12bc6bcbf69adbac41b4bea125dc0a8565982a745cede6e0108618a667}
+  "placed.tsv": {file: "analysis/brill-blocks/placed.tsv", sha256: cb360a8616df25c0e526691d68f7cddef0d293841b7000935521df40e33deddc}
+  "♐917263": {file: "archive-org/first-channel-clips/original/♐917263-4kixnzQ9wFQ.mp4", sha256: 483c8222d619159ae44a625383dc2252b4df097ced24229f51d9c4c3f1b831ca}
+  "Blueprint_Effect_Fire.uasset": {file: "analysis/season15/ue4/genuine/Blueprint_Effect_Fire.uasset", sha256: c99bd79d86e4469eb1f3a335fcb784b9b06267365a63e2343e86a242a4cef813}
+  "counts.txt": {file: "analysis/soundtracks-page/counts.txt", sha256: 8e2ed8c2ca3da15ecbf135bd3f506406b7a2f624f48af7bbda860f9607169846}
+runs:
+  locus:
+    program: analysis/files-as-sound/locus_steps.py
+    program_sha256: 91f90cbd59c71783c15a8ff26fcbc4c4e823b5d1a1996bcba10089064cf6cf47
+    reworded: a2cc224b756f664c2ff6bde67d439c7bc156efd2e2b6da753c816eb2f34ae0d8
+    command: "python -B analysis/files-as-sound/locus_steps.py VDIR"
+    inputs: ["LOCUS2.npy", "LOCUS2.aac.npy"]
+    output: analysis/files-as-sound/locus_steps.txt
+    date: 2026-12-25
+    log: test-log-files#what-are-the-values-in-the-soundtracks-of-locus-and-slim
+  icon:
+    program: analysis/sound-pages/draw.py
+    program_sha256: de49f9fb733dd4e0a2b7f79f6f2700f9dee8919d210d9fccc7a11a16acdb9a31
+    reworded: 29a88737d9c993e445968e3e5de62dbbf4273bd12fede81e6e83da8325baa632
+    command: "python -B analysis/sound-pages/draw.py lock"
+    inputs: ["LOCK"]
+    output: analysis/sound-pages/lock.txt
+    date: 2026-12-25
+  share:
+    program: analysis/audio-composites-page/share.py
+    program_sha256: b4f7a995e262983be5e723e0d3dde39854b2a1a019345d3b42dee25d9cf67130
+    command: "python -B analysis/audio-composites-page/share.py"
+    inputs: ["line.txt", "placed.tsv"]
+    output: analysis/audio-composites-page/share.txt
+    date: 2026-12-25
+    log: test-log-files#which-share-of-each-file-is-played
+  fire:
+    program: analysis/audio-composites-page/fire.py
+    program_sha256: 1b8a5ff5fef471dbcd423959ef45cc59ce1d8d04842f3c99edcb1347bed909b3
+    command: "python -B analysis/audio-composites-page/fire.py"
+    inputs: ["♐917263", "Blueprint_Effect_Fire.uasset"]
+    output: analysis/audio-composites-page/fire.txt
+    date: 2026-12-25
+    log: test-log-files#what-costs-the-fire-effect-its-exact-bytes-the-slowing-or-the-compression
+  cases:
+    program: analysis/audio-lists/count_cases.py
+    program_sha256: 3ddcd7337a79ddef61810e93b99613946418e0b17ee67dd227d1dac7ae17b6c3
+    command: "python3 -B analysis/audio-lists/count_cases.py"
+    inputs: ["counts.txt"]
+    output: analysis/audio-lists/count_cases.txt
+    date: 2026-12-26
+cites:
+  1: {run: cases, says: "The table has 24 cases, of which eight play text and 16 other files", place: "first line"}
+  2: {run: share, says: "The share of each file that is played", place: "one line for each file"}
+  3: {run: fire, says: "The noise agrees with the file at 0.994 without the first 48 bytes. A copy slowed by this project has 0.994, compressed at 128 kbit/s 0.995 and at 64 kbit/s 0.979"}
+  4: {run: locus, says: "The heights read in LOCUS 2 fit bytes that were opened as sound twice"}
+  5: {run: icon, says: "Rows of 256 score 0.81 and rows of 250 score 0.06"}

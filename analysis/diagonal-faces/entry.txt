@@ -1,0 +1,28 @@
+This is not decided. Two tests of the rule failed on lists made for the purpose, so DIAGONAL was never judged. On made lists as hard as DIAGONAL, a hidden triangle's own run was the best fit in only 7 to 8% of the cases, where 50% was required.
+
+**Question:** was the list of [[diagonal|DIAGONAL]] made from about 2,613 many-sided faces, each now one triangle of the first pass (its lead) and one unbroken run of the second, and can hidden leads be predicted from that rule?
+
+- **Date:** December 26, 2026. **Status:** both tests stopped at the made lists, with criteria written first. The answer for DIAGONAL is open, and the question is closed for now.
+- **Inputs:** Blender 2.79b; closed curved bodies made by this project. Of DIAGONAL's video only the bit rate, the dots, the mean color and the sizes and spacing of its triangles were used.
+- **Method:** flat neighbors were joined with Limited Dissolve into 2,611 to 2,615 faces, cut with Triangulate, and sent through a video like DIAGONAL's. A face and its run must hang together by shared sides that are run through in opposite directions. The run of every face was found as the best path through the whole list. Then a tenth of the leads was hidden, the path sought again, and each hidden lead compared with the runs.
+- **Run:** the commands in `analysis/diagonal-faces/commands.txt`. They were run step by step and not as a whole.
+- **Result, order:** Blender writes faces of 3 to 92 corners in the two passes without exception, if the joined mesh is written and read again before it is cut, as when Edit Mode is left. Without that step the new triangles fill free places in the list, and there are no two passes.
+
+**First test: does the hidden lead share a side with the outline of its run?** In the three lists P1 to P3, 93.0 to 93.7% of the faces were put together correctly (criterion 80%), but only 37.0, 41.4 and 45.4% of the hidden leads met the count (criterion 60%). The count was badly defined: many sides are shorter than the limits of error, and even with the true runs only 47 to 54% meet it.
+
+**Second test: is the lead's own run the best fit among the 21 nearest?** This count was chosen after the first failure, when 74.0 to 82.5% had been seen for it in P1 to P3. The bodies were new. The lists of the first test proved easier than DIAGONAL: triangles 50 places apart lie 57 to 58 levels apart there, and 12.2 in DIAGONAL. Three new lists were therefore given a compact order, and their hardness was measured before they were judged.
+
+| Made list | Distance over 50 places (DIAGONAL 12.2) | Middle sides over 2.8 levels (DIAGONAL 24.8%) | Faces right | Own run the best fit (criterion 50%) | By chance |
+| --- | --- | --- | --- | --- | --- |
+| N1, N2, like the first test | 59.4, 58.9 | 39.6, 44.1% | 94.9, 93.9% | 79.1, 75.9% | 5.9, 6.2% |
+| X1, 0.6 of the size | 35.9 | 24.9% | 90.5% | 70.0% | 6.3% |
+| **H1 to H3, as hard as DIAGONAL** | 9.3 to 10.5 | 21.9 to 25.7% | 5.0 to 6.3% | **6.7 to 8.1%** | 17.0 to 19.4% |
+| K1 to K3, no faces | 10.8 to 12.6 | 20.7 to 24.2% | – | 7.6 to 11.3% | 14.9 to 17.3% |
+
+- **Control:** K1 to K3 hold the triangles of H1 to H3 in one walk from neighbor to neighbor, with some drawn at random and sent first. With the second pass backward or in shuffled pieces, 8.8 to 10.0% are right in N1, N2 and X1, where at most 20% was allowed.
+- **Failed checks:** the 60% of the first test in all three lists, and all three criteria of the second in H1 to H3. No criterion was changed.
+- **Cause:** the measure, not the search. In H1 to H3 the path found has a higher sum than the true one (for example 119,819 against 115,373). In a compact order the triangles of neighboring faces also seem to share sides. The path then joins them into a few long runs and leaves about 2,000 of 2,613 faces without a run, where 381 to 487 truly have none.
+- **Fault of the program:** for backward and shuffled lists the path was at first not a valid one. This was corrected during the second test, and P1 to P3 and the whole second test were run again. The results for the true order did not change.
+- **Could not see:** whether DIAGONAL's list follows the rule. The failure is no evidence against it, because lists that do follow it fail in the same way. H1 to H3 are slightly more compact than DIAGONAL. The tool that joined the faces remains unknown.
+- **A sum that depends on the rule:** if DIAGONAL is a closed surface without handles and was cut from 2,613 faces, at least 2,130 of its 7,352 points lie between only two faces. Three faces at every point would need 22,056 corners, and the faces have 19,926.
+- **Raw results:** `CHECKS.txt`; `gate.txt`, `gate-again.txt` and `why.txt` for the first test; `hard.txt`, `gate-2.txt` and `why_hard.txt` for the second

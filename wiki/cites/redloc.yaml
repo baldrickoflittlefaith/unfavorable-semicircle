@@ -1,0 +1,44 @@
+inputs:
+  "sound.py": {file: "analysis/families/lock-links/sound.py", note: "Helper program", sha256: 53e2e46a658ec54ce9aab0ce5b712a91c309f385e0ffacef173cb4f1fb12e18d}
+  "DELOCK": {file: "♐DELOCK.mp4", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90DELOCK.mp4", sha256: 0739416f94891fb4fd784aa96b4569073b8218f3aae02ea41d16bac1f86479c3}
+  "REDLOC": {file: "REDLOC-xYmtkMeqjxk.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/REDLOC-xYmtkMeqjxk.webm", sha256: 50780dd466fa0702311f109a3b9872ccc5719ddb1f1645d6e50746b3e6d66554}
+  "HARVEST": {file: "♐HARVEST-Zi0Xvn2AeFc.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/%E2%99%90HARVEST-Zi0Xvn2AeFc.webm", sha256: c8247b7fcda9c0fd550d04321f78be3c8a02ab6fd3663355ab822007537263cc}
+runs:
+  edges:
+    program: analysis/family-pages/family_checks.py
+    program_sha256: 1df57d06982aaf5e5eadbfe3cf3fdc0601b0b5ad06a5829751222e4e2a3e0035
+    command: "python3 -B analysis/family-pages/family_checks.py"
+    output: analysis/family-pages/family_checks.txt
+    date: 2026-12-25
+  speed:
+    program: analysis/families/lock-links/sound_fine.py
+    program_sha256: 7cea147fef563d6f214c97ac6730ceb0140b49ba85a5298fe6ebd7f8bc603257
+    command: "python3 -B analysis/families/lock-links/sound_fine.py"
+    inputs: ["sound.py", "DELOCK", "REDLOC"]
+    output: analysis/families/lock-links/sound_fine.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#do-redloc-and-delock-use-the-same-recording
+  harvest:
+    program: analysis/harvest-elsewhere/second_check.py
+    program_sha256: 2fcb29bfb76fd0e10b6ad88ac3815ae57501e2d016112c2b22e064057ae05712
+    command: "python3 -B analysis/harvest-elsewhere/second_check.py HARVEST.webm REDLOC.webm DELOCK.mp4"
+    inputs: ["HARVEST", "REDLOC", "DELOCK"]
+    inputs_said: "the three averaged recordings from `analysis/harvest-map/`, against 585 soundtracks, 238.2 hours, of which 21 are silent."
+    output: analysis/harvest-elsewhere/second_check.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#are-harvests-three-recordings-used-anywhere-else
+  stack:
+    program: analysis/mnat-round9/stack.py
+    program_sha256: 1213fd1e62b35bc70d736c7bfffee2d926891f8110a8d1c30dc77e976c7e2834
+    command: "python3 -B analysis/mnat-round9/stack.py WORK"
+    inputs_said: "70 video files: the single videos of all channels and the first parts of the series. Of videos over 40 minutes, 20 minutes from the start and 20 from the middle."
+    output: analysis/mnat-round9/stack.txt
+    date: 2026-12-25
+    log: test-log-pictures#do-other-videos-show-a-standing-picture-when-their-frames-are-stacked-as-redloc-does
+cites:
+  1: {says: "The voice spells REDLOCK", author: "unfavorablist", published: 2016-03-19, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4b2e2u/", copy: "https://web.archive.org/web/20230606044918/https://old.reddit.com/r/UnfavorableSemicircle/comments/4b2e2u/notes_on_redloc/"}
+  2: {says: "REDLOC plays the record \"Homesick\" at 0.657 times its speed, lowered by 12.7 semitones (entry redloc_homesick_past_100s)", author: "mnat", published: 2026-12-25, address: "https://github.com/MaheshNat/unfavorable-semicircle/blob/61aed88/findings/findings.jsonl", copy: "https://web.archive.org/web/20261226074721/https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/findings/findings.jsonl"}
+  3: {run: speed, says: "Eight pieces of 15 seconds from DELOCK are found in REDLOC in order, within 0.04 seconds of a straight line", place: "the last lines"}
+  4: {run: harvest, says: "All 27 pieces of HARVEST's recording agree on one place in REDLOC, slowed 2.0503 times, and 26 of 27 in the separate check"}
+  5: {run: stack, says: "The drawing is alike in the two halves of the video, at 0.38 for the highest value and 0.51 for the mean"}
+  6: {run: edges, says: "The left and right edges fit best unshifted, at 0.32, and the top and bottom best at a shift of 39, at 0.29", place: "block REDLOC"}

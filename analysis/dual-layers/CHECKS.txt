@@ -1,0 +1,26 @@
+DUAL as a flat drawing pushed out into 3D. The project owner's idea, 23 December 2026. Written before the numbers were seen.
+Already known: DUAL has upright walls along the blue axis (analysis/dual-lock).
+If a drawing was split into flat layers and pushed out along one axis, then along that axis:
+ 1 the surface is nearly all "flat" (facing along the axis, within 15 degrees) or "wall" (within 15 degrees of side-on); in-between is under 20%.
+   For a smooth or random shape: facing-in-15 is 3%, wall is 26%, so in-between is about 70%.
+ 2 the flat parts sit at a few exact heights: the 10 fullest levels of 256 hold over half of the flat points.
+ 3 the outline of a slice stays the same through a layer (overlap of neighbouring slices over 0.9), and changes at the levels in 2.
+Yes = 1, 2 and 3 on the same axis and not on the others. Whether it looks like a face or a clown is for people to judge; no test here.
+
+RESULT of the first run: the marks can't be judged. Only 2% of places counted as clear surface, because a patch of 40 points (5 levels) is too coarse.
+Seen in slices-blue.png: outlines stay put along blue, then a filled sheet, then a new outline. That is layers with walls.
+ADDED AFTER SEEING THAT (face.py), with the project owner's second remark, "it might have been smoothed a little":
+ a) walls: share of different points in red-green cells that hold a long run of blue values, for each of the three axes in turn.
+ b) smoothing: height of the front sheets against distance from their edge. A sharp cut-out is level right up to the edge. A smoothed one falls away.
+
+COLOUR SYSTEMS (the project owner's question, 23 December 2026). Written before running colour.py.
+ 1 Put DUAL's points in other systems (CMY, CMYK's C M Y after black is taken out, HSV, YCbCr, Lab). The right system is the one where walls line up with an axis:
+   the largest share of clear surface side-on to one axis. RGB gave 0.76 at 7 levels. Another system wins only if it beats RGB.
+   CMY is RGB turned inside out, so it must score the same: it can't be told apart by this test.
+ 2 Print idea: fill the outline of each of the four layers, use them as C, M, Y and K inks in all 24 orders. This makes pictures to look at. It is not a test.
+
+POINTS AT SEVERAL DEPTHS (the project's owner, 23 December 2026). Written before running depths.py.
+ A closed solid: every line from front to back crosses the surface an even number of times, and no points float inside or outside.
+ Dithering or blending: many points lie away from any surface, between sheets.
+ Method: build the surface in small cubes, fill the inside, and count the solid pieces met on each front-to-back line.
+ Loose point = fewer than 4 others within 6 levels (a surface holds dozens). Under 1% loose = no dithering. The inside is only trusted if two cube sizes agree on it.

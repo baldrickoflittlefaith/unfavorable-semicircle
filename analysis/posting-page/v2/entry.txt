@@ -1,0 +1,18 @@
+Each stretch of a series has one fixed wait, which changes at once, between 0.6 and 109 seconds. The setting was likely in whole seconds. A missing number took about 1.5 seconds.
+
+**Question:** how long did the script of NIL and DEPTH wait between two clips, and how long did a clip take that never appeared?
+
+- **Date:** 25 December 2026. **Status:** run once. Exploratory: the pattern was noticed in finished measurements and not predicted.
+- **Inputs:** `analysis/tweets/depth.json` and `analysis/tweets/nil.html`, the times at which Twitter received each clip and each post
+- **Method:** the wait is the time from one post to the start of the next upload. For a single missing number, two waits are subtracted from the pause; the rest is the time the missing clip took.
+- **Run:** `python3 -B analysis/fresh-reader/posting_waits.py`; the picture with `analysis/posting-page/v2/waits.py`
+- **Result, DEPTH:** 108.7 seconds from number 0, 43.7 from 2383, 50.5 from 8746, 108.6 from 9700, 60.6 from 9914 and 43.8 from 11209.
+- **Result, NIL:** 37.7 seconds from number 0, 60.7 from 2541, 40.7 from 3035, 0.6 from 5264 and 37.7 from 5301.
+- **Result, changes:** seven of the nine follow directly after a stop, so the script was likely restarted with another setting. All waits lie 0.6 to 0.8 seconds above a whole number.
+- **Result, missing numbers:** the middle value is 1.61 seconds in DEPTH (117 places) and 1.48 in NIL (94). The shortest are 0.83 and 0.63 seconds.
+- **Control:** a posted clip left out by calculation takes 1.47 seconds in DEPTH and 1.62 in NIL. A missing or unreadable file would take almost no time, and is therefore unlikely as the cause.
+- **Unexplained:** a few dozen waits about 3 seconds longer, and a rise to 110 seconds at DEPTH 9895 to 9913.
+- **Could not see:** whether a post failed late or was deleted afterwards
+- **Raw results:** `analysis/fresh-reader/posting_waits.txt`
+
+::image analysis/posting-page/v2/waits.png | The wait before each clip, by the number of the clip. Each flat stretch is one setting

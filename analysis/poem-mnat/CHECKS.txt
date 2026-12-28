@@ -1,0 +1,63 @@
+IS MNAT'S METHOD FOR THE POEM BETTER THAN THIS PROJECT'S?      written 24 December 2026, before any score of this study
+
+The recipe as posted: "decoded out of FEND 5 using FEND 10 as a 25-step click-height ruler (100 Hz, stride 235, offset 234, +3 shift)". No code is published.
+Known beforehand: the program read_poem.py gets 565 of 570 from three copies; mnat's text differs from the corrected one at ri(?)e, in(?)a, Whil(?),
+messaue, aas and the comma after "penmanship". On the 570 letters and marks that is 5 wrong, 565 right (in(?)a is an extra character on a space).
+mnat's text was not available to this study as a file; these differences were given by the coordinator.
+
+WHAT IS COUNTED
+  Score P (places): the 570 letters and punctuation marks of the corrected text, each at its known byte place (poem-page/characters.tsv, poem-blocks/common.py);
+    right = the value there rounds to that character. It shows how good the heights are, and assumes that the layout has been solved.
+  Score T (text): the printed text, spaces and line ends removed, aligned with the 570 by the smallest number of changes (each change, loss or extra costs 1);
+    right = characters of the 570 matched to the same character. Extras are counted separately. It includes errors of the layout.
+  The corrected text is used for scoring only. The four replaced letters count as wrong for every method, so 566 is the most a pure reading should give.
+
+READINGS OF THE UNCLEAR PARTS. All combinations are run, all are reported.
+  Low-pass at 50 Hz     F0 none (not mentioned in the recipe) | F1 as in this project's step 2
+  Click height at 100 Hz  G one value on a regular grid; the instant is the one with the largest variance of the values (no words needed)
+                        | M the highest point within a quarter of a character of the grid instant (the lowest, if the value is under the blank)
+  Ruler                 A absolute levels: a straight line through the 25 clicks of FEND 10 and their letters, applied to FEND 5's level as it is
+                        | B the same, but heights counted from each page's own blank level
+                        | C the 25 clicks as a table: a height gets the letter of the nearest click; outside the table the line of B
+  Letters of the ruler  b to z | a to y
+  "+3 shift"            0 it is not a change of the number (a place in the string, or a time) | +3 added to every number | -3 | +3 only to numbers above 127
+                        | 3 samples later (of 441), with the number unchanged
+  "stride 235, offset 234"  S0 most literal: every 235th character from number 234 (expected: no text, since the poem moves on by one place in each row)
+                        | S1 rows of 235, first character at place 234 counted from 1: the column is then the place in the text, and the next character is 1 or 2
+                          columns further, 0 to 4 rows down. The chain with most characters is taken, 1 per character, less 0.45 for a passed space, less
+                          0.45 for every row over two. Started at the mark nearest place 234.
+  Places                bytes counted singly | symbols of two or three bytes counted as one place (as this project does)
+  Which heights are clicks  further than 6, 10 or 20 from the blank (scale of bytes)
+  The combination used as "the plain recipe" in later steps is fixed now: F1, G, B, b to z, 0, S1, symbols as one place, 10. If another scores higher, it is named.
+
+STEPS ADDED ONE AT A TIME (question 3): all eight combinations of smear removal (no, yes), scale (FEND 10's ruler, refined on whole numbers), copies (FEND 5, all three).
+  A step "makes a difference" if it adds at least 10 characters to P; smaller changes are reported as small.
+OUR PROGRAM ON ONE COPY: its own functions, imported and not copied; FEND 5, FEND 12, FOND 0, MAX TEND each alone, then the published three together.
+  First scale for a copy alone: FEND 10's alphabet for the FENDs, its own first alphabet page for FOND, FOND's line for MAX TEND, whose page has a voice over it
+  (this last is not a wholly separate reading).
+VERDICT. Better or worse = at least 5 characters apart in P and T on the same input. Otherwise the same.
+MNAT'S TEXT AGAINST THE RECIPE. If the best of all readings on one copy has 10 errors or more above the 5 of the published text, the recipe as posted is said not to
+  account for the published text without further steps or later correction.
+SYMBOLS. The measured bytes of ri(?)e, in(?)a, Whil(?) are compared with U+20AF = 226 130 175, U+0100 = 196 128, U+00EC = 195 172.
+  Consistent = every byte within 0.5 after one stated shift for all three symbols.
+
+CHANGES
+1  25 December 2026 UTC, before any score. The rule for the regular grid was wrong: a sound without pitches near 50 Hz has the same variance at every instant,
+   so "largest variance" picks at random (sample 69 of 441 in FEND 5, where our program finds 434 = 7 before the next character). Replaced by two rules without words:
+   G = the instant with the largest mean fourth power of the distance from the blank (tall clicks stand out most there); Z = no search, one value every 441 samples
+   from the first sample on, the most literal "100 Hz". M (highest point near the grid instant) uses G's instant.
+2  Same time. In the test of single steps the heights of all copies are taken at our program's instant, so that only the named step changes.
+3  24 December 2026, before any score. The fourth power fails too: it is governed by the symbols, whose two or three tall neighbouring bytes add up BETWEEN the characters
+   (sample 153 in FEND 5; 0 in FEND 10, which has no symbols). G is now the median position, within 441 samples, of the tops of clicks that stand alone (letter-sized, 40 to
+   110 above the blank, nothing over 20 within 5 characters). It uses no words.
+4  24 December 2026, before any score. FEND 10 begins in the middle of the cut-off a. Its first value is therefore tall at some instants and was taken as one of the 25
+   clicks, so the program stopped. The ruler now begins after the first ten characters: 25 clicks at equal distances of 236.
+5  24 December 2026, AFTER the first scores (kept in score-before-change-5.txt). Reading B was built wrongly. It stretched each page so that blank to silence is 96, although the
+   blanks of FEND 5 and FEND 10 rest at different levels (61.74 and 59.76 of 255 at the program's volume). That made every letter about 3 too high in ruler B, and in the single steps and the FEND
+   lines of our program, which used it as well (0 to 17 of 570 right). Our published program does not do this: it counts the alphabet's heights from its own blank with the volume of the
+   poem's page. Added as ruler D: height above the page's own blank, same volume for both files. This is also the plainest meaning of "click height". The plain recipe is now F1, G, D, b to z, 0,
+   S1, one place, 10; the steps and our program use D for the FENDs. A, B and C stay in the table.
+6  Same time, after the first scores. A check of the "+3 shift" on all symbols of the page is added: the share of following bytes inside 128 to 191 and of first bytes at 194 or more, for
+   shifts of -2 to 8. It was prompted by the measured bytes of the symbols and is not a prediction.
+7  24 December 2026, after the scores. Test of the layout alone, added because "stride 235" gives the spaces directly: the marks and bytes of the published program on three copies are
+   kept, and only its path (rows of 236) is replaced by S1 (rows of 235). Score: characters of the text of 722, spaces and line ends included, and the number of extra or lost spaces.

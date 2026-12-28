@@ -1,0 +1,45 @@
+inputs:
+  "text-from-image.txt": {file: "analysis/answers-page/walk/text-from-image.txt", sha256: 90fd8f0119876a74f9d25e630f1a75517591d5357a1296a4472749eec060c112}
+  "transcription of the community": {file: "sources/community-wiki/docs/ANSWERS.md", sha256: 7a60392df8fe63eb8b667f352e5891200da4dc3e8964d62c7470b79b43bf2eb6}
+  "lib.py": {file: "analysis/turned-cause/lib.py", note: "Helper program", sha256: 88b02ef84f3ccea7c0933bf5f88d8bad889fcc00d58e77f56da793ebf0e0079e}
+  "lock.npy": {file: "analysis/turned-cause/lock.npy", sha256: 5ab725b716153cabb790bc80c0251058cfb73c5fc5ef787734cc797827aa6c00}
+  "june_22_LOCK_version.png": {file: "sources/community-wiki/docs/june_22_LOCK_version.png", sha256: e967337549cc5939e47b50a857f88690e22f373640c48b582c6b0e5d874e55e1}
+  "21 files, brill": {file: "analysis/cite-runs/answers-brill-inputs.txt", note: "The list names every file the program read, with its SHA-256. `sha256sum -c` compares them", sha256: a6966e734690cde807a4ec0bbdbc8fc998b8ac8749566ea69a8206ec03ab2904}
+  "nil.html": {file: "analysis/tweets/nil.html", sha256: 007690cb029dbddd1664aff0133d2311cd5bc157e3d8f8785c9045e6f1797e4c}
+runs:
+  compare:
+    program: analysis/answers-page/walk/compare.py
+    program_sha256: 92a7d6e28510f117e4520a48dabb2ae120d25fe37a98ba3b09509f034bac12bf
+    command: "python3 -I analysis/answers-page/walk/compare.py"
+    inputs: ["text-from-image.txt", "transcription of the community"]
+    output: analysis/answers-page/walk/compare.txt
+    date: 2026-12-25
+  times:
+    program: analysis/history-pages/tweet_times.py
+    program_sha256: 776613a4ac47c2d06843cc7684046674b16c1608c8d59c32e83aae0a2f76b4f7
+    command: "python3 -B analysis/history-pages/tweet_times.py"
+    inputs: ["nil.html"]
+    output: analysis/history-pages/tweet_times.txt
+    date: 2026-12-26
+  lock:
+    program: analysis/turned-cause/lost.py
+    program_sha256: 758bb08cb6245617e1925f9185817e8c4caa2acd8226475235f76d517be10b0c
+    command: "python3 -B analysis/turned-cause/lost.py"
+    inputs: ["lib.py", "lock.npy", "june_22_LOCK_version.png"]
+    output: analysis/turned-cause/lost.txt
+    date: 2026-12-26
+    log: test-log-pictures#are-the-pixels-of-lock-that-only-the-2022-copy-shows-genuine
+  brill:
+    program: analysis/brill-genuine/rhythm.py
+    program_sha256: d5f0a02fa0ff17f01bb550932c060bf4243b2f2b3b79db1e5c936804ea159a02
+    command: "rhythm-b"
+    inputs: ["21 files, brill"]
+    output: analysis/brill-genuine/rhythm.txt
+    date: 2026-12-26
+    log: test-log-pictures#are-the-840-rows-of-brill-that-only-the-2022-copy-shows-genuine
+cites:
+  1: {run: compare, says: "The text read from the picture differs from the community's transcription in 25 places"}
+  2: {run: times, says: "The account was made on March 27, 2019, and the answers were posted on June 9, 2022, at 12:23 UTC"}
+  3: {run: lock, says: "The pixels that only the copy of LOCK shows carry the same faint pattern as the video"}
+  4: {run: brill, says: "The 840 rows that only the copy of BRILL shows continue two rhythms of the public rows"}
+  5: {says: "The text of the picture, from which all quotations on this page are taken", author: "@unfavorablesem", published: 2022-06-09, address: "https://twitter.com/unfavorablesem/status/1534873756119736321", copy: "https://web.archive.org/web/20220609122354/https://twitter.com/unfavorablesem/status/1534873756119736321"}

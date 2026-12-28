@@ -1,0 +1,67 @@
+IS DUAL, OR FEND'S DARK SHAPE, MADE FROM A DRAWING IN A LARGE FREE VECTOR COLLECTION?
+23 December 2026. Written before anything here was measured or compared.
+
+ALREADY KNOWN (wiki): DUAL's surfaces are not clearly side-on to blue (19-29%, random shape 26%). 18 pieces, 12 with a back of their own, 6 of those sloping.
+ What an extruded drawing would give in the same measurement was never measured. That is the control here.
+
+STEP 1. ARE THE PIECES OF THE KIND AN EXTRUDED DRAWING GIVES?
+ Control: 12 drawings with 6 or more filled paths, given DUAL's size, its four front depths and random backs, rebuilt on a grid of 1 level (as Remesh does), sent through noise like the video's, measured by the same script.
+ a) UPRIGHT. Share of clear surface side-on to blue (analysis/dual-raw/walls.py, patches 7, 9, 12 of 256), and the lean of the outer wall of the whole object and of each piece's free rim.
+    Upright = DUAL's side-on share is inside the range of the 12 controls at two of the three patch sizes AND its middle lean is at most 5 degrees above the largest control lean.
+ b) CONSTANT THICKNESS. 10-90% range of the back of each piece that has its own back. Constant = 6 levels or less, or less than the controls' 90% point, whichever is larger. Asked of 12 pieces; YES if 10 or more pass.
+ c) SHARED THICKNESS. The largest number of pieces within 3 levels of one thickness, against thicknesses drawn at random (same range, 10,000 draws). YES if p < 0.05.
+ d) CURVES. Along each outline, stretches of 24 levels are fitted by a line and by an arc. Reported with the error (that of a straight edge and of a circle in the control). No mark: a curve is allowed, not needed.
+ OF THAT KIND = a, b and c. If not, step 3 is done for DUAL's whole outline only (and FEND's shape).
+
+STEP 2. MASKS at 128 pixels: DUAL's whole outline along blue; the large pieces (900 places or more) if step 1 allows; FEND's dark shape from chart 3.
+
+STEP 3 and 4. SEARCH.
+ Library: each drawing's whole outline (union of filled paths, page-filling rectangle left out), the same with holes filled, and each of its 24 largest paths. Date before 1 March 2017 for DUAL, 1 May 2016 for FEND, where the date of a drawing is known; otherwise the date of the release.
+ First pass: outlines brought to the same area and centre, compared in circles about the centre at 96 turns, both ways round, 3 sizes (0.9, 1, 1.1). Score: overlap (shared part over joined part).
+ Second pass: the best 300 are laid over at 128 pixels and turn, size and place refined. Score: overlap; beside it the mean distance between outlines, as a share of the root of the area.
+ CONTROLS: 60 drawings (30 whole outlines as DUAL, 30 as FEND's chart) drawn at random, imitated and searched among all. Working = 90% or more come first (or are beaten only by a copy of the same drawing). If under 90%, the reach of the test is stated as that share.
+ CHANCE LEVEL: the best score of a wrong drawing for each control. For DUAL and FEND "nothing found" = their best score lies under the lowest true-match score of the controls (5% point) AND inside the range of the wrong ones.
+ CANDIDATE = refined overlap at or above the 5% point of the controls' true matches.
+ MATCH = candidate AND the second test: the drawing's other paths, put in the place that the outline's fit predicts, must fall on DUAL's inner edges (depth steps of 5 levels or more) better than the same paths of 200 other drawings do (all 200 beaten), a figure the search does not use. FEND has one shape only, so its second test is the speck beyond the arm.
+ Near misses are given by file name and score only.
+LIMITS: 6 GB, 3 hours, one process, under 3 GB of memory.
+
+23 December 2026. AFTER THE FIRST RUN OF STEP 1 (a, b and c all NO; DUAL's outer wall leans 8.7 degrees, the controls' 0.9 to 2.1). No mark is changed.
+ Fault mended: areas were unsigned numbers, so paths that cover no pixel took places among a drawing's 24 largest. The SVG sets are built again, and step 1 is run again on them.
+ Added beside step 1: four of the controls again with twice the noise, and four rounded with a width of 3 levels, to see whether noise or smoothing could make an extruded drawing look like DUAL.
+ The font sets were not touched by the fault. Open Icon Library's "standard" file holds no SVG drawings and is left out. The download limit does not leave room for its full file.
+ Step 3 is therefore done for DUAL's WHOLE outline only, and for FEND's shape.
+
+23 December 2026. AFTER THE FIRST RUN OF THE SEARCH (kept as search-first.txt). No mark is changed.
+ First run: DUAL's best overlap 0.850, FEND's 0.548. Of the 30 imitations of DUAL 15 to 17 came first, so the mark of 90% was missed; of FEND's about 24 of 30.
+ Faults found in the controls, all mended before the second run:
+ 1. DUAL's map closes gaps of up to 6 pixels and its holes are filled; the library's outlines had no such version. A third version of each whole outline is added: gaps closed, then filled.
+ 2. The imitation kept only a drawing's 40 largest paths of 60 pixels or more, so thin parts were lost. It now keeps every path of 8 pixels or more.
+ 3. Identical outlines of a set are kept once, under the first name. A control whose outline is stored under another name was counted as missed. Now every outline identical to one of the true drawing's whole outlines counts as true.
+ 4. The last three dots of FEND's third chart are missing and read as dark. They are taken from the row above.
+ 5. The first run used 3.5 GB of memory, over the limit of 3. The lists are now stored more tightly.
+ Added, no mark: the share of controls found among those at least half as irregular as DUAL (irregularity = perimeter squared / 4 pi area), because a disc or a square cannot be told from others.
+
+23 December 2026. AFTER THE SECOND RUN OF THE SEARCH AND THE FIRST RUN OF THE SECOND TEST (kept as second-first.txt).
+ Search: DUAL's best is again 0.850, FEND's 0.546. The 5% point of the controls' true matches is 0.820 for DUAL (0.817 among the irregular ones) and 0.887 for FEND, so by the mark DUAL has candidates and FEND has none.
+ Second test as written: the ten best for DUAL were tried. One, ocal17|419, beats all 200 others by a small margin (1.51 against 1.62 pixels). BY THE MARK AS WRITTEN IT IS A MATCH.
+ The mark is not good enough, for two reasons seen in the same output: only 11 of the 21 true drawings pass it, and a drawing with many close lines is near to every line. The rate at which wrong drawings pass was never measured.
+ So the test is replaced, for DUAL and for the controls alike (second.py). Written before it is run:
+ A. as before (200 other drawings), kept for comparison.
+ B. the drawing's own inner lines against themselves turned by a random angle or mirrored, 200 times: the predicted place must beat all 200. The number of lines is then the same.
+ C. pieces: for each visible piece of the target of 2% of its area or more, the best overlap with a path of the drawing in the predicted place; the middle value over the pieces.
+    Limit for C: the value that is reached by none of the wrong drawings of the controls (5 best wrong ones of each).
+ NEW RULE: a match passes B and C. Reported for DUAL's candidates (overlap 0.80 or more among the 300), the controls' true drawings and their wrong ones.
+
+23 December 2026. RESULTS (kind.txt, search.txt, second.txt, deeper.txt, sources.txt).
+ 1a UPRIGHT: NO. DUAL side-on 0.29 0.24 0.18; twelve controls from 0.26 0.28 0.27 upwards. Outer wall leans 8.7 degrees; controls 0.9 to 1.8.
+ 1b CONSTANT: by the mark YES in the final run (limit 30.2, 10 of 12 pass) and NO in the first run (limit 18.7, 7 of 12). The limit depends on which 12 controls are drawn. The middle range is 11 levels in DUAL and 1 in the controls.
+ 1c SHARED: NO, p 0.056. So the pieces are not of that kind, and only the whole outline was searched.
+ Search: marks for working missed for DUAL (19 of 30 first, not 27), met for FEND (28 of 30).
+ DUAL 0.850: above the 5% point of true matches (0.820), so candidates exist. FEND 0.546: below its 5% point (0.887), no candidate.
+ Second test, new rule: none of DUAL's 271 outlines passes. C is 0.23 at most.
+ THE LIMIT FOR C IS BADLY SET: it came out at 0.86, because one "wrong" drawing is another version of the control's own flag, so only 1 of 21 true drawings passes B and C. Seen afterwards: 18 of the 21 true drawings have C of 0.31 or more, all of DUAL's 271 have 0.23 or less.
+   No limit chosen afterwards that lets most true drawings through would let one of DUAL's through.
+ Test B alone is passed by 13 of 21 true drawings, 3 of 150 wrong ones and 5 of DUAL's 271.
+ ocal17|419, the match by the first form of the test, beats 175 of 200 turns of itself and has C of 0.08. It is not a match.
+ The third and later runs changed nothing in the search. deeper.py (10,000 refined in place of 300, and the outlines left out for their dates) was added afterwards; it finds nothing better.

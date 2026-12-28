@@ -1,0 +1,56 @@
+Was ROOT's sound made from a YouTube copy of LOCUS 12, or from the maker's own file? Written 23 December 2026, before ROOT was measured here.
+
+KNOWN BEFORE WRITING
+ From analysis/root-locus-sound: ROOT = LOCUS 12's sound, 1706.05 samples late at 44.1 kHz, with a loss of bass under 6 Hz. After one fixed filter 0.04% of ROOT is left over against the Vorbis copy.
+ filter.txt also gives 0.35 left over at 175-250 Hz, where almost all of the sound is compression error. So this is not fully blind.
+ We hold TWO separate YouTube versions of LOCUS 12: Vorbis (WebM, youtube2 folder, called V) and AAC, 72 kbit/s (MP4, packed in the second archive's RAR, called A). LOCUS 7 has byte-identical sound in both.
+ Of ROOT we hold one: Opus, 48 kHz, about 96 kbit/s.
+ Measured on LOCUS only, before writing: V is 1600 samples later than A. They differ by 0.06% of the energy, all through 5-1000 Hz, and at 175-500 Hz the difference is as strong as the sound itself.
+
+WHAT THE STORIES PREDICT
+ V = original + V's own errors, A = original + A's own errors. V - A holds only errors; the original cancels.
+ c = how much of (V - A) is in (R - A), by least squares, R being ROOT with its delay, loudness and low cut taken out.
+   made from V: c = 1.   made from A: c = 0.   In every band.
+   made from the original, or from a YouTube format we do not hold (AAC 128, Vorbis 128, Opus): c in between, near (A's error energy)/(both errors' energy).
+ ROOT's own compression adds errors unrelated to V - A, so it widens the spread but does not move c.
+ Not evidence, because both stories predict it: same length, same notes, ROOT's own Opus errors, the later date, green colours.
+
+METHOD (errors.py)
+ 40 pieces of 2^18 samples (5.9 s), evenly spread over the whole length. V and A lined up. R brought to 44.1 kHz. Delay, loudness and one low cut (first order) are fitted on 1-170 Hz against the mean of V and A
+ (so neither is favoured) on the even pieces, and used on the odd ones, and the other way round.
+ c by band: 20-170 Hz (main sound), 175-500 Hz (nearly all error), 500-5000 Hz. 95% range from the 40 pieces, resampled.
+CONTROLS, all labelled, made here with ffmpeg (libopus 96k, as ROOT):
+ K1 V -> Opus.   K2 A -> Opus.   K3 V -> AAC 192k (an ordinary editor's save) -> Opus.   K4 A -> AAC 192k -> Opus.
+ K5 mean of V and A -> Opus: a pretend original, true answer 0.5.
+ K6 a pretend original that never was V or A: LOCUS 13's V, moved by 517 samples and 3% quieter. It is saved here as AAC 72k and as Vorbis (the two "YouTube copies") and separately as Opus (the "ROOT").
+ Real pairs with a shared original and three separate YouTube versions: none held.
+MARKS
+ a. The method works if K1, K3 give c within 0.1 of 1, K2, K4 within 0.1 of 0, and K5, K6 lie between 0.2 and 0.8, in both of the first two bands. Otherwise stop: can't be settled this way.
+ b. ROOT "made from the Vorbis copy": c within 0.1 of 1 in both bands. "Made from the AAC copy": within 0.1 of 0 in both. "Neither": 0.2 to 0.8 in both. Anything else: can't tell.
+ c. If "neither": it is not yet "the maker's own file". The formats we don't hold must be excluded too. Opus copy: Opus cuts the bass at 3 Hz each time, so two passes cut twice (control: K1 once and twice).
+    AAC 128 and Vorbis 128: only if an extra error beyond one Opus pass can be shown absent, compared with K6 with and without a 128k step. If those can't be told apart, the answer is "can't tell", and the file to get is named.
+Start and gain are reported, and count only if a story predicts them.
+Changes after seeing results go below this line, with the reason.
+----
+Before any c was computed: the 1600 samples run the other way. A is the later one, not V. Pieces and K5 were remade. The controls use the first 9000 s of LOCUS 12, not the whole length, to save time.
+After the controls, before ROOT was measured: K1 to K5 pass. K6 FAILS mark a (c 0.003 and 0.052, not 0.2 to 0.8). Reason: my Vorbis copy was squeezed to about 15 kbit/s and was far worse than my AAC copy, so A was
+ nearly the original, and c goes to 0 even though A was not the source. So c near 0 alone does not prove "made from A", and c near 1 alone does not prove "made from V", if one copy is much cleaner than the other.
+ Two changes, made before ROOT was measured:
+ - K7: K6 again, with the Vorbis quality chosen only so that the errors match the real ones: (V - A) nearest to 0.06% of the energy. Its c must equal the true value worked out from the known pretend original,
+   within 0.05, and lie between 0.2 and 0.8. K6 must equal its own true value too.
+ - Second condition for "made from V": what is left of R - V must be no more than one Opus pass (and one ordinary save) leaves, at most 0.1 of V - A at 20-170 Hz (K1, K3: 0.06). The same for A.
+Still before ROOT: ffmpeg's AAC at 72k is almost perfect on this sound (0.001% error), so no Vorbis setting brings K7 into the middle. K7's AAC rate is lowered as well, to give (V - A) near the real 0.05% with
+ Vorbis quality 6, whose own error is 0.026%.
+Still before ROOT: ffmpeg's AAC goes from almost perfect to awful between 72k and 24k. So K7's second "YouTube copy" is Vorbis quality 6 as well, started 333 samples later so that its errors are its own.
+Controls done: K1-K5 pass, K7 0.497 and 0.482 against true values 0.499 and 0.482, K6 equals its true values. ROOT is measured next, with the marks as they stand.
+AFTER ROOT WAS MEASURED (root.txt). Mark b passes for "made from the Vorbis copy": c 0.991 and 0.941. The second condition FAILS: R - V is 0.177 of V - A, over the limit of 0.1. So ROOT holds more change than one Opus pass
+ leaves (its low cut is also 3.9 Hz, not 3.0). That leaves one way out for the other story: if V were almost perfect, the original would give c near 1 too. So V's own error has to be measured, not assumed.
+ADDED TEST (vorbis_step.py), written before it was run. A Vorbis file states its own rounding step for every pitch and moment. Rounding to that step gives an error of step squared / 12 on average (E). E and V are
+ separate from anything in ROOT. If ROOT was made from the original, or from any other copy, then R - V holds V's whole error, so R - V must be at least E. If it was made from V, R - V can be far less.
+ Band: Vorbis lines 1 to 7 (22 to 172 Hz). Checks first: decoded lines divided by the step must be whole numbers. E must agree within 25% with the known error of 7V6 (original known).
+ Controls: K1, K3 must give R - V under 0.5 E. K6 against 7V6 (made from the original) must give at least 0.9 E.
+ ROOT: under 0.5 E = made from the Vorbis copy. 0.9 E or more = not made from it. Between: can't tell.
+Controls for the added test pass: E is 2.46e-4 against a known 2.55e-4; K1 0.071 E, K3 0.070 E; K6 1.17 E. ROOT next.
+ROOT by the added test: 0.268 E, all 40 pieces 0.23 to 0.31. Under 0.5 E: made from the Vorbis copy.
+AFTER ALL RESULTS, a picture and a plainer check (figure.py): undo ROOT's low cut and look at where its lines 3 to 7 fall between V's rounding steps, without using V's rounded values. Not a new mark. Even spread = never rounded
+ to these steps. Heaped on whole numbers = rounded to them.

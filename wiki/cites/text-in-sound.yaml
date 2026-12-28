@@ -1,0 +1,56 @@
+inputs:
+  "quot_read.py": {file: "analysis/quot-sound/quot_read.py", note: "Helper program", sha256: f457cb7298a0bc4d8135f4f0598d6f667195d895124bc4618060073e94ecafc2}
+  "QUOT": {file: "♐QUOT.mkv", from: "https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/Unfavorable%20Semicircle%20Archive/First%20Youtube/%E2%99%90QUOT.mkv", sha256: 8fea419ac878a9a18c8d1e95ca2561745bbf41cddd4d3b8d5013abeba1eedbc9}
+runs:
+  breaks:
+    program: analysis/text-pages/clean_breaks.py
+    program_sha256: 7dc922b2f2ece95e3a2ab64cc9604bd198d20f537ac36ac46a84f78a54d2990c
+    command: "python3 -B analysis/text-pages/clean_breaks.py"
+    inputs_said: "CLEAN 0 to 7, right channel."
+    output: analysis/text-pages/clean_breaks.txt
+    date: 2026-12-23
+    log: test-log-sound#are-there-more-words-in-clean
+  quot:
+    program: analysis/quot-text/quot_text.py
+    program_sha256: 0e7ec671745b6ec729b6f448f7d54a13d462fdcf7a0cc4ece58144147d9c4707
+    command: "python3 -B analysis/quot-text/quot_text.py QUOT.mkv WORK >/dev/null; cat WORK/text.txt"
+    inputs: ["quot_read.py", "QUOT"]
+    output: analysis/quot-text/text.txt
+    date: 2026-12-26
+    log: test-log-soundtracks#what-does-the-text-in-quots-sound-say
+  order:
+    program: analysis/quiet-text/run.sh
+    program_sha256: 8e395db7aef21b56a99bda849ec4197e51ce4a155c5d05be0efff1c647125b8f
+    reworded: ef4f8f6ffdc2ffc03e064b6427ac7c971699744ab240602386ace939bb15292a
+    command: "S=WORK DICT=en_US.dic bash analysis/quiet-text/run.sh"
+    inputs_said: "581 soundtracks, 561 of them with sound; 75,980 short clips of the first channel; 2,000 of 22,736 clips from Twitter, drawn at random."
+    output: analysis/quiet-text/CHECKS.txt
+    date: 2026-12-24
+    log: test-log-sound#is-there-more-written-text-under-or-inside-the-soundtracks
+  held:
+    inputs_said: "387 soundtracks, 230 hours, each channel by itself."
+    output: analysis/text-levels/CHECKS.txt
+    date: 2026-12-25
+    log: test-log-sound#do-other-soundtracks-hold-held-letters-or-short-looped-words
+  short:
+    inputs_said: "387 soundtracks: the long sounds of all channels, one of each distinct sound of the Twitter series, and 91 clips of the first channel that are not spoken letters. The first pass used 246 MP4 copies, one MKV, 130 WebM and 10 in the Opus format. The second pass used YouTube's MP4, from the packed archive of 2023, for 125 of the 140 others. 16 soundtracks are silent or nearly so. Of sounds over 2.5 hours, the first and last five minutes, 30 other places and up to 25 pauses were searched."
+    output: analysis/short-text/CHECKS.txt
+    date: 2026-12-25
+    log: test-log-sound#do-the-soundtracks-hold-short-texts-or-single-words
+  levels:
+    program: analysis/text-pages/levels.py
+    command: "python3 -B analysis/text-pages/levels.py"
+    output: analysis/text-pages/levels.txt
+  golden:
+    program: analysis/sound-files/golden/wg.py
+    command: "cd analysis/sound-files/golden; python3 -I wg.py ../../../one-offs/ot-channel/*CULLET*.mp4 ../../../one-offs/second-channel/*GOLDEN*.webm"
+    output: analysis/sound-files/golden/wg.txt
+    log: test-log-sound#is-goldens-sound-a-text-file
+cites:
+  1: {run: levels, says: "The middle value of each soundtrack, and the share of its wave above and below the middle"}
+  2: {run: golden, says: "Fitted as text at rates near 100 to 120 a second, GOLDEN leaves 0.88 to 0.98 of a step unexplained, where CULLET at 300 a second leaves 0.24"}
+  3: {run: breaks, says: "CLEAN's loop is interrupted by \"testing\" 147 times and by \"no_results\" 21 times"}
+  4: {run: quot, says: "97.7% of the 1,038 values fit \"Estab Discon\" with every fourth character kept, within one step"}
+  5: {run: order, says: "561 soundtracks were read at rates from 5 to 48,000 characters a second; 19 readings passed the criterion, and none is a new text"}
+  6: {run: held, says: "Of 4,079 repeating stretches only CLEAN's main loop and CULLET's lines give text, and no held levels outside DUAL do", why: "The count stands in the written record of the test, `CHECKS.txt`. The test log names the programs in `analysis/text-levels/`."}
+  7: {run: short, says: "Only CLEAN's words were found among 387 soundtracks", why: "The count stands in the written record of the test, `CHECKS.txt`. The test log names the programs in `analysis/short-text/`."}

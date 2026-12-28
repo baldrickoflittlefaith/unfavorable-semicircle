@@ -1,0 +1,38 @@
+No file was found among 4,274. The test explains the 13 silences: each is one valid piece of the file that gives the lowest height GSM can reach, held until the next valid piece. The first and the last silence stand at true zero instead, so the file likely begins and ends there. It would then have about 213,000 to 220,000 bytes.
+
+**Question:** the right side of [[lock-sound|LOCK]] falls [[lock-sound#silent-stretches|silent 13 times]] before its end. What in a file causes this, and do the places of the silences identify the file?
+
+- **Date:** 25 December 2026. **Status:** run once, step by step. Marks written first; later changes are dated in `CHECKS.txt`.
+- **Inputs:** the right channel of the held copy of LOCK (Opus); 4,274 different files of 150,000 bytes and more, 8.9 billion bytes: Doom 3's patches and demo, `Hearthstone.exe`, Shotcut, Chromium libraries, Microsoft packages, Java, Unreal files, saved pages. None was run.
+- **Method, cause:** all 256 constant bytes and several valid pieces were played through libsndfile and ffmpeg. The two slow filters in LOCK's sound were undone to read the height at which each silence stands.
+- **Method, search:** for every place, 33 first bytes and both directions, each block is held, changed or silent. The score is the mean of two likenesses, for changes and for silences; 1 is a complete match. LOCK's whole list, its halves and its quarters were compared.
+- **Run:** `sh analysis/lock-silences/run.sh WORK PYTHON DOOM3.exe HEARTHSTONE.exe LIST`. Written afterwards; not run from start to finish.
+
+| Decoder | Blocks equal to the one before | A run of bytes 00 |
+| --- | --- | --- |
+| libsndfile, raw GSM | 94.8% | holds the block before it, silent or not |
+| libsndfile, GSM in WAV | 6.9% | silent after 32 blocks |
+| ffmpeg, own decoder | 0.8% | silent after 16 blocks |
+| ffmpeg with libgsm | leaves out invalid pieces | no output |
+
+- **Result, cause:** only the first decoder holds blocks as LOCK does. There, `DOOM3.exe` has 424 silences. All begin and end with a valid piece. Of 75 long runs of zeros in it, 38 are silent and 37 hold a pattern. The length of a silence is therefore the distance between two valid pieces, not the length of a run of zeros.
+- **Result, heights:** on a scale from −1 to 1 LOCK's 13 silences stand at −0.84 to −1.00, by 25 of 26 readings. The first silence, to 1.9 seconds, stands at −0.08 and the last at 0.01. In the files compared, 88.7% of the unchanging blocks lie at the lowest height, 10.5% at the highest and 0.8% near zero.
+- **Result, size:** played forwards, the file ends at 26:30.7 and has about 213,250 bytes. Played backwards, it has about 213,000 bytes and up to 7,227 more, or more still if the sound was cut at its end. The direction is open.
+
+| List | Best file | Best of the shifted lists | Mark |
+| --- | --- | --- | --- |
+| whole | 0.487 | 0.541 | 0.541 |
+| halves | 0.557 | 0.556 | 0.606 |
+| quarters | 0.636 | 0.616 | 0.666 |
+
+- **The known programs:** `DOOM3.exe` reaches 0.341, `Hearthstone.exe` builds 8834 and 9166 0.381. By the changes alone, as in the earlier searches, the best of all files reaches 0.304; 0.5 was required.
+- **Known cases:** 35 stretches of seven files were made into a sound like LOCK's. 30 had enough changes, and all 30 were found at the right byte, mostly above 0.9. Parts of 26,000 bytes were found in 25 of 25 cases.
+- **Kind of file:** 14.2% of the stretches of Windows and Linux programs have as many changes and silences as LOCK, against 1.3% or less for packages, pictures, video, sound, text and Unreal files, and 5.5% for a mixed rest. Three times the next kind was required and 2.6 was reached, so the kind is not named.
+- **The return every 3.2 seconds** (found by a search for joins): it does not come from the file. It continues while one block is held 738 times without a change. Three of four signs move when the frames of that search are given another length. The fourth, the click, stays, and may come from Opus, whose frames meet the block in the same way every 13 blocks. This project's copy did not show it at LOCK's block length.
+- **Failed checks:** the height was read wrongly by the first three methods. The fourth reads 107 of 119 known lowest heights, 17 of 22 zeros and 3 of 8 highest, where 90% was required. A silence at a limit can have sound on one side only; 3 of 57 known ones broke this rule, where 5% was allowed.
+- **Changed on the way:** each file was compared with one shifted list, not 1,000. Of 377 very large files left at the end, 12 installers and 206 further versions of the same names were left out.
+- **Could not see:** files under 150,000 bytes; the other files of the Hearthstone folder, which are no longer held; compressed packages; two files mixed. SoX and Audacity were not at hand; libsndfile stands in for Audacity.
+- **Raw results:** `CHECKS.txt` and the `.txt` files in `analysis/lock-silences/`
+
+::evidence analysis/lock-silences/zero.txt | the height of every silence, with the known cases
+::evidence analysis/lock-silences/search.txt | the best files for every list

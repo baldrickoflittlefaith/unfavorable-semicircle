@@ -1,0 +1,13 @@
+No sliding picture was found in eleven other videos. UPRIGHT passes, as it should. The test misses about half of the pictures it was made to find, so its "no" is weak.
+
+**Question:** when frames that slide by a few pixels are averaged, the picture is blurred. For [[upright|UPRIGHT]], mnat's program (`upright.rs`) lines the frames up by half pixels first. [[test-log-pictures#do-other-videos-show-a-standing-picture-when-their-frames-are-stacked-as-redloc-does|The earlier test of stacked frames]] did not. Does a picture appear in other videos of moving patterns once their frames are lined up?
+
+- **Date:** 25 December 2026. **Status:** run once. The marks were written first.
+- **Inputs:** UPRIGHT, LOVE, HULL, RECOVER, LANYARD, CREM, RETIO, WINGSET, REDLOC, PER, DELOCK and CRIMP, up to 600 different frames each. LONE has only 27 different frames and was left out.
+- **Method:** each half of a video was lined up by itself, up to 4 pixels each way in half pixels. The two averages were compared. For luck, every frame was first moved by a random multiple of 8 pixels (4 in the smallest frames), ten times. A sliding picture needs a likeness of 0.3, a gain of 0.1 by lining up, and more than luck.
+- **Run:** `align18.py` in `analysis/mnat-round18/`
+- **Result:** UPRIGHT rises from 0.65 to 0.75, against 0.68 by luck, and passes. No other video does. RECOVER comes nearest, from 0.72 to 0.81 against 0.73, and misses the gain by 0.01. In LANYARD, CREM, WINGSET, PER, DELOCK and CRIMP the halves are alike at 0.91 to 1.00 without lining up: what stands there stands still.
+- **Failed checks:** a known picture was hidden 20 times in the 53 different frames of LOVE, sliding at random. It was found 10 times at 0.32 of the strength of the frames and 8 times at 0.10; 18 were asked.
+- **Stopped:** the same with the 600 frames of CRIMP. The hidden picture shows there in the plain average already, so lining up gains nothing that the mark could measure.
+- **Could not see:** sliding pictures in videos of few different frames, such as LOVE and HULL, slides of more than 4 pixels, and turns.
+- **Raw results:** `CHECKS.txt`, `align18.txt`, `align18_plants.txt`, `align18_plants2.txt` and `align18_plants3.txt` in the same folder

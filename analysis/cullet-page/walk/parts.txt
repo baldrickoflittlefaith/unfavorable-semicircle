@@ -1,0 +1,29 @@
+CULLET's parts counted a second time, by a program written apart from analysis/cullet-shape/mesh.py. Marks written 24 December 2026, before the first run.
+Method: a corner is the text's number where that lies within 4 levels of the video, else the video's. Two faces next to each other in the list (1, 2 or 4 places apart) are joined if a side of one is a side of the
+other, the opposite way round. This gives patches. Two patches are joined if they have K or more such sides in common, each side longer than the tolerance T. No larger faces, rings or numbers of corners are assumed.
+Mark: 36 pieces for most settings of K = 2, 3, 4 and T = 0, 1, 1.5 levels, and at such a setting the same faces together as in cullet.obj. Otherwise the count stays as it is, "one program".
+Control: every patch moved by its own random step of up to 10 levels; the patches should then stay apart.
+
+FIRST RUN: MISSED. 22,853 to 25,787 pieces at T = 1 and 1.5. The reason is a fault of the method: in the drums and other small parts most sides are shorter than the tolerance and were left out, so their faces were never joined.
+CHANGED, before the second run: the list is taken in blocks of 16 (4 rows of 4; analysis/cullet-shape/lead_check_order.txt shows them from the video alone) or, where 16 faces do not join inside, in two halves of 8 (4 rows of 2, or 2 rows of 4).
+Two blocks are joined if a whole border of one (5 corners; 3 on the short side of a half) is a whole border of the other, the opposite way round, no corner further off than T. Short sides now count. Larger faces, rings and
+numbers of corners are still not used. T = 0, 1, 1.5, 2, 3. Mark as before: 36 pieces at two or more neighbouring T, with the same blocks together as in cullet.obj. Control: every block moved by a random step of up to 10 levels.
+
+SECOND RUN: MISSED. 33 pieces at T = 1 and 1.5. All 5,454 blocks lie as wholes in one part of the first program. Differences: three chance contacts, each at borders only 0 to 5 levels long and just at the limit of 1 level, where two parts pass through or
+lie beside each other (the two small drums; a rod and an open box; the plate and a small drum), and two parts with loose blocks (sleeve, a scrap), whose borders fit less well than 1 level or are cut.
+CHANGED A SECOND TIME, after looking: a border is joined only to its best partner, and only if each is the other's best (smallest sum of distances over the corners; at equal sums the block nearer in the list). T = 1, 1.5, 2, 3, 4. Same mark.
+This is the last try.
+5406 blocks of 16 and 48 halves of 8; blocks whose faces the first program puts in two pieces: 0
+CULLET, T 1.0: 51 pieces; the same blocks together as in the first program: False; its pieces cut up: 2; pieces that mix several of its: 1
+CULLET, T 1.5: 51 pieces; the same blocks together as in the first program: False; its pieces cut up: 2; pieces that mix several of its: 1
+CULLET, T 2.0: 50 pieces; the same blocks together as in the first program: False; its pieces cut up: 1; pieces that mix several of its: 1
+CULLET, T 3.0: 50 pieces; the same blocks together as in the first program: False; its pieces cut up: 1; pieces that mix several of its: 1
+CULLET, T 4.0: 49 pieces; the same blocks together as in the first program: False; its pieces cut up: 1; pieces that mix several of its: 2
+control, blocks moved, T 1.0: 5252 pieces; the same blocks together as in the first program: False; its pieces cut up: 36; pieces that mix several of its: 45
+control, blocks moved, T 1.5: 4868 pieces; the same blocks together as in the first program: False; its pieces cut up: 36; pieces that mix several of its: 120
+control, blocks moved, T 2.0: 4476 pieces; the same blocks together as in the first program: False; its pieces cut up: 36; pieces that mix several of its: 159
+control, blocks moved, T 3.0: 3412 pieces; the same blocks together as in the first program: False; its pieces cut up: 36; pieces that mix several of its: 322
+control, blocks moved, T 4.0: 2510 pieces; the same blocks together as in the first program: False; its pieces cut up: 36; pieces that mix several of its: 448
+
+THIRD RUN (printed above): MISSED. 51 to 49 pieces. No confirmation of 36, and work on this stops here. What holds in all runs: every block of 8 or 16 faces lies whole in one of the first program's 36 parts. Which blocks belong together in the parts with open rims, and whether
+parts that touch are one or two, depends on the rule for their borders. The count keeps its grade, "likely".

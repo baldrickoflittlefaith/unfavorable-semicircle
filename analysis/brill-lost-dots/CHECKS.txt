@@ -1,0 +1,55 @@
+CHECKS, written 23 December 2026 before any dot was read.
+
+Already seen when this was written: the picture itself (whole, and two corners enlarged), its brightness histogram, and
+how full each pixel row and column is (which shows a grid about 5.85 pixels wide). Also three real BRILL frames (100, 5000, 29000).
+In the first two the odd pixel was LIGHTER than the background, so analysis/layout/tab.npz (dx, dy = darkest pixel) may
+be wrong for BRILL. Real dots are therefore read again from the videos.
+
+REAL DOTS
+ frame 31 at its own 50 x 50 size; dot = pixel whose brightness differs most from the frame's median, either way.
+ clear = differs by 10 or more AND by 1.5 times the next largest outside the 3 x 3 around it.
+ Blocks: held BRILL videos in number order, cut into consecutive blocks of 996, last block ending at 29273; a short first piece is dropped.
+
+Q2 READING THE PICTURE
+ Grid: one spacing and one offset per axis, chosen to put the most light on cell centres.
+ Pass: both axes hold 50 cells, spacings agree within 1%, and 90% of the separate blobs' centres lie within a quarter
+ of a cell of a cell centre, both ways (luck 25%).
+ Dot in a cell: brightest channel over 60 within the 3 x 3 pixels at its centre (the histogram has a gap at 56-63).
+ Sure = touching pixels of the cell over 60 number 9 or more. Unsure = fewer. Dark leftovers (40-60) are listed, not counted.
+ Second reading: blob centroids rounded to the grid. Pass: 95% of cells agree.
+ Control: a held video in the picture, or another picture by MWire. If neither exists, say so. Substitute: none that tests
+ MWire's own steps; only the grid itself (50 cells, as the real videos have) can be checked.
+
+Q3 LIKE REAL DOTS? Picture's K occupied cells against each real block's distinct cells (clear dots only; if more than K, a
+ random K of them, seed 1; if fewer, kept).
+ a  occupied cells out of 2,500, against the blocks before thinning
+ b  evenness over the 50 columns: sum (O-E)^2/E
+ c  the same over the 50 rows
+ d  pairs of occupied cells that touch side to side or top to bottom, divided by the number luck gives
+ e  share of the occupied cells that lie on the outer border (196 of 2,500 cells = 7.8%)
+ f  cells shared with each real block, as z against luck; the largest over all blocks (same places used again?)
+ Mark: b-f differ if the picture falls outside the range of all real blocks. With about 29 blocks luck does that to one
+ of five tests roughly 1 time in 3 (2/30 each), so one alone is "not shown"; two or more is a difference.
+ Repeat b-f with sure dots only. a is reported with what dropped dots would do to it.
+ g  size: only described. MWire says to ignore it.
+
+Q4 A dot can be tied to a number only if something in the picture says so. Order of overlap is not a number.
+
+ADDED AFTER READING THE PICTURE (before any comparison with real dots): the first reading gave 1,045 cells, more than the
+821 that 996 single dots should fill. extra.py asks whether real videos also show weaker specks besides the dot, by laying
+the last 996 held videos over each other at several cut-offs. Descriptive, no mark.
+
+CHANGE OF PLAN (after extra.py and a look at eight real videos, before any comparison of positions with the picture).
+"One dot per video" is wrong for BRILL. Each of the last 996 held videos shows about ten single-pixel dots of different
+colours (9.77 on average at a cut-off of 5). The rule for a "clear" dot above is therefore useless and real.py (first
+version) was stopped before it finished; nothing from it was used. New rules:
+ real dots = every pixel whose brightness differs from the median by more than 20, frame 31. real.py now saves them all.
+ Dots per video, along the whole series: descriptive.
+ Blocks for b-f: consecutive videos, added one at a time until they fill as many cells as the picture has (K); the
+ last video is allowed to overshoot by its own dots, removed at random (seed 1) to give exactly K. Then the next block starts.
+ This gives far more than 29 blocks. Mark: b-e differ if the picture is outside the middle 99% of blocks, either side
+ (luck: 1% each, 4% for any of four). Same for the sure dots alone.
+ f: the largest z over all blocks, against the same figure for each block with all the others. Same mark.
+ a: how many videos' worth of dots is K cells? Read off the blocks (videos needed to fill K cells).
+
+ADDED AFTER ALL RESULTS: after.py (border by side, joined blobs, grey dots). Explains, does not test.

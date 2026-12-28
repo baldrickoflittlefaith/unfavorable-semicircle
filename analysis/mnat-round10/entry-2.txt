@@ -1,0 +1,17 @@
+Hardly. Counting a cut-off value only as a bound places heavily cut stretches much better, but it names the file of only 7.5 further seconds, because most of the unknown sound is hardly cut off.
+
+**Question:** The sound of [[broad|BROAD]] plays files of Silverlight so loud that the highest and lowest values are cut off. A public repository on these videos treats such values as "at least this high" instead of as measured values. Does that place more of the 35% whose file is unknown?
+
+- **Date:** 25 December 2026. **Status:** run once.
+- **Inputs:** the joined sound of BROAD, the 189 files of Silverlight held by this project, and the places already known. [[diagonal|DIAGONAL]] was left out, because no file played in it is known.
+- **Method:** the marks were written first. The cut-off values were rebuilt from the values around them and from what is known of the sound's makeup, and never allowed below the limit. The rebuilt sound was searched for in every byte of all files. The 30 best places of each half second were then compared a second time, where a cut-off value counts as an error only if the file stays below the limit.
+- **Run:** `complete.py`, `completed.py`, `clipped.py` and `placed.py` in `analysis/mnat-round10/`. Each explains itself in its first lines; `commands.txt` holds the full lines.
+- **Result, known stretches:** in 593 half seconds whose place was hidden from the search, a plain comparison finds 92.7% of the places and the new one 96.5%. Where more than 80% of the values are cut off (36 half seconds), the share rises from 47% to 86%.
+- **Result, unknown stretches:** 21 of 3,945 half seconds lie on a line with a neighbour. Together they last 7.5 seconds, 0.23% of the sound. All but one second belong to `agcore.dll`, at 0:00.5 to 0:01.75, 4:01.25 to 4:01.75, 4:04 to 4:05.5, 15:33.25 to 15:34.75 and 15:58.25 to 16:00. The second from 48:44.25 belongs to `System.Runtime.Serialization.dll`.
+- **Why so little:** in the middle unknown half second only 20% of the values are cut off. There the search finds 93 to 97% of known places. The unknown sound is therefore not made of stretches of half a second or longer of these 189 files at the known speed.
+- **Control:** with the files reversed, none of 937 half seconds lies on a line. In the search over the whole sound, 6 of 3,437 windows of 1.9 seconds and 16 of 27,235 windows of 0.23 seconds did.
+- **Failed checks:** three marks were missed. At a given place the right file already led in 98 to 100% of cases, so nothing was left to raise. The new places were to cover at least 1% of the sound. The reversed files were to give no line in the search over the whole sound.
+- **Could not see:** pieces shorter than half a second, files not held, files changed before they were played, and other speeds. The reversed files were laid on 937 of the 3,945 half seconds, among them all with more than 40% cut off.
+- **Raw results:** `CHECKS.txt`, `clipped-known.txt`, `completed.txt`, `placed.txt` and the picture `clipped.png` in `analysis/mnat-round10/`
+
+::image analysis/mnat-round10/clipped.png | Left: how often the right place in the files is found again when it is hidden. Right: how much of the sound is cut off in the known and in the unknown stretches

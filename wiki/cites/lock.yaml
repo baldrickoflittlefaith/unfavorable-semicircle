@@ -1,0 +1,137 @@
+inputs:
+  "LOCK": {file: "one-offs/first-channel/♐LOCK-P5VLrA8M-Y8.mkv", sha256: 67fd596ebd09072e8995be5dacca41375340272310e0d6a75aa5c6d3b698084b}
+  "LOCK, frame colors": {file: "viewer/composites/one-offs/lock.rgb", sha256: dc551cba18f0baaa089a5f7edbd6dcc16fa389d69075073bce9c8427e1fdcea5}
+  "june_22_LOCK_version.png": {file: "sources/community-wiki/docs/june_22_LOCK_version.png", sha256: e967337549cc5939e47b50a857f88690e22f373640c48b582c6b0e5d874e55e1}
+  "lib.py": {file: "analysis/turned-cause/lib.py", note: "Helper program", sha256: 88b02ef84f3ccea7c0933bf5f88d8bad889fcc00d58e77f56da793ebf0e0079e}
+  "lock.npy": {file: "analysis/turned-cause/lock.npy", sha256: 5ab725b716153cabb790bc80c0251058cfb73c5fc5ef787734cc797827aa6c00}
+  "OUR-FAKE-lock-better-not-original.png": {file: "analysis/forgery-test/OUR-FAKE-lock-better-not-original.png", sha256: 4482cc10f9c2bc13e645d1ee16a2a9dd7880d72d4cb9923b2656623c7f8bb9f5}
+  "RELOCK, frame colors": {file: "viewer/composites/one-offs/relock.rgb", sha256: 65ba71d4515562c848fd7132e1c4a389e925bd9ddf82d71272a7d9c793ef2559}
+  "common.py": {file: "analysis/lock-frames/common.py", sha256: 611d8fb6bb64add55d059a61415fa10484938293445fd5348facf881369796f7}
+  "RELOCK": {file: "RELOCK-9pV9mwnaeVA.webm", from: "https://archive.org/download/unfavorablesemicircle_201912/youtube2/RELOCK-9pV9mwnaeVA.webm", sha256: ecd4c04e4e0823a3689f59ccfe8f0fc88a7b026f458ec6b18556cd5874fe9024}
+  "lock_frame_summary.csv": {file: "analysis/lock-frames/electrojustin/lock_frame_summary.csv", sha256: 0e04332ac4638df825f94ce6a1205fd461a437e261b8356d4114ffff17d74ea5}
+  "hearthstone-heroes-warcraft-2015-04-27.png": {file: "sources/community-wiki/docs/hearthstone-heroes-warcraft-2015-04-27.png", sha256: ce9f9728a25617e8c88cb5b8e95fd9adadbc5afe709a586d30d4cf64a6f7b3cd}
+runs:
+  recheck:
+    program: analysis/lock-page/recheck.py
+    program_sha256: 37b92511b5c31c5d38c99ba6ca17c1e6673cd869a194d4c709560ef43e4a0111
+    command: "python3 -B analysis/lock-page/recheck.py"
+    inputs: ["LOCK", "LOCK, frame colors"]
+    output: analysis/lock-page/recheck.txt
+    date: 2026-12-25
+  width:
+    program: analysis/audit/lock_width.py
+    program_sha256: b3886ee653a0a5615062305129c2048888d466efa1bd05cf95fed3c5d5f13553
+    command: "python3 -B analysis/audit/lock_width.py"
+    inputs: ["LOCK, frame colors"]
+    output: analysis/audit/lock_width.txt
+    date: 2026-12-25
+  lost:
+    program: analysis/turned-cause/lost.py
+    program_sha256: 758bb08cb6245617e1925f9185817e8c4caa2acd8226475235f76d517be10b0c
+    command: "python3 -B analysis/turned-cause/lost.py"
+    inputs: ["lib.py", "lock.npy", "june_22_LOCK_version.png"]
+    output: analysis/turned-cause/lost.txt
+    date: 2026-12-26
+    log: test-log-pictures#are-the-pixels-of-lock-that-only-the-2022-copy-shows-genuine
+  unseen:
+    program: analysis/june-2022/lock_missing.py
+    program_sha256: 67be355821f0a0314ae35282b2525c37a70169f8d975ff8bc37866b24db4de6e
+    command: "python3 -I analysis/june-2022/lock_missing.py"
+    inputs: ["june_22_LOCK_version.png", "LOCK, frame colors", "RELOCK, frame colors"]
+    inputs_said: "`june_22_LOCK_version.png`, and the frame colors of LOCK and RELOCK."
+    output: analysis/june-2022/lock_missing.txt
+    date: 2026-12-26
+    log: test-log-single-videos#the-june-2022-lock-holds-unseen-pixels
+  turn:
+    program: analysis/turned-cause/fake.py
+    program_sha256: 6f5cc9eaa98f2923782f4e6fa9c7312e788107ef74f673cb73d45eb6a6b0852a
+    command: "python3 -B analysis/turned-cause/fake.py"
+    inputs: ["lib.py", "lock.npy", "june_22_LOCK_version.png", "OUR-FAKE-lock-better-not-original.png"]
+    output: analysis/turned-cause/fake.txt
+    date: 2026-12-26
+    log: test-log-pictures#what-makes-locks-grain-return-after-a-quarter-turn-and-is-it-the-cause-in-bring
+  bent:
+    program: analysis/sources-study/warp.py
+    program_sha256: ed1b9e50eadb1dd1550f3187c2936d853ac24080139d1749046c945358f217f7
+    inputs_said: "`june_22_LOCK_version.png`, 4 Golden Record images (`wp-golden`) and 328 unrelated ones."
+    output: analysis/sources-study/out/lock-warp-scores.tsv
+    date: 2026-12-23
+    log: test-log-pictures#the-golden-record-bent-into-lock
+  filters:
+    program: analysis/sources-study/orbit/lock_filters.py
+    command: "PYTHON -I analysis/sources-study/orbit/lock_filters.py LOCK.png OUT FOLDERS"
+    inputs_said: "`june_22_LOCK_version.png`; 4 Golden Record pictures; 348 others (40 records, 39 CDs, 90 Jupiter, 89 Saturn, 90 galaxies)"
+    date: 2026-12-23
+    log: test-log-pictures#lock-and-paint-program-filters
+  dots:
+    program: analysis/lock-frames/dots.py
+    program_sha256: 4a0e54908f99a97904252bf5286cc78b480b7a7414b99ced911b8baeba658735
+    command: "python3 -I analysis/lock-frames/dots.py"
+    inputs: ["common.py", "june_22_LOCK_version.png", "LOCK", "RELOCK"]
+    inputs_said: "list `lock-frames`: both videos and the LOCK picture posted in June 2022."
+    output: analysis/lock-frames/dots.txt
+    date: 2026-12-26
+    log: test-log-single-videos#is-anything-left-in-locks-frames-besides-the-picture
+  runs:
+    program: analysis/lock-frames/runs.py
+    program_sha256: 6690d9053a5cd107ce64960266a2b1654aea52e4890b7aa4109557a5b08bac47
+    command: "python3 -I analysis/lock-frames/runs.py analysis/lock-frames/electrojustin/lock_frame_summary.csv"
+    inputs: ["common.py", "june_22_LOCK_version.png", "lock_frame_summary.csv"]
+    inputs_said: "list `lock-frames`: electrojustin's notebook and data, and the LOCK picture posted in June 2022."
+    output: analysis/lock-frames/runs.txt
+    date: 2026-12-26
+    log: test-log-single-videos#do-locks-dark-and-bright-runs-come-from-the-picture
+  speed:
+    program: checks/lock/lock_picture.py
+    program_sha256: daf0ae3ed5c9558285fe29f917457440edc30199ad724dbe4a6b39ce82f84ede
+    command: "python3 -B lock_picture.py ♐LOCK.mkv june_22_LOCK_version.png"
+    inputs: ["LOCK", "june_22_LOCK_version.png"]
+    output: analysis/lock-page/lock_picture.txt
+    date: 2026-12-25
+  size:
+    program: checks/true-sizes/picture_size.py
+    program_sha256: 18d45bd3f4402e2d8fa4a1d7414a1f88083f5fb38eeb80ae1895b50a04d7d0eb
+    command: "python3 -B checks/true-sizes/picture_size.py LOCK '♐LOCK-P5VLrA8M-Y8.mkv'"
+    inputs: ["LOCK"]
+    output: analysis/lock-page/cites/size.txt
+    date: 2026-12-26
+  icon:
+    program: checks/lock/icon_in_sound.py
+    program_sha256: c704fe5947448294d6b30c6da39c1ed5cb27698c92b51c9bf5d38196f351027a
+    command: "python3 -B checks/lock/icon_in_sound.py '♐LOCK-P5VLrA8M-Y8.mkv' hearthstone-heroes-warcraft-2015-04-27.png"
+    inputs: ["LOCK", "hearthstone-heroes-warcraft-2015-04-27.png"]
+    output: analysis/lock-page/cites/icon.txt
+    date: 2026-12-26
+  clear:
+    program: checks/lock/lock_dots.py
+    program_sha256: 3b2969051dcc48c1a671ecb846002b7cbcea9c61c6298b8e820731bc2a47af06
+    command: "env PYTHONPATH=checks/shared python3 -B checks/lock/lock_dots.py '♐LOCK-P5VLrA8M-Y8.mkv'"
+    inputs: ["LOCK"]
+    output: analysis/lock-page/cites/clear.txt
+    date: 2026-12-26
+  shotcut:
+    program: checks/brine/speed_rule.py
+    program_sha256: 2c2575f42f347162ff3c9d9e193960edad42e97951113d284033532e47bb10ac
+    command: "env PYTHONPATH=checks/shared python3 -B checks/brine/speed_rule.py LOCK '♐LOCK-P5VLrA8M-Y8.mkv' june_22_LOCK_version.png"
+    inputs: ["LOCK", "june_22_LOCK_version.png"]
+    output: analysis/lock-page/cites/shotcut.txt
+    date: 2026-12-26
+cites:
+  1: {run: recheck, says: "The brightnesses of frames 197 apart have a likeness of 0.726, the highest at any distance from 60 to 399; the middle value is 0.059, and 20 random orders reach at most 0.015"}
+  2: {run: width, says: "The likeness at eight distances from 50 to 250 frames"}
+  3: {says: "\"With the width set to 197 pixels, something appears\"", author: "tomasfra", published: 2016-04-20, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/4fo16c/lock_frames_combined_into_one_image/", copy: "https://web.archive.org/web/20241009174439/https://www.reddit.com/r/UnfavorableSemicircle/comments/4fo16c/lock_frames_combined_into_one_image/"}
+  4: {run: turn, says: "The difference between red and green agrees with its own quarter turn at 0.079 in the video; the highest of 3,720 other moves reaches 0.027, and the half turn 0.012"}
+  5: {run: unseen, says: "The copy of 2022 holds the 49,342 pixels of the video and 13,158 more, which fit their surroundings as well as the others"}
+  6: {run: lost, says: "The 13,158 pixels that only the copy of 2022 shows carry the quarter turn at 0.105; pixels filled in from their neighbors reach at most 0.027 and the imitation −0.019"}
+  7: {says: "The 250 × 250 copy of LOCK is posted with a link to Wikipedia's article on the Voyager Golden Record", author: "@unfavorablesem", published: 2022-06-02, address: "https://twitter.com/unfavorablesem/status/1532221038372786177", copy: "https://web.archive.org/web/20220602171127/https://twitter.com/unfavorablesem/status/1532221038372786177"}
+  8: {says: "LOCK \"started as the Golden Record (99.99% sure)\"", author: "@unfavorablesem", published: 2022-06-09, address: "https://twitter.com/unfavorablesem/status/1534873756119736321", copy: "https://web.archive.org/web/20220609122354/https://twitter.com/unfavorablesem/status/1534873756119736321"}
+  9: {says: "LOCK is compared with the Golden Record", author: "Sparkswont", published: 2017-01-24, address: "https://www.reddit.com/r/UnfavorableSemicircle/comments/5pu5l5/i_know_this_might_get_removed/", copy: "https://web.archive.org/web/20230606085318/https://www.reddit.com/r/UnfavorableSemicircle/comments/5pu5l5/i_know_this_might_get_removed/"}
+  10: {run: bent, says: "The record's cover, turned and bent, reaches a likeness of 0.881 with LOCK; 38 of 328 unrelated pictures reach more", why: "The pictures that were compared with LOCK are not kept, and no SHA-256 of them was noted. Their addresses are in `analysis/sources-study/image-lists/`."}
+  11: {run: filters, says: "With 59 single filters of a paint program, 40 of 348 unrelated pictures do as well as the record or better", why: "The pictures that were compared with LOCK are not kept, and no SHA-256 of them was noted. Their addresses are in `analysis/sources-study/image-lists/`. The results stand in two files, `lock-golden.tsv` and `lock-discs.tsv` in `analysis/sources-study/orbit/raw/`."}
+  12: {run: dots, says: "The dots are spread evenly and follow nothing that was measured, in 74 tests; none of 874 has the same place in RELOCK"}
+  13: {run: runs, says: "The rows above need 0.262 bits a frame to forecast dark and bright frames, the best model of the frames before 0.306"}
+  14: {run: speed, says: "Of 581 speeds the best is 38.00 pixels a second, at 8.0 usual errors; the next, 34.00, has 5.7, and ten random orders 4.3 at most"}
+  15: {run: size, says: "The 49,342 frames and 13,157 missing pixels make 62,499, one less than 250 × 250; the program counts to the last pixel sent"}
+  16: {run: icon, says: "The picture in the left channel has 256 pixels to a row and a likeness of 0.914 with the icon of the telephone edition; at 200 other starts 0.235 at most"}
+  17: {run: clear, says: "Each of 6,357 bright frames has one dot; in 11 another point differs, by 14 levels at most; seven measures of the places lie within what chance gives"}
+  18: {run: shotcut, says: "Shotcut's rule gives a likeness of 0.968 with the picture of 2022, and the best start 0.99997"}
