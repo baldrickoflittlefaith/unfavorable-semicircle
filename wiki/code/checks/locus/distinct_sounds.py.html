@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="distinct_sounds.py"><meta property="og:description" content="Counts the different soundtracks of LOCUS."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/locus/distinct_sounds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>distinct_sounds.py · Unfavorable Semicircle</title><meta name="description" content="Counts the different soundtracks of LOCUS.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/locus/">checks/locus/</a></p><h1>distinct_sounds.py</h1><p>Counts the different soundtracks of LOCUS.</p><p class="dim">66 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/locus/distinct_sounds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="distinct_sounds.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/locus.html">LOCUS</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts the different soundtracks of LOCUS. Written to be read.</span>
+
+<span class="sd">    python3 distinct_sounds.py &quot;LOCUS 0.webm&quot; &quot;LOCUS 1.webm&quot; ... &quot;LOCUS 15.webm&quot;</span>
+
+<span class="sd">HOW. Three pieces of two seconds are taken from each soundtrack, at 1:00, 5:00 and 10:00. Each piece is</span>
+<span class="sd">laid on the same time of every other soundtrack, up to a second earlier or later, and the best</span>
+<span class="sd">likeness is noted (correlation; 1 is the same wave, 0 an unrelated one). Two soundtracks count as the</span>
+<span class="sd">same if the middle one of the three is above 0.8, which leaves room for the losses of compression.</span>
+
+<span class="sd">CONTROL. Each piece played backwards.</span>
+
+<span class="sd">EXPECTED. Twelve different soundtracks. Same ones above 0.95, different ones and the pieces played</span>
+<span class="sd">backwards far below 0.8.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and lock_letters.py and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> lock_letters <span class="kn">import</span> slide
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">8000</span>
+MOMENTS = (<span class="mi">60</span>, <span class="mi">300</span>, <span class="mi">600</span>)                                        <span class="c1"># seconds</span>
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, two, backwards=<span class="kc">False</span>):
+    <span class="sd">&quot;&quot;&quot;The middle of the three likenesses. Both sides of the sound are put one after the other.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> piece, wide <span class="ow">in</span> zip(one, two):
+        middle = piece[:, RATE:-RATE]
+        <span class="k">if</span> backwards:
+            middle = middle[:, ::-<span class="mi">1</span>]
+        found.append(max(slide(middle[side], wide[side]).max() <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)))
+    <span class="k">return</span> np.median(found)
+
+
+<span class="k">def</span> <span class="nf">main</span>(names):
+    pieces = [[np.stack([sound(name, RATE, side, start=moment - <span class="mi">1</span>, seconds=<span class="mi">4</span>).astype(float)
+                         <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]) <span class="k">for</span> moment <span class="ow">in</span> MOMENTS] <span class="k">for</span> name <span class="ow">in</span> names]
+    groups, same, different, control = [], [], [], []
+    <span class="k">for</span> number, piece <span class="ow">in</span> enumerate(pieces):
+        home = <span class="kc">None</span>
+        <span class="k">for</span> group <span class="ow">in</span> groups:
+            value = likeness(piece, pieces[group[<span class="mi">0</span>]])
+            control.append(likeness(piece, pieces[group[<span class="mi">0</span>]], backwards=<span class="kc">True</span>))
+            (same <span class="k">if</span> value &gt; <span class="mf">0.8</span> <span class="k">else</span> different).append(value)
+            <span class="k">if</span> value &gt; <span class="mf">0.8</span>:
+                home = group
+        <span class="k">if</span> home <span class="ow">is</span> <span class="kc">None</span>:
+            groups.append(home := [])
+        home.append(number)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(names)}<span class="s2"> videos, </span>{len(groups)}<span class="s2"> different soundtracks:&quot;</span>)
+    <span class="k">for</span> group <span class="ow">in</span> groups:
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot; = &quot;</span>.join(os.path.basename(names[number]).split(<span class="s2">&quot;-&quot;</span>)[<span class="mi">0</span>] <span class="k">for</span> number <span class="ow">in</span> group))
+    <span class="k">if</span> same:
+        print(<span class="sa">f</span><span class="s2">&quot;likeness of the same soundtracks: </span>{min(same):<span class="s2">.2f</span>}<span class="s2"> at least&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;of different soundtracks: </span>{max(different):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, pieces played backwards: </span>{max(control):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

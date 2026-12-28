@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="order_test.py"><meta property="og:description" content="order_test.py CREM.webm START LENGTH : does the sound fit lines 7 to 12 of the poem better in their order than in 100 wrong orders?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/crem-page/walk/order_test.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>order_test.py · Unfavorable Semicircle</title><meta name="description" content="order_test.py CREM.webm START LENGTH : does the sound fit lines 7 to 12 of the poem better in their order than in 100 wrong orders?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/crem-page/walk/">analysis/crem-page/walk/</a></p><h1>order_test.py</h1><p>order_test.py CREM.webm START LENGTH : does the sound fit lines 7 to 12 of the poem better in their order than in 100 wrong orders?</p><p class="dim">40 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/crem-page/walk/order_test.py">Open the plain file</a> · <button type="button" class="site-save" data-save="order_test.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/crem.html">CREM</a></li><li><a href="../../../../../wiki/test-log-sound.html">Test log: voices and text in the sound</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../../wiki/test-log-sound.html#does-crem-read-the-poem">Does CREM read the poem?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;order_test.py CREM.webm START LENGTH : does the sound fit lines 7 to 12 of the poem better in their order than in 100 wrong orders?&quot;&quot;&quot;</span>
+<span class="kn">import</span> random, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np, torch
+<span class="kn">from</span> transformers <span class="kn">import</span> WhisperForConditionalGeneration, WhisperProcessor
+
+LINES = [<span class="s2">&quot;a day in a drop is an ocean in a monsoon&quot;</span>, <span class="s2">&quot;to generate clouds a storm becomes frightened&quot;</span>,
+         <span class="s2">&quot;a synchronized system is well distilled&quot;</span>, <span class="s2">&quot;while truth is carefully allocated&quot;</span>,
+         <span class="s2">&quot;such is a message of a simple thing&quot;</span>, <span class="s2">&quot;a source of lost ancient wishes&quot;</span>]
+raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, sys.argv[<span class="mi">2</span>], <span class="s2">&quot;-t&quot;</span>, sys.argv[<span class="mi">3</span>], <span class="s2">&quot;-i&quot;</span>, sys.argv[<span class="mi">1</span>],
+                      <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;16000&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+sound = np.frombuffer(raw, np.float32)
+sound = sound / abs(sound).max() * <span class="mf">0.7</span>
+
+name = <span class="s2">&quot;openai/whisper-large-v3&quot;</span>
+device = <span class="s2">&quot;cuda&quot;</span> <span class="k">if</span> torch.cuda.is_available() <span class="k">else</span> <span class="s2">&quot;cpu&quot;</span>
+kind = torch.float16 <span class="k">if</span> device == <span class="s2">&quot;cuda&quot;</span> <span class="k">else</span> torch.float32
+reader = WhisperProcessor.from_pretrained(name)
+model = WhisperForConditionalGeneration.from_pretrained(name, dtype=kind).to(device).eval()
+start = reader.tokenizer.convert_tokens_to_ids([<span class="s2">&quot;&lt;|startoftranscript|&gt;&quot;</span>, <span class="s2">&quot;&lt;|en|&gt;&quot;</span>, <span class="s2">&quot;&lt;|transcribe|&gt;&quot;</span>, <span class="s2">&quot;&lt;|notimestamps|&gt;&quot;</span>])
+
+@torch.inference_mode()
+<span class="k">def</span> <span class="nf">score</span>(lines):
+    <span class="sd">&quot;&quot;&quot;log probability that the program gives to this text for this sound&quot;&quot;&quot;</span>
+    words = reader.tokenizer(<span class="s2">&quot; &quot;</span> + <span class="s2">&quot; &quot;</span>.join(lines), add_special_tokens=<span class="kc">False</span>).input_ids
+    ids = torch.tensor([start + words + [reader.tokenizer.eos_token_id]], device=device)
+    out = model(encoder_outputs=heard, decoder_input_ids=ids[:, :-<span class="mi">1</span>]).logits[<span class="mi">0</span>].float().log_softmax(-<span class="mi">1</span>)
+    <span class="k">return</span> out[range(<span class="mi">3</span>, ids.shape[<span class="mi">1</span>] - <span class="mi">1</span>), ids[<span class="mi">0</span>, <span class="mi">4</span>:]].sum().item()
+
+features = reader(sound, sampling_rate=<span class="mi">16000</span>, return_tensors=<span class="s2">&quot;pt&quot;</span>).input_features.to(device, kind)
+<span class="k">with</span> torch.inference_mode():
+    heard = model.model.encoder(features)
+random.seed(<span class="mi">1</span>)
+orders = set()
+<span class="k">while</span> len(orders) &lt; <span class="mi">100</span>:
+    order = tuple(random.sample(LINES, <span class="mi">6</span>))
+    <span class="k">if</span> order != tuple(LINES):
+        orders.add(order)
+right, wrong = score(LINES), sorted(map(score, sorted(orders)), reverse=<span class="kc">True</span>)
+print(<span class="sa">f</span><span class="s2">&quot;right order </span>{right:<span class="s2">.1f</span>}<span class="s2"> | wrong orders: best </span>{wrong[<span class="mi">0</span>]:<span class="s2">.1f</span>}<span class="s2">, average </span>{np.mean(wrong):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;wrong orders that score as well: </span>{sum(w &gt;= right <span class="k">for</span> w <span class="ow">in</span> wrong)}<span class="s2"> of 100&quot;</span>)
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

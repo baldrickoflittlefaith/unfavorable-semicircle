@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="sound_loop.py"><meta property="og:description" content="Finds a passage that a sound plays again and again."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/sound_loop.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sound_loop.py · Unfavorable Semicircle</title><meta name="description" content="Finds a passage that a sound plays again and again.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>sound_loop.py</h1><p>Finds a passage that a sound plays again and again.</p><p class="dim">136 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/sound_loop.py">Open the plain file</a> · <button type="button" class="site-save" data-save="sound_loop.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds a passage that a sound plays again and again. Written to be read.</span>
+
+<span class="sd">    python3 sound_loop.py VIDEO              the left side of the sound</span>
+<span class="sd">    python3 sound_loop.py VIDEO right        the right side</span>
+
+<span class="sd">WHAT IT SHOWS. How long the passage is, and in which minutes the sound repeats what was heard one</span>
+<span class="sd">passage earlier.</span>
+
+<span class="sd">HOW. 1. The sound is read with 2,000 heights a second, and its slow and very loud changes are</span>
+<span class="sd">taken off. 2. It is laid on itself, displaced by every length from 1 second to three quarters of</span>
+<span class="sd">its own, and the length at which the two agree best is kept. 3. At that length every 10 seconds</span>
+<span class="sd">are compared once more, with 48,000 heights a second, and moved by up to 5 milliseconds.</span>
+<span class="sd">The measure is the likeness (correlation): 1 is the same wave, 0 is unrelated.</span>
+
+<span class="sd">GIVEN. Nothing but the video.</span>
+
+<span class="sd">CONTROL. The same 10 seconds compared at a displacement that is 1 second longer.</span>
+
+<span class="sd">EXPECTED. PORT: a passage of 715.354 seconds. HOLDOUT: 705.098, in two long stretches, because the</span>
+<span class="sd">parts of its sound were joined in a wrong order. FOND 0, left side: 258.196. JALVINSACH and GOLDEN</span>
+<span class="sd">repeat stretches of unequal length at changing distances, which this program does not resolve.</span>
+<span class="sd">A likeness close to 1 over ten seconds cannot come about by luck: a person who plays a passage</span>
+<span class="sd">again never repeats the wave.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and up to 2 GB of memory for the longest videos.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SLOW = <span class="mi">2000</span>                          <span class="c1"># heights a second for the search</span>
+FINE = <span class="mi">48000</span>                         <span class="c1"># heights a second for the comparison</span>
+PIECE = <span class="mi">10</span>                           <span class="c1"># seconds</span>
+WINDOW = <span class="mf">0.005</span>                       <span class="c1"># seconds by which a piece is moved to find its best place</span>
+
+
+<span class="k">def</span> <span class="nf">read_sound</span>(video, side, rate, start=<span class="mf">0.0</span>, seconds=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;One side of the sound as heights between -1 and 1.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{start:<span class="s2">.6f</span>}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video]
+    <span class="k">if</span> seconds:
+        command += [<span class="s2">&quot;-t&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{seconds:<span class="s2">.6f</span>}<span class="s2">&quot;</span>]
+    command += [<span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>, <span class="sa">f</span><span class="s2">&quot;pan=mono|c0=c</span>{side}<span class="s2">&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(rate),
+                <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">evened</span>(sound):
+    <span class="sd">&quot;&quot;&quot;The sound without slow changes, every stretch of half a second equally loud. Otherwise a</span>
+<span class="sd">    few loud moments would decide the search.&quot;&quot;&quot;</span>
+    sound = np.diff(sound, prepend=sound[:<span class="mi">1</span>]).astype(np.float32)
+    window = SLOW // <span class="mi">2</span>
+    power = np.convolve(sound * sound, np.ones(window, np.float32) / window, <span class="s2">&quot;same&quot;</span>)
+    <span class="k">return</span> sound / np.sqrt(np.maximum(power, <span class="mf">1e-9</span>))
+
+
+<span class="k">def</span> <span class="nf">best_length</span>(sound):
+    <span class="sd">&quot;&quot;&quot;The displacement at which the sound agrees best with itself.&quot;&quot;&quot;</span>
+    count = len(sound)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(count * <span class="mf">1.75</span>)))
+    spectrum = np.fft.rfft(sound, size)
+    products = np.fft.irfft(np.abs(spectrum) ** <span class="mi">2</span>, size)[:count * <span class="mi">3</span> // <span class="mi">4</span>]
+    products /= products[<span class="mi">0</span>]
+    products[:SLOW] = <span class="mi">0</span>                                  <span class="c1"># shorter than one second: neighbours</span>
+    <span class="k">return</span> int(products.argmax()), products.max(), np.sort(np.abs(products))[-count // <span class="mi">1000</span>]
+
+
+<span class="k">def</span> <span class="nf">compare</span>(video, side, start, length):
+    <span class="sd">&quot;&quot;&quot;The likeness of ten seconds with the ten seconds one passage later, and the exact</span>
+<span class="sd">    length.&quot;&quot;&quot;</span>
+    edge = int(WINDOW * FINE)
+    first = read_sound(video, side, FINE, start, PIECE).astype(float)
+    later = read_sound(video, side, FINE, start + length - WINDOW, PIECE + <span class="mi">2</span> * WINDOW)
+    later = later.astype(float)
+    count = min(len(first), len(later) - <span class="mi">2</span> * edge)
+    <span class="k">if</span> count &lt; FINE <span class="ow">or</span> first[:count].std() &lt; <span class="mf">1e-4</span>:
+        <span class="k">return</span> <span class="kc">None</span>
+    first = first[:count] - first[:count].mean()
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * len(later))))
+    products = np.fft.irfft(np.fft.rfft(later, size) * np.conj(np.fft.rfft(first, size)), size)
+    move = int(products[:<span class="mi">2</span> * edge + <span class="mi">1</span>].argmax())
+    match = later[move:move + count]
+    <span class="k">if</span> match.std() &lt; <span class="mf">1e-4</span>:
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> np.corrcoef(first, match)[<span class="mi">0</span>, <span class="mi">1</span>], length + (move - edge) / FINE
+
+
+<span class="k">def</span> <span class="nf">clock</span>(seconds):
+    seconds = round(seconds)
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{seconds // <span class="mi">3600</span>}<span class="s2">:</span>{seconds // <span class="mi">60</span> % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">:</span>{seconds % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, side):
+    sound = evened(read_sound(video, side, SLOW))
+    lasts = len(sound) / SLOW
+    length, best, usual = best_length(sound)
+    <span class="k">del</span> sound
+    length /= SLOW
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">, </span>{<span class="s1">&#39;right&#39;</span> <span class="k">if</span> side <span class="k">else</span> <span class="s1">&#39;left&#39;</span>}<span class="s2"> side, </span>{lasts:<span class="s2">,.1f</span>}<span class="s2"> seconds&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;1. the sound agrees best with itself </span>{length:<span class="s2">.3f</span>}<span class="s2"> seconds later, over all of it at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{best:<span class="s2">.3f</span>}<span class="s2">;</span>\n<span class="s2">   only 1 displacement in 1,000 gives more than </span>{usual:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;2. </span>{PIECE}<span class="s2"> seconds at a time, compared with the same place one passage later&quot;</span>)
+    exact, held, others = [], [], []
+    starts = np.arange(<span class="mi">0</span>, lasts - length - PIECE, max(PIECE, (lasts - length) / <span class="mi">60</span>))
+    <span class="k">for</span> start <span class="ow">in</span> starts:
+        found = compare(video, side, start, length)
+        other = compare(video, side, start, length + <span class="mi">1</span>)
+        <span class="k">if</span> <span class="ow">not</span> found <span class="ow">or</span> <span class="ow">not</span> other:
+            <span class="k">continue</span>
+        others.append(other[<span class="mi">0</span>])
+        held.append((start, found[<span class="mi">0</span>]))
+        <span class="k">if</span> found[<span class="mi">0</span>] &gt; <span class="mf">0.9</span>:
+            exact.append(found[<span class="mi">1</span>])
+    <span class="k">for</span> start, value <span class="ow">in</span> held:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{clock(start)}<span class="s2">  </span>{value:<span class="s2">5.2f</span>}<span class="s2">  </span>{<span class="s1">&#39;#&#39;</span> * int(max(<span class="mi">0</span>, value) * <span class="mi">40</span>)}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(exact)}<span class="s2"> of </span>{len(held)}<span class="s2"> places agree at more than 0.9&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, one second further on: at most </span>{max(others):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">if</span> exact:
+        print(<span class="sa">f</span><span class="s2">&quot;3. the passage lasts </span>{np.median(exact):<span class="s2">.4f</span>}<span class="s2"> seconds; these places give &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{min(exact):<span class="s2">.4f</span>}<span class="s2"> to </span>{max(exact):<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>) <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> in this folder.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], int(sys.argv[<span class="mi">2</span>:] == [<span class="s2">&quot;right&quot;</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

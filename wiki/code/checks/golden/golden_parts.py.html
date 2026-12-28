@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="golden_parts.py"><meta property="og:description" content="Takes the picture of GOLDEN apart and finds the pieces of the video DUAL in it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/golden/golden_parts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>golden_parts.py · Unfavorable Semicircle</title><meta name="description" content="Takes the picture of GOLDEN apart and finds the pieces of the video DUAL in it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/golden/">checks/golden/</a></p><h1>golden_parts.py</h1><p>Takes the picture of GOLDEN apart and finds the pieces of the video DUAL in it.</p><p class="dim">204 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/golden/golden_parts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="golden_parts.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Takes the picture of GOLDEN apart and finds the pieces of the video DUAL in it. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 golden_parts.py GOLDEN.webm DUAL-0.webm DUAL-1.webm ... DUAL-9.webm</span>
+
+<span class="sd">with the names that the files have; the ten videos of DUAL in the order of their numbers.</span>
+
+<span class="sd">BACKGROUND. Each frame of GOLDEN has one color and is one pixel of a picture, 769 to a row. DUAL</span>
+<span class="sd">shows each of its colors in two frames. One frame of each pair, 769 to a row, gives a second</span>
+<span class="sd">picture of the same size. Rows and columns are counted from 0. &quot;Second picture&quot; is the name for the</span>
+<span class="sd">pixels of GOLDEN in odd rows and odd columns, one in four.</span>
+
+<span class="sd">WHAT IT SHOWS</span>
+<span class="sd">  1. GOLDEN is two pictures woven together. Colors of half strength (128 of 255) are rarer in the</span>
+<span class="sd">     second picture than in the other pixels. CONTROL: the other pixels are three groups as well</span>
+<span class="sd">     (even or odd row, even or odd column). These three must agree with one another.</span>
+<span class="sd">  2. Scattered points of GOLDEN are pixels of DUAL at the same place. A point is a colorful pixel</span>
+<span class="sd">     that differs from both neighbors by more than 40 levels and from DUAL by 6 at most.</span>
+<span class="sd">     CONTROL: DUAL moved along by 2,000 other distances.</span>
+<span class="sd">  3. The dim rectangle in the top right corner is a piece of DUAL. The upper half is laid on every</span>
+<span class="sd">     place of DUAL; the lower half, which has no part in the choice, tests the place found.</span>
+<span class="sd">  4. The dark dots of the strip along the bottom (rows 676 to 768) have their colors from DUAL.</span>
+<span class="sd">     There are only four such colors. The color of a dot is guessed from the five dots of other</span>
+<span class="sd">     rows at whose places DUAL is most alike. CONTROL: DUAL moved by one to four rows.</span>
+<span class="sd">  5. The bottom right panel runs on through the strip. The bright dots of the 8 rows above the</span>
+<span class="sd">     strip&#39;s edge are compared, column by column, with those of the 8 rows below. CONTROLS: the</span>
+<span class="sd">     lower rows moved sideways by 20 to 360 columns, and the bottom left panel.</span>
+<span class="sd">  6. The strip holds two versions of its white bands, one in even and one in odd rows. CONTROL: the</span>
+<span class="sd">     even rows compared with one another (every second one against the rest), and the odd rows too.</span>
+
+<span class="sd">GIVEN. The limits of the panels, the place of the rectangle in GOLDEN, and the numbers above, found</span>
+<span class="sd">by looking. Nothing is given about the place in DUAL, except in 2 and 4, which claim that it is the</span>
+<span class="sd">same as in GOLDEN.</span>
+
+<span class="sd">EXPECTED</span>
+<span class="sd">  1. Top left 7% in three groups and 2% in the second picture; bottom right 10 to 11% and 1%. Bottom</span>
+<span class="sd">     left no difference.</span>
+<span class="sd">  2. 346 points in 218 rows; moved, 30 rows at most.</span>
+<span class="sd">  3. Row 19, column 489. Both halves miss by about 3 levels; the middle of all places is 50.</span>
+<span class="sd">  4. 92% or more right; moved, 60% at most.</span>
+<span class="sd">  5. Right half: 0.65, and no place to the side does as well. Left half: about 0.</span>
+<span class="sd">  6. Even against odd 0.13; even against even and odd against odd 0.9.</span>
+<span class="sd">The copy of the picture posted in 2022 has exact colors and gives somewhat clearer numbers.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder. The videos have 480 MB.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, laid_out, likeness
+
+SIDE = <span class="mi">769</span>
+ROW, COLUMN = np.mgrid[:SIDE, :SIDE]
+SECOND = (ROW % <span class="mi">2</span> == <span class="mi">1</span>) &amp; (COLUMN % <span class="mi">2</span> == <span class="mi">1</span>)            <span class="c1"># the pixels of the second picture</span>
+PANELS = {                                             <span class="c1"># first row, last row, first and last column</span>
+    <span class="s2">&quot;top left&quot;</span>: (<span class="mi">0</span>, <span class="mi">375</span>, <span class="mi">0</span>, <span class="mi">383</span>),
+    <span class="s2">&quot;top right&quot;</span>: (<span class="mi">0</span>, <span class="mi">375</span>, <span class="mi">385</span>, <span class="mi">768</span>),
+    <span class="s2">&quot;bottom left&quot;</span>: (<span class="mi">385</span>, <span class="mi">672</span>, <span class="mi">0</span>, <span class="mi">383</span>),
+    <span class="s2">&quot;bottom right to row 559&quot;</span>: (<span class="mi">385</span>, <span class="mi">559</span>, <span class="mi">385</span>, <span class="mi">768</span>),
+    <span class="s2">&quot;strip&quot;</span>: (<span class="mi">676</span>, <span class="mi">768</span>, <span class="mi">0</span>, <span class="mi">768</span>),
+}
+STRIP = <span class="mi">676</span>                                            <span class="c1"># the first row of the strip</span>
+EDGE = <span class="mi">675</span>                                             <span class="c1"># the rows from here on lie below its edge</span>
+DARK_COLOURS = np.array([(<span class="mi">128</span>, <span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">128</span>, <span class="mi">0</span>, <span class="mi">128</span>), (<span class="mi">128</span>, <span class="mi">128</span>, <span class="mi">128</span>), (<span class="mi">128</span>, <span class="mi">128</span>, <span class="mi">0</span>)])
+
+
+<span class="k">def</span> <span class="nf">smooth</span>(rows, width):
+    <span class="sd">&quot;&quot;&quot;Each number becomes the average of its surroundings, those nearby counting most.&quot;&quot;&quot;</span>
+    steps = np.arange(-<span class="mi">4</span> * width, <span class="mi">4</span> * width + <span class="mi">1</span>)
+    bell = np.exp(-steps ** <span class="mi">2</span> / (<span class="mi">2</span> * width ** <span class="mi">2</span>))
+    bell /= bell.sum()
+    padded = np.pad(rows, [(<span class="mi">0</span>, <span class="mi">0</span>), (len(steps) // <span class="mi">2</span>,) * <span class="mi">2</span>], mode=<span class="s2">&quot;symmetric&quot;</span>)
+    <span class="k">return</span> np.array([np.convolve(row, bell, <span class="s2">&quot;valid&quot;</span>) <span class="k">for</span> row <span class="ow">in</span> padded])
+
+
+<span class="k">def</span> <span class="nf">test_weave</span>(golden):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. TWO PICTURES. Share of pixels with a color of half strength (112 to 144)&quot;</span>)
+    half = (np.abs(golden - <span class="mi">128</span>) &lt;= <span class="mi">16</span>).any(axis=<span class="mi">2</span>)
+    print(<span class="s2">&quot;                              the three other groups      second picture&quot;</span>)
+    <span class="k">for</span> name, (top, bottom, left, right) <span class="ow">in</span> PANELS.items():
+        inside = ((ROW &gt;= top) &amp; (ROW &lt;= bottom) &amp; (COLUMN &gt;= left) &amp; (COLUMN &lt;= right))
+        shares = [half[inside &amp; (ROW % <span class="mi">2</span> == r) &amp; (COLUMN % <span class="mi">2</span> == c)].mean()
+                  <span class="k">for</span> r <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>) <span class="k">for</span> c <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">25s</span>}<span class="s2">&quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{s:<span class="s2">7.1%</span>}<span class="s2">&quot;</span> <span class="k">for</span> s <span class="ow">in</span> shares[:<span class="mi">3</span>]) + <span class="sa">f</span><span class="s2">&quot;</span>{shares[<span class="mi">3</span>]:<span class="s2">15.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_points</span>(golden, dual):
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. SCATTERED POINTS&quot;</span>)
+    one, other = golden.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), dual.reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    unlike_before = np.abs(one - np.roll(one, <span class="mi">1</span>, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) &gt; <span class="mi">40</span>
+    unlike_after = np.abs(one - np.roll(one, -<span class="mi">1</span>, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) &gt; <span class="mi">40</span>
+    colourful = one.max(axis=<span class="mi">1</span>) - one.min(axis=<span class="mi">1</span>) &gt; <span class="mi">40</span>
+    alone = np.flatnonzero(unlike_before &amp; unlike_after &amp; colourful)
+
+    <span class="k">def</span> <span class="nf">points</span>(moved):
+        near = np.abs(one[alone] - other[(alone - moved) % len(other)]).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">6</span>
+        <span class="k">return</span> alone[near]
+
+    found = points(<span class="mi">0</span>)
+    rows, columns = found // SIDE, found % SIDE
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(found)}<span class="s2"> points of DUAL in </span>{len(set(rows))}<span class="s2"> rows of GOLDEN; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{SECOND[rows, columns].mean():<span class="s2">.0%</span>}<span class="s2"> of them in the second picture&quot;</span>)
+    distances = np.random.default_rng(<span class="mi">7</span>).integers(<span class="mi">2000</span>, SIDE * SIDE - <span class="mi">2000</span>, <span class="mi">2000</span>)
+    others = [len(set(points(d) // SIDE)) <span class="k">for</span> d <span class="ow">in</span> distances]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, DUAL moved by 2,000 other distances: </span>{max(others)}<span class="s2"> rows at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_rectangle</span>(golden, dual):
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE RECTANGLE, even rows 0 to 102, odd columns 643 to 767&quot;</span>)
+    piece = golden[<span class="mi">0</span>:<span class="mi">104</span>:<span class="mi">2</span>, <span class="mi">643</span>:<span class="mi">769</span>:<span class="mi">2</span>]
+    upper, lower = piece[:<span class="mi">26</span>], piece[<span class="mi">26</span>:]
+    places = [(np.abs(dual[row:row + <span class="mi">52</span>:<span class="mi">2</span>, column:column + <span class="mi">126</span>:<span class="mi">2</span>] - upper).mean(), row, column)
+              <span class="k">for</span> row <span class="ow">in</span> range(SIDE - <span class="mi">103</span>) <span class="k">for</span> column <span class="ow">in</span> range(SIDE - <span class="mi">125</span>)]
+    miss, row, column = min(places)
+    below = np.abs(dual[row + <span class="mi">52</span>:row + <span class="mi">104</span>:<span class="mi">2</span>, column:column + <span class="mi">126</span>:<span class="mi">2</span>] - lower).mean()
+    print(<span class="sa">f</span><span class="s2">&quot;   best of </span>{len(places):<span class="s2">,</span>}<span class="s2"> places for the upper half: row </span>{row}<span class="s2">, column </span>{column}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;miss </span>{miss:<span class="s2">.1f</span>}<span class="s2"> levels&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the lower half at that place: miss </span>{below:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the middle of all places: </span>{np.median([p[<span class="mi">0</span>] <span class="k">for</span> p <span class="ow">in</span> places]):<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_strip_colours</span>(golden, dual):
+    print(<span class="s2">&quot;</span>\n<span class="s2">4. THE DARK DOTS OF THE STRIP&quot;</span>)
+    apart = np.abs(golden[STRIP:, :, <span class="kc">None</span>, :] - DARK_COLOURS).max(axis=<span class="mi">3</span>)
+    is_dot = (apart.min(axis=<span class="mi">2</span>) &lt;= <span class="mi">24</span>) &amp; ~SECOND[STRIP:]
+    rows, columns = np.nonzero(is_dot)
+    kind = apart.argmin(axis=<span class="mi">2</span>)[is_dot]
+    rows = rows + STRIP
+    asked = np.random.default_rng(<span class="mi">1</span>).permutation(len(rows))[:<span class="mi">2500</span>]
+
+    <span class="k">def</span> <span class="nf">right</span>(moved):
+        source = dual[(rows + moved) % SIDE, columns]
+        good = <span class="mi">0</span>
+        <span class="k">for</span> i <span class="ow">in</span> asked:
+            unlike = np.abs(source - source[i]).sum(axis=<span class="mi">1</span>)
+            unlike[rows == rows[i]] = np.inf              <span class="c1"># dots of its own row may not help</span>
+            nearest = np.argpartition(unlike, <span class="mi">5</span>)[:<span class="mi">5</span>]
+            good += np.bincount(kind[nearest], minlength=<span class="mi">4</span>).argmax() == kind[i]
+        <span class="k">return</span> good / len(asked)
+
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(rows):<span class="s2">,</span>}<span class="s2"> dots of four colors; 2,500 of them guessed from DUAL&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   DUAL in place: </span>{right(<span class="mi">0</span>):<span class="s2">.0%</span>}<span class="s2"> right&quot;</span>)
+    moved = {rows_moved: right(rows_moved) <span class="k">for</span> rows_moved <span class="ow">in</span> (-<span class="mi">4</span>, -<span class="mi">2</span>, -<span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>)}
+    print(<span class="s2">&quot;   CONTROL, DUAL moved by rows: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{m:<span class="s2">+d</span>}<span class="s2">: </span>{share:<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> m, share <span class="ow">in</span> moved.items()))
+    print(<span class="sa">f</span><span class="s2">&quot;   always the commonest color: </span>{np.bincount(kind).max() / len(kind):<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_panel_runs_on</span>(golden):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">5. ACROSS THE EDGE OF THE STRIP, 8 rows above and 8 below row </span>{EDGE}<span class="s2">&quot;</span>)
+    bright = (golden.max(axis=<span class="mi">2</span>) &gt;= <span class="mi">200</span>).astype(float)
+
+    <span class="k">def</span> <span class="nf">across</span>(edge, half, sideways=<span class="mi">0</span>):
+        above = bright[edge - <span class="mi">8</span>:edge, half].mean(axis=<span class="mi">0</span>)
+        below = np.roll(bright[edge:edge + <span class="mi">8</span>, half].mean(axis=<span class="mi">0</span>), sideways)
+        <span class="k">return</span> likeness(*smooth(np.array([above, below]), <span class="mi">3</span>))
+
+    <span class="k">for</span> name, half <span class="ow">in</span> ((<span class="s2">&quot;right&quot;</span>, slice(<span class="mi">386</span>, <span class="mi">769</span>)), (<span class="s2">&quot;left&quot;</span>, slice(<span class="mi">0</span>, <span class="mi">384</span>))):
+        here = across(EDGE, half)
+        aside = np.array([across(EDGE, half, s) <span class="k">for</span> s <span class="ow">in</span> range(<span class="mi">20</span>, <span class="mi">361</span>)])
+        inside = np.median([across(row, half) <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">560</span>, <span class="mi">660</span>)])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2"> half: likeness </span>{here:<span class="s2">5.2f</span>}<span class="s2">; </span>{(aside &gt;= here).sum()}<span class="s2"> of </span>{len(aside)}<span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;places to the side do as well; inside the panel usually </span>{inside:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_white_bands</span>(golden):
+    print(<span class="s2">&quot;</span>\n<span class="s2">6. THE WHITE BANDS, columns 0 to 399&quot;</span>)
+    white = (golden[STRIP:, :<span class="mi">400</span>].min(axis=<span class="mi">2</span>) &gt;= <span class="mi">200</span>).astype(float)
+
+    <span class="k">def</span> <span class="nf">density</span>(rows):
+        <span class="k">return</span> smooth(smooth(rows, <span class="mi">4</span>).T, <span class="mi">1</span>).T
+
+    even, odd = density(white[<span class="mi">0</span>:<span class="mi">92</span>:<span class="mi">2</span>]), density(white[<span class="mi">1</span>:<span class="mi">92</span>:<span class="mi">2</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;   even rows against odd rows: likeness </span>{likeness(even, odd):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> name, first <span class="ow">in</span> ((<span class="s2">&quot;even&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;odd&quot;</span>, <span class="mi">1</span>)):
+        one, other = density(white[first:<span class="mi">92</span>:<span class="mi">4</span>]), density(white[first + <span class="mi">2</span>:<span class="mi">92</span>:<span class="mi">4</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{name}<span class="s2"> rows against </span>{name}<span class="s2"> rows: </span>{likeness(one, other):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    moved = {s: likeness(even[:, s:], odd[:, :<span class="mi">400</span> - s]) <span class="k">for</span> s <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">51</span>)}
+    best = max(moved, key=moved.get)
+    print(<span class="sa">f</span><span class="s2">&quot;   the odd rows moved to the right by </span>{best}<span class="s2"> columns: </span>{moved[best]:<span class="s2">.2f</span>}<span class="s2">, the best of 50&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(golden_video, dual_videos):
+    pixels = colours(golden_video)
+    <span class="k">if</span> len(pixels) != SIDE * SIDE:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{golden_video!r}<span class="s2"> has </span>{len(pixels):<span class="s2">,</span>}<span class="s2"> frames and not 591,361. Is it GOLDEN?&quot;</span>)
+    golden = laid_out(pixels, SIDE)
+    frames = np.concatenate([colours(video) <span class="k">for</span> video <span class="ow">in</span> dual_videos])
+    print(<span class="sa">f</span><span class="s2">&quot;GOLDEN: </span>{len(pixels):<span class="s2">,</span>}<span class="s2"> frames. DUAL: </span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames, two for each pixel&quot;</span>)
+    <span class="k">if</span> len(frames) != <span class="mi">2</span> * SIDE * SIDE:
+        sys.exit(<span class="s2">&quot;All ten videos of DUAL are needed, in the order of their numbers.&quot;</span>)
+    dual = laid_out(frames[<span class="mi">1</span>::<span class="mi">2</span>], SIDE)
+    test_weave(golden)
+    test_points(golden, dual)
+    test_rectangle(golden, dual)
+    test_strip_colours(golden, dual)
+    test_panel_runs_on(golden)
+    test_white_bands(golden)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, least=<span class="mi">11</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

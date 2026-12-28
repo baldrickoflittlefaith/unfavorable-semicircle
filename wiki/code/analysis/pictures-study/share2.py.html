@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="share2.py"><meta property="og:description" content="Second, stricter comparison: whitened correlation, scored as peak height over the spread of the same correlation surface."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/pictures-study/share2.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>share2.py · Unfavorable Semicircle</title><meta name="description" content="Second, stricter comparison: whitened correlation, scored as peak height over the spread of the same correlation surface.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/pictures-study/">analysis/pictures-study/</a></p><h1>share2.py</h1><p>Second, stricter comparison: whitened correlation, scored as peak height over the spread of the same correlation surface.</p><p class="dim">77 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/pictures-study/share2.py">Open the plain file</a> · <button type="button" class="site-save" data-save="share2.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html#pictures-that-share-a-source">Pictures that share a source</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Second, stricter comparison: whitened correlation, scored as peak height over the spread of the same correlation surface.</span>
+<span class="sd">Whitening makes every spatial frequency count equally, so broad light/dark areas cannot match by accident.</span>
+<span class="sd">Usage: share2.py GALLERY.npz OUT.tsv MODE   MODE native (same pixel size, and 2:1) or scales (all reduced to 128 px, 25 scale steps)&quot;&quot;&quot;</span>
+<span class="kn">import</span> os, sys, time
+sys.path.insert(<span class="mi">0</span>, os.path.dirname(os.path.abspath(__file__)))
+<span class="kn">from</span> pic <span class="kn">import</span> *
+SKIP = {<span class="s2">&quot;DDRDONE&quot;</span>, <span class="s2">&quot;REVI&quot;</span>, <span class="s2">&quot;A574016&quot;</span>, <span class="s2">&quot;CAB&quot;</span>, <span class="s2">&quot;MUL&quot;</span>, <span class="s2">&quot;EL&quot;</span>, <span class="s2">&quot;DIFF&quot;</span>, <span class="s2">&quot;QUOT&quot;</span>, <span class="s2">&quot;COEF&quot;</span>, <span class="s2">&quot;RELOCK&quot;</span>, <span class="s2">&quot;FMI&quot;</span>, <span class="s2">&quot;UNNAMED&quot;</span>}
+mode = sys.argv[<span class="mi">3</span>]; N = <span class="mi">1024</span> <span class="k">if</span> mode == <span class="s2">&quot;native&quot;</span> <span class="k">else</span> <span class="mi">256</span>
+g = np.load(sys.argv[<span class="mi">1</span>]); names = [n <span class="k">for</span> n <span class="ow">in</span> g.files <span class="k">if</span> n <span class="ow">not</span> <span class="ow">in</span> SKIP]
+
+
+<span class="k">def</span> <span class="nf">resize</span>(a, w, h): <span class="k">return</span> np.asarray(Image.fromarray(a).resize((max(<span class="mi">4</span>, w), max(<span class="mi">4</span>, h)), Image.BOX <span class="k">if</span> w &lt; a.shape[<span class="mi">1</span>] <span class="k">else</span> Image.BILINEAR))
+
+
+<span class="k">def</span> <span class="nf">feat</span>(im, kind):
+    im = im.astype(np.float32); y = im.mean(-<span class="mi">1</span>)
+    <span class="k">if</span> kind == <span class="s2">&quot;lum&quot;</span>: <span class="k">return</span> np.minimum(y, np.percentile(y, <span class="mi">90</span>) + <span class="mi">20</span>)
+    e = np.zeros_like(y); e[:, <span class="mi">1</span>:] += np.abs(np.diff(y, axis=<span class="mi">1</span>)); e[<span class="mi">1</span>:] += np.abs(np.diff(y, axis=<span class="mi">0</span>)); <span class="k">return</span> np.sqrt(e)
+
+
+<span class="k">def</span> <span class="nf">white</span>(a):
+    <span class="sd">&quot;&quot;&quot;Zero mean, soft edges, flat spectrum up to a smooth roll-off.&quot;&quot;&quot;</span>
+    a = a - a.mean(); h, w = a.shape; wy = np.minimum(<span class="mi">1</span>, np.minimum(np.arange(h) + <span class="mi">1</span>, h - np.arange(h)) / max(<span class="mi">2</span>, h * <span class="mf">.06</span>)); wx = np.minimum(<span class="mi">1</span>, np.minimum(np.arange(w) + <span class="mi">1</span>, w - np.arange(w)) / max(<span class="mi">2</span>, w * <span class="mf">.06</span>))
+    f = np.fft.rfft2(a * wy[:, <span class="kc">None</span>] * wx, (N, N)); m = np.abs(f)
+    s = np.sqrt(np.fft.irfft2(np.fft.rfft2(m ** <span class="mi">2</span>) * KS, m.shape)); <span class="k">return</span> f / np.maximum(s, <span class="mf">1e-3</span> * s.max()) * ROLL
+
+
+fy, fx = np.fft.fftfreq(N)[:, <span class="kc">None</span>], np.fft.rfftfreq(N)[<span class="kc">None</span>]; rr = np.hypot(fy, fx); ROLL = np.exp(-(rr / (<span class="mf">.18</span> <span class="k">if</span> mode == <span class="s2">&quot;native&quot;</span> <span class="k">else</span> <span class="mf">.25</span>)) ** <span class="mi">2</span>) * (rr &gt; <span class="mf">.01</span>)
+_k = np.zeros((N, N // <span class="mi">2</span> + <span class="mi">1</span>)); _yy = np.minimum(np.arange(N), N - np.arange(N))[:, <span class="kc">None</span>]; _xx = np.minimum(np.arange(N // <span class="mi">2</span> + <span class="mi">1</span>), N // <span class="mi">2</span> + <span class="mi">1</span> - np.arange(N // <span class="mi">2</span> + <span class="mi">1</span>))[<span class="kc">None</span>]
+_k = np.exp(-(_yy ** <span class="mi">2</span> + _xx ** <span class="mi">2</span>) / (<span class="mi">2</span> * <span class="mi">6</span> ** <span class="mi">2</span>)); KS = np.fft.rfft2(_k / _k.sum()).real
+
+
+_lag = {}
+
+
+<span class="k">def</span> <span class="nf">overlap</span>(a, b):
+    <span class="sd">&quot;&quot;&quot;Shared area at every lag, for rectangles a and b (heights, widths).&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">one</span>(p, q):
+        <span class="k">if</span> (p, q) <span class="ow">not</span> <span class="ow">in</span> _lag:
+            d = np.arange(N); d = np.where(d &gt; N // <span class="mi">2</span>, d - N, d)  <span class="c1"># template start inside the picture</span>
+            _lag[p, q] = np.clip(np.minimum(q, d + p) - np.maximum(<span class="mi">0</span>, d), <span class="mi">0</span>, <span class="kc">None</span>).astype(np.float32)
+        <span class="k">return</span> _lag[p, q]
+    <span class="k">return</span> one(a[<span class="mi">0</span>], b[<span class="mi">0</span>])[:, <span class="kc">None</span>] * one(a[<span class="mi">1</span>], b[<span class="mi">1</span>])[<span class="kc">None</span>]
+
+
+<span class="k">def</span> <span class="nf">orient</span>(a):
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>):
+        r = np.rot90(a, k); <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;</span>{k*<span class="mi">90</span>}<span class="s2">&quot;</span>, r; <span class="k">yield</span> <span class="sa">f</span><span class="s2">&quot;</span>{k*<span class="mi">90</span>}<span class="s2">m&quot;</span>, r[:, ::-<span class="mi">1</span>]
+
+
+res = {}; t0 = time.time(); tried = looked = <span class="mi">0</span>
+<span class="k">for</span> kind <span class="ow">in</span> (<span class="s2">&quot;lum&quot;</span>, <span class="s2">&quot;edge&quot;</span>):
+    base = {}
+    <span class="k">for</span> n <span class="ow">in</span> names:
+        a = feat(g[n], kind); s = min(<span class="mi">1</span>, <span class="mi">512</span> / max(a.shape)) <span class="k">if</span> mode == <span class="s2">&quot;native&quot;</span> <span class="k">else</span> <span class="mi">128</span> / max(a.shape)
+        base[n] = a <span class="k">if</span> (mode == <span class="s2">&quot;native&quot;</span> <span class="ow">and</span> max(a.shape) &lt;= <span class="mi">512</span>) <span class="k">else</span> a[:<span class="mi">512</span>, :<span class="mi">512</span>] <span class="k">if</span> mode == <span class="s2">&quot;native&quot;</span> <span class="k">else</span> resize(a, round(a.shape[<span class="mi">1</span>] * s), round(a.shape[<span class="mi">0</span>] * s))
+    B = {n: white(base[n]).conj().astype(np.complex64) <span class="k">for</span> n <span class="ow">in</span> names}
+    steps = (<span class="mi">1</span>, <span class="mf">.5</span>, <span class="mi">2</span>) <span class="k">if</span> mode == <span class="s2">&quot;native&quot;</span> <span class="k">else</span> [<span class="mf">.25</span> * <span class="mf">1.0595</span> ** k <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">25</span>)]
+    <span class="k">for</span> i, n <span class="ow">in</span> enumerate(names):
+        <span class="k">for</span> st <span class="ow">in</span> steps:
+            a = feat(g[n], kind); ww = round(base[n].shape[<span class="mi">1</span>] * st); hh = round(base[n].shape[<span class="mi">0</span>] * st)
+            <span class="k">if</span> min(ww, hh) &lt; <span class="mi">24</span> <span class="ow">or</span> max(ww, hh) &gt; N // <span class="mi">2</span>: <span class="k">continue</span>
+            t = resize(base[n], ww, hh) <span class="k">if</span> st != <span class="mi">1</span> <span class="k">else</span> base[n]
+            <span class="k">for</span> o, r <span class="ow">in</span> orient(t):
+                f = white(r)
+                <span class="k">for</span> m <span class="ow">in</span> names:
+                    <span class="k">if</span> m == n <span class="ow">or</span> (st == <span class="mi">1</span> <span class="ow">and</span> m &lt; n): <span class="k">continue</span>
+                    c = np.fft.irfft2(f.conj() * B[m].conj(), (N, N)); sh = base[m].shape; ov = overlap(r.shape, sh); ok = ov &gt;= <span class="mf">.5</span> * min(r.size, base[m].size); tried += <span class="mi">1</span>
+                    c = np.where(ok, c / np.sqrt(np.maximum(ov, <span class="mi">1</span>)), <span class="mi">0</span>); sd = np.sqrt((c ** <span class="mi">2</span>).sum() / max(<span class="mi">1</span>, ok.sum())); p = np.abs(c); j = p.argmax(); z = p.flat[j] / sd; looked += int(ok.sum())
+                    <span class="k">if</span> <span class="ow">not</span> np.isfinite(z) <span class="ow">or</span> sd == <span class="mi">0</span>: <span class="k">continue</span>
+                    k = tuple(sorted((n, m)))
+                    <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> res <span class="ow">or</span> z &gt; res[k][<span class="mi">0</span>]: res[k] = (z, n, m, kind, round(st, <span class="mi">3</span>), o, <span class="s2">&quot;neg&quot;</span> <span class="k">if</span> c.flat[j] &lt; <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;pos&quot;</span>, *[int(v - N <span class="k">if</span> v &gt; N // <span class="mi">2</span> <span class="k">else</span> v) <span class="k">for</span> v <span class="ow">in</span> np.unravel_index(j, c.shape)])
+        print(kind, n, round(time.time() - t0), flush=<span class="kc">True</span>)
+v = sorted(res.values(), reverse=<span class="kc">True</span>); z = np.array([r[<span class="mi">0</span>] <span class="k">for</span> r <span class="ow">in</span> v]); cells = looked * (<span class="mf">.03</span> <span class="k">if</span> mode == <span class="s1">&#39;native&#39;</span> <span class="k">else</span> <span class="mf">.06</span>)
+<span class="k">with</span> open(sys.argv[<span class="mi">2</span>], <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+    print(<span class="sa">f</span><span class="s2">&quot;# </span>{len(v)}<span class="s2"> pairs, </span>{tried}<span class="s2"> correlation maps; pair best: median </span>{np.median(z):<span class="s2">.2f</span>}<span class="s2">, 95% </span>{np.percentile(z,<span class="mi">95</span>):<span class="s2">.2f</span>}<span class="s2">; Gaussian chance level for the best of all </span>{np.sqrt(<span class="mi">2</span>*np.log(cells)):<span class="s2">.2f</span>}<span class="s2">&quot;</span>, file=f)
+    <span class="k">for</span> r <span class="ow">in</span> v: print(<span class="s2">&quot;</span>%.2f\t<span class="s2">&quot;</span> % r[<span class="mi">0</span>] + <span class="s2">&quot;</span>\t<span class="s2">&quot;</span>.join(map(str, r[<span class="mi">1</span>:])), file=f)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

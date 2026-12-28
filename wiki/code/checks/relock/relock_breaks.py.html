@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="relock_breaks.py"><meta property="og:description" content="Shows that RELOCK has longer breaks which grow at a steady rate, and that the sound goes on after them where it stopped."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/relock/relock_breaks.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>relock_breaks.py · Unfavorable Semicircle</title><meta name="description" content="Shows that RELOCK has longer breaks which grow at a steady rate, and that the sound goes on after them where it stopped.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/relock/">checks/relock/</a></p><h1>relock_breaks.py</h1><p>Shows that RELOCK has longer breaks which grow at a steady rate, and that the sound goes on after them where it stopped.</p><p class="dim">120 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/relock/relock_breaks.py">Open the plain file</a> · <button type="button" class="site-save" data-save="relock_breaks.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that RELOCK has longer breaks which grow at a steady rate, and that the sound goes on after</span>
+<span class="sd">them where it stopped. Written to be read.</span>
+
+<span class="sd">    python3 relock_breaks.py RELOCK-9pV9mwnaeVA.webm</span>
+
+<span class="sd">HOW. The sound is switched off 61 times a second (relock_silences.py shows this). Here it is divided</span>
+<span class="sd">into rounds of 1/61 second, and a round counts as silent if both sides are quiet all through it.</span>
+<span class="sd">1. A BREAK is a single sounding round between silent ones that has a neighbor of the same kind at the</span>
+<span class="sd">usual distance, counted in sounding rounds. The program counts the silent rounds in each and lays a</span>
+<span class="sd">straight line through the counts.</span>
+<span class="sd">   CONTROL: the same silent rounds in random order. How many breaks would arise so?</span>
+<span class="sd">2. DOES THE SOUND GO ON? A wave moves further the longer one waits. The program measures how far it</span>
+<span class="sd">moves over known gaps inside the sound. Then it measures the step from the last height before a run of</span>
+<span class="sd">silent rounds to the first height after it, and looks up which gap this equals. Four places on each</span>
+<span class="sd">side are left out, because compression blurs them, so that 8 is the least that can be found. If the</span>
+<span class="sd">sound had run on under the silence, over 800 places would be missing.</span>
+<span class="sd">   CONTROL: the step from the same last height to a sounding round 20 rounds later.</span>
+
+<span class="sd">GIVEN. The rate of 61 a second, the length of a cut (120 places of 723), and the limit for silence,</span>
+<span class="sd">a loudness of 0.026, which lies in the gap between silent and sounding rounds. The stretch from</span>
+<span class="sd">15:00 to 17:30 is left out of part 2: the sound there is nearly empty.</span>
+
+<span class="sd">EXPECTED. 1: 9,116 of 100,650 rounds are silent. 222 single sounding rounds are found, 219 of them</span>
+<span class="sd">at the usual distance; in random order 778, and none at this distance. The silent rounds in a break</span>
+<span class="sd">grow by 1.49 a minute, and their likeness with the straight line is 0.905. 2: on both sides the</span>
+<span class="sd">step equals that over a gap of 8 places, the least that can be found; in the control it is larger</span>
+<span class="sd">than over 550 places. A stricter reading, which leaves out breaks with a wrong count, gives 1.7 a</span>
+<span class="sd">minute and 0.988 (page on RELOCK).</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode, likeness
+
+RATE, ROUND = <span class="mi">44100</span>, <span class="mi">44100</span> / <span class="mi">61</span>
+HALF_CUT, BLUR, SHORT = <span class="mi">60</span>, <span class="mi">4</span>, <span class="mi">12</span>           <span class="c1"># places</span>
+GAPS = np.r_[np.arange(<span class="mi">0</span>, <span class="mi">129</span>, <span class="mi">8</span>), <span class="mi">200</span>, <span class="mi">300</span>, <span class="mi">400</span>, <span class="mi">550</span>]
+
+
+<span class="k">def</span> <span class="nf">breaks_in</span>(silent):
+    <span class="sd">&quot;&quot;&quot;The round of each burst, and the silent rounds before and after it.&quot;&quot;&quot;</span>
+    run_starts = np.flatnonzero(np.r_[<span class="kc">True</span>, silent[<span class="mi">1</span>:] != silent[:-<span class="mi">1</span>]])
+    lengths = np.diff(np.r_[run_starts, len(silent)])
+    k = np.arange(<span class="mi">1</span>, len(lengths) - <span class="mi">1</span>)
+    k = k[~silent[run_starts[k]] &amp; (lengths[k] == <span class="mi">1</span>)]
+    <span class="k">return</span> run_starts[k], lengths[k - <span class="mi">1</span>], lengths[k + <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">at_even_distance</span>(burst, silent, step=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;Which bursts have a neighbor at the usual number of sounding rounds, and this number.&quot;&quot;&quot;</span>
+    apart = np.diff(np.cumsum(~silent)[burst])
+    step = np.median(apart) <span class="k">if</span> step <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> step
+    good = np.abs(apart - step) &lt;= <span class="mi">5</span>
+    <span class="k">return</span> np.r_[<span class="kc">False</span>, good] | np.r_[good, <span class="kc">False</span>], step
+
+
+<span class="k">def</span> <span class="nf">sounding_rounds</span>(video):
+    <span class="sd">&quot;&quot;&quot;The wave of both sides, the first and last place of the sounding part of each round, and which</span>
+<span class="sd">    rounds are silent.&quot;&quot;&quot;</span>
+    heights = np.frombuffer(decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;s16le&quot;</span>),
+                            <span class="s2">&quot;&lt;i2&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+    <span class="c1"># The cut is the quietest sixth of the round, averaged over the first minute and a half</span>
+    first = np.abs(heights[:<span class="mi">90</span> * RATE, <span class="mi">0</span>].astype(int))
+    loud = np.bincount((np.arange(len(first)) % ROUND / ROUND * <span class="mi">48</span>).astype(int), first, <span class="mi">48</span>)
+    middle = (sum(np.roll(loud, k) <span class="k">for</span> k <span class="ow">in</span> range(-<span class="mi">2</span>, <span class="mi">3</span>)).argmin() + <span class="mf">0.5</span>) / <span class="mi">48</span> * ROUND
+    cuts = middle + ROUND * np.arange(int((len(heights) - middle) / ROUND))
+    begins = np.round(cuts[:-<span class="mi">1</span>] + HALF_CUT).astype(int)          <span class="c1"># of the sounding part of each round</span>
+    ends = np.round(cuts[<span class="mi">1</span>:] - HALF_CUT).astype(int)
+    silent = np.array([np.abs(heights[a:b].astype(int)).mean(axis=<span class="mi">0</span>).max() &lt; <span class="mf">0.026</span> * <span class="mi">32768</span>
+                       <span class="k">for</span> a, b <span class="ow">in</span> zip(begins, ends)])
+    <span class="k">return</span> heights, begins, ends, silent
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    heights, begins, ends, silent = sounding_rounds(video)
+    burst, before, after = breaks_in(silent)
+    print(<span class="sa">f</span><span class="s2">&quot;1. </span>{len(silent):<span class="s2">,</span>}<span class="s2"> rounds, </span>{silent.sum():<span class="s2">,</span>}<span class="s2"> of them silent; </span>{len(burst)}<span class="s2"> single &quot;</span>
+          <span class="s2">&quot;sounding rounds between silent ones&quot;</span>)
+    even, middle_step = at_even_distance(burst, silent)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{even.sum()}<span class="s2"> of them follow or precede another after </span>{middle_step:<span class="s2">.0f</span>}<span class="s2"> sounding &quot;</span>
+          <span class="s2">&quot;rounds, give or take 5: the breaks&quot;</span>)
+    burst, total = burst[even], (before + after)[even]
+    slope, start = np.polyfit(burst / <span class="mi">61</span> / <span class="mi">60</span>, total, <span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   silent rounds in a break = </span>{start:<span class="s2">.1f</span>}<span class="s2"> + </span>{slope:<span class="s2">.2f</span>}<span class="s2"> x minutes; likeness with a &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;straight line </span>{likeness(burst, total):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    minutes = burst / <span class="mi">61</span> / <span class="mi">60</span>
+    <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">30</span>, <span class="mi">5</span>):
+        here = (minutes &gt;= a) &amp; (minutes &lt; a + <span class="mi">5</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{a:<span class="s2">2</span>}<span class="s2"> to </span>{a + <span class="mi">5</span>:<span class="s2">2</span>}<span class="s2"> minutes: </span>{np.median(total[here]) / <span class="mi">61</span>:<span class="s2">.2f</span>}<span class="s2"> seconds silent&quot;</span>)
+    mixed = np.random.default_rng(<span class="mi">0</span>).permutation(silent)
+    chance_burst = breaks_in(mixed)[<span class="mi">0</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, silent rounds in random order: </span>{len(chance_burst)}<span class="s2"> single sounding rounds, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{at_even_distance(chance_burst, mixed, middle_step)[<span class="mi">0</span>].sum()}<span class="s2"> at this distance&quot;</span>)
+
+    print(<span class="s2">&quot;2. which gap inside the sound equals the step across silent rounds?&quot;</span>)
+    runs = np.flatnonzero(~silent[:-<span class="mi">1</span>] &amp; silent[<span class="mi">1</span>:])             <span class="c1"># the last sounding round before</span>
+    nexts = np.array([k + <span class="mi">1</span> + np.argmin(silent[k + <span class="mi">1</span>:]) <span class="k">for</span> k <span class="ow">in</span> runs <span class="k">if</span> <span class="ow">not</span> silent[k + <span class="mi">1</span>:].all()])
+    runs = runs[:len(nexts)]
+    use = (runs / <span class="mi">61</span> &lt; <span class="mi">900</span>) | (runs / <span class="mi">61</span> &gt; <span class="mi">1050</span>)
+    runs, nexts = runs[use], nexts[use]
+    <span class="k">for</span> side, name <span class="ow">in</span> ((<span class="mi">0</span>, <span class="s2">&quot;left&quot;</span>), (<span class="mi">1</span>, <span class="s2">&quot;right&quot;</span>)):
+        height = <span class="k">lambda</span> place: heights[place[:, <span class="kc">None</span>] + np.arange(SHORT), side].mean(axis=<span class="mi">1</span>) / <span class="mi">32768</span>
+        stop, go = ends[runs] - BLUR - SHORT, begins[nexts] + BLUR
+        inside = begins[nexts] + <span class="mi">4</span>
+        curve = np.array([np.median(np.abs(height(inside + SHORT + gap) - height(inside)))
+                          <span class="k">for</span> gap <span class="ow">in</span> GAPS])
+        step = np.median(np.abs(height(go) - height(stop)))
+        wrong = np.median(np.abs(height(begins[np.minimum(nexts + <span class="mi">20</span>, len(begins) - <span class="mi">1</span>)] + BLUR)
+                                 - height(stop)))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{len(runs):<span class="s2">,</span>}<span class="s2"> runs of silent rounds, step </span>{step:<span class="s2">.4f</span>}<span class="s2">: a gap of &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{GAPS[np.abs(curve - step).argmin()]}<span class="s2"> places. Steps over 8, 128 and 550 places: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{curve[<span class="mi">1</span>]:<span class="s2">.4f</span>}<span class="s2">, </span>{curve[<span class="mi">16</span>]:<span class="s2">.4f</span>}<span class="s2">, </span>{curve[-<span class="mi">1</span>]:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, to a round 20 later: </span>{wrong:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

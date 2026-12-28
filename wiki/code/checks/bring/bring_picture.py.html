@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="bring_picture.py"><meta property="og:description" content="Shows the size of the picture in BRING, and that a turned copy of it is mixed into it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/bring/bring_picture.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bring_picture.py · Unfavorable Semicircle</title><meta name="description" content="Shows the size of the picture in BRING, and that a turned copy of it is mixed into it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/bring/">checks/bring/</a></p><h1>bring_picture.py</h1><p>Shows the size of the picture in BRING, and that a turned copy of it is mixed into it.</p><p class="dim">170 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/bring/bring_picture.py">Open the plain file</a> · <button type="button" class="site-save" data-save="bring_picture.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/bring.html">BRING</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows the size of the picture in BRING, and that a turned copy of it is mixed into it.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 bring_picture.py ♐BRING-XmpxptOVfi4.webm</span>
+
+<span class="sd">WHAT IT SHOWS. 1. A row of the picture lasts 73.5 frames. The likely size is 147 x 147 pixels: the</span>
+<span class="sd">video was made with 60 pixels a second and saved with 30 frames, so that every second pixel is</span>
+<span class="sd">missing, like the black squares of a chessboard.</span>
+<span class="sd">2. A copy of the picture, turned to the left by a quarter about its middle, is mixed into it.</span>
+<span class="sd">3. The mixing was averaging. A black or white pixel counts 0.81 and the turned pixel on it 0.19, a</span>
+<span class="sd">coloured pixel 0.41 and the turned one 0.59. Where the mixture can be recognised, the program puts</span>
+<span class="sd">the pixel back to its own colour.</span>
+
+<span class="sd">HOW. 1. Every frame becomes one colour. The likeness (correlation) of each pixel with the one two</span>
+<span class="sd">rows lower is calculated for all widths. 2. The picture is turned and laid on itself, at 147 and at</span>
+<span class="sd">other sizes. 3. The colours of BRING are not spread evenly: in red, green and blue most values lie</span>
+<span class="sd">near 0 and 255, and some near 48 and 207. If 0.19 of a white pixel (255) is added to a black one, 48</span>
+<span class="sd">results, and 0.81 of white alone gives 207. So a value of 48 must stand where the turned pixel is</span>
+<span class="sd">bright, and 207 where it is dark.</span>
+
+<span class="sd">GIVEN. The speed of 60 pixels, that the picture begins with the second pixel after the first frame</span>
+<span class="sd">(START), and the four weights. The weights were found on one half of the pixels.</span>
+
+<span class="sd">CONTROLS. 1: all other widths. 2: other sizes, a half turn, a quarter turn moved by one or two</span>
+<span class="sd">pixels. 3:</span>
+<span class="sd">the same counts with a quarter turn to the right and with a half turn.</span>
+
+<span class="sd">EXPECTED. 1: 147 has the highest likeness. 2: likeness 0.1 at 147 x 147 for the quarter turn, and</span>
+<span class="sd">0.03 at most at all others. 3: about 1 dark pixel in 4 has 48 if the turned one is bright, and 1 in</span>
+<span class="sd">100 if it is dark. About 15% of the pixels can be put back, and the likeness with the turned</span>
+<span class="sd">picture then falls.</span>
+
+<span class="sd">WRITES bring.png: BRING as it is, and with the copy taken away as far as possible.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg and video_steps.py. The video is fetched with get_files.py.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, likeness
+
+SIDE = <span class="mi">147</span>
+START = <span class="mi">3</span>                                                 <span class="c1"># pixels before the picture begins</span>
+NEAR = <span class="mi">20</span>                                                 <span class="c1"># how far a value may miss its step</span>
+NEAR_BOTH = <span class="mi">25</span>                                            <span class="c1"># the same for a mixture of two colours</span>
+PURE = np.array([[r, g, b] <span class="k">for</span> r <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">255</span>) <span class="k">for</span> g <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">255</span>) <span class="k">for</span> b <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">255</span>)], float)
+WEIGHT_GREY, WEIGHT_COLOUR = <span class="mf">0.81</span>, <span class="mf">0.41</span>
+
+
+<span class="k">def</span> <span class="nf">lay_out</span>(frames, side=SIDE, start=START):
+    <span class="sd">&quot;&quot;&quot;Frame f shows pixel 2 f - START. The places between are unknown (nan).&quot;&quot;&quot;</span>
+    picture = np.full((side * side, <span class="mi">3</span>), np.nan)
+    places = <span class="mi">2</span> * np.arange(len(frames)) - start
+    inside = (places &gt;= <span class="mi">0</span>) &amp; (places &lt; side * side)
+    picture[places[inside]] = frames[inside]
+    <span class="k">return</span> picture.reshape(side, side, <span class="mi">3</span>)
+
+
+<span class="k">def</span> <span class="nf">alike</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The likeness where both pictures have a pixel. White areas and other large forms are taken</span>
+<span class="sd">    out first, so that only the fine parts are compared.&quot;&quot;&quot;</span>
+    known = np.isfinite(one) &amp; np.isfinite(other)
+    <span class="k">return</span> likeness(one[known], other[known])
+
+
+<span class="k">def</span> <span class="nf">fine_parts</span>(picture):
+    <span class="sd">&quot;&quot;&quot;The brightest of red, green and blue, less the average of the known pixels around it.&quot;&quot;&quot;</span>
+    bright = np.nanmax(np.nan_to_num(picture, nan=-<span class="mi">1</span>), axis=<span class="mi">2</span>)
+    known = bright &gt;= <span class="mi">0</span>
+    reach = <span class="mi">3</span>
+    padded = np.pad(np.where(known, bright, <span class="mi">0</span>), reach)
+    counted = np.pad(known.astype(float), reach)
+    moves = [(y, x) <span class="k">for</span> y <span class="ow">in</span> range(-reach, reach + <span class="mi">1</span>) <span class="k">for</span> x <span class="ow">in</span> range(-reach, reach + <span class="mi">1</span>)]
+    total = sum(np.roll(padded, move, (<span class="mi">0</span>, <span class="mi">1</span>)) <span class="k">for</span> move <span class="ow">in</span> moves)
+    count = sum(np.roll(counted, move, (<span class="mi">0</span>, <span class="mi">1</span>)) <span class="k">for</span> move <span class="ow">in</span> moves)
+    around = (total / np.maximum(count, <span class="mi">1</span>))[reach:-reach, reach:-reach]
+    <span class="k">return</span> np.where(known, bright - around, np.nan)
+
+
+<span class="k">def</span> <span class="nf">step_table</span>(picture, turned):
+    <span class="sd">&quot;&quot;&quot;How often a dark value is 48, and a bright one 207, for dark and bright turned values.&quot;&quot;&quot;</span>
+    known = np.isfinite(picture) &amp; np.isfinite(turned)
+    own, other = picture[known], turned[known]
+    result = []
+    <span class="k">for</span> full, mixed <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">48</span>), (<span class="mi">255</span>, <span class="mi">207</span>)):
+        <span class="k">for</span> turned_bright <span class="ow">in</span> (<span class="kc">False</span>, <span class="kc">True</span>):
+            there = other &gt; <span class="mi">221</span> <span class="k">if</span> turned_bright <span class="k">else</span> other &lt; <span class="mi">34</span>
+            plain = (np.abs(own - full) &lt; NEAR) &amp; there
+            middle = (np.abs(own - mixed) &lt; NEAR) &amp; there
+            result.append(middle.sum() / max(<span class="mi">1</span>, middle.sum() + plain.sum()))
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">take_copy_away</span>(picture, turned):
+    <span class="sd">&quot;&quot;&quot;Tries the eight pure colours as the pixel&#39;s own. If own and turned colour together give what</span>
+<span class="sd">    is seen, in red, green and blue, the pixel is put back to its own colour.&quot;&quot;&quot;</span>
+    result = picture.copy()
+    seen = np.isfinite(picture[..., <span class="mi">0</span>]) &amp; np.isfinite(turned[..., <span class="mi">0</span>])
+    seen &amp;= ((picture &gt; <span class="mi">30</span>) &amp; (picture &lt; <span class="mi">225</span>)).any(axis=<span class="mi">2</span>)
+    <span class="k">for</span> y, x <span class="ow">in</span> np.argwhere(seen):
+        grey = PURE.min(axis=<span class="mi">1</span>) == PURE.max(axis=<span class="mi">1</span>)
+        weight = np.where(grey, WEIGHT_GREY, WEIGHT_COLOUR)[:, <span class="kc">None</span>]
+        miss = np.abs(weight * PURE + (<span class="mi">1</span> - weight) * turned[y, x] - picture[y, x]).max(axis=<span class="mi">1</span>)
+        <span class="k">if</span> miss.min() &lt; NEAR_BOTH:
+            result[y, x] = PURE[miss.argmin()]
+    changed = (result != picture) &amp; np.isfinite(picture)
+    <span class="k">return</span> result, changed.any(axis=<span class="mi">2</span>)
+
+
+<span class="k">def</span> <span class="nf">without_gaps</span>(picture):
+    <span class="sd">&quot;&quot;&quot;Missing pixels become the average of their neighbours, for the drawing only.&quot;&quot;&quot;</span>
+    padded = np.pad(picture, ((<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">0</span>)), constant_values=np.nan)
+    beside = np.stack([padded[:-<span class="mi">2</span>, <span class="mi">1</span>:-<span class="mi">1</span>], padded[<span class="mi">2</span>:, <span class="mi">1</span>:-<span class="mi">1</span>], padded[<span class="mi">1</span>:-<span class="mi">1</span>, :-<span class="mi">2</span>], padded[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">2</span>:]])
+    count = np.isfinite(beside).sum(axis=<span class="mi">0</span>)
+    <span class="k">return</span> np.where(np.isfinite(picture), picture, np.nansum(beside, axis=<span class="mi">0</span>) / np.maximum(count, <span class="mi">1</span>))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    frames = colours(video)
+    bright = frames.mean(axis=<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;1. </span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames. Likeness of each with the one a number of frames later:&quot;</span>)
+    scores = {later: likeness(bright[:-later], bright[later:]) <span class="k">for</span> later <span class="ow">in</span> range(<span class="mi">20</span>, <span class="mi">301</span>)}
+    order = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)
+    print(<span class="s2">&quot;   the best: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{later}<span class="s2">: </span>{scores[later]:<span class="s2">.3f</span>}<span class="s2">&quot;</span> <span class="k">for</span> later <span class="ow">in</span> order[:<span class="mi">5</span>]))
+    print(<span class="s2">&quot;   147 frames are two rows of 73.5. CONTROL, the best that is no multiple of 73.5: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(scores[n] <span class="k">for</span> n <span class="ow">in</span> scores <span class="k">if</span> min(n % <span class="mf">73.5</span>, <span class="mf">73.5</span> - n % <span class="mf">73.5</span>) &gt; <span class="mi">3</span>):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+    picture = lay_out(frames)
+    print(<span class="sa">f</span><span class="s2">&quot;2. </span>{np.isfinite(picture[..., <span class="mi">0</span>]).sum():<span class="s2">,</span>}<span class="s2"> of </span>{SIDE * SIDE:<span class="s2">,</span>}<span class="s2"> pixels shown at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{SIDE}<span class="s2"> x </span>{SIDE}<span class="s2">&quot;</span>)
+    fine = fine_parts(picture)
+    moved = [alike(fine, np.roll(np.rot90(fine), move, (<span class="mi">0</span>, <span class="mi">1</span>)))
+             <span class="k">for</span> move <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">2</span>), (<span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">0</span>, -<span class="mi">2</span>), (-<span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">1</span>), (-<span class="mi">1</span>, -<span class="mi">1</span>), (<span class="mi">1</span>, -<span class="mi">1</span>), (-<span class="mi">1</span>, <span class="mi">1</span>))]
+    print(<span class="s2">&quot;   likeness with the picture turned left by a quarter: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{alike(fine, np.rot90(fine)):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, by a half: </span>{alike(fine, np.rot90(fine, <span class="mi">2</span>)):<span class="s2">.3f</span>}<span class="s2">; a quarter turn moved by &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;one or two pixels: </span>{max(moved):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+    others = {}
+    <span class="k">for</span> side <span class="ow">in</span> range(<span class="mi">133</span>, <span class="mi">162</span>, <span class="mi">2</span>):
+        <span class="k">if</span> side != SIDE:
+            other = fine_parts(lay_out(frames, side))
+            others[side] = alike(other, np.rot90(other))
+    side = max(others, key=others.get)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 14 other sizes from 133 to 161: </span>{others[side]:<span class="s2">.3f</span>}<span class="s2"> at most, at </span>{side}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;3. share of values that lie at the step between&quot;</span>)
+    <span class="k">for</span> title, turns <span class="ow">in</span> ((<span class="s2">&quot;turned left&quot;</span>, <span class="mi">1</span>), (<span class="s2">&quot;CONTROL, by a half&quot;</span>, <span class="mi">2</span>),
+                         (<span class="s2">&quot;CONTROL, turned right&quot;</span>, <span class="mi">3</span>)):
+        dark_dark, dark_bright, bright_dark, bright_bright = step_table(picture,
+                                                                        np.rot90(picture, turns))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: dark value 48 on dark </span>{dark_dark:<span class="s2">.1%</span>}<span class="s2">, on bright </span>{dark_bright:<span class="s2">.1%</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;bright value 207 on dark </span>{bright_dark:<span class="s2">.1%</span>}<span class="s2">, on bright </span>{bright_bright:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    cleaned, changed = take_copy_away(picture, np.rot90(picture))
+    fine = fine_parts(cleaned)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{changed.sum():<span class="s2">,</span>}<span class="s2"> pixels, </span>{changed.sum() / np.isfinite(picture[..., <span class="mi">0</span>]).sum():<span class="s2">.1%</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;put back. Likeness with the quarter turn then </span>{alike(fine, np.rot90(fine)):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    _, wrong = take_copy_away(picture, np.rot90(picture, <span class="mi">2</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, with a half turn: </span>{wrong.sum():<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    pair = np.concatenate([without_gaps(picture), np.full((SIDE, <span class="mi">6</span>, <span class="mi">3</span>), <span class="mf">128.0</span>),
+                           without_gaps(cleaned)], axis=<span class="mi">1</span>)
+    drawing = Image.fromarray(np.clip(np.nan_to_num(pair), <span class="mi">0</span>, <span class="mi">255</span>).round().astype(np.uint8))
+    drawing.resize((drawing.width * <span class="mi">4</span>, drawing.height * <span class="mi">4</span>), <span class="mi">0</span>).save(<span class="s2">&quot;bring.png&quot;</span>)
+    print(<span class="s2">&quot;   wrote bring.png&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

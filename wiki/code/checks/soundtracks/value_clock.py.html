@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="value_clock.py"><meta property="og:description" content="Finds out whether a sound was made from a row of values at a steady rate."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/value_clock.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>value_clock.py · Unfavorable Semicircle</title><meta name="description" content="Finds out whether a sound was made from a row of values at a steady rate.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>value_clock.py</h1><p>Finds out whether a sound was made from a row of values at a steady rate.</p><p class="dim">79 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/value_clock.py">Open the plain file</a> · <button type="button" class="site-save" data-save="value_clock.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/dual.html">DUAL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds out whether a sound was made from a row of values at a steady rate. Written to be read.</span>
+
+<span class="sd">    python3 value_clock.py DUAL.webm 5000          DUAL has 5,000 values a second</span>
+<span class="sd">    python3 value_clock.py JALVINSACH.webm 933.57  JALVINSACH has 933.57</span>
+<span class="sd">    python3 value_clock.py LONE.webm 2588          LONE has a tone of 1,294 hertz and no values</span>
+
+<span class="sd">HOW. If a sound was made from values that follow one another at a steady rate, its wave bends most</span>
+<span class="sd">where one value passes into the next. 1. The program measures how sharply the wave bends at every</span>
+<span class="sd">moment. 2. It looks for a steady rhythm in this row of numbers: the strength of every rhythm within</span>
+<span class="sd">5% of the rate named, divided by the usual strength of its neighbors. 3. It does this for ten</span>
+<span class="sd">stretches of 40 seconds, spread over the video, each by itself.</span>
+
+<span class="sd">GIVEN. Roughly which rate is looked for. A rate is accepted only if the strongest rhythm of the</span>
+<span class="sd">stretches is the same to a hundredth.</span>
+
+<span class="sd">CONTROLS. 1. The strongest other rhythm of the same stretch. 2. The rhythms 50 a second lower and</span>
+<span class="sd">higher, because some coders leave traces at all multiples of 50. 3. A plain tone also bends its</span>
+<span class="sd">wave regularly, twice in each swing. The last column gives the strength of a tone of half the rate</span>
+<span class="sd">in the sound itself: a tone stands far above its neighbors, values do not make one.</span>
+
+<span class="sd">EXPECTED. DUAL: 5,000.00 to 5,000.01 in nine of ten stretches; the last is nearly silent.</span>
+<span class="sd">JALVINSACH: 933.58 in all ten. LONE:</span>
+<span class="sd">2,588.00, but with a strong tone of 1,294 hertz, so the rhythm is that of the tone.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">48000</span>
+STRETCH = <span class="mi">40</span>                                       <span class="c1"># seconds</span>
+STRETCHES = <span class="mi">10</span>
+
+
+<span class="k">def</span> <span class="nf">strengths</span>(numbers):
+    <span class="sd">&quot;&quot;&quot;The strength of every rhythm in a row of numbers, and how many rhythms lie in 1 hertz.&quot;&quot;&quot;</span>
+    numbers = (numbers - numbers.mean()) * np.hanning(len(numbers))
+    <span class="k">return</span> np.abs(np.fft.rfft(numbers)), len(numbers) / RATE
+
+
+<span class="k">def</span> <span class="nf">above_neighbors</span>(strength, places):
+    <span class="sd">&quot;&quot;&quot;A strength as a multiple of the usual strength of the 2,000 rhythms around it.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.array([strength[place] / np.median(strength[max(<span class="mi">0</span>, place - <span class="mi">1000</span>):place + <span class="mi">1000</span>])
+                     <span class="k">for</span> place <span class="ow">in</span> np.atleast_1d(places)])
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, wanted):
+    lasts = float(subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;format=duration&quot;</span>,
+                                  <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video], stdout=subprocess.PIPE).stdout)
+    print(<span class="s2">&quot;   from       strongest rhythm   strength   next other   50 less   50 more   &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;tone of </span>{wanted / <span class="mi">2</span>:<span class="s2">,.0f</span>}<span class="s2"> Hz&quot;</span>)
+    <span class="k">for</span> start <span class="ow">in</span> np.linspace(<span class="mi">2</span>, max(<span class="mi">2</span>, lasts - STRETCH - <span class="mi">2</span>), STRETCHES):
+        heights = sound(video, RATE, <span class="mi">0</span>, start=start, seconds=STRETCH)
+        <span class="k">if</span> len(heights) &lt; STRETCH * RATE // <span class="mi">2</span> <span class="ow">or</span> heights.std() &lt; <span class="mf">1e-3</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{start:<span class="s2">7.0f</span>}<span class="s2"> s   silent&quot;</span>)
+            <span class="k">continue</span>
+        strength, a_hertz = strengths(np.abs(np.diff(heights, <span class="mi">2</span>)))
+        places = np.arange(int(wanted * <span class="mf">0.95</span> * a_hertz), int(wanted * <span class="mf">1.05</span> * a_hertz))
+        local = above_neighbors(strength, places)
+        best = int(local.argmax())
+        other = local[np.abs(np.arange(len(local)) - best) &gt; a_hertz / <span class="mi">2</span>].max()
+        by_fifty = [above_neighbors(strength, places[best] + np.arange(-<span class="mi">2</span>, <span class="mi">3</span>)
+                                     + int(move * a_hertz)).max() <span class="k">for</span> move <span class="ow">in</span> (-<span class="mi">50</span>, <span class="mi">50</span>)]
+        tone, _ = strengths(heights)
+        half = places[best] // <span class="mi">2</span>
+        tone = above_neighbors(tone, np.arange(half - <span class="mi">3</span>, half + <span class="mi">4</span>)).max()
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{start:<span class="s2">7.0f</span>}<span class="s2"> s   </span>{places[best] / a_hertz:<span class="s2">12,.2f</span>}<span class="s2">   </span>{local[best]:<span class="s2">10.1f</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{other:<span class="s2">9.1f</span>}<span class="s2">   </span>{by_fifty[<span class="mi">0</span>]:<span class="s2">8.1f</span>}<span class="s2">  </span>{by_fifty[<span class="mi">1</span>]:<span class="s2">8.1f</span>}<span class="s2">   </span>{tone:<span class="s2">12.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>], float(sys.argv[<span class="mi">2</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

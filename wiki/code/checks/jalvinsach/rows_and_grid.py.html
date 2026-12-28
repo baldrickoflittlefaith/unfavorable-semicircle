@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="rows_and_grid.py"><meta property="og:description" content="Shows two things in the picture of JALVINSACH: its rows were moved sideways, and a grid that lies over it was not."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/jalvinsach/rows_and_grid.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rows_and_grid.py · Unfavorable Semicircle</title><meta name="description" content="Shows two things in the picture of JALVINSACH: its rows were moved sideways, and a grid that lies over it was not.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/jalvinsach/">checks/jalvinsach/</a></p><h1>rows_and_grid.py</h1><p>Shows two things in the picture of JALVINSACH: its rows were moved sideways, and a grid that lies over it was not.</p><p class="dim">163 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/jalvinsach/rows_and_grid.py">Open the plain file</a> · <button type="button" class="site-save" data-save="rows_and_grid.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows two things in the picture of JALVINSACH: its rows were moved sideways, and a grid that lies</span>
+<span class="sd">over it was not. Written to be read.</span>
+
+<span class="sd">    python3 rows_and_grid.py JALVINSACH-picture.png</span>
+
+<span class="sd">The picture, 1,000 x 250 pixels, is written by picture_size.py from the video. It consists of</span>
+<span class="sd">scattered dots. A dot is a pixel in which red, green or blue exceeds 60 of 255.</span>
+
+<span class="sd">1. THE GRID. Every column and every row is sorted by what is left when its number, counted from 1,</span>
+<span class="sd">is divided by 12. If a grid of 12 pixels lies over the picture, one remainder stands out. In the</span>
+<span class="sd">columns the share of dots is compared, in the rows the number of dots in which red, green and blue</span>
+<span class="sd">are nearly equal.</span>
+
+<span class="sd">2. THE MOVED ROWS. A bright streak runs down the picture, with a dark band on each side. In every</span>
+<span class="sd">row its left and its right border are located separately, each from the dots on its own side. If</span>
+<span class="sd">whole rows were moved, both borders move together from row to row. If not, each border strays only by</span>
+<span class="sd">the luck of its own dots, and the two have nothing to do with each other. The likeness (correlation)</span>
+<span class="sd">of the two is 1 if they move together and 0 if they are unrelated.</span>
+
+<span class="sd">3. THE STREAK, put back. The dots of the even columns alone give the move of each row. The rows are</span>
+<span class="sd">moved back by it, and the dots of the odd columns, which were not used, are counted: in the middle</span>
+<span class="sd">of the streak and in the two dark bands.</span>
+
+<span class="sd">GIVEN. The period 12, and that the streak runs in a straight line, whose ends are searched for.</span>
+
+<span class="sd">CONTROLS. 1: the other eleven remainders. 2: the borders of the right side in 2,000 random orders,</span>
+<span class="sd">and 200 pictures made by this program with the same streak but unmoved rows. 3: the rows as they</span>
+<span class="sd">stand, and moved back by the same moves in a random order.</span>
+
+<span class="sd">EXPECTED. 1: remainder 7 for the columns and for the rows. 2: a likeness near 0.7, against 0.3 at</span>
+<span class="sd">most in random orders and 0.2 in made pictures. 3: the streak becomes brighter and the bands darker,</span>
+<span class="sd">in the unused dots too. What the streak shows is unknown.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+ROWS, COLUMNS = <span class="mi">250</span>, <span class="mi">1000</span>
+USED = np.array([row <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">44</span>, ROWS) <span class="k">if</span> row % <span class="mi">12</span> != <span class="mi">6</span>])     <span class="c1"># rows above hold marks</span>
+REACH = <span class="mi">70</span>                                         <span class="c1"># columns that are read on either side</span>
+FREE = np.arange(COLUMNS) % <span class="mi">12</span> != <span class="mi">6</span>                <span class="c1"># columns without the grid</span>
+
+
+<span class="k">def</span> <span class="nf">find_streak</span>(dots):
+    <span class="sd">&quot;&quot;&quot;The column of the streak at the top (row 45) and at the bottom, as a straight line.&quot;&quot;&quot;</span>
+    smooth = np.array([np.convolve(dots[max(<span class="mi">0</span>, row - <span class="mi">6</span>):row + <span class="mi">7</span>].mean(axis=<span class="mi">0</span>),
+                                   np.ones(<span class="mi">15</span>) / <span class="mi">15</span>, <span class="s2">&quot;same&quot;</span>) <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">44</span>, ROWS)])
+    along, best = np.linspace(<span class="mi">0</span>, <span class="mi">1</span>, ROWS - <span class="mi">44</span>), <span class="kc">None</span>
+    <span class="k">for</span> top <span class="ow">in</span> range(<span class="mi">80</span>, <span class="mi">150</span>, <span class="mi">3</span>):
+        <span class="k">for</span> bottom <span class="ow">in</span> range(<span class="mi">240</span>, <span class="mi">310</span>, <span class="mi">3</span>):
+            middle = (top + (bottom - top) * along).astype(int)
+            rows = np.arange(len(along))
+            contrast = (smooth[rows, middle] - smooth[rows, middle - <span class="mi">26</span>] / <span class="mi">2</span>
+                        - smooth[rows, middle + <span class="mi">26</span>] / <span class="mi">2</span>).mean()
+            <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> contrast &gt; best[<span class="mi">0</span>]:
+                best = contrast, top, bottom
+    <span class="k">return</span> best[<span class="mi">1</span>:]
+
+
+<span class="k">def</span> <span class="nf">middle_of</span>(row, streak):
+    <span class="k">return</span> int(round(streak[<span class="mi">0</span>] + (streak[<span class="mi">1</span>] - streak[<span class="mi">0</span>]) * (row - <span class="mi">44</span>) / <span class="mi">205</span>))
+
+
+<span class="k">def</span> <span class="nf">border</span>(side):
+    <span class="sd">&quot;&quot;&quot;`side` runs from outside to the middle of the streak. The border is the place before which</span>
+<span class="sd">    20 pixels are darkest and behind which most is bright, compared by their probabilities if a</span>
+<span class="sd">    band has 2 dots in 100 pixels and the streak 28.&quot;&quot;&quot;</span>
+    sums, places = np.r_[<span class="mi">0</span>, np.cumsum(side)], np.arange(<span class="mi">20</span>, <span class="mi">66</span>)
+    in_band = sums[places] - sums[places - <span class="mi">20</span>]
+    score = in_band * np.log(<span class="mf">0.02</span> / <span class="mf">0.28</span>) + (<span class="mi">20</span> - in_band) * np.log(<span class="mf">0.98</span> / <span class="mf">0.72</span>)
+    <span class="k">return</span> places[int(np.argmax(score + <span class="mf">1e-6</span> * places))]
+
+
+<span class="k">def</span> <span class="nf">stray</span>(values):
+    <span class="sd">&quot;&quot;&quot;How far each value lies from the average of the 21 around it.&quot;&quot;&quot;</span>
+    smooth = np.convolve(np.pad(values, <span class="mi">10</span>, <span class="s2">&quot;reflect&quot;</span>), np.ones(<span class="mi">21</span>) / <span class="mi">21</span>, <span class="s2">&quot;valid&quot;</span>)
+    <span class="k">return</span> values - smooth
+
+
+<span class="k">def</span> <span class="nf">both_borders</span>(dots, streak, free):
+    left, right = [], []
+    <span class="k">for</span> row <span class="ow">in</span> USED:
+        middle = middle_of(row, streak)
+        seen = dots[row] &amp; free
+        left.append(border(seen[middle - REACH:middle]))
+        right.append(-border(seen[middle:middle + REACH][::-<span class="mi">1</span>]))
+    <span class="k">return</span> stray(np.array(left, float)), stray(np.array(right, float))
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, two):
+    <span class="k">return</span> np.corrcoef(one, two)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">made_picture</span>(dots, streak, random):
+    <span class="sd">&quot;&quot;&quot;A picture with the same streak whose rows were not moved.&quot;&quot;&quot;</span>
+    away = np.arange(COLUMNS)[<span class="kc">None</span>] - np.array([middle_of(row, streak) <span class="k">for</span> row <span class="ow">in</span> USED])[:, <span class="kc">None</span>]
+    share = np.full(dots.shape, <span class="mf">0.15</span>)
+    <span class="k">for</span> distance <span class="ow">in</span> range(-<span class="mi">100</span>, <span class="mi">100</span>):              <span class="c1"># the share of dots so far from the streak</span>
+        rows, columns = np.nonzero(away == distance)
+        free = FREE[columns]
+        share[USED[rows], columns] = dots[USED[rows[free]], columns[free]].mean()
+    <span class="k">return</span> random.random(dots.shape) &lt; share
+
+
+<span class="k">def</span> <span class="nf">show_grid</span>(name, values):
+    <span class="sd">&quot;&quot;&quot;The average of the values for each remainder; `values` begins with number 1.&quot;&quot;&quot;</span>
+    averages = [values[(np.arange(len(values)) + <span class="mi">1</span>) % <span class="mi">12</span> == rest].mean() <span class="k">for</span> rest <span class="ow">in</span> range(<span class="mi">12</span>)]
+    best = int(np.argmax(averages))
+    others = averages[:best] + averages[best + <span class="mi">1</span>:]
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: remainder </span>{best}<span class="s2"> stands out with </span>{averages[best]:<span class="s2">.3f</span>}<span class="s2">. CONTROL, the other &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;eleven: </span>{min(others):<span class="s2">.3f</span>}<span class="s2"> to </span>{max(others):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(int)
+    <span class="k">if</span> picture.shape[:<span class="mi">2</span>] != (ROWS, COLUMNS):
+        sys.exit(<span class="s2">&quot;The picture should have 1,000 x 250 pixels.&quot;</span>)
+    dots = picture.max(axis=<span class="mi">2</span>) &gt; <span class="mi">60</span>
+    grey = dots &amp; (np.ptp(picture, axis=<span class="mi">2</span>) &lt; <span class="mi">8</span>)
+    random = np.random.default_rng(<span class="mi">4</span>)
+
+    print(<span class="s2">&quot;1. the grid&quot;</span>)
+    show_grid(<span class="s2">&quot;columns, share of dots&quot;</span>, dots[<span class="mi">1</span>:].mean(axis=<span class="mi">0</span>))
+    <span class="c1"># The first row was written over the picture later, so it is not counted</span>
+    show_grid(<span class="s2">&quot;rows, dots of gray&quot;</span>, np.r_[<span class="mi">0</span>, grey[<span class="mi">1</span>:][:, FREE].sum(axis=<span class="mi">1</span>)])
+
+    streak = find_streak(dots)
+    left, right = both_borders(dots, streak, FREE)
+    chance = max(likeness(left, random.permutation(right)) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;2. the streak runs from column </span>{streak[<span class="mi">0</span>]}<span class="s2"> in row 45 to </span>{streak[<span class="mi">1</span>]}<span class="s2"> in row 250&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the two borders move together with a likeness of </span>{likeness(left, right):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 2,000 random orders: at most </span>{chance:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    made = [likeness(*both_borders(made_picture(dots, streak, random), streak, FREE))
+            <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 200 made pictures with unmoved rows: middle </span>{np.median(made):<span class="s2">.2f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;at most </span>{max(made):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+    even = np.arange(COLUMNS) % <span class="mi">2</span> == <span class="mi">0</span>
+    moves = np.round(sum(both_borders(dots, streak, FREE &amp; even)) / <span class="mi">2</span>).astype(int)
+    print(<span class="s2">&quot;3. dots in 100 pixels of the odd columns   streak   dark bands&quot;</span>)
+    <span class="k">for</span> title, used <span class="ow">in</span> ((<span class="s2">&quot;the rows as they stand&quot;</span>, np.zeros_like(moves)),
+                        (<span class="s2">&quot;moved back&quot;</span>, moves),
+                        (<span class="s2">&quot;CONTROL, moves in a random order&quot;</span>, random.permutation(moves))):
+        counts = np.zeros(<span class="mi">2</span>)
+        pixels = np.zeros(<span class="mi">2</span>)
+        <span class="k">for</span> row, move <span class="ow">in</span> zip(USED, used):
+            middle = middle_of(row, streak) + move
+            away = np.abs(np.arange(COLUMNS) - middle)
+            <span class="k">for</span> part, here <span class="ow">in</span> enumerate((away &lt;= <span class="mi">10</span>, (away &gt;= <span class="mi">25</span>) &amp; (away &lt;= <span class="mi">35</span>))):
+                here = here &amp; FREE &amp; ~even
+                counts[part] += dots[row, here].sum()
+                pixels[part] += here.sum()
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">36</span>}<span class="s2">  </span>{counts[<span class="mi">0</span>] / pixels[<span class="mi">0</span>]:<span class="s2">7.1%</span>}<span class="s2">  </span>{counts[<span class="mi">1</span>] / pixels[<span class="mi">1</span>]:<span class="s2">9.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

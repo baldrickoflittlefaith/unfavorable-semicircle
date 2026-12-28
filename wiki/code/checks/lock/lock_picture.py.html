@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_picture.py"><meta property="og:description" content="Shows that the frames of the video LOCK are the pixels of one picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock/lock_picture.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_picture.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the frames of the video LOCK are the pixels of one picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock/">checks/lock/</a></p><h1>lock_picture.py</h1><p>Shows that the frames of the video LOCK are the pixels of one picture.</p><p class="dim">224 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock/lock_picture.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_picture.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/lock.html">LOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the frames of the video LOCK are the pixels of one picture. Written to be read.</span>
+
+<span class="sd">    python3 lock_picture.py                downloads LOCK (43 MB)</span>
+<span class="sd">    python3 lock_picture.py FILE           uses another copy of LOCK</span>
+<span class="sd">    python3 lock_picture.py FILE PICTURE   compares the frames with the copy posted in 2022 as well</span>
+
+<span class="sd">HOW. Each of the 49,342 frames has one flat colour and at most one small dark dot. 1. Each frame</span>
+<span class="sd">becomes one number, its brightness. 2. In a picture a pixel usually resembles the one above it. If</span>
+<span class="sd">a row has 197 pixels, the pixel above was shown 197 frames earlier. So every frame is compared with</span>
+<span class="sd">the frame a fixed distance earlier, for every distance from 60 to 399. The likeness (correlation)</span>
+<span class="sd">is 1 for identical lists and about 0 for unrelated ones. The length of a row should stand out.</span>
+
+<span class="sd">CONTROL. The same frames in random order, 20 times. Flashes without a picture give no such peak.</span>
+
+<span class="sd">THE NUMBER OF ROWS is the number of frames divided by the length of a row. The length is measured</span>
+<span class="sd">here at distances of 5, 10, 20 and 30 rows, and nothing about 250 is given.</span>
+
+<span class="sd">THE SPEED. If 38 pixels were sent in a second and 30 were saved, eight in 38 were lost. The frame</span>
+<span class="sd">after a lost pixel is then two pixels further on, and should differ more from the one before it</span>
+<span class="sd">than other frames do. Each change is compared with the mean of the 21 changes around it. This is</span>
+<span class="sd">tried for all speeds from 30.5 to 59.5 in steps of 0.05, with 20 beginnings each, and the number</span>
+<span class="sd">printed says by how many times its usual error the change is larger at the frames after a loss.</span>
+<span class="sd">CONTROL: the same changes in random order, 10 times. LIMIT: speeds between these steps are not</span>
+<span class="sd">tried. A second test takes all 1,365 ways of choosing four frames in every fifteen; the rule for</span>
+<span class="sd">38 pixels a second is a few of them.</span>
+
+<span class="sd">THE COPY OF 2022 has 250 x 250 pixels. If 38 pixels were sent in a second and 30 were saved, frame</span>
+<span class="sd">n shows pixel 19/15 x n + 0.35, rounded down. Its CONTROLS are the picture turned by a quarter and</span>
+<span class="sd">moved by a row. The file is the community wiki&#39;s june_22_LOCK_version.png, which is not supplied</span>
+<span class="sd">here:</span>
+<span class="sd">    https://github.com/ufscwiki/Unfavorable-Semicircle-Wiki/tree/main/docs</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. It writes lock-picture.png, 197 frames to a row.</span>
+
+<span class="sd">EXPECTED. The highest likeness at 197, 0.72; the middle of all distances 0.06; in random order at</span>
+<span class="sd">most about 0.02. A row has 197.4 to 197.6 frames, which gives 249.7 to 250.0 rows. The best speed</span>
+<span class="sd">is 38.00, at 8.0 usual errors; the next speed reaches 5.7 and random order 4.3 at most. Of the</span>
+<span class="sd">1,365 ways the rule for 38 is the second best. Against the copy of 2022: 0.99 or more in place.</span>
+
+<span class="sd">WHAT FOLLOWS. The picture has 250 rows, of which the last may be incomplete. At 38 pixels a second</span>
+<span class="sd">the frames stand for 62,499 pixels, which is 250 x 250 less one. That the picture was exactly 250</span>
+<span class="sd">x 250 is a conclusion from this, and agrees with the copy of 2022.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+<span class="kn">from</span> itertools <span class="kn">import</span> combinations
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+LOCK = (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">LOCK.mkv&quot;</span>, <span class="s2">&quot;8272544b&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The middle colour of each frame, in which a small dot does not count. Frames are read one by</span>
+<span class="sd">    one.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = <span class="mi">50</span> * <span class="mi">50</span> * <span class="mi">3</span>
+    program = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+                                <span class="s2">&quot;-vf&quot;</span>,
+                                <span class="s2">&quot;scale=50:50:flags=area&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>,
+                                <span class="s2">&quot;rawvideo&quot;</span>,
+                                <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    colours = []
+    <span class="k">while</span> len(frame := program.stdout.read(size)) == size:
+        colours.append(np.median(np.frombuffer(frame, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>))
+    program.wait()
+    <span class="k">return</span> np.array(colours)
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    <span class="k">return</span> np.corrcoef(one, other)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">test_rows</span>(brightness):
+    distances = np.arange(<span class="mi">60</span>, <span class="mi">400</span>)
+
+    <span class="k">def</span> <span class="nf">all_distances</span>(values):
+        <span class="k">return</span> np.array([likeness(values[d:], values[:-d]) <span class="k">for</span> d <span class="ow">in</span> distances])
+
+    alike = all_distances(brightness)
+    best = distances[np.argmax(alike)]
+    print(<span class="s2">&quot;1. THE LENGTH OF A ROW&quot;</span>)
+    print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{d}<span class="s2">: </span>{alike[d - <span class="mi">60</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> d <span class="ow">in</span> (<span class="mi">150</span>, <span class="mi">190</span>, <span class="mi">196</span>, <span class="mi">197</span>, <span class="mi">198</span>, <span class="mi">205</span>,
+                                                                  <span class="mi">250</span>)))
+    print(<span class="sa">f</span><span class="s2">&quot;   highest at </span>{best}<span class="s2">, </span>{alike.max():<span class="s2">.2f</span>}<span class="s2">. The middle of all distances is &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(alike):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    control = max(all_distances(chance.permutation(brightness)).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 20 random orders: </span>{control:<span class="s2">.3f</span>}<span class="s2"> at most, at any distance&quot;</span>)
+
+    <span class="c1"># Over many rows the length can be measured more finely</span>
+    print(<span class="s2">&quot;   measured over more rows:&quot;</span>, end=<span class="s2">&quot; &quot;</span>)
+    lengths = []
+    <span class="k">for</span> rows <span class="ow">in</span> (<span class="mi">5</span>, <span class="mi">10</span>, <span class="mi">20</span>, <span class="mi">30</span>):
+        near = np.arange(<span class="mi">195</span> * rows, <span class="mi">199</span> * rows + <span class="mi">1</span>)
+        fit = near[np.argmax([likeness(brightness[d:], brightness[:-d]) <span class="k">for</span> d <span class="ow">in</span> near])]
+        lengths.append(fit / rows)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{rows}<span class="s2"> rows </span>{fit / rows:<span class="s2">.2f</span>}<span class="s2">&quot;</span>, end=<span class="s2">&quot;   &quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">   </span>{len(brightness):<span class="s2">,</span>}<span class="s2"> frames at </span>{min(lengths):<span class="s2">.2f</span>}<span class="s2"> to </span>{max(lengths):<span class="s2">.2f</span>}<span class="s2"> to a row &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;are </span>{len(brightness) / max(lengths):<span class="s2">.1f</span>}<span class="s2"> to </span>{len(brightness) / min(lengths):<span class="s2">.1f</span>}<span class="s2"> rows&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">after_a_loss</span>(count, speed, begin):
+    <span class="sd">&quot;&quot;&quot;True for each change of colour that passes over a lost pixel.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.diff(np.floor(np.arange(count) * speed / <span class="mi">30</span> + begin)) == <span class="mi">2</span>
+
+
+<span class="k">def</span> <span class="nf">test_speed</span>(colours):
+    count = len(colours)
+    change = np.log(np.abs(np.diff(colours, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>) + <span class="mi">1</span>)
+    change -= np.convolve(change, np.ones(<span class="mi">21</span>) / <span class="mi">21</span>, <span class="s2">&quot;same&quot;</span>)
+    change[:<span class="mi">10</span>] = change[-<span class="mi">10</span>:] = <span class="mi">0</span>
+    change = (change - change.mean()) / change.std()
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    orders = np.array([change] + [chance.permutation(change) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10</span>)])
+    speeds = np.arange(<span class="mi">610</span>, <span class="mi">1191</span>) / <span class="mi">20</span>
+    best = np.zeros((len(orders), len(speeds)))
+    <span class="k">for</span> k, speed <span class="ow">in</span> enumerate(speeds):
+        <span class="k">for</span> begin <span class="ow">in</span> np.arange(<span class="mi">20</span>) / <span class="mi">20</span>:
+            lost = np.flatnonzero(after_a_loss(count, speed, begin))
+            kept = count - <span class="mi">1</span> - len(lost)
+            <span class="k">if</span> min(len(lost), kept) &gt; <span class="mi">50</span>:
+                total = orders[:, lost].sum(axis=<span class="mi">1</span>)       <span class="c1"># the changes add up to 0 altogether</span>
+                larger = total * (<span class="mi">1</span> / len(lost) + <span class="mi">1</span> / kept) / np.sqrt(<span class="mi">1</span> / len(lost) + <span class="mi">1</span> / kept)
+                best[:, k] = np.maximum(best[:, k], larger)
+    first, second = np.argsort(-best[<span class="mi">0</span>])[:<span class="mi">2</span>]
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. THE SPEED, from the video alone&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(speeds)}<span class="s2"> speeds tried. Best </span>{speeds[first]:<span class="s2">.2f</span>}<span class="s2"> pixels a second, at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{best[<span class="mi">0</span>, first]:<span class="s2">.1f</span>}<span class="s2"> usual errors; next </span>{speeds[second]:<span class="s2">.2f</span>}<span class="s2">, at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{best[<span class="mi">0</span>, second]:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 10 random orders: </span>{best[<span class="mi">1</span>:].max():<span class="s2">.1f</span>}<span class="s2"> at most, at any speed&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   At </span>{speeds[first]:<span class="s2">.2f</span>}<span class="s2"> the </span>{count:<span class="s2">,</span>}<span class="s2"> frames stand for &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{int((count - <span class="mi">1</span>) * speeds[first] / <span class="mi">30</span> + <span class="mf">0.35</span>) + <span class="mi">1</span>:<span class="s2">,</span>}<span class="s2"> pixels; 250 x 250 = 62,500&quot;</span>)
+
+    phase = np.array([change[k::<span class="mi">15</span>].mean() <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">15</span>)])
+    ways = sorted(combinations(range(<span class="mi">15</span>), <span class="mi">4</span>), key=<span class="k">lambda</span> way: -phase[list(way)].sum())
+    rule = {tuple(np.flatnonzero(after_a_loss(<span class="mi">16</span>, <span class="mi">38</span>, begin)).tolist())
+            <span class="k">for</span> begin <span class="ow">in</span> np.arange(<span class="mi">20</span>) / <span class="mi">20</span>}
+    place = next(n <span class="k">for</span> n, way <span class="ow">in</span> enumerate(ways, <span class="mi">1</span>) <span class="k">if</span> way <span class="ow">in</span> rule)
+    print(<span class="sa">f</span><span class="s2">&quot;   Of all </span>{len(ways):<span class="s2">,</span>}<span class="s2"> ways to choose 4 frames in 15, one of the </span>{len(rule)}<span class="s2"> for 38 a &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;second is number </span>{place}<span class="s2">: </span>{ways[place - <span class="mi">1</span>]}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_copy</span>(brightness, name):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, name, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>,
+                          <span class="s2">&quot;-pix_fmt&quot;</span>,
+                          <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    <span class="k">if</span> len(raw) != <span class="mi">250</span> * <span class="mi">250</span> * <span class="mi">3</span>:
+        sys.exit(<span class="s2">&quot;The copy of 2022 should have 250 x 250 pixels.&quot;</span>)
+    picture = np.frombuffer(raw, np.uint8).reshape(<span class="mi">250</span>, <span class="mi">250</span>, <span class="mi">3</span>).mean(axis=<span class="mi">2</span>)
+    pixel = (<span class="mi">19</span> * np.arange(len(brightness)) / <span class="mi">15</span> + <span class="mf">0.35</span>).astype(int)
+    pixel = pixel[pixel &lt; <span class="mi">62500</span>]
+    seen = brightness[:len(pixel)]
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE COPY OF 2022, pixel by pixel against the frames&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   in place: </span>{likeness(seen, picture.ravel()[pixel]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   CONTROL, one row lower: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{likeness(seen, np.roll(picture, <span class="mi">1</span>, <span class="mi">0</span>).ravel()[pixel]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, a quarter turn: </span>{likeness(seen, np.rot90(picture).ravel()[pixel]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    hidden = np.setdiff1d(np.arange(<span class="mi">62500</span>), pixel)
+    print(<span class="sa">f</span><span class="s2">&quot;   pixels of the copy that no frame of the video shows: </span>{len(hidden):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">draw</span>(colours):
+    page = np.zeros((-(-len(colours) // <span class="mi">197</span>) * <span class="mi">197</span>, <span class="mi">3</span>), np.uint8)
+    page[:len(colours)] = np.round(colours)
+    subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                    <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-s&quot;</span>,
+                    <span class="sa">f</span><span class="s2">&quot;197x</span>{len(page) // <span class="mi">197</span>}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=iw*3:ih*3:flags=neighbor&quot;</span>,
+                    <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;lock-picture.png&quot;</span>], input=page.tobytes(), check=<span class="kc">True</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">wrote lock-picture.png. It leans a little, because a row is slightly longer than &quot;</span>
+          <span class="s2">&quot;197 frames&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">2</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> arguments:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    colours = read_colours(arguments[<span class="mi">0</span>] <span class="k">if</span> arguments <span class="k">else</span> fetch(*LOCK))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+    brightness = colours.mean(axis=<span class="mi">1</span>)
+    test_rows(brightness)
+    test_speed(colours)
+    <span class="k">if</span> len(arguments) == <span class="mi">2</span>:
+        test_copy(brightness, arguments[<span class="mi">1</span>])
+    draw(colours)
+    print(<span class="s2">&quot;</span>\n<span class="s2">A single best distance that random order does not have shows that the frames are &quot;</span>
+          <span class="s2">&quot;laid out in&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">rows. What the picture shows is not decided by this program.&quot;</span>)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

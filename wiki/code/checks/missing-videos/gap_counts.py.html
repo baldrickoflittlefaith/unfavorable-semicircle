@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="gap_counts.py"><meta property="og:description" content="Tests whether the number of gaps that season_gaps.py finds can be used as the number of missing videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/missing-videos/gap_counts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>gap_counts.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the number of gaps that season_gaps.py finds can be used as the number of missing videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/missing-videos/">checks/missing-videos/</a></p><h1>gap_counts.py</h1><p>Tests whether the number of gaps that season_gaps.py finds can be used as the number of missing videos.</p><p class="dim">61 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/missing-videos/gap_counts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="gap_counts.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the number of gaps that season_gaps.py finds can be used as the number of missing</span>
+<span class="sd">videos. Written to be read.</span>
+
+<span class="sd">    python3 gap_counts.py videos.csv</span>
+
+<span class="sd">THE QUESTION. season_gaps.py leaves places empty where a video seems to be missing. For seasons 4,</span>
+<span class="sd">5, 6 and 10 this gives a number of missing videos. Is it a measurement?</span>
+
+<span class="sd">THE TEST. The same season is cut into pieces of 20 to 60 videos, which are put in random order. No</span>
+<span class="sd">picture is left. If the season&#39;s own order is that of a picture with gaps, it should need FEWER</span>
+<span class="sd">gaps than such copies, because its rows fit once the true gaps are left. If it needs as many or</span>
+<span class="sd">more, the number says nothing about missing videos.</span>
+
+<span class="sd">CONTROL. Season 17, where other tests show a picture. There the true order should need fewer.</span>
+
+<span class="sd">EXPECTED. Season 4 needs 868 gaps, 5 needs 874 and 10 needs 523, and all five copies of each need</span>
+<span class="sd">fewer. Season 6 needs 331, among its copies (288 to 493). THE CONTROL IS MISSED: season 17 needs</span>
+<span class="sd">430, and two of its five copies need fewer (287 and 330). With this program the number of gaps is</span>
+<span class="sd">therefore no measurement for any season, not even for one with a picture. An earlier program of</span>
+<span class="sd">this wiki, with other settings, found 665 for season 17 and at least 1,169 for its copies.</span>
+
+<span class="sd">GIVEN. The width of 100 videos to a row, the middle 1,800 videos of each season, and the settings</span>
+<span class="sd">of season_gaps.py. The result holds for this program. A better one may still find the gaps.</span>
+
+<span class="sd">Needs Python 3, numpy, and season_gaps.py in the same folder. Takes about 12 minutes.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> season_gaps <span class="kn">import</span> MIDDLE, in_pieces, line_up, read_season
+
+WIDTH = <span class="mi">100</span>
+COPIES = <span class="mi">5</span>
+
+
+<span class="k">def</span> <span class="nf">gaps</span>(name, colours):
+    places = line_up(name, colours, WIDTH)[<span class="mi">0</span>]
+    <span class="k">return</span> places[-<span class="mi">1</span>] + <span class="mi">1</span> - len(places)
+
+
+<span class="k">def</span> <span class="nf">main</span>(table):
+    print(<span class="s2">&quot;empty places left among the middle 1,800 videos, 100 to a row&quot;</span>)
+    print(<span class="s2">&quot;season   as posted   five copies in random pieces        copies with fewer&quot;</span>)
+    <span class="k">for</span> name <span class="ow">in</span> (<span class="s2">&quot;4&quot;</span>, <span class="s2">&quot;5&quot;</span>, <span class="s2">&quot;6&quot;</span>, <span class="s2">&quot;10&quot;</span>, <span class="s2">&quot;17&quot;</span>):
+        colours = read_season(table, name)
+        start = max(<span class="mi">0</span>, (len(colours) - MIDDLE) // <span class="mi">2</span>)
+        part = colours[start:start + MIDDLE]
+        chance, real = np.random.default_rng(<span class="mi">1</span>), gaps(name, part)
+        copies = [gaps(name, in_pieces(part, WIDTH, chance)) <span class="k">for</span> _ <span class="ow">in</span> range(COPIES)]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">&gt;6</span>}<span class="s2">   </span>{real:<span class="s2">9,</span>}<span class="s2">   </span>{<span class="s1">&#39; &#39;</span>.join(<span class="sa">f</span><span class="s1">&#39;</span>{count:<span class="s1">5,</span>}<span class="s1">&#39;</span> <span class="k">for</span> count <span class="ow">in</span> copies)}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;            </span>{sum(count &lt; real <span class="k">for</span> count <span class="ow">in</span> copies)}<span class="s2"> of </span>{COPIES}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here. videos.csv is on this wiki.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

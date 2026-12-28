@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="locus_table.py"><meta property="og:description" content="Shows that the sound of LOCUS 6 plays a table of 256 numbers that can be calculated."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/locus/locus_table.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>locus_table.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of LOCUS 6 plays a table of 256 numbers that can be calculated.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/locus/">checks/locus/</a></p><h1>locus_table.py</h1><p>Shows that the sound of LOCUS 6 plays a table of 256 numbers that can be calculated.</p><p class="dim">103 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/locus/locus_table.py">Open the plain file</a> · <button type="button" class="site-save" data-save="locus_table.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of LOCUS 6 plays a table of 256 numbers that can be calculated.</span>
+<span class="sd">No copy of any file is needed. Written to be read.</span>
+
+<span class="sd">    python3 locus_table.py &quot;♐LOCUS 6-npzdVfviGQI.webm&quot;</span>
+
+<span class="sd">Many programs hold the table CRC-32, a means to detect errors in a file. It follows</span>
+<span class="sd">from a published formula: 1,024 bytes, four for each number, the lowest first.</span>
+
+<span class="sd">HOW. LOCUS plays each byte of a file as one height, by the telephone format A-law</span>
+<span class="sd">(locus_library.py explains this). 1. The first 192 bytes of the table are laid on every place of</span>
+<span class="sd">ten minutes of the sound. 2. If the table is there, the other 832 bytes must follow at once. Their</span>
+<span class="sd">likeness is measured at the one place where they must stand, and also at every other place.</span>
+
+<span class="sd">GIVEN. 180 bytes a second, and the ten minutes: from 2:03:00 on.</span>
+
+<span class="sd">CONTROLS. The table backward, and the other common form of the table, in which the bits stand in</span>
+<span class="sd">the other order (04C11DB7 in place of EDB88320).</span>
+
+<span class="sd">EXPECTED. The first 192 bytes stand at 2:07:27, at 0.977; the best other place has 0.458. The</span>
+<span class="sd">other 832 bytes follow at 0.977; the best other place has 0.491. Backward the table reaches</span>
+<span class="sd">0.371 at most, and with its bits in the other order 0.147.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py and locus_library.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> locus_library <span class="kn">import</span> HELD, a_law, remove_slow_changes
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE, A_SECOND = <span class="mi">8640</span>, <span class="mi">180</span>                         <span class="c1"># heights and bytes a second</span>
+BYTE = RATE // A_SECOND                            <span class="c1"># heights in the time of one byte</span>
+START, SECONDS = <span class="mi">7380</span>, <span class="mi">600</span>
+KNOWN = <span class="mi">192</span>                                        <span class="c1"># bytes used to find the table</span>
+
+
+<span class="k">def</span> <span class="nf">table</span>(formula, low_first=<span class="kc">True</span>):
+    <span class="sd">&quot;&quot;&quot;The table CRC-32 as bytes.&quot;&quot;&quot;</span>
+    numbers = []
+    <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">256</span>):
+        value = number <span class="k">if</span> low_first <span class="k">else</span> number &lt;&lt; <span class="mi">24</span>
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">8</span>):
+            <span class="k">if</span> low_first:
+                value = value &gt;&gt; <span class="mi">1</span> ^ (formula <span class="k">if</span> value &amp; <span class="mi">1</span> <span class="k">else</span> <span class="mi">0</span>)
+            <span class="k">else</span>:
+                value = (value &lt;&lt; <span class="mi">1</span> ^ (formula <span class="k">if</span> value &gt;&gt; <span class="mi">31</span> <span class="k">else</span> <span class="mi">0</span>)) &amp; 0xFFFFFFFF
+        numbers.append(value)
+    <span class="k">return</span> np.array(numbers, <span class="s2">&quot;&lt;u4&quot;</span>).view(np.uint8)
+
+
+<span class="k">def</span> <span class="nf">heights</span>(data):
+    <span class="sd">&quot;&quot;&quot;The heights that are heard for these bytes, without slow changes.&quot;&quot;&quot;</span>
+    law = np.array([a_law(byte ^ <span class="mi">128</span>) <span class="k">for</span> byte <span class="ow">in</span> range(<span class="mi">256</span>)], np.float32)
+    <span class="k">return</span> remove_slow_changes(law[data])
+
+
+<span class="k">def</span> <span class="nf">laid_on</span>(piece, wave):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with every place of the wave.&quot;&quot;&quot;</span>
+    windows = np.lib.stride_tricks.sliding_window_view(wave, len(piece))
+    piece = piece - piece.mean()
+    spread = windows.std(axis=<span class="mi">1</span>) * np.sqrt(len(piece) * (piece @ piece))
+    <span class="k">return</span> windows @ piece / np.maximum(spread, <span class="mf">1e-9</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    wave = sound(video, RATE, <span class="mi">0</span>, START, SECONDS + <span class="mi">1</span>)
+    <span class="c1"># A byte&#39;s own height lasts for the first half of its time. Where in the sound a byte</span>
+    <span class="c1"># begins is not known; the right moment is the one at which the heights differ most</span>
+    sums = np.r_[<span class="mi">0</span>, np.cumsum(wave)]
+    held = max(<span class="mi">1</span>, round(HELD * BYTE))
+    count = SECONDS * A_SECOND
+    readings = [(sums[at + held:][:count * BYTE:BYTE] - sums[at:][:count * BYTE:BYTE]) / held
+                <span class="k">for</span> at <span class="ow">in</span> range(BYTE)]
+    moment = int(np.argmax([reading.std() <span class="k">for</span> reading <span class="ow">in</span> readings]))
+    heard = remove_slow_changes(readings[moment].astype(np.float32))
+
+    right = table(0xEDB88320)
+    edge = <span class="mi">4</span>                                       <span class="c1"># remove_slow_changes leaves the ends empty</span>
+    first = heights(right)[edge:KNOWN]
+    rest = heights(right)[KNOWN:-edge]
+    found = laid_on(first, heard)
+    place = int(found.argmax()) - edge
+    seconds = START + place / A_SECOND + moment / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;1. The first </span>{KNOWN}<span class="s2"> bytes fit best at </span>{seconds:<span class="s2">.3f</span>}<span class="s2"> s, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{int(seconds) // <span class="mi">3600</span>}<span class="s2">:</span>{int(seconds) // <span class="mi">60</span> % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">:</span>{int(seconds) % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;likeness </span>{found.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    others = np.delete(found, slice(max(<span class="mi">0</span>, place + edge - <span class="mi">5</span>), place + edge + <span class="mi">6</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   the best other place in ten minutes: </span>{others.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    follow = laid_on(rest, heard)
+    print(<span class="sa">f</span><span class="s2">&quot;2. The other </span>{<span class="mi">1024</span> - KNOWN}<span class="s2"> bytes, calculated, at the place where they must follow: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{follow[place + KNOWN]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    others = np.delete(follow, slice(place + KNOWN - <span class="mi">5</span>, place + KNOWN + <span class="mi">6</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   the best other place in ten minutes: </span>{others.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;CONTROLS, whole tables, the best place in ten minutes&quot;</span>)
+    <span class="k">for</span> words, data <span class="ow">in</span> ((<span class="s2">&quot;the table itself&quot;</span>, right), (<span class="s2">&quot;backwards&quot;</span>, right[::-<span class="mi">1</span>]),
+                        (<span class="s2">&quot;the other order of bits&quot;</span>, table(0x04C11DB7, <span class="kc">False</span>))):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2">: </span>{laid_on(heights(data)[edge:-edge], heard).max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

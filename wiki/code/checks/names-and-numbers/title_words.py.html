@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="title_words.py"><meta property="og:description" content="Tests whether the title words were drawn evenly from a dictionary, and whether the titles that are numbers look like even draws."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/names-and-numbers/title_words.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>title_words.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the title words were drawn evenly from a dictionary, and whether the titles that are numbers look like even draws.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/names-and-numbers/">checks/names-and-numbers/</a></p><h1>title_words.py</h1><p>Tests whether the title words were drawn evenly from a dictionary, and whether the titles that are numbers look like even draws.</p><p class="dim">93 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/names-and-numbers/title_words.py">Open the plain file</a> · <button type="button" class="site-save" data-save="title_words.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the title words were drawn evenly from a dictionary, and whether the titles that</span>
+<span class="sd">are numbers look like even draws. Written to be read.</span>
+
+<span class="sd">    python3 title_words.py titles.tsv en_US.dic cracklib-small videos.csv</span>
+
+<span class="sd">FILES. titles.tsv: the 56 different words in the titles of the accepted accounts. Words made from</span>
+<span class="sd">another title (DELOCK, RELOCK, REDLOC, RESQEN) are left out. en_US.dic: the spelling dictionary of</span>
+<span class="sd">the program Hunspell. cracklib-small: a list of words that a password should not be. videos.csv:</span>
+<span class="sd">this wiki&#39;s table of the videos of the original series.</span>
+
+<span class="sd">WHAT IT SHOWS. The words are much shorter than words drawn evenly from the dictionary. The numbers</span>
+<span class="sd">repeat about as often as even draws from 0 to 999,999 would.</span>
+
+<span class="sd">HOW. 1. The entries of the lists that consist of small letters are counted, and the title words</span>
+<span class="sd">found in them. 2. The mean length of the words found in the first list is compared with that of</span>
+<span class="sd">10,000 even draws of as many entries. 3. Pairs of equal numbers among the titles are counted.</span>
+
+<span class="sd">GIVEN. The lists.</span>
+
+<span class="sd">CONTROLS. 2: a draw from the dictionary is tested in the same way, 1,000 times: how often does it</span>
+<span class="sd">fall outside the middle 95%? 3: the number of pairs in 200 sets of random numbers.</span>
+
+<span class="sd">EXPECTED. 46 of 56 words are in a list. Mean length 4.7 letters, and 8.1 in even draws (95% of them</span>
+<span class="sd">7.3 to 9.0). 1,181 pairs of equal numbers, and between about 1,100 and 1,250 in random ones.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. That a person chose the words. A program that draws from a list of common</span>
+<span class="sd">words would give short ones too. The comparison by how common the words are needs the package</span>
+<span class="sd">wordfreq and is made by analysis/names-page/words_test.py.</span>
+
+<span class="sd">Needs Python 3 and numpy.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+
+<span class="k">def</span> <span class="nf">entries</span>(name):
+    <span class="sd">&quot;&quot;&quot;The words in small letters, without what the dictionary writes behind a stroke.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>) <span class="k">as</span> file:
+        words = {line.split(<span class="s2">&quot;/&quot;</span>)[<span class="mi">0</span>].strip() <span class="k">for</span> line <span class="ow">in</span> file}
+    <span class="k">return</span> sorted(word <span class="k">for</span> word <span class="ow">in</span> words <span class="k">if</span> re.fullmatch(<span class="s2">&quot;[a-z]{2,}&quot;</span>, word))
+
+
+<span class="k">def</span> <span class="nf">pairs</span>(numbers):
+    count = np.unique(numbers, return_counts=<span class="kc">True</span>)[<span class="mi">1</span>]
+    <span class="k">return</span> int((count * (count - <span class="mi">1</span>) // <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">main</span>(titles, dictionary, second_list, videos):
+    <span class="k">with</span> open(titles, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        words = [word.lower() <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)
+                 <span class="k">for</span> word <span class="ow">in</span> row[<span class="s2">&quot;words&quot;</span>].split()]
+    first, second = entries(dictionary), entries(second_list)
+    found = [word <span class="k">for</span> word <span class="ow">in</span> words <span class="k">if</span> word <span class="ow">in</span> set(first)]
+    neither = [word <span class="k">for</span> word <span class="ow">in</span> words <span class="k">if</span> word <span class="ow">not</span> <span class="ow">in</span> set(first) | set(second)]
+    print(<span class="sa">f</span><span class="s2">&quot;1. lists of </span>{len(first):<span class="s2">,</span>}<span class="s2"> and </span>{len(second):<span class="s2">,</span>}<span class="s2"> words. Of </span>{len(words)}<span class="s2"> title words &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(words) - len(neither)}<span class="s2"> are in at least one, </span>{len(found)}<span class="s2"> of them in the first&quot;</span>)
+    print(<span class="s2">&quot;   in neither:&quot;</span>, <span class="s2">&quot; &quot;</span>.join(neither).upper())
+
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    lengths = np.array([len(word) <span class="k">for</span> word <span class="ow">in</span> first])
+
+    <span class="k">def</span> <span class="nf">draws</span>(times):
+        <span class="k">return</span> np.array([chance.choice(lengths, len(found), replace=<span class="kc">False</span>).mean()
+                         <span class="k">for</span> _ <span class="ow">in</span> range(times)])
+
+    even = draws(<span class="mi">10000</span>)
+    low, high = np.percentile(even, (<span class="mf">2.5</span>, <span class="mf">97.5</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;2. mean length of the </span>{len(found)}<span class="s2"> words: </span>{np.mean([len(w) <span class="k">for</span> w <span class="ow">in</span> found]):<span class="s2">.2f</span>}<span class="s2"> letters. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;Even draws: </span>{even.mean():<span class="s2">.2f</span>}<span class="s2">, 95% from </span>{low:<span class="s2">.2f</span>}<span class="s2"> to </span>{high:<span class="s2">.2f</span>}<span class="s2">, shortest </span>{even.min():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    outside = draws(<span class="mi">1000</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 1,000 further even draws: </span>{((outside &lt; low) | (outside &gt; high)).mean():<span class="s2">.1%</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;fall outside&quot;</span>)
+
+    <span class="k">with</span> open(videos, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        numbers = np.array([int(row[<span class="s2">&quot;number&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)
+                            <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span> <span class="ow">and</span> row[<span class="s2">&quot;number&quot;</span>]])
+    random = [pairs(chance.integers(<span class="mi">0</span>, <span class="mi">1000000</span>, len(numbers))) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;3. </span>{len(numbers):<span class="s2">,</span>}<span class="s2"> titles from </span>{numbers.min()}<span class="s2"> to </span>{numbers.max()}<span class="s2">: </span>{pairs(numbers):<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;equal pairs. CONTROL, random numbers: </span>{np.mean(random):<span class="s2">,.0f</span>}<span class="s2">, 95% from &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.percentile(random, <span class="mf">2.5</span>):<span class="s2">,.0f</span>}<span class="s2"> to </span>{np.percentile(random, <span class="mf">97.5</span>):<span class="s2">,.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">5</span>:
+        sys.exit(__doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

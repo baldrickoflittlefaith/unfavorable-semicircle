@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="reference.py"><meta property="og:description" content="Builds the reference: word-run counts, word vectors, word classes."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/poem-style/reference.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>reference.py · Unfavorable Semicircle</title><meta name="description" content="Builds the reference: word-run counts, word vectors, word classes.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/poem-style/">analysis/poem-style/</a></p><h1>reference.py</h1><p>Builds the reference: word-run counts, word vectors, word classes.</p><p class="dim">56 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/poem-style/reference.py">Open the plain file</a> · <button type="button" class="site-save" data-save="reference.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Builds the reference: word-run counts, word vectors, word classes. Holds no text of the classes and none a generator was trained on. Writes OUT/ref.pkl&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys,os,pickle; sys.dont_write_bytecode=<span class="kc">True</span>; sys.path.insert(<span class="mi">0</span>,os.path.dirname(os.path.abspath(__file__)))
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+<span class="kn">from</span> scipy.sparse <span class="kn">import</span> coo_matrix
+<span class="kn">from</span> scipy.sparse.linalg <span class="kn">import</span> svds
+<span class="kn">from</span> sklearn.cluster <span class="kn">import</span> KMeans
+<span class="kn">from</span> texts <span class="kn">import</span> *
+FUNC=set(<span class="s2">&quot;&quot;&quot;a an the this that these those my your his her its our their thy thine mine i me we us you he him she it they them thou thee ye who whom whose which what where when why how</span>
+<span class="s2">and or but nor so yet for if then than as while though although because until till since unless whether of in on at by to from with without into onto upon over under above below beneath between among through</span>
+<span class="s2">across against along around about after before behind beside beyond during near off out up down toward towards within is am are was were be been being has have had having do does did done will would shall should can could may might must</span>
+<span class="s2">not no never ever only just all any some each every both either neither such own same other another one more most much many few there here now too very also again still already soon often once o oh ah i&#39;m i&#39;ll i&#39;ve don&#39;t can&#39;t won&#39;t it&#39;s that&#39;s</span>
+<span class="s2">nothing something anything none&quot;&quot;&quot;</span>.split())
+<span class="k">def</span> <span class="nf">main</span>():
+    streams=[]
+    <span class="k">for</span> n <span class="ow">in</span> REFPROSE+REFVERSE: streams+=[toks(<span class="s1">&#39; &#39;</span>.join(p)) <span class="k">for</span> p <span class="ow">in</span> paras(n)]
+    <span class="k">for</span> k,t <span class="ow">in</span> held().items():
+        <span class="k">if</span> <span class="s1">&#39;gettysburg&#39;</span> <span class="ow">not</span> <span class="ow">in</span> k: streams+=[toks(p) <span class="k">for</span> p <span class="ow">in</span> re.split(<span class="sa">r</span><span class="s1">&#39;\n\s*\n&#39;</span>,t)]
+    streams=[s <span class="k">for</span> s <span class="ow">in</span> streams <span class="k">if</span> s]; c1,c2,c3=Counter(),Counter(),Counter()
+    <span class="k">for</span> s <span class="ow">in</span> streams:
+        c1.update(s); c2.update(zip(s,s[<span class="mi">1</span>:])); c3.update(zip(s,s[<span class="mi">1</span>:],s[<span class="mi">2</span>:]))
+    print(<span class="s1">&#39;words&#39;</span>,sum(c1.values()),<span class="s1">&#39;different&#39;</span>,len(c1))
+    V=[w <span class="k">for</span> w,k <span class="ow">in</span> c1.most_common() <span class="k">if</span> k&gt;=<span class="mi">5</span>]; ix={w:i <span class="k">for</span> i,w <span class="ow">in</span> enumerate(V)}; n=len(V); print(<span class="s1">&#39;with vectors&#39;</span>,n)
+    <span class="k">def</span> <span class="nf">vec</span>(win,dim,direct):
+        r,c,v=[],[],[]
+        <span class="k">for</span> s <span class="ow">in</span> streams:
+            q=[ix.get(w,-<span class="mi">1</span>) <span class="k">for</span> w <span class="ow">in</span> s]
+            <span class="k">for</span> i,a <span class="ow">in</span> enumerate(q):
+                <span class="k">if</span> a&lt;<span class="mi">0</span>: <span class="k">continue</span>
+                <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">1</span>,win+<span class="mi">1</span>):
+                    <span class="k">for</span> sg <span class="ow">in</span> (-<span class="mi">1</span>,<span class="mi">1</span>):
+                        j=i+sg*d
+                        <span class="k">if</span> <span class="mi">0</span>&lt;=j&lt;len(q) <span class="ow">and</span> q[j]&gt;=<span class="mi">0</span>: r.append(a); c.append(q[j]+(n <span class="k">if</span> direct <span class="ow">and</span> sg&gt;<span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>)); v.append(<span class="mf">1.</span>)
+        m=coo_matrix((v,(r,c)),shape=(n,<span class="mi">2</span>*n <span class="k">if</span> direct <span class="k">else</span> n)).tocsr(); tot=m.sum(); a=np.asarray(m.sum(<span class="mi">1</span>)).ravel(); b=np.asarray(m.sum(<span class="mi">0</span>)).ravel()**<span class="mf">.75</span>; b=b/b.sum()
+        m=m.tocoo(); x=np.log(m.data*<span class="mf">1.</span>/(a[m.row]*b[m.col])); k=x&gt;<span class="mi">0</span>
+        m=coo_matrix((x[k],(m.row[k],m.col[k])),shape=m.shape).tocsr()
+        u,s_,_=svds(m,k=dim,random_state=<span class="mi">1</span>); u=u*np.sqrt(s_); <span class="k">return</span> u/np.maximum(np.linalg.norm(u,axis=<span class="mi">1</span>,keepdims=<span class="kc">True</span>),<span class="mf">1e-9</span>)
+    syn=vec(<span class="mi">1</span>,<span class="mi">50</span>,<span class="kc">True</span>); sem=vec(<span class="mi">5</span>,<span class="mi">100</span>,<span class="kc">False</span>)
+    cont=[i <span class="k">for</span> i,w <span class="ow">in</span> enumerate(V) <span class="k">if</span> w <span class="ow">not</span> <span class="ow">in</span> FUNC]
+    km=KMeans(<span class="mi">40</span>,n_init=<span class="mi">3</span>,random_state=<span class="mi">1</span>).fit(syn[cont]); cl={V[i]:<span class="s1">&#39;#</span>%d<span class="s1">&#39;</span>%k <span class="k">for</span> i,k <span class="ow">in</span> zip(cont,km.labels_)}
+    <span class="k">def</span> <span class="nf">cls</span>(w):
+        <span class="k">if</span> w <span class="ow">in</span> FUNC: <span class="k">return</span> w
+        <span class="k">if</span> w <span class="ow">in</span> cl: <span class="k">return</span> cl[w]
+        <span class="k">for</span> s <span class="ow">in</span> (<span class="s1">&#39;ing&#39;</span>,<span class="s1">&#39;ed&#39;</span>,<span class="s1">&#39;ly&#39;</span>,<span class="s1">&#39;ness&#39;</span>,<span class="s1">&#39;tion&#39;</span>,<span class="s1">&#39;ous&#39;</span>,<span class="s1">&#39;ful&#39;</span>,<span class="s1">&#39;less&#39;</span>,<span class="s1">&#39;est&#39;</span>,<span class="s1">&#39;er&#39;</span>,<span class="s1">&#39;s&#39;</span>):
+            <span class="k">if</span> w.endswith(s): <span class="k">return</span> <span class="s1">&#39;?&#39;</span>+s
+        <span class="k">return</span> <span class="s1">&#39;?&#39;</span>
+    k3=Counter()
+    <span class="k">for</span> s <span class="ow">in</span> streams:
+        q=[cls(w) <span class="k">for</span> w <span class="ow">in</span> s]; k3.update(zip(q,q[<span class="mi">1</span>:],q[<span class="mi">2</span>:]))
+    pickle.dump(dict(c1=c1,c2=c2,c3=c3,k3=k3,cl=cl,ix=ix,sem=sem.astype(<span class="s1">&#39;f4&#39;</span>)),open(<span class="sa">f</span><span class="s1">&#39;</span>{OUT}<span class="s1">/ref.pkl&#39;</span>,<span class="s1">&#39;wb&#39;</span>))
+    <span class="kn">from</span> collections <span class="kn">import</span> defaultdict
+    g=defaultdict(list)
+    <span class="k">for</span> w <span class="ow">in</span> V:
+        <span class="k">if</span> w <span class="ow">in</span> cl <span class="ow">and</span> len(g[cl[w]])&lt;<span class="mi">7</span>: g[cl[w]].append(w)
+    <span class="k">for</span> k <span class="ow">in</span> sorted(g): print(k,<span class="s1">&#39; &#39;</span>.join(g[k]))
+<span class="k">if</span> __name__==<span class="s1">&#39;__main__&#39;</span>: main()
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

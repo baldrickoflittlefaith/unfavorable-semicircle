@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="number_formats.py"><meta property="og:description" content="Shows by which rule the bytes of a file were turned into sound in the noises of season 15."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/number_formats.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>number_formats.py · Unfavorable Semicircle</title><meta name="description" content="Shows by which rule the bytes of a file were turned into sound in the noises of season 15.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>number_formats.py</h1><p>Shows by which rule the bytes of a file were turned into sound in the noises of season 15.</p><p class="dim">151 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/number_formats.py">Open the plain file</a> · <button type="button" class="site-save" data-save="number_formats.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows by which rule the bytes of a file were turned into sound in the noises of season 15. Five</span>
+<span class="sd">rules of the list that Audacity offers are told apart. Written to be read.</span>
+
+<span class="sd">    python3 number_formats.py NOISE.mp4 [NOISE.mp4 ...]</span>
+
+<span class="sd">THE RULES. A byte is a number from 0 to 255. Read as &quot;unsigned 8 bit&quot;, 0 is the lowest height of the</span>
+<span class="sd">wave and 255 the highest. Read as &quot;signed 8 bit&quot;, 0 is the middle, 127 the highest and 128 the lowest.</span>
+<span class="sd">&quot;A-law&quot; and &quot;mu-law&quot; are two tables used in telephones (ITU-T G.711). &quot;Signed 16 bit&quot; makes one</span>
+<span class="sd">height of two bytes. The same file therefore sounds different under every rule.</span>
+
+<span class="sd">TEST 1, for Unreal files. They begin with an alphabetical list of names. Each entry is the length</span>
+<span class="sd">of the name with a closing zero, as four bytes, then the letters, then the zero. Three neighboring</span>
+<span class="sd">names of the engine are turned into sound by every rule and laid on every place of the noise. The</span>
+<span class="sd">LIKENESS (correlation) is 1 for equal waves and about 0 for unrelated ones; short pieces with many</span>
+<span class="sd">zeros reach high values by chance. At the best place the program also gives the DISTANCE, the mean</span>
+<span class="sd">difference between the wave and the heights expected, on a scale from -1 to 1. It is needed, because</span>
+<span class="sd">unsigned and signed 8 bit give letters the same wave, one whole unit higher or lower. The right rule</span>
+<span class="sd">has both the highest likeness and the least distance. Two runs of names are tried, because not</span>
+<span class="sd">every file has the same ones.</span>
+
+<span class="sd">TEST 2, for JPEG pictures. One layer of such a picture holds a single bit for each block and color.</span>
+<span class="sd">Where brightness is 1 and both colors are 0, the bits run 100100100..., which are the bytes 146, 73</span>
+<span class="sd">and 36 over and over. The program looks through the whole noise for the 48 heights that best repeat</span>
+<span class="sd">every three heights and are not level, and compares their three means with what each rule makes of</span>
+<span class="sd">the three bytes.</span>
+
+<span class="sd">EXPECTED</span>
+<span class="sd">    176309   test 1, signed 8 bit         990284   test 1, signed 16 bit</span>
+<span class="sd">    150399   test 1, A-law                719594   test 1, signed 16 bit</span>
+<span class="sd">    192733   test 2, unsigned 8 bit       958540   test 2, A-law</span>
+<span class="sd">    657683   test 2, mu-law</span>
+<span class="sd">CONTROL. The other four rules, and in test 1 the names in the opposite order of letters. The sixth</span>
+<span class="sd">rule of season 15, GSM 6.10, turns 33 bytes into 160 heights and is shown by gsm_same_file.py.</span>
+
+<span class="sd">GIVEN. That these noises were played at 44,100 heights a second, as nearly all of season 15. The</span>
+<span class="sd">program does not use a place or a length found by another program.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+RUNS = [[<span class="s2">&quot;EdGraphPin&quot;</span>, <span class="s2">&quot;EdGraphPinType&quot;</span>, <span class="s2">&quot;EdGraphSchema_K2&quot;</span>, <span class="s2">&quot;EditedObject&quot;</span>],
+        [<span class="s2">&quot;EdGraphPin&quot;</span>, <span class="s2">&quot;EditedObject&quot;</span>, <span class="s2">&quot;EEdGraphPinDirection&quot;</span>]]
+ONE_AND_TWO_ZEROS = [<span class="mi">146</span>, <span class="mi">73</span>, <span class="mi">36</span>]                  <span class="c1"># 10010010 01001001 00100100</span>
+
+
+<span class="k">def</span> <span class="nf">telephone_tables</span>():
+    <span class="sd">&quot;&quot;&quot;The two tables of ITU-T G.711: the height for each of the 256 bytes.&quot;&quot;&quot;</span>
+    a_law, mu_law = np.zeros(<span class="mi">256</span>), np.zeros(<span class="mi">256</span>)
+    <span class="k">for</span> byte <span class="ow">in</span> range(<span class="mi">256</span>):
+        turned = byte ^ 0x55
+        size, step = (turned &amp; <span class="mi">15</span>) * <span class="mi">16</span> + <span class="mi">8</span>, (turned &gt;&gt; <span class="mi">4</span>) &amp; <span class="mi">7</span>
+        size = size <span class="k">if</span> step == <span class="mi">0</span> <span class="k">else</span> (size + <span class="mi">256</span>) &lt;&lt; (step - <span class="mi">1</span>)
+        a_law[byte] = size <span class="k">if</span> turned &amp; 0x80 <span class="k">else</span> -size
+        turned = <span class="mi">255</span> - byte
+        size = ((((turned &amp; <span class="mi">15</span>) &lt;&lt; <span class="mi">3</span>) + <span class="mi">132</span>) &lt;&lt; ((turned &gt;&gt; <span class="mi">4</span>) &amp; <span class="mi">7</span>)) - <span class="mi">132</span>
+        mu_law[byte] = -size <span class="k">if</span> turned &amp; 0x80 <span class="k">else</span> size
+    <span class="k">return</span> a_law / <span class="mi">32768</span>, mu_law / <span class="mi">32768</span>
+
+
+A_LAW, MU_LAW = telephone_tables()
+ONE_BYTE = {<span class="s2">&quot;unsigned 8 bit&quot;</span>: (np.arange(<span class="mi">256</span>) - <span class="mi">128</span>) / <span class="mi">128</span>,
+            <span class="s2">&quot;signed 8 bit&quot;</span>: ((np.arange(<span class="mi">256</span>) + <span class="mi">128</span>) % <span class="mi">256</span> - <span class="mi">128</span>) / <span class="mi">128</span>,
+            <span class="s2">&quot;A-law&quot;</span>: A_LAW, <span class="s2">&quot;mu-law&quot;</span>: MU_LAW}
+
+
+<span class="k">def</span> <span class="nf">as_heard</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Without the pitches above 15,600 hertz, which the video does not keep.&quot;&quot;&quot;</span>
+    around = np.arange(-<span class="mi">12</span>, <span class="mi">13</span>)
+    smooth = np.sinc(<span class="mf">0.71</span> * around) * np.hamming(<span class="mi">25</span>)
+    <span class="k">return</span> np.convolve(heights, smooth / smooth.sum(), <span class="s2">&quot;same&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">readings</span>(content):
+    <span class="sd">&quot;&quot;&quot;The bytes as sound under every rule. Two bytes can be paired in two ways.&quot;&quot;&quot;</span>
+    row = np.frombuffer(content, np.uint8)
+    <span class="k">for</span> name, table <span class="ow">in</span> ONE_BYTE.items():
+        <span class="k">yield</span> name, table[row]
+    <span class="k">for</span> first <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        pairs = row[first:first + (len(row) - first) // <span class="mi">2</span> * <span class="mi">2</span>]
+        <span class="k">yield</span> <span class="s2">&quot;signed 16 bit&quot;</span>, pairs.view(<span class="s2">&quot;&lt;i2&quot;</span>) / <span class="mi">32768</span>
+
+
+<span class="k">def</span> <span class="nf">highest</span>(noise, piece):
+    <span class="sd">&quot;&quot;&quot;The highest likeness of the piece with any place of the noise, and the distance there.&quot;&quot;&quot;</span>
+    piece = as_heard(piece)[<span class="mi">2</span>:-<span class="mi">2</span>]                  <span class="c1"># the ends would need the bytes beside them</span>
+    windows = np.lib.stride_tricks.sliding_window_view(noise, len(piece))
+    best = (<span class="mf">0.0</span>, <span class="mf">9.0</span>)
+    <span class="k">for</span> part <span class="ow">in</span> np.array_split(windows, len(windows) // <span class="mi">20000</span> + <span class="mi">1</span>):
+        some = part - part.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+        fits = some @ (piece - piece.mean()) / np.sqrt(
+            np.maximum((some ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>), <span class="mf">0.02</span> * len(piece) * noise.var()) *
+            ((piece - piece.mean()) ** <span class="mi">2</span>).sum())
+        top = int(fits.argmax())
+        best = max(best, (fits[top], np.abs(part[top] - piece).mean()))
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">names</span>(noise):
+    result = {}
+    <span class="k">for</span> run <span class="ow">in</span> RUNS:
+        content = <span class="sa">b</span><span class="s2">&quot;&quot;</span>.join((len(name) + <span class="mi">1</span>).to_bytes(<span class="mi">4</span>, <span class="s2">&quot;little&quot;</span>) + name.encode() + <span class="sa">b</span><span class="s2">&quot;</span>\0<span class="s2">&quot;</span>
+                           <span class="k">for</span> name <span class="ow">in</span> run)
+        turned = <span class="sa">b</span><span class="s2">&quot;&quot;</span>.join((len(name) + <span class="mi">1</span>).to_bytes(<span class="mi">4</span>, <span class="s2">&quot;little&quot;</span>) + name[::-<span class="mi">1</span>].encode() + <span class="sa">b</span><span class="s2">&quot;</span>\0<span class="s2">&quot;</span>
+                          <span class="k">for</span> name <span class="ow">in</span> run)
+        <span class="k">for</span> (rule, piece), (_, backwards) <span class="ow">in</span> zip(readings(content), readings(turned)):
+            now = (*highest(noise, piece), highest(noise, backwards)[<span class="mi">0</span>])
+            result[rule] = max(result.get(rule, (<span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>)), now)
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">three_heights</span>(noise):
+    <span class="sd">&quot;&quot;&quot;The three means of the 48 heights that best repeat every three heights.&quot;&quot;&quot;</span>
+    windows = np.lib.stride_tricks.sliding_window_view(noise, <span class="mi">48</span>).reshape(-<span class="mi">1</span>, <span class="mi">16</span>, <span class="mi">3</span>)
+    means = windows.mean(axis=<span class="mi">1</span>)
+    uneven = windows.std(axis=<span class="mi">1</span>).mean(axis=<span class="mi">1</span>)
+    uneven[np.ptp(means, axis=<span class="mi">1</span>) &lt; <span class="mf">0.3</span>] = <span class="mi">9</span>        <span class="c1"># level places say nothing</span>
+    place = int(uneven.argmin())
+    <span class="k">return</span> means[place], uneven[place], place
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        noise = sound(video, RATE)
+        loud = np.flatnonzero(np.abs(noise) &gt; <span class="mf">0.02</span>)
+        <span class="c1"># The first 1,600 heights hold the pause that the coding of the video puts in front</span>
+        noise = noise[<span class="mi">1600</span>:loud[-<span class="mi">1</span>]]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">, </span>{len(noise):<span class="s2">,</span>}<span class="s2"> heights&quot;</span>)
+        found = names(noise)
+        print(<span class="s2">&quot;   1. names of the engine, likeness, distance (CONTROL, letters turned):&quot;</span>)
+        print(<span class="s2">&quot;      &quot;</span> + <span class="s2">&quot;;  &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{rule}<span class="s2"> </span>{here:<span class="s2">.2f</span>}<span class="s2">, </span>{gap:<span class="s2">.2f</span>}<span class="s2"> (</span>{turned:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>
+                                    <span class="k">for</span> rule, (here, gap, turned) <span class="ow">in</span> found.items()))
+        heights, uneven, place = three_heights(noise)
+        print(<span class="sa">f</span><span class="s2">&quot;   2. best row of three heights, at </span>{place:<span class="s2">,</span>}<span class="s2">: &quot;</span>
+              + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{h:<span class="s2">+.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> h <span class="ow">in</span> heights) + <span class="sa">f</span><span class="s2">&quot; (uneven by </span>{uneven:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+        apart = {}
+        <span class="k">for</span> rule, table <span class="ow">in</span> ONE_BYTE.items():
+            three = table[ONE_AND_TWO_ZEROS]
+            apart[rule] = min(np.abs(heights - np.roll(three, k)).mean() <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>))
+        print(<span class="s2">&quot;      distance from the bytes 146, 73, 36: &quot;</span>
+              + <span class="s2">&quot;;  &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{rule}<span class="s2"> </span>{gap:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> rule, gap <span class="ow">in</span> apart.items()), flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

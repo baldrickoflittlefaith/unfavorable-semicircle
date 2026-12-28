@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="belt_files.py"><meta property="og:description" content="Finds two pieces of computer files in the sound of the video BELT 20."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/belt/belt_files.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>belt_files.py · Unfavorable Semicircle</title><meta name="description" content="Finds two pieces of computer files in the sound of the video BELT 20.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/belt/">checks/belt/</a></p><h1>belt_files.py</h1><p>Finds two pieces of computer files in the sound of the video BELT 20.</p><p class="dim">167 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/belt/belt_files.py">Open the plain file</a> · <button type="button" class="site-save" data-save="belt_files.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds two pieces of computer files in the sound of the video BELT 20.</span>
+
+<span class="sd">    python3 belt_files.py &quot;BELT 20.mp4&quot;</span>
+
+<span class="sd">A sound is stored as a list of numbers, the heights of the wave, and a file is a list of numbers</span>
+<span class="sd">too, its bytes. Any file can therefore be played as sound.</span>
+
+<span class="sd">TEST 1, A LIST OF CONTENTS, at 4:34. For three quarters of a second the heights form 141 rows of 68</span>
+<span class="sd">bytes. In a list of contents every entry names the SIZE of a part of the file and its POSITION,</span>
+<span class="sd">and since the parts follow each other without a gap, position + size is the position in the next</span>
+<span class="sd">row. The program is not told which of the 68 places hold the two numbers. It tries every pair and</span>
+<span class="sd">counts the steps for which the rule holds to within a tenth of the range of a byte.</span>
+<span class="sd">   GIVEN: the beginning and the length of a row, 5.2625 thousandths of a second. The volume is</span>
+<span class="sd">   estimated from the place that varies most, because a byte that takes all values fills the range</span>
+<span class="sd">   from 0 to 255. Seven volumes within 15% of the estimate are tried, also for the controls.</span>
+<span class="sd">   CONTROLS: the rows from last to first, and in 200 random orders; and the rows in their order, but</span>
+<span class="sd">   each with the size of another row. The sizes in this list are</span>
+<span class="sd">   similar to each other, so in the reversed order more steps fit than by chance.</span>
+
+<span class="sd">TEST 2, A NAME, at 4:41. The Unreal Engine, a program for making games, writes the word</span>
+<span class="sd">FindInBlueprintManager into its files, each letter as two bytes, of which the second is 0. The</span>
+<span class="sd">program draws the wave that these bytes make and lays it on every place of 0.6 seconds of sound.</span>
+<span class="sd">LIKENESS is 1 for identical waves.</span>
+<span class="sd">   GIVEN: the speed, 13,000.7 bytes a second.</span>
+<span class="sd">   CONTROLS: the 22 letters in 2,000 other orders, each at its own best place; the name backward.</span>
+<span class="sd">   All of these resemble the name, because every second byte is 0 in them too. What counts is</span>
+<span class="sd">   that the name comes before all of them.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, ffmpeg and BELT 20 (6 MB). Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. Test 1: two places that are 4 apart, as in the lists of the Unreal Engine, and 140 of</span>
+<span class="sd">140 steps; 102 with the rows reversed, 66 at most in random orders and 61 at most with the sizes</span>
+<span class="sd">shuffled. Test 2: the name at 0.972, and the best other order at 0.959.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+RATE = <span class="mi">48000</span>                                   <span class="c1"># heights of the wave in a second</span>
+LIST_BEGINS, ROW_SECONDS = <span class="mf">274.45733</span>, <span class="mf">0.0052625</span>
+ROWS, BYTES = <span class="mi">141</span>, <span class="mi">68</span>
+VOLUMES = (<span class="mf">0.85</span>, <span class="mf">0.9</span>, <span class="mf">0.95</span>, <span class="mi">1</span>, <span class="mf">1.05</span>, <span class="mf">1.1</span>, <span class="mf">1.15</span>)
+NAME, NAME_FROM, NAME_SECONDS = <span class="s2">&quot;FindInBlueprintManager&quot;</span>, <span class="mf">281.0</span>, <span class="mf">0.6</span>
+NAME_BYTES_A_SECOND = <span class="mf">13000.7</span>
+
+
+<span class="k">def</span> <span class="nf">load_left_side</span>(video, start, seconds):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(start), <span class="s2">&quot;-t&quot;</span>, str(seconds), <span class="s2">&quot;-i&quot;</span>,
+                          video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>,
+                          <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)[:, <span class="mi">0</span>].astype(float)
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 1: the list of contents</span>
+
+<span class="k">def</span> <span class="nf">read_rows</span>(wave, start):
+    <span class="sd">&quot;&quot;&quot;The height of the wave in the middle of each byte, as 141 rows of 68.&quot;&quot;&quot;</span>
+    places = np.arange(ROWS)[:, <span class="kc">None</span>] + (np.arange(BYTES) + <span class="mf">0.5</span>) / BYTES
+    moments = LIST_BEGINS - start + places * ROW_SECONDS
+    rows = np.interp(moments, np.arange(len(wave)) / RATE, wave)
+    low, high = np.percentile(rows, [<span class="mi">2</span>, <span class="mi">98</span>], axis=<span class="mi">0</span>)
+    <span class="c1"># 96% of the values of a byte that takes all values lie within 96% of its range</span>
+    <span class="k">return</span> rows / ((high - low).max() / <span class="mf">0.96</span> * <span class="mi">256</span> / <span class="mi">255</span>)      <span class="c1"># now 1 is the whole range</span>
+
+
+<span class="k">def</span> <span class="nf">steps_that_fit</span>(rows, size, position):
+    <span class="sd">&quot;&quot;&quot;In how many steps is position + size the next position? Only the lowest byte of each number</span>
+<span class="sd">    is used, so the sum begins again at 0 when it passes 255. The level of silence is unknown and</span>
+<span class="sd">    taken from the steps themselves.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    error = rows[<span class="mi">1</span>:, position] - rows[:-<span class="mi">1</span>, position] - rows[:-<span class="mi">1</span>, size]
+    turns = np.exp(<span class="mi">2</span>j * np.pi * error)
+    error = np.angle(turns / np.exp(<span class="mi">1</span>j * np.angle(turns.mean()))) / (<span class="mi">2</span> * np.pi)
+    <span class="k">return</span> int((np.abs(error) &lt; <span class="mf">0.1</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">best_pair</span>(rows):
+    <span class="sd">&quot;&quot;&quot;Places that hardly vary would fit with themselves, so both must use much of the range.&quot;&quot;&quot;</span>
+    varied = [k <span class="k">for</span> k <span class="ow">in</span> range(BYTES) <span class="k">if</span> rows[:, k].std() &gt; <span class="mf">0.15</span>]
+    pairs = [(steps_that_fit(rows * volume, size, position), size, position)
+             <span class="k">for</span> volume <span class="ow">in</span> VOLUMES
+             <span class="k">for</span> size <span class="ow">in</span> varied <span class="k">for</span> position <span class="ow">in</span> varied <span class="k">if</span> size != position]
+    <span class="k">return</span> max(pairs)
+
+
+<span class="k">def</span> <span class="nf">test_the_list</span>(video):
+    rows = read_rows(load_left_side(video, <span class="mi">274</span>, <span class="mi">2</span>), <span class="mi">274</span>)
+    fits, size, position = best_pair(rows)
+    print(<span class="s2">&quot;1. A LIST OF CONTENTS. Steps in which position + size is the next position&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   best of all pairs: </span>{fits}<span class="s2"> of </span>{ROWS - <span class="mi">1</span>}<span class="s2">, with the size at place </span>{size + <span class="mi">1</span>}<span class="s2"> and the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;position at place </span>{position + <span class="mi">1</span>}<span class="s2"> of 68&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, rows from last to first: </span>{best_pair(rows[::-<span class="mi">1</span>])[<span class="mi">0</span>]}<span class="s2">&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    mixed = [best_pair(random.permutation(rows))[<span class="mi">0</span>] <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 200 random orders of the rows, best pair of each: </span>{max(mixed)}<span class="s2"> at most&quot;</span>)
+    <span class="c1"># The same positions with the sizes of other rows: the rule must fail if the sizes matter</span>
+    trials = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>):
+        other = rows.copy()
+        other[:, size] = random.permutation(rows[:, size])
+        trials.append(max(steps_that_fit(other * volume, size, position) <span class="k">for</span> volume <span class="ow">in</span> VOLUMES))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the sizes shuffled among the rows, 500 trials: </span>{max(trials)}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   by chance about 1 step in 5 fits, or </span>{(ROWS - <span class="mi">1</span>) // <span class="mi">5</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 2: the name</span>
+
+<span class="k">def</span> <span class="nf">without_low_pitches</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The sound has nothing below 300 Hz, so this is taken from the calculated waves too.&quot;&quot;&quot;</span>
+    pitches = np.fft.rfft(wave, axis=-<span class="mi">1</span>)
+    pitches[..., np.fft.rfftfreq(wave.shape[-<span class="mi">1</span>], <span class="mi">1</span> / RATE) &lt; <span class="mi">300</span>] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, wave.shape[-<span class="mi">1</span>], axis=-<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">waves_of_single_letters</span>():
+    <span class="sd">&quot;&quot;&quot;One wave for each of the 22 places of a letter. A word is a sum of these waves.&quot;&quot;&quot;</span>
+    margin = <span class="mi">2000</span>                                              <span class="c1"># silence on both sides</span>
+    count = <span class="mi">2</span> * len(NAME)
+    moments = np.arange(-margin, int(count * RATE / NAME_BYTES_A_SECOND) + margin)
+    places = moments / RATE * NAME_BYTES_A_SECOND
+    waves = []
+    <span class="k">for</span> letter <span class="ow">in</span> range(len(NAME)):
+        values = np.zeros(count)
+        values[<span class="mi">2</span> * letter] = <span class="mi">1</span>
+        waves.append(np.interp(places, np.arange(count), values, left=<span class="mi">0</span>, right=<span class="mi">0</span>))
+    <span class="k">return</span> without_low_pitches(np.array(waves))[:, margin:-margin]
+
+
+<span class="k">def</span> <span class="nf">best_likeness</span>(words, waves, sound):
+    <span class="sd">&quot;&quot;&quot;For each word, as the numbers of its letters, the likeness at its best place.&quot;&quot;&quot;</span>
+    length = waves.shape[<span class="mi">1</span>]
+    products = np.array([np.correlate(sound, wave, <span class="s2">&quot;valid&quot;</span>) <span class="k">for</span> wave <span class="ow">in</span> waves])
+    loudness = np.sqrt(np.convolve(sound ** <span class="mi">2</span>, np.ones(length), <span class="s2">&quot;valid&quot;</span>))
+    together = waves @ waves.T
+    sizes = np.sqrt(np.einsum(<span class="s2">&quot;wi,ij,wj-&gt;w&quot;</span>, words, together, words))
+    <span class="k">return</span> np.array([(word @ products / loudness).max() / size
+                     <span class="k">for</span> word, size <span class="ow">in</span> zip(words, sizes)])
+
+
+<span class="k">def</span> <span class="nf">test_the_name</span>(video):
+    sound = without_low_pitches(load_left_side(video, NAME_FROM, NAME_SECONDS))
+    waves = waves_of_single_letters()
+    name = np.array([ord(letter) <span class="k">for</span> letter <span class="ow">in</span> NAME], float)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    orders = np.array([random.permutation(name) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>)])
+    right, backwards = best_likeness(np.array([name, name[::-<span class="mi">1</span>]]), waves, sound)
+    others = best_likeness(orders, waves, sound)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE NAME </span>{NAME}<span class="s2">, </span>{NAME_FROM:<span class="s2">.1f</span>}<span class="s2"> to </span>{NAME_FROM + NAME_SECONDS:<span class="s2">.1f</span>}<span class="s2"> seconds&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   likeness </span>{right:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 2,000 other orders of its letters: </span>{others.max():<span class="s2">.3f</span>}<span class="s2"> at most, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(others):<span class="s2">.3f</span>}<span class="s2"> typically; </span>{(others &gt;= right).sum()}<span class="s2"> reach the name&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, backward: </span>{backwards:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    test_the_list(video)
+    test_the_name(video)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="holdout3_by_hand.py"><meta property="og:description" content="A fresh reading of the noise of HOLDOUT, written from the words of the wiki&#x27;s page alone (version of the morning of December 25, 2026), before any script of the project was opened."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fresh-reader/holdout3_by_hand.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>holdout3_by_hand.py · Unfavorable Semicircle</title><meta name="description" content="A fresh reading of the noise of HOLDOUT, written from the words of the wiki&#x27;s page alone (version of the morning of December 25, 2026), before any script of the project was opened.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fresh-reader/">analysis/fresh-reader/</a></p><h1>holdout3_by_hand.py</h1><p>A fresh reading of the noise of HOLDOUT, written from the words of the wiki&#x27;s page alone (version of the morning of December 25, 2026), before any script of the project was opened.</p><p class="dim">125 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fresh-reader/holdout3_by_hand.py">Open the plain file</a> · <button type="button" class="site-save" data-save="holdout3_by_hand.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/holdout.html">HOLDOUT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;A fresh reading of the noise of HOLDOUT, written from the words of the wiki&#39;s page alone</span>
+<span class="sd">(version of the morning of 25 December 2026), before any script of the project was opened.</span>
+
+<span class="sd">    python3 -B holdout3_by_hand.py VIDEO [PAGE.md] [--plain] [--shift=N]</span>
+
+<span class="sd">Input:  the video&#39;s file; the page, only to score the result against its uncorrected text.</span>
+<span class="sd">Taken from the page: sound at 11,025 samples a second from the beginning of the file; piece n</span>
+<span class="sd">begins (n - 1) x 1.000139 s after the start; the middle 0.9 s of each piece; a shift of up to 20</span>
+<span class="sd">samples either way; under 0.8 to every example = a new noise; the key of 100 characters; the ten</span>
+<span class="sd">phrases by the piece in which each noise comes first.</span>
+<span class="sd">The cut begins at the first sample above 0.2 of full height, which is sample 0 in HOLDOUT.</span>
+<span class="sd">--plain uses only what stood outside the folds: 1.000139 s, no shift, no key phrases.</span>
+<span class="sd">--shift=N allows N samples in place of 20.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> re, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+args = [a <span class="k">for</span> a <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="k">if</span> <span class="ow">not</span> a.startswith(<span class="s1">&#39;--&#39;</span>)]
+plain = <span class="s1">&#39;--plain&#39;</span> <span class="ow">in</span> sys.argv
+RATE, STEP, N = <span class="mi">11025</span>, (<span class="mf">1.000139</span> <span class="k">if</span> plain <span class="k">else</span> <span class="mf">44106.129</span> / <span class="mi">44100</span>), <span class="mi">5495</span>
+SHIFT = <span class="mi">0</span> <span class="k">if</span> plain <span class="k">else</span> next((int(a[<span class="mi">8</span>:]) <span class="k">for</span> a <span class="ow">in</span> sys.argv <span class="k">if</span> a.startswith(<span class="s1">&#39;--shift=&#39;</span>)), <span class="mi">20</span>)
+LONG, EDGE = int(<span class="mf">.9</span> * RATE), int(<span class="mf">.05</span> * RATE)
+KEY = (<span class="s1">&#39;By the swing of the square manthe tide of the seaw&#39;</span>
+       <span class="s1">&#39;aterseeps beneath the hidden rockIn the murkiness &#39;</span>)
+PHRASES = {<span class="mi">116</span>: <span class="s1">&#39;l&#39;</span>, <span class="mi">128</span>: <span class="s1">&#39;v&#39;</span>, <span class="mi">130</span>: <span class="s1">&#39;V&#39;</span>, <span class="mi">194</span>: <span class="s1">&#39;A&#39;</span>, <span class="mi">234</span>: <span class="s1">&#39;T&#39;</span>, <span class="mi">289</span>: <span class="s1">&#39;z&#39;</span>, <span class="mi">317</span>: <span class="s1">&#39;W&#39;</span>, <span class="mi">351</span>: <span class="s1">&#39;S&#39;</span>, <span class="mi">458</span>: <span class="s1">&#39;H&#39;</span>, <span class="mi">808</span>: <span class="s1">&#39;F&#39;</span>}
+
+raw = subprocess.Popen([<span class="s1">&#39;ffmpeg&#39;</span>, <span class="s1">&#39;-nostdin&#39;</span>, <span class="s1">&#39;-v&#39;</span>, <span class="s1">&#39;error&#39;</span>, <span class="s1">&#39;-i&#39;</span>, args[<span class="mi">0</span>], <span class="s1">&#39;-vn&#39;</span>, <span class="s1">&#39;-ar&#39;</span>, str(RATE),
+                        <span class="s1">&#39;-f&#39;</span>, <span class="s1">&#39;f32le&#39;</span>, <span class="s1">&#39;-&#39;</span>], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
+sound = np.frombuffer(raw.stdout.read(), np.float32)
+loud = np.flatnonzero(np.abs(sound) &gt; <span class="mf">.2</span>)
+print(<span class="sa">f</span><span class="s1">&#39;samples </span>{len(sound)}<span class="s1">, first and last above 0.2: </span>{loud[<span class="mi">0</span>]}<span class="s1">, </span>{loud[-<span class="mi">1</span>]}<span class="s1">, &#39;</span>
+      <span class="sa">f</span><span class="s1">&#39;so </span>{(loud[-<span class="mi">1</span>] - loud[<span class="mi">0</span>] + <span class="mi">1</span>) / RATE / STEP:<span class="s1">.3f</span>}<span class="s1"> pieces&#39;</span>)
+
+SIZE = <span class="mi">2</span> ** <span class="mi">14</span>
+<span class="k">def</span> <span class="nf">piece</span>(n):                                   <span class="c1"># where the middle of piece n begins; n from 1</span>
+    <span class="k">return</span> loud[<span class="mi">0</span>] + round((n - <span class="mi">1</span>) * STEP * RATE) + EDGE
+<span class="k">def</span> <span class="nf">unit</span>(x):
+    x = x - x.mean()
+    <span class="k">return</span> x / np.linalg.norm(x)
+
+examples, first = [], []                        <span class="c1"># spectra of one example of each noise</span>
+kind = np.zeros(N, int); best = np.zeros(N); second = np.zeros(N)
+<span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">1</span>, N + <span class="mi">1</span>):
+    a = piece(n)
+    wide = sound[a - SHIFT:a + LONG + SHIFT].astype(float)
+    <span class="c1"># likeness at every shift: normalised by the energy of the window at that shift</span>
+    c1, c2 = np.cumsum(np.r_[<span class="mi">0</span>, wide]), np.cumsum(np.r_[<span class="mi">0</span>, wide ** <span class="mi">2</span>])
+    m = c1[LONG:] - c1[:-LONG]; e = np.sqrt(c2[LONG:] - c2[:-LONG] - m ** <span class="mi">2</span> / LONG)
+    W = np.fft.rfft(wide, SIZE)
+    s = [float((np.fft.irfft(W * np.conj(E), SIZE)[:len(e)] / e).max()) <span class="k">for</span> E <span class="ow">in</span> examples]
+    <span class="k">if</span> <span class="ow">not</span> s <span class="ow">or</span> max(s) &lt; <span class="mf">.8</span>:
+        examples.append(np.fft.rfft(unit(sound[a:a + LONG].astype(float)), SIZE)); first.append(n)
+        kind[n - <span class="mi">1</span>] = len(examples) - <span class="mi">1</span>; best[n - <span class="mi">1</span>] = <span class="mi">1</span>; second[n - <span class="mi">1</span>] = max(s, default=<span class="mi">0</span>)
+    <span class="k">else</span>:
+        o = np.argsort(s)[::-<span class="mi">1</span>]; kind[n - <span class="mi">1</span>] = o[<span class="mi">0</span>]; best[n - <span class="mi">1</span>] = s[o[<span class="mi">0</span>]]
+        second[n - <span class="mi">1</span>] = s[o[<span class="mi">1</span>]] <span class="k">if</span> len(o) &gt; <span class="mi">1</span> <span class="k">else</span> <span class="mi">0</span>
+print(<span class="sa">f</span><span class="s1">&#39;different noises </span>{len(examples)}<span class="s1">; lowest likeness to own noise </span>{best.min():<span class="s1">.3f</span>}<span class="s1">, &#39;</span>
+      <span class="sa">f</span><span class="s1">&#39;highest to another met before </span>{second.max():<span class="s1">.3f</span>}<span class="s1">&#39;</span>)
+
+letter, clash = {}, <span class="mi">0</span>
+<span class="k">for</span> i, c <span class="ow">in</span> enumerate(KEY):
+    <span class="k">if</span> letter.setdefault(kind[i], c) != c: clash += <span class="mi">1</span>
+from_key = <span class="s1">&#39;&#39;</span>.join(letter.get(k, <span class="s1">&#39;?&#39;</span>) <span class="k">for</span> k <span class="ow">in</span> kind)
+print(<span class="sa">f</span><span class="s1">&#39;key: </span>{len(letter)}<span class="s1"> noises, contradictions </span>{clash}<span class="s1">; read with it alone </span>{N - from_key.count(<span class="s2">&quot;?&quot;</span>)}<span class="s1"> of </span>{N}<span class="s1">&#39;</span>)
+<span class="k">if</span> <span class="ow">not</span> plain:
+    <span class="k">for</span> p, c <span class="ow">in</span> PHRASES.items():
+        <span class="k">if</span> first[kind[p - <span class="mi">1</span>]] != p: print(<span class="s1">&#39;piece&#39;</span>, p, <span class="s1">&#39;is not the first of its noise&#39;</span>)
+        letter[kind[p - <span class="mi">1</span>]] = c
+text = <span class="s1">&#39;&#39;</span>.join(letter.get(k, <span class="s1">&#39;?&#39;</span>) <span class="k">for</span> k <span class="ow">in</span> kind)
+print(<span class="s1">&#39;pieces 734 to 744:&#39;</span>, text[<span class="mi">733</span>:<span class="mi">744</span>], <span class="s1">&#39;| likeness of 734 to 61:&#39;</span>, kind[<span class="mi">733</span>] == kind[<span class="mi">60</span>])
+print(<span class="s1">&#39;first 240:&#39;</span>, text[:<span class="mi">240</span>])
+
+<span class="k">if</span> len(args) &gt; <span class="mi">1</span>:                               <span class="c1"># the page&#39;s own text, its marks removed</span>
+    page = open(args[<span class="mi">1</span>], encoding=<span class="s1">&#39;utf-8&#39;</span>).read()
+    block = page.split(<span class="s1">&#39;```</span>\n<span class="s1">&#39;</span>)[<span class="mi">1</span>] <span class="k">if</span> <span class="s1">&#39;0:00  By&#39;</span> <span class="ow">in</span> page <span class="k">else</span> <span class="s1">&#39;&#39;</span>
+    block = re.sub(<span class="sa">r</span><span class="s1">&#39;(?m)^\d+:\d\d(:\d\d)?  &#39;</span>, <span class="s1">&#39;&#39;</span>, block)
+    block = re.sub(<span class="sa">r</span><span class="s1">&#39;\[.\]&#39;</span>, <span class="s1">&#39;&#39;</span>, block).replace(<span class="s1">&#39; &gt;&gt; &#39;</span>, <span class="s1">&#39;&#39;</span>).replace(<span class="s1">&#39;</span>\n<span class="s1">&#39;</span>, <span class="s1">&#39;&#39;</span>)
+    same = sum(a == b <span class="k">for</span> a, b <span class="ow">in</span> zip(text, block))
+    print(<span class="sa">f</span><span class="s1">&#39;page: </span>{len(block)}<span class="s1"> characters; the same </span>{same}<span class="s1"> of </span>{N}<span class="s1">&#39;</span>)
+    <span class="k">for</span> i, (a, b) <span class="ow">in</span> enumerate(zip(text, block)):
+        <span class="k">if</span> a != b: print(<span class="s1">&#39;first difference at&#39;</span>, i + <span class="mi">1</span>, repr(text[i-<span class="mi">20</span>:i+<span class="mi">20</span>]), repr(block[i-<span class="mi">20</span>:i+<span class="mi">20</span>])); <span class="k">break</span>
+
+<span class="c1"># breaks, from the reading alone: a turn is 708 characters; compare each place with 708 minus the losses</span>
+<span class="k">if</span> <span class="ow">not</span> plain:
+    turns, at = [], <span class="mi">0</span>
+    <span class="c1"># one whole turn, put together by following the text: every run of 24 characters names its successors</span>
+    <span class="kn">from</span> collections <span class="kn">import</span> Counter, defaultdict
+    after = defaultdict(Counter)
+    <span class="k">for</span> i <span class="ow">in</span> range(N - <span class="mi">24</span>): after[text[i:i + <span class="mi">24</span>]][text[i + <span class="mi">24</span>]] += <span class="mi">1</span>
+    t = text[:<span class="mi">24</span>]
+    <span class="k">while</span> len(t) &lt; <span class="mi">2000</span> <span class="ow">and</span> after[t[-<span class="mi">24</span>:]]:
+        t += after[t[-<span class="mi">24</span>:]].most_common(<span class="mi">1</span>)[<span class="mi">0</span>][<span class="mi">0</span>]
+    period = next((p <span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">300</span>, <span class="mi">1200</span>) <span class="k">if</span> t[p:p + <span class="mi">200</span>] == t[:<span class="mi">200</span>]), <span class="kc">None</span>)
+    print(<span class="s1">&#39;one turn, by the most frequent continuation:&#39;</span>, period, <span class="s1">&#39;characters&#39;</span>)
+    print(t[:period <span class="ow">or</span> <span class="mi">0</span>])
+    turn = t[:period] <span class="k">if</span> period <span class="k">else</span> <span class="s1">&#39;&#39;</span>
+    <span class="k">if</span> turn:
+        P, breaks = len(turn), []
+        where = <span class="mi">0</span>
+        <span class="k">for</span> i, c <span class="ow">in</span> enumerate(text):
+            <span class="k">if</span> c == turn[where % P]:
+                where += <span class="mi">1</span>; <span class="k">continue</span>
+            <span class="c1"># a break: the next place that agrees over 40 characters, the nearest forward one</span>
+            <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">1</span>, P):
+                w = where + d
+                tail = text[i:i + <span class="mi">40</span>]
+                <span class="k">if</span> all(tail[k] == turn[(w + k) % P] <span class="k">for</span> k <span class="ow">in</span> range(len(tail))): <span class="k">break</span>
+            breaks.append((i + <span class="mi">1</span>, d)); where = w + <span class="mi">1</span>
+        print(<span class="s1">&#39;breaks (first piece after the break, characters skipped):&#39;</span>, breaks, len(breaks))
+        edge = [<span class="mi">1</span>] + [b <span class="k">for</span> b, _ <span class="ow">in</span> breaks] + [N + <span class="mi">1</span>]
+        length = np.diff(edge)
+        print(<span class="s1">&#39;blocks:&#39;</span>, len(length), <span class="s1">&#39;of&#39;</span>, length.min(), <span class="s1">&#39;to&#39;</span>, length.max(), <span class="s1">&#39;pieces:&#39;</span>, length.tolist())
+        <span class="c1"># order: block B follows A when A&#39;s end, one lost character and B&#39;s beginning join in the turn</span>
+        start, w = [], <span class="mi">0</span>
+        <span class="k">for</span> k, L <span class="ow">in</span> enumerate(length):
+            start.append(w % P); w += L + (breaks[k][<span class="mi">1</span>] <span class="k">if</span> k &lt; len(breaks) <span class="k">else</span> <span class="mi">0</span>)
+        after = {k: [j <span class="k">for</span> j <span class="ow">in</span> range(len(length)) <span class="k">if</span> start[j] == (start[k] + length[k] + <span class="mi">1</span>) % P]
+                 <span class="k">for</span> k <span class="ow">in</span> range(len(length))}
+        print(<span class="s1">&#39;possible successors of each block:&#39;</span>, after)
+        k = <span class="mi">0</span>; order = [<span class="mi">0</span>]
+        <span class="k">while</span> after[k] <span class="ow">and</span> after[k][<span class="mi">0</span>] <span class="ow">not</span> <span class="ow">in</span> order: k = after[k][<span class="mi">0</span>]; order.append(k)
+        number = {b: n <span class="k">for</span> n, b <span class="ow">in</span> enumerate(order)}
+        print(<span class="s1">&#39;numbers of the blocks in the order played:&#39;</span>, [number.get(k) <span class="k">for</span> k <span class="ow">in</span> range(len(length))])
+        names = sorted(str(k) <span class="k">for</span> k <span class="ow">in</span> range(len(length)))
+        print(<span class="s1">&#39;names sorted as text:                     &#39;</span>, [int(x) <span class="k">for</span> x <span class="ow">in</span> names])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

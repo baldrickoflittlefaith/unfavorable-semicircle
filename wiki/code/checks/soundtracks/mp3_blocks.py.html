@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="mp3_blocks.py"><meta property="og:description" content="Finds the blocks of an old MP3 in a soundtrack, with the filters of MP3 itself."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/mp3_blocks.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mp3_blocks.py · Unfavorable Semicircle</title><meta name="description" content="Finds the blocks of an old MP3 in a soundtrack, with the filters of MP3 itself.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>mp3_blocks.py</h1><p>Finds the blocks of an old MP3 in a soundtrack, with the filters of MP3 itself.</p><p class="dim">196 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/mp3_blocks.py">Open the plain file</a> · <button type="button" class="site-save" data-save="mp3_blocks.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds the blocks of an old MP3 in a soundtrack, with the filters of MP3 itself. Written to be read.</span>
+
+<span class="sd">    python3 mp3_blocks.py VIDEO [VIDEO ...]</span>
+<span class="sd">    python3 mp3_blocks.py --make-mp3 VIDEO      the control: the same sound, first made an MP3</span>
+
+<span class="sd">HOW. An MP3 cuts a sound into blocks of 576 heights and turns each block into 576 strengths, one</span>
+<span class="sd">for each pitch. To save room it rounds them coarsely, so that many weak ones become zero. If the</span>
+<span class="sd">finished sound is cut and turned in the same way again, and the cuts lie where they lay in the</span>
+<span class="sd">MP3, the zeros come back as very small strengths. If the cuts lie anywhere else, they do not. The</span>
+<span class="sd">program therefore tries all 576 places where the cuts can lie, and measures how small the</span>
+<span class="sd">strengths are: the mean of -log(strength), over 1,000 blocks (13 seconds) and the pitches from</span>
+<span class="sd">3,700 to 18,400 hertz. No sound is encoded again. The filters are those of the MP3 standard</span>
+<span class="sd">(ISO/IEC 11172-3), written out below.</span>
+
+<span class="sd">THE SCORE is by how many spreads the best place exceeds the mean of all others. The usual pattern</span>
+<span class="sd">of the filters themselves, which returns every 64 places, is taken off first.</span>
+
+<span class="sd">TWO STRETCHES. The program takes the 13 seconds with the least silence from the first and from</span>
+<span class="sd">the second half of what is heard. A sound counts as a former MP3 if both reach the mark and give</span>
+<span class="sd">the same place, or one beside it. By chance the second would do so in 3 of 576 cases.</span>
+
+<span class="sd">THE MARK was set beforehand on other sounds (analysis/mp3-survey/CHECKS.txt): 550 pieces of music</span>
+<span class="sd">and speech that had never been MP3s reached 5.7 at most after YouTube&#39;s sound format for WebM, and</span>
+<span class="sd">the mark is 6. In MP4 files the format itself leaves traces: there 1,060 pieces reached 9.3, and</span>
+<span class="sd">the mark is 10.3.</span>
+
+<span class="sd">GIVEN. That the MP3 had 44,100 heights a second and was not changed in speed afterward. An MP3 of</span>
+<span class="sd">192,000 bits a second or more leaves almost no trace. A low score therefore decides nothing.</span>
+
+<span class="sd">EXPECTED: see the table in checks.tsv. CONTROLS: the second best place, at least 4 places away from</span>
+<span class="sd">the best and from the places 192 and 384 later, which can show as well because MP3 cuts some</span>
+<span class="sd">blocks into three parts; the music of ⊕RATE, which gives no trace; and the same music made an MP3</span>
+<span class="sd">of 128,000 bits a second by this program and stored once more as in WebM, which gives a clear one.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder. About a minute a stretch.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> tempfile
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files
+
+RATE, BLOCK, BLOCKS = <span class="mi">44100</span>, <span class="mi">576</span>, <span class="mi">1000</span>
+LENGTH = (BLOCKS + <span class="mi">6</span>) * BLOCK                      <span class="c1"># heights that one stretch needs</span>
+LOW, HIGH = <span class="mi">96</span>, <span class="mi">480</span>                                <span class="c1"># pitches: number x 38.3 hertz</span>
+
+<span class="c1"># The first half of the 512 weights of MP3&#39;s filter, times 65,536 (table D.1 of the standard)</span>
+WEIGHTS = <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">0 -1 -1 -1 -1 -1 -1 -2 -2 -2 -2 -3 -3 -4 -4 -5 -5 -6 -7 -7 -8 -9 -10 -11 -13 -14 -16 -17 -19 -21</span>
+<span class="s2">-24 -26 -29 -31 -35 -38 -41 -45 -49 -53 -58 -63 -68 -73 -79 -85 -91 -97 -104 -111 -117 -125 -132</span>
+<span class="s2">-139 -147 -154 -161 -169 -176 -183 -190 -196 -202 -208 213 218 222 225 227 228 228 227 224 221 215</span>
+<span class="s2">208 200 189 177 163 146 127 106 83 57 29 -2 -36 -72 -111 -153 -197 -244 -294 -347 -401 -459 -519</span>
+<span class="s2">-581 -645 -711 -779 -848 -919 -991 -1064 -1137 -1210 -1283 -1356 -1428 -1498 -1567 -1634 -1698</span>
+<span class="s2">-1759 -1817 -1870 -1919 -1962 -2001 -2032 -2057 -2075 -2085 -2087 -2080 -2063 2037 2000 1952 1893</span>
+<span class="s2">1822 1739 1644 1535 1414 1280 1131 970 794 605 402 185 -45 -288 -545 -814 -1095 -1388 -1692 -2006</span>
+<span class="s2">-2330 -2663 -3004 -3351 -3705 -4063 -4425 -4788 -5153 -5517 -5879 -6237 -6589 -6935 -7271 -7597</span>
+<span class="s2">-7910 -8209 -8491 -8755 -8998 -9219 -9416 -9585 -9727 -9838 -9916 -9959 -9966 -9935 -9863 -9750</span>
+<span class="s2">-9592 -9389 -9139 -8840 -8492 -8092 -7640 -7134 6574 5959 5288 4561 3776 2935 2037 1082 70 -998</span>
+<span class="s2">-2122 -3300 -4533 -5818 -7154 -8540 -9975 -11455 -12980 -14548 -16155 -17799 -19478 -21189 -22929</span>
+<span class="s2">-24694 -26482 -28289 -30112 -31947 -33791 -35640 -37489 -39336 -41176 -43006 -44821 -46617 -48390</span>
+<span class="s2">-50137 -51853 -53534 -55178 -56778 -58333 -59838 -61289 -62684 -64019 -65290 -66494 -67629 -68692</span>
+<span class="s2">-69679 -70590 -71420 -72169 -72835 -73415 -73908 -74313 -74630 -74856 -74992 75038</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">filter_weights</span>():
+    <span class="sd">&quot;&quot;&quot;All 512 weights: the second half mirrors the first, with other signs.&quot;&quot;&quot;</span>
+    first = np.array(WEIGHTS.split(), float)
+    whole = np.zeros(<span class="mi">512</span>)
+    whole[:<span class="mi">257</span>] = first
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">256</span>):
+        whole[<span class="mi">512</span> - i] = first[i] <span class="k">if</span> i % <span class="mi">64</span> == <span class="mi">0</span> <span class="k">else</span> -first[i]
+    <span class="k">return</span> whole / <span class="mi">75038</span> / <span class="mi">32</span>
+
+
+FILTER = filter_weights()
+BANDS = np.cos((<span class="mi">2</span> * np.arange(<span class="mi">32</span>)[:, <span class="kc">None</span>] + <span class="mi">1</span>) * (np.arange(<span class="mi">64</span>) - <span class="mi">16</span>) * np.pi / <span class="mi">64</span>)
+FINE = (np.cos(np.pi / <span class="mi">72</span> * (<span class="mi">2</span> * np.arange(<span class="mi">36</span>)[:, <span class="kc">None</span>] + <span class="mi">19</span>) * (<span class="mi">2</span> * np.arange(<span class="mi">18</span>) + <span class="mi">1</span>))
+        * np.sin(np.pi / <span class="mi">36</span> * (np.arange(<span class="mi">36</span>)[:, <span class="kc">None</span>] + <span class="mf">0.5</span>)))
+MIRROR = np.array([-<span class="mf">.6</span>, -<span class="mf">.535</span>, -<span class="mf">.33</span>, -<span class="mf">.185</span>, -<span class="mf">.095</span>, -<span class="mf">.041</span>, -<span class="mf">.0142</span>, -<span class="mf">.0037</span>])
+KEEP, CROSS = <span class="mi">1</span> / np.sqrt(<span class="mi">1</span> + MIRROR ** <span class="mi">2</span>), MIRROR / np.sqrt(<span class="mi">1</span> + MIRROR ** <span class="mi">2</span>)
+
+
+<span class="k">def</span> <span class="nf">coarse_bands</span>(heights, start, steps):
+    <span class="sd">&quot;&quot;&quot;MP3&#39;s first filter: 32 bands of pitch, one value of each for every 32 heights.&quot;&quot;&quot;</span>
+    ends = start + <span class="mi">511</span> + <span class="mi">32</span> * np.arange(steps)[:, <span class="kc">None</span>]
+    pieces = heights[ends - np.arange(<span class="mi">512</span>)] * FILTER
+    <span class="k">return</span> pieces.reshape(steps, <span class="mi">8</span>, <span class="mi">64</span>).sum(axis=<span class="mi">1</span>) @ BANDS.T
+
+
+<span class="k">def</span> <span class="nf">strengths</span>(bands):
+    <span class="sd">&quot;&quot;&quot;MP3&#39;s second filter: 18 pitches inside each band, from 36 values that overlap by half.&quot;&quot;&quot;</span>
+    bands = bands[:<span class="mi">18</span> * (BLOCKS + <span class="mi">1</span>)].copy()
+    bands[<span class="mi">1</span>::<span class="mi">2</span>, <span class="mi">1</span>::<span class="mi">2</span>] *= -<span class="mi">1</span>
+    pieces = bands[<span class="mi">18</span> * np.arange(BLOCKS)[:, <span class="kc">None</span>] + np.arange(<span class="mi">36</span>)]
+    found = np.tensordot(pieces, FINE, (<span class="mi">1</span>, <span class="mi">0</span>))
+    <span class="k">for</span> j <span class="ow">in</span> range(<span class="mi">8</span>):                             <span class="c1"># the step against mirrored tones</span>
+        below, above = found[:, :-<span class="mi">1</span>, <span class="mi">17</span> - j].copy(), found[:, <span class="mi">1</span>:, j].copy()
+        found[:, :-<span class="mi">1</span>, <span class="mi">17</span> - j] = below * KEEP[j] + above * CROSS[j]
+        found[:, <span class="mi">1</span>:, j] = above * KEEP[j] - below * CROSS[j]
+    <span class="k">return</span> found.reshape(BLOCKS, BLOCK)
+
+
+<span class="k">def</span> <span class="nf">try_all_places</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The score of the best place, that place, and the score of the best one far from it.&quot;&quot;&quot;</span>
+    small = np.zeros(BLOCK)
+    <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">32</span>):
+        bands = coarse_bands(heights, first, <span class="mi">18</span> * (BLOCKS + <span class="mi">3</span>))
+        <span class="k">for</span> later <span class="ow">in</span> range(<span class="mi">18</span>):
+            values = strengths(bands[later:])[:, LOW:HIGH]
+            small[first + <span class="mi">32</span> * later] = -np.log(np.abs(values) + <span class="mf">1e-7</span>).mean()
+    around = [np.median(np.take(small, range(i - <span class="mi">12</span>, i + <span class="mi">13</span>), mode=<span class="s2">&quot;wrap&quot;</span>)) <span class="k">for</span> i <span class="ow">in</span> range(BLOCK)]
+    clear = (small - around).reshape(<span class="mi">9</span>, <span class="mi">64</span>)
+    clear = (clear - np.median(clear, axis=<span class="mi">0</span>)).ravel()
+    best = int(clear.argmax())
+    far = np.abs((np.arange(BLOCK) - best + <span class="mi">288</span>) % BLOCK - <span class="mi">288</span>) &gt; <span class="mi">3</span>
+    middle, spread = clear[far].mean(), clear[far].std()
+    thirds = np.abs((np.arange(BLOCK) - best + <span class="mi">96</span>) % <span class="mi">192</span> - <span class="mi">96</span>) &gt; <span class="mi">3</span>
+    <span class="k">return</span> (clear[best] - middle) / spread, best, (clear[thirds].max() - middle) / spread
+
+
+<span class="k">def</span> <span class="nf">pieces_of</span>(file):
+    <span class="sd">&quot;&quot;&quot;The sound, both sides added, in pieces of 1,000 blocks. A video of ten hours would</span>
+<span class="sd">    otherwise fill the memory.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, file, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>,
+               <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> data := process.stdout.read(<span class="mi">4</span> * BLOCK * <span class="mi">1000</span>):
+            <span class="k">yield</span> np.frombuffer(data[:len(data) // <span class="mi">4</span> * <span class="mi">4</span>], <span class="s2">&quot;&lt;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">stretches</span>(file):
+    <span class="sd">&quot;&quot;&quot;Where the two stretches with the least silence begin, one in each half of what is heard,</span>
+<span class="sd">    and their heights. The sound is read twice from its beginning, so that every place is exact.&quot;&quot;&quot;</span>
+    loud = np.concatenate([np.ptp(p[:len(p) // BLOCK * BLOCK].reshape(-<span class="mi">1</span>, BLOCK), axis=<span class="mi">1</span>) &gt;= <span class="mf">0.002</span>
+                           <span class="k">for</span> p <span class="ow">in</span> pieces_of(file)])
+    need, filled_to = LENGTH // BLOCK, np.r_[<span class="mi">0</span>, np.cumsum(loud)]
+    <span class="k">if</span> filled_to[-<span class="mi">1</span>] &lt; <span class="mi">2</span> * need:
+        sys.exit(<span class="s2">&quot;The sound is too short for two stretches of 13 seconds.&quot;</span>)
+    half = int(np.searchsorted(filled_to, filled_to[-<span class="mi">1</span>] / <span class="mi">2</span>))
+    begins = []
+    <span class="k">for</span> begin, end <span class="ow">in</span> ((<span class="mi">0</span>, half), (half, len(loud))):
+        starts = np.arange(begin, end - need + <span class="mi">1</span>)
+        filled = filled_to[starts + need] - filled_to[starts]
+        best = starts[filled == filled.max()]
+        begins.append(int(best[len(best) // <span class="mi">2</span>]) * BLOCK)
+    cut, at = [[], []], <span class="mi">0</span>
+    <span class="k">for</span> piece <span class="ow">in</span> pieces_of(file):
+        <span class="k">for</span> k, begin <span class="ow">in</span> enumerate(begins):
+            part = piece[max(<span class="mi">0</span>, begin - at):max(<span class="mi">0</span>, begin + LENGTH - at)]
+            <span class="k">if</span> len(part):
+                cut[k].append(part)
+        at += len(piece)
+    <span class="k">return</span> [(begin / RATE, np.concatenate(c).astype(float)) <span class="k">for</span> begin, c <span class="ow">in</span> zip(begins, cut)]
+
+
+<span class="k">def</span> <span class="nf">as_former_mp3</span>(video, folder):
+    <span class="sd">&quot;&quot;&quot;The control: 10 minutes of the sound made an MP3 and then stored as in WebM.&quot;&quot;&quot;</span>
+    mp3, webm = os.path.join(folder, <span class="s2">&quot;a.mp3&quot;</span>), os.path.join(folder, <span class="s2">&quot;a.webm&quot;</span>)
+    run = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>]
+    subprocess.run([*run, video, <span class="s2">&quot;-vn&quot;</span>, <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;600&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-c:a&quot;</span>,
+                    <span class="s2">&quot;libmp3lame&quot;</span>, <span class="s2">&quot;-b:a&quot;</span>, <span class="s2">&quot;128k&quot;</span>, mp3], check=<span class="kc">True</span>)
+    subprocess.run([*run, mp3, <span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;libvorbis&quot;</span>, <span class="s2">&quot;-b:a&quot;</span>, <span class="s2">&quot;128k&quot;</span>, webm], check=<span class="kc">True</span>)
+    <span class="k">return</span> webm
+
+
+<span class="k">def</span> <span class="nf">examine</span>(file):
+    <span class="sd">&quot;&quot;&quot;Prints the scores of both stretches and what follows from them.&quot;&quot;&quot;</span>
+    mark = <span class="mf">6.0</span> <span class="k">if</span> file.endswith(<span class="s2">&quot;.webm&quot;</span>) <span class="k">else</span> <span class="mf">10.3</span>
+    results = []
+    <span class="k">for</span> begin, piece <span class="ow">in</span> stretches(file):
+        score, place, second = try_all_places(piece)
+        results.append((score, place))
+        print(<span class="sa">f</span><span class="s2">&quot;   from </span>{begin:<span class="s2">8,.1f</span>}<span class="s2"> s: score </span>{score:<span class="s2">5.1f</span>}<span class="s2"> at place </span>{place:<span class="s2">3</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, best place elsewhere </span>{second:<span class="s2">4.1f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    apart = abs((results[<span class="mi">0</span>][<span class="mi">1</span>] - results[<span class="mi">1</span>][<span class="mi">1</span>] + <span class="mi">288</span>) % BLOCK - <span class="mi">288</span>)
+    <span class="k">if</span> min(score <span class="k">for</span> score, _ <span class="ow">in</span> results) &gt;= mark <span class="ow">and</span> apart &lt; <span class="mi">2</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;   Both reach the mark of </span>{mark}<span class="s2"> at the same place: a former MP3&quot;</span>)
+    <span class="k">else</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;   They do not both reach the mark of </span>{mark}<span class="s2"> at one place: no trace&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos, make_mp3):
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        print(video + (<span class="s2">&quot;, first made an MP3 by this program&quot;</span> <span class="k">if</span> make_mp3 <span class="k">else</span> <span class="s2">&quot;&quot;</span>), flush=<span class="kc">True</span>)
+        <span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> folder:
+            examine(as_former_mp3(video, folder) <span class="k">if</span> make_mp3 <span class="k">else</span> video)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    names = [name <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="k">if</span> <span class="ow">not</span> name.startswith(<span class="s2">&quot;--&quot;</span>)]
+    check_files(names, __doc__)
+    main(names, <span class="s2">&quot;--make-mp3&quot;</span> <span class="ow">in</span> sys.argv)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

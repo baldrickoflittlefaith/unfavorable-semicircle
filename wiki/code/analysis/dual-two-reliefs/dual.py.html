@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dual.py"><meta property="og:description" content="The gate, then DUAL, then the guard."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/dual-two-reliefs/dual.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dual.py · Unfavorable Semicircle</title><meta name="description" content="The gate, then DUAL, then the guard.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/dual-two-reliefs/">analysis/dual-two-reliefs/</a></p><h1>dual.py</h1><p>The gate, then DUAL, then the guard.</p><p class="dim">52 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/dual-two-reliefs/dual.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dual.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html#can-duals-solid-be-written-as-two-height-pictures">Can DUAL&#x27;s solid be written as two height pictures?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;The gate, then DUAL, then the guard.  PYTHON -B dual.py SCRATCH     Stops before DUAL is touched if the gate is not passed.&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv, sys
+<span class="kn">from</span> common <span class="kn">import</span> *
+
+W = sys.argv[<span class="mi">1</span>]
+sys.argv = [<span class="s2">&quot;x&quot;</span>, W]
+rows = [r <span class="k">for</span> r <span class="ow">in</span> csv.DictReader(open(os.path.join(HERE, <span class="s2">&quot;planted.tsv&quot;</span>)), delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)]
+A = <span class="k">lambda</span> kind, size: [int(r[<span class="s2">&quot;blue_double_area&quot;</span>]) <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> r[<span class="s2">&quot;kind&quot;</span>] == kind <span class="ow">and</span> r[<span class="s2">&quot;errors_times&quot;</span>] == size]
+<span class="k">for</span> size <span class="ow">in</span> (<span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;0.55&quot;</span>):
+    t, s = A(<span class="s2">&quot;two-relief&quot;</span>, size), A(<span class="s2">&quot;stack&quot;</span>, size)
+    print(<span class="s2">&quot;errors times&quot;</span>, size, <span class="s2">&quot;| two-relief solids:&quot;</span>, sorted(t), <span class="s2">&quot;| stacks:&quot;</span>, sorted(s), <span class="s2">&quot;| stacks above the largest two-relief solid: </span>%d<span class="s2"> of </span>%d<span class="s2">&quot;</span> % (sum(v &gt; max(t) <span class="k">for</span> v <span class="ow">in</span> s), len(s)))
+t, s = A(<span class="s2">&quot;two-relief&quot;</span>, <span class="s2">&quot;1&quot;</span>), A(<span class="s2">&quot;stack&quot;</span>, <span class="s2">&quot;1&quot;</span>)
+<span class="k">assert</span> len(t) == len(s) == <span class="mi">10</span>
+wrong = {c: sum(int(r[c + <span class="s2">&quot;_double_area&quot;</span>]) &gt; int(r[<span class="s2">&quot;blue_double_area&quot;</span>]) <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> r[<span class="s2">&quot;kind&quot;</span>] == <span class="s2">&quot;two-relief&quot;</span> <span class="ow">and</span> r[<span class="s2">&quot;errors_times&quot;</span>] == <span class="s2">&quot;1&quot;</span>) <span class="k">for</span> c <span class="ow">in</span> (<span class="s2">&quot;red&quot;</span>, <span class="s2">&quot;green&quot;</span>)}
+print(<span class="s2">&quot;two-relief solids with more double area along the wrong direction than along blue:&quot;</span>, wrong)
+<span class="k">if</span> sum(v &gt; max(t) <span class="k">for</span> v <span class="ow">in</span> s) &lt; <span class="mi">8</span>:
+    sys.exit(<span class="s2">&quot;GATE NOT PASSED. DUAL is not measured.&quot;</span>)
+print(<span class="s2">&quot;GATE PASSED&quot;</span>)
+
+sys.path.insert(<span class="mi">0</span>, os.path.join(HERE, <span class="s2">&quot;..&quot;</span>, <span class="s2">&quot;dual-raw&quot;</span>))
+<span class="kn">from</span> depths <span class="kn">import</span> first, P <span class="k">as</span> DUAL, U
+m = measure(DUAL)
+np.savez_compressed(W + <span class="s2">&quot;/dual-map.npz&quot;</span>, keep=m[<span class="mi">2</span>][<span class="mi">0</span>], whole=m[<span class="mi">2</span>][<span class="mi">3</span>])
+print(<span class="s2">&quot;</span>\n<span class="s2">DUAL: outline </span>%d<span class="s2"> square levels; double area along blue </span>%d<span class="s2"> (largest </span>%d<span class="s2">), red </span>%d<span class="s2">, green </span>%d<span class="s2">; held-out points over 6 levels inside </span>%.4f<span class="s2">; different points </span>%d<span class="s2">&quot;</span> % (m[<span class="mi">2</span>][<span class="mi">3</span>].sum(), m[<span class="mi">2</span>][<span class="mi">1</span>], m[<span class="mi">2</span>][<span class="mi">2</span>], m[<span class="mi">0</span>][<span class="mi">1</span>], m[<span class="mi">1</span>][<span class="mi">1</span>], held_out(DUAL), len(U)))
+lab, n = nd.label(m[<span class="mi">2</span>][<span class="mi">0</span>])
+<span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, n + <span class="mi">1</span>):
+    x, y = np.nonzero(lab == i)
+    print(<span class="s2">&quot;  area </span>%d<span class="s2">: </span>%d<span class="s2"> square levels, red </span>%d<span class="s2"> to </span>%d<span class="s2">, green </span>%d<span class="s2"> to </span>%d<span class="s2">&quot;</span> % (i, len(x), x.min(), x.max(), y.min(), y.max()))
+
+F = first()
+U0 = U.copy()
+U[:, <span class="mi">2</span>] = <span class="mi">124</span> - U[:, <span class="mi">2</span>]
+B = <span class="mi">124</span> - first()
+U[:] = U0
+ok = ~np.isnan(F) &amp; ~np.isnan(B)
+i = nd.distance_transform_edt(~ok, return_distances=<span class="kc">False</span>, return_indices=<span class="kc">True</span>)
+F, B = F[tuple(i)], B[tuple(i)]
+B = np.maximum(B, F + <span class="mi">1</span>)
+d = nd.distance_transform_edt(ok) - nd.distance_transform_edt(~ok)
+x, y = np.meshgrid(X, Y, indexing=<span class="s2">&quot;ij&quot;</span>)
+on = <span class="k">lambda</span> a: nd.map_coordinates(a, [<span class="mi">255</span> - y, x], order=<span class="mi">1</span>, mode=<span class="s2">&quot;nearest&quot;</span>)
+p, area = sample(relief_field(on(F), on(B), on(d)), <span class="mi">99</span>)
+e, how = errors(p, W, <span class="mi">99</span>)
+np.savez_compressed(W + <span class="s2">&quot;/guard.npz&quot;</span>, P=p.astype(np.float32), e=e.astype(np.float32))
+<span class="k">for</span> size <span class="ow">in</span> (<span class="mi">1</span>, <span class="mf">.55</span>):
+    q = whole(p + size * e)
+    g = measure(q)
+    print(<span class="s2">&quot;GUARD, DUAL&#39;s own first and last surface, errors times </span>%g<span class="s2">: </span>%d<span class="s2"> triangles, surface </span>%d<span class="s2">, double area along blue </span>%d<span class="s2"> (largest </span>%d<span class="s2">), red </span>%d<span class="s2">, green </span>%d<span class="s2">; held-out </span>%.4f<span class="s2">&quot;</span> % (size, len(p) // <span class="mi">3</span>, area, g[<span class="mi">2</span>][<span class="mi">1</span>], g[<span class="mi">2</span>][<span class="mi">2</span>], g[<span class="mi">0</span>][<span class="mi">1</span>], g[<span class="mi">1</span>][<span class="mi">1</span>], held_out(q)))
+    <span class="k">if</span> size == <span class="mi">1</span>:
+        guard = g[<span class="mi">2</span>][<span class="mi">1</span>]
+D = m[<span class="mi">2</span>][<span class="mi">1</span>]
+print(<span class="s2">&quot;</span>\n<span class="s2">MARK: largest two-relief solid </span>%d<span class="s2">, DUAL </span>%d<span class="s2">, guard </span>%d<span class="s2">:&quot;</span> % (max(t), D, guard), <span class="s2">&quot;ACCEPTED&quot;</span> <span class="k">if</span> D &lt;= max(t) <span class="k">else</span> <span class="s2">&quot;UNDECIDED (guard)&quot;</span> <span class="k">if</span> guard &gt;= D / <span class="mi">2</span> <span class="k">else</span> <span class="s2">&quot;REFUSED&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

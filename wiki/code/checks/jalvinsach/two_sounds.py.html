@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="two_sounds.py"><meta property="og:description" content="Shows that the sound of JALVINSACH is two sounds played at once, each made so loud that its wave has only two heights."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/jalvinsach/two_sounds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>two_sounds.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of JALVINSACH is two sounds played at once, each made so loud that its wave has only two heights.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/jalvinsach/">checks/jalvinsach/</a></p><h1>two_sounds.py</h1><p>Shows that the sound of JALVINSACH is two sounds played at once, each made so loud that its wave has only two heights.</p><p class="dim">119 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/jalvinsach/two_sounds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="two_sounds.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of JALVINSACH is two sounds played at once, each made so loud that its wave</span>
+<span class="sd">has only two heights. Written to be read.</span>
+
+<span class="sd">    python3 two_sounds.py JALVINSACH-H1YIGZS9Ozs.webm ZUFCHO-VVUJIxHRHUU.webm</span>
+
+<span class="sd">HOW. 1. Heights. Two overloaded sounds of equal strength, added together, rest at three heights:</span>
+<span class="sd">both up, both down, and near zero where one is up and the other down. A single one rests at two.</span>
+<span class="sd">The program counts the heights in a minute in which both should play, and in one with a single</span>
+<span class="sd">sound. 2. Repetition. One of the two sounds is played again later. The program takes 20 seconds at</span>
+<span class="sd">10:00 and looks for them from 1:08:20 on. 3. Opposite heights. If the first play is S + X and the</span>
+<span class="sd">second is S + Y, where S is the sound they share, both can be at full height only with S on the</span>
+<span class="sd">same side. So wherever both are at full height, they must be on the same side, whatever X and Y</span>
+<span class="sd">are. The program counts this over 15 minutes. 4. The handshake. ZUFCHO plays a sound of about one</span>
+<span class="sd">second that the community calls the handshake. It is slowed 51.416 times (48,000 values a second</span>
+<span class="sd">played at 933.57), and laid on every place of the first and the last minute. Only places where</span>
+<span class="sd">JALVINSACH is at full height are compared, because there both of its sounds are on the same side</span>
+<span class="sd">and the side of each is known.</span>
+
+<span class="sd">GIVEN. The times of the parts, and the slowing. The distance of the two plays and the places of the</span>
+<span class="sd">handshake are not given.</span>
+
+<span class="sd">CONTROLS. The count with the second play moved by 55 seconds. The handshake played backward.</span>
+
+<span class="sd">EXPECTED. With both sounds, three heights; at 1:00:00, with one sound, one distance from zero. The</span>
+<span class="sd">second play comes 3,609.523 seconds after the first. At 9 million places both plays are at full</span>
+<span class="sd">height, and at 0.00% of them on opposite sides; in the control at 52%. The handshake fits at 0.93</span>
+<span class="sd">at both ends, and played backward at 0.47 and 0.49.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">48000</span>
+FULL = <span class="mf">0.79</span>                                        <span class="c1"># a height above this is a full one</span>
+FIRST = <span class="mi">600</span>                                        <span class="c1"># seconds: where the first play is read</span>
+SEARCH = <span class="mi">4100</span>                                      <span class="c1"># seconds: where the search begins</span>
+LENGTH = <span class="mi">900</span>                                       <span class="c1"># seconds that are counted</span>
+SLOWING = <span class="mf">51.416</span>
+COARSE = <span class="mi">4000</span>                                      <span class="c1"># heights a second for the handshake</span>
+HANDSHAKE = (<span class="mf">2.71</span>, <span class="mf">1.18</span>)                           <span class="c1"># its begin and length in ZUFCHO, seconds</span>
+ENDS = ((<span class="s2">&quot;first minute&quot;</span>, <span class="mi">0</span>, <span class="mf">1.0</span>, <span class="mf">24.5</span>), (<span class="s2">&quot;last minute &quot;</span>, <span class="mi">8280</span>, <span class="mf">20.4</span>, <span class="mf">25.2</span>))   <span class="c1"># begin of the part,</span>
+<span class="c1">#                                                    then begin and length of the piece within it</span>
+
+
+<span class="k">def</span> <span class="nf">minutes</span>(video, start):
+    <span class="sd">&quot;&quot;&quot;LENGTH seconds of the sound, one minute at a time, to spare the memory.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(start), <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>,
+               <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-t&quot;</span>, str(LENGTH), <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> len(data := process.stdout.read(<span class="mi">4</span> * <span class="mi">60</span> * RATE)) == <span class="mi">4</span> * <span class="mi">60</span> * RATE:
+            <span class="k">yield</span> np.frombuffer(data, <span class="s2">&quot;&lt;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">find</span>(piece, heights):
+    <span class="sd">&quot;&quot;&quot;The place at which a piece fits a longer sound best.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(heights) + len(piece))))
+    products = np.fft.irfft(np.fft.rfft(heights - heights.mean(), size)
+                            * np.conj(np.fft.rfft(piece - piece.mean(), size)), size)
+    <span class="k">return</span> int(products[:len(heights) - len(piece)].argmax())
+
+
+<span class="k">def</span> <span class="nf">lay_on</span>(piece, handshake):
+    <span class="sd">&quot;&quot;&quot;The likeness of the known sides of a piece (1, -1, or 0 if not known) with every place of</span>
+<span class="sd">    the handshake: the highest, and its time.&quot;&quot;&quot;</span>
+    known = (piece != <span class="mi">0</span>).astype(float)
+    padded = np.pad(handshake, len(piece))
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(padded) + len(piece))))
+
+    <span class="k">def</span> <span class="nf">slide</span>(row, small):
+        <span class="k">return</span> np.fft.irfft(np.fft.rfft(row, size) * np.conj(np.fft.rfft(small, size)),
+                            size)[:len(padded) - len(piece)]
+
+    power = np.maximum(slide(padded ** <span class="mi">2</span>, known), <span class="mi">0</span>)
+    fits = slide(padded, piece) / np.sqrt(np.maximum(power, <span class="mf">0.2</span> * power.max()) * known.sum())
+    best = int(fits.argmax())
+    <span class="k">return</span> fits[best], (best - len(piece)) / COARSE / SLOWING
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, other):
+    print(<span class="s2">&quot;1. share of the wave by its distance from zero, in tenths of the largest&quot;</span>)
+    <span class="k">for</span> start, words <span class="ow">in</span> ((<span class="mi">600</span>, <span class="s2">&quot;10:00, both sounds &quot;</span>), (<span class="mi">3600</span>, <span class="s2">&quot;1:00:00, one sound &quot;</span>)):
+        heights = np.abs(sound(video, RATE, start=start, seconds=<span class="mi">60</span>))
+        count = np.histogram(np.minimum(heights / <span class="mf">0.95</span>, <span class="mf">0.999</span>), np.arange(<span class="mi">0</span>, <span class="mf">1.01</span>, <span class="mf">0.1</span>))[<span class="mi">0</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2">&quot;</span>, <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{share:<span class="s2">4.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> share <span class="ow">in</span> count / len(heights)))
+
+    piece = sound(video, RATE, start=FIRST, seconds=<span class="mi">20</span>)
+    place = find(piece, sound(video, RATE, start=SEARCH, seconds=<span class="mi">220</span>))
+    apart = SEARCH - FIRST + place / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;2. the second play begins </span>{apart:<span class="s2">,.3f</span>}<span class="s2"> s after the first&quot;</span>)
+
+    print(<span class="s2">&quot;3. places where both plays are at full height, and the share on opposite sides&quot;</span>)
+    <span class="k">for</span> moved, words <span class="ow">in</span> ((<span class="mi">0</span>, <span class="s2">&quot;in place             &quot;</span>), (<span class="mi">55</span>, <span class="s2">&quot;CONTROL, 55 s later  &quot;</span>)):
+        full = opposite = <span class="mi">0</span>
+        <span class="k">for</span> first, second <span class="ow">in</span> zip(minutes(video, FIRST), minutes(video, FIRST + apart + moved)):
+            both = (np.abs(first) &gt; FULL) &amp; (np.abs(second) &gt; FULL)
+            full += both.sum()
+            opposite += np.sum(first[both] * second[both] &lt; <span class="mi">0</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2"> </span>{full:<span class="s2">11,</span>}<span class="s2">   </span>{opposite / full:<span class="s2">7.2%</span>}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;4. the handshake at both ends&quot;</span>)
+    begin, length = HANDSHAKE
+    handshake = sound(other, round(COARSE * SLOWING), <span class="mi">1</span>, start=begin, seconds=length)
+    <span class="k">for</span> words, start, first, long <span class="ow">in</span> ENDS:
+        heights = sound(video, COARSE, start=start + first, seconds=long)
+        piece = np.where(np.abs(heights) &gt; FULL, np.sign(heights), <span class="mi">0</span>)
+        right, place = lay_on(piece, handshake)
+        wrong, _ = lay_on(piece, handshake[::-<span class="mi">1</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2">: likeness </span>{right:<span class="s2">.2f</span>}<span class="s2">, from </span>{begin + place:<span class="s2">.3f</span>}<span class="s2"> s of ZUFCHO on. CONTROL, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;played backward: </span>{wrong:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

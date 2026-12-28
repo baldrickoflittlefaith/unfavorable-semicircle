@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clip_pictures.py"><meta property="og:description" content="Puts the clips of a Twitter series together to one picture, and measures how wide it is."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/twitter/clip_pictures.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clip_pictures.py · Unfavorable Semicircle</title><meta name="description" content="Puts the clips of a Twitter series together to one picture, and measures how wide it is.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/twitter/">checks/twitter/</a></p><h1>clip_pictures.py</h1><p>Puts the clips of a Twitter series together to one picture, and measures how wide it is.</p><p class="dim">118 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/twitter/clip_pictures.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clip_pictures.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Puts the clips of a Twitter series together to one picture, and measures how wide it is.</span>
+
+<span class="sd">    python3 clip_pictures.py EL FOLDER      EL, and the folder with its clips</span>
+<span class="sd">    likewise for RIA, LEE, CAB and MUL</span>
+
+<span class="sd">WHAT IT SHOWS. Each clip of these series has one plain color. Laid out in the order of the numbers</span>
+<span class="sd">in their names, a fixed count of clips to a row, the colors form a picture. The program finds that</span>
+<span class="sd">count and writes the picture.</span>
+
+<span class="sd">HOW. In a picture, a pixel usually resembles the one directly above it. For every possible row</span>
+<span class="sd">length, each clip is therefore compared with the one a full row earlier. The LIKENESS (correlation)</span>
+<span class="sd">is 1 for identical colors and about 0 for unrelated ones. The right length should stand out.</span>
+
+<span class="sd">CONTROL. The same colors in random order, at all the same lengths. No length should stand out.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and the clips, which the wiki&#39;s page &quot;Downloading the</span>
+<span class="sd">videos&quot; explains (python3 get_files.py clips.tsv el). Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. EL 70 clips to a row, RIA 25, LEE 128. CAB and MUL are weak: CAB is best at 64, which is</span>
+<span class="sd">two rows of 32, and MUL&#39;s 64 is hardly above its rivals. Their widths rest on the count of</span>
+<span class="sd">their numbers, 32 x 32 and 64 x 64.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="c1"># name: count of numbers in the series, shortest and longest row tried, row length on the wiki</span>
+SERIES = {
+    <span class="s2">&quot;EL&quot;</span>: (<span class="mi">4891</span>, <span class="mi">20</span>, <span class="mi">200</span>, <span class="mi">70</span>),
+    <span class="s2">&quot;RIA&quot;</span>: (<span class="mi">625</span>, <span class="mi">10</span>, <span class="mi">100</span>, <span class="mi">25</span>),
+    <span class="s2">&quot;LEE&quot;</span>: (<span class="mi">16384</span>, <span class="mi">20</span>, <span class="mi">300</span>, <span class="mi">128</span>),
+    <span class="s2">&quot;CAB&quot;</span>: (<span class="mi">1024</span>, <span class="mi">10</span>, <span class="mi">140</span>, <span class="mi">32</span>),
+    <span class="s2">&quot;MUL&quot;</span>: (<span class="mi">4096</span>, <span class="mi">20</span>, <span class="mi">200</span>, <span class="mi">64</span>),
+}
+NOT_HELD = (<span class="mi">150</span>, <span class="mi">20</span>, <span class="mi">20</span>)                                    <span class="c1"># dark red, for clips that are lost</span>
+
+
+<span class="k">def</span> <span class="nf">read_colour</span>(clip):
+    <span class="sd">&quot;&quot;&quot;The color of the first frame. The median of its 2,500 pixels ignores the stray dots.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, clip, <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+               <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    frame = subprocess.run(command, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.median(np.frombuffer(frame, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">read_series</span>(name, folder, count):
+    <span class="sd">&quot;&quot;&quot;One row for each number: red, green, blue. A number without a clip stays empty (nan).&quot;&quot;&quot;</span>
+    colours = np.full((count, <span class="mi">3</span>), np.nan)
+    <span class="k">for</span> file <span class="ow">in</span> sorted(os.listdir(folder)):
+        found = re.match(<span class="sa">rf</span><span class="s2">&quot;\W*</span>{name}<span class="s2"> (\d+)\b.*\.mp4$&quot;</span>, file)
+        <span class="k">if</span> found <span class="ow">and</span> int(found[<span class="mi">1</span>]) &lt; count:
+            colours[int(found[<span class="mi">1</span>])] = read_colour(os.path.join(folder, file))
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(colours, row):
+    <span class="sd">&quot;&quot;&quot;Correlation of each clip with the one a row earlier, averaged over red, green and blue.&quot;&quot;&quot;</span>
+    below, above = colours[row:], colours[:-row]
+    both = ~np.isnan(below[:, <span class="mi">0</span>]) &amp; ~np.isnan(above[:, <span class="mi">0</span>])
+    <span class="k">if</span> both.sum() &lt; <span class="mi">20</span>:
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> np.mean([np.corrcoef(below[both, c], above[both, c])[<span class="mi">0</span>, <span class="mi">1</span>] <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">3</span>)])
+
+
+<span class="k">def</span> <span class="nf">compare_lengths</span>(colours, shortest, longest):
+    <span class="k">return</span> {row: likeness(colours, row) <span class="k">for</span> row <span class="ow">in</span> range(shortest, longest + <span class="mi">1</span>)}
+
+
+<span class="k">def</span> <span class="nf">report</span>(title, scores, row):
+    best = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)[:<span class="mi">5</span>]
+    print(title)
+    print(<span class="s2">&quot;   best row lengths:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2"> (</span>{scores[n]:<span class="s2">.2f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> n <span class="ow">in</span> best))
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{row - <span class="mi">1</span>}<span class="s2">, </span>{row}<span class="s2"> and </span>{row + <span class="mi">1</span>}<span class="s2">: &quot;</span> +
+          <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{scores[n]:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> (row - <span class="mi">1</span>, row, row + <span class="mi">1</span>)))
+
+
+<span class="k">def</span> <span class="nf">shuffled</span>(colours):
+    <span class="sd">&quot;&quot;&quot;The clips that are held change places among themselves; the gaps stay where they are.&quot;&quot;&quot;</span>
+    result, held = colours.copy(), ~np.isnan(colours[:, <span class="mi">0</span>])
+    result[held] = np.random.default_rng(<span class="mi">1</span>).permutation(colours[held])
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(colours, row, name):
+    rows = -(-len(colours) // row)
+    picture = np.zeros((rows * row, <span class="mi">3</span>), np.uint8)
+    picture[:len(colours)] = np.where(np.isnan(colours), NOT_HELD, colours)
+    image = Image.fromarray(picture.reshape(rows, row, <span class="mi">3</span>))
+    image.resize((row * <span class="mi">6</span>, rows * <span class="mi">6</span>), Image.Resampling.NEAREST).save(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">wrote </span>{name}<span class="s2">.png: </span>{row}<span class="s2"> clips to a row. Dark red marks clips that are not held&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, folder):
+    count, shortest, longest, row = SERIES[name]
+    colours = read_series(name, folder, count)
+    held = int((~np.isnan(colours[:, <span class="mi">0</span>])).sum())
+    <span class="k">if</span> held &lt; <span class="mi">50</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;Only </span>{held}<span class="s2"> clips of </span>{name}<span class="s2"> are in </span>{folder!r}<span class="s2">. Their names begin with ♐</span>{name}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{held:<span class="s2">,</span>}<span class="s2"> clips held, of the numbers 0 to </span>{count - <span class="mi">1</span>:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    side = int(count ** <span class="mf">0.5</span>)
+    <span class="k">if</span> side * side == count:
+        print(<span class="sa">f</span><span class="s2">&quot;The </span>{count:<span class="s2">,</span>}<span class="s2"> numbers fill a square of </span>{side}<span class="s2"> x </span>{side}<span class="s2">&quot;</span>)
+    report(<span class="s2">&quot;In the order of the numbers&quot;</span>, compare_lengths(colours, shortest, longest), row)
+    report(<span class="s2">&quot;CONTROL, the same colors in random order&quot;</span>,
+           compare_lengths(shuffled(colours), shortest, longest), row)
+    write_picture(colours, row, name)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>].upper() <span class="ow">not</span> <span class="ow">in</span> SERIES:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">2</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">2</span>]!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>].upper(), sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

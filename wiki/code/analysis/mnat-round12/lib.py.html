@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lib.py"><meta property="og:description" content="Shared by upright.py and moments.py: frames, lining up, DELOCK as a tile, the fit."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/mnat-round12/lib.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lib.py · Unfavorable Semicircle</title><meta name="description" content="Shared by upright.py and moments.py: frames, lining up, DELOCK as a tile, the fit.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/mnat-round12/">analysis/mnat-round12/</a></p><h1>lib.py</h1><p>Shared by upright.py and moments.py: frames, lining up, DELOCK as a tile, the fit.</p><p class="dim">88 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/mnat-round12/lib.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lib.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared by upright.py and moments.py: frames, lining up, DELOCK as a tile, the fit. numpy, scipy, ffmpeg. RAR = folder with the MP4 copies taken out of the archive of 2023.&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, os, subprocess, numpy <span class="k">as</span> np
+<span class="kn">from</span> scipy.ndimage <span class="kn">import</span> shift, map_coordinates, gaussian_filter, distance_transform_edt <span class="k">as</span> edt
+<span class="kn">from</span> scipy.optimize <span class="kn">import</span> minimize
+P = os.path.dirname(os.path.abspath(__file__)).rsplit(<span class="s2">&quot;/analysis/&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>]
+one = <span class="k">lambda</span> g: sorted(glob.glob(<span class="sa">f</span><span class="s2">&quot;</span>{P}<span class="s2">/one-offs/*/</span>{g}<span class="s2">&quot;</span>))[<span class="mi">0</span>]
+co = <span class="k">lambda</span> a, b: float(np.corrcoef(np.ravel(a), np.ravel(b))[<span class="mi">0</span>, <span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">frames</span>(f, pix=<span class="s2">&quot;gray&quot;</span>):
+    q = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, f], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    w, h = [int(x) <span class="k">for</span> x <span class="ow">in</span> q.strip().strip(<span class="s2">&quot;,&quot;</span>).split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>]]; c = <span class="mi">1</span> <span class="k">if</span> pix == <span class="s2">&quot;gray&quot;</span> <span class="k">else</span> <span class="mi">3</span>
+    b = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, f, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, pix, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, stdin=subprocess.DEVNULL).stdout
+    a = np.frombuffer(b, np.uint8); <span class="k">return</span> a.reshape((-<span class="mi">1</span>, h, w) + ((<span class="mi">3</span>,) <span class="k">if</span> c == <span class="mi">3</span> <span class="k">else</span> ()))
+
+
+<span class="k">def</span> <span class="nf">slides</span>(F, st=<span class="mf">.25</span>, reach=<span class="mf">3.5</span>, rounds=<span class="mi">5</span>):
+    <span class="s2">&quot;lines frames up with their own average; returns the average and the slides&quot;</span>
+    r = np.arange(-int(reach / st), int(reach / st) + <span class="mi">1</span>) * st; c = (slice(<span class="mi">4</span>, -<span class="mi">4</span>),) * <span class="mi">2</span>; A = F.mean(<span class="mi">0</span>); G = [(y, x) <span class="k">for</span> y <span class="ow">in</span> r <span class="k">for</span> x <span class="ow">in</span> r]
+    B = np.zeros((len(G), len(F), (F.shape[<span class="mi">1</span>] - <span class="mi">8</span>) ** <span class="mi">2</span>), <span class="s2">&quot;f4&quot;</span>)
+    <span class="k">for</span> k, s <span class="ow">in</span> enumerate(G):
+        b = shift(F, (<span class="mi">0</span>,) + s, order=<span class="mi">1</span>, mode=<span class="s2">&quot;nearest&quot;</span>)[:, <span class="mi">4</span>:-<span class="mi">4</span>, <span class="mi">4</span>:-<span class="mi">4</span>].reshape(len(F), -<span class="mi">1</span>); b = b - b.mean(<span class="mi">1</span>)[:, <span class="kc">None</span>]; B[k] = b / np.maximum(np.linalg.norm(b, axis=<span class="mi">1</span>), <span class="mf">1e-9</span>)[:, <span class="kc">None</span>]
+    <span class="k">for</span> _ <span class="ow">in</span> range(rounds):
+        t = A[c].ravel(); t = (t - t.mean()).astype(<span class="s2">&quot;f4&quot;</span>); k = (B @ t).argmax(<span class="mi">0</span>); s = np.array([G[i] <span class="k">for</span> i <span class="ow">in</span> k]); A = apply(F, s).mean(<span class="mi">0</span>)
+    <span class="k">return</span> A, s
+
+
+apply = <span class="k">lambda</span> F, s: np.array([shift(f, q, order=<span class="mi">1</span>, mode=<span class="s2">&quot;nearest&quot;</span>) <span class="k">for</span> f, q <span class="ow">in</span> zip(F, s)])
+
+
+<span class="k">def</span> <span class="nf">lay</span>(a, p, n=<span class="mi">50</span>, over=<span class="mi">4</span>):
+    <span class="s2">&quot;picture a (100 x 100, repeating) under n x n pixels: p = size down, size across, turn in degrees, row, column&quot;</span>
+    sy, sx, t, r, c = p; g = (np.arange(n * over) + <span class="mf">.5</span>) / over - n / <span class="mi">2</span>; Y, X = np.meshgrid(g, g, indexing=<span class="s2">&quot;ij&quot;</span>); t = np.deg2rad(t)
+    y = (Y * np.cos(t) + X * np.sin(t)) / sy + r; x = (-Y * np.sin(t) + X * np.cos(t)) / sx + c
+    v = map_coordinates(a, [y - <span class="mf">.5</span>, x - <span class="mf">.5</span>], order=<span class="mi">1</span>, mode=<span class="s2">&quot;grid-wrap&quot;</span>); <span class="k">return</span> v.reshape(n, over, n, over).mean((<span class="mi">1</span>, <span class="mi">3</span>))
+
+
+<span class="k">def</span> <span class="nf">place</span>(A, a):
+    <span class="s2">&quot;best size, turn and place of a under A (r, c = the point of a under the middle of A)&quot;</span>
+    best = (-<span class="mi">9</span>,)
+    <span class="k">for</span> s <span class="ow">in</span> (<span class="mf">.385</span>, <span class="mf">.39</span>, <span class="mf">.395</span>):
+        <span class="k">for</span> r <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">100</span>, <span class="mf">2.</span>):
+            <span class="k">for</span> c <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">100</span>, <span class="mf">2.</span>): best = max(best, (co(lay(a, (s, s, <span class="mi">0</span>, r, c), over=<span class="mi">2</span>), A), s, r, c))
+    _, s, r, c = best; f = <span class="k">lambda</span> p: -co(lay(a, (p[<span class="mi">0</span>] / <span class="mi">100</span>, p[<span class="mi">1</span>] / <span class="mi">100</span>, p[<span class="mi">2</span>], p[<span class="mi">3</span>], p[<span class="mi">4</span>])), A)
+    m = minimize(f, [s * <span class="mi">100</span>, s * <span class="mi">100</span>, <span class="mi">0</span>, r, c], method=<span class="s2">&quot;Nelder-Mead&quot;</span>, options=dict(initial_simplex=np.array([[s * <span class="mi">100</span>, s * <span class="mi">100</span>, <span class="mi">0</span>, r, c]] + [[s * <span class="mi">100</span> + d[<span class="mi">0</span>], s * <span class="mi">100</span> + d[<span class="mi">1</span>], d[<span class="mi">2</span>], r + d[<span class="mi">3</span>], c + d[<span class="mi">4</span>]] <span class="k">for</span> d <span class="ow">in</span> np.diag([<span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mf">1.5</span>, <span class="mf">1.5</span>])]), maxiter=<span class="mi">900</span>, xatol=<span class="mf">1e-3</span>, fatol=<span class="mf">1e-6</span>))
+    p = m.x.copy(); p[:<span class="mi">2</span>] /= <span class="mi">100</span>; <span class="k">return</span> tuple(p), -m.fun
+
+
+<span class="k">def</span> <span class="nf">taps</span>(a, p, k=<span class="mi">3</span>):
+    <span class="s2">&quot;a laid under UPRIGHT with every slide of up to k pixels: columns for a free filter&quot;</span>
+    sy, sx, t, r, c = p; big = lay(a, p, n=<span class="mi">50</span> + <span class="mi">2</span> * k, over=<span class="mi">4</span>); <span class="k">return</span> np.stack([big[k + i:k + i + <span class="mi">50</span>, k + j:k + j + <span class="mi">50</span>].ravel() <span class="k">for</span> i <span class="ow">in</span> range(-k, k + <span class="mi">1</span>) <span class="k">for</span> j <span class="ow">in</span> range(-k, k + <span class="mi">1</span>)], <span class="mi">1</span>)
+
+
+yy, xx = np.mgrid[:<span class="mi">50</span>, :<span class="mi">50</span>]; GROUP = ((yy % <span class="mi">39</span>) // <span class="mi">5</span> * <span class="mi">3</span> + (xx % <span class="mi">39</span>) // <span class="mi">5</span> * <span class="mi">5</span>) % <span class="mi">8</span>      <span class="c1"># a pixel and the one 39 away are always in the same group</span>
+
+
+<span class="k">def</span> <span class="nf">ridge</span>(X, y, lam=<span class="mf">30.</span>):
+    m = X.mean(<span class="mi">0</span>); Z = X - m; h = np.linalg.solve(Z.T @ Z + lam * len(y) * np.eye(X.shape[<span class="mi">1</span>]), Z.T @ (y - y.mean())); <span class="k">return</span> h, y.mean() - m @ h
+
+
+<span class="k">def</span> <span class="nf">rising</span>(x, y):
+    <span class="s2">&quot;free rising curve, by pooling neighbours; returned as a function&quot;</span>
+    o = np.argsort(x); xs, v = x[o], [[b, <span class="mi">1</span>] <span class="k">for</span> b <span class="ow">in</span> y[o]]; out = []
+    <span class="k">for</span> b, n <span class="ow">in</span> v:
+        out.append([b, n])
+        <span class="k">while</span> len(out) &gt; <span class="mi">1</span> <span class="ow">and</span> out[-<span class="mi">2</span>][<span class="mi">0</span>] &gt;= out[-<span class="mi">1</span>][<span class="mi">0</span>]: b1, n1 = out.pop(); b0, n0 = out.pop(); out.append([(b0 * n0 + b1 * n1) / (n0 + n1), n0 + n1])
+    f = np.repeat([b <span class="k">for</span> b, n <span class="ow">in</span> out], [n <span class="k">for</span> b, n <span class="ow">in</span> out]); <span class="k">return</span> <span class="k">lambda</span> q: np.interp(q, xs, f)
+
+
+<span class="k">def</span> <span class="nf">fit</span>(A, X):
+    <span class="s2">&quot;prediction of A for every pixel from groups that do not hold it: plain, with filter, with filter and curve&quot;</span>
+    y = A.ravel(); g = GROUP.ravel(); mid = X.shape[<span class="mi">1</span>] // <span class="mi">2</span>; o = np.zeros((<span class="mi">3</span>, <span class="mi">2500</span>))
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">8</span>):
+        t, u = g != k, g == k; b = np.polyfit(X[t, mid], y[t], <span class="mi">1</span>); o[<span class="mi">0</span>, u] = np.polyval(b, X[u, mid]); h, c = ridge(X[t], y[t]); o[<span class="mi">1</span>, u] = X[u] @ h + c; o[<span class="mi">2</span>, u] = rising(X[t] @ h + c, y[t])(o[<span class="mi">1</span>, u])
+    <span class="k">return</span> o.reshape(<span class="mi">3</span>, <span class="mi">50</span>, <span class="mi">50</span>)
+
+
+share = <span class="k">lambda</span> A, Q: <span class="mi">1</span> - ((A - Q) ** <span class="mi">2</span>).sum() / ((A - A.mean()) ** <span class="mi">2</span>).sum()
+
+
+<span class="k">def</span> <span class="nf">itself</span>(R, lo=<span class="mi">10</span>, hi=<span class="mi">42</span>):
+    <span class="s2">&quot;likeness with itself moved down and across&quot;</span>
+    d = {k: co(R[k:], R[:-k]) <span class="k">for</span> k <span class="ow">in</span> range(lo, hi + <span class="mi">1</span>)}; a = {k: co(R[:, k:], R[:, :-k]) <span class="k">for</span> k <span class="ow">in</span> range(lo, hi + <span class="mi">1</span>)}; <span class="k">return</span> d, a
+
+
+<span class="k">def</span> <span class="nf">slid</span>(R, S, m=<span class="mi">20</span>):
+    <span class="s2">&quot;likeness of R and S in place, and the best when slid by 4 to m pixels&quot;</span>
+    v = [co(R[max(<span class="mi">0</span>, i):<span class="mi">50</span> + min(<span class="mi">0</span>, i), max(<span class="mi">0</span>, j):<span class="mi">50</span> + min(<span class="mi">0</span>, j)], S[max(<span class="mi">0</span>, -i):<span class="mi">50</span> + min(<span class="mi">0</span>, -i), max(<span class="mi">0</span>, -j):<span class="mi">50</span> + min(<span class="mi">0</span>, -j)]) <span class="k">for</span> i <span class="ow">in</span> range(-m, m + <span class="mi">1</span>) <span class="k">for</span> j <span class="ow">in</span> range(-m, m + <span class="mi">1</span>) <span class="k">if</span> max(abs(i), abs(j)) &gt;= <span class="mi">4</span>]; <span class="k">return</span> co(R, S), max(v)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

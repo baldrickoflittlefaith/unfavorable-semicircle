@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="layer_jump.py"><meta property="og:description" content="Shows that the high layer of BELT jumps by one round where video 14 goes over into 15, and the low layer goes on."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/belt/layer_jump.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>layer_jump.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the high layer of BELT jumps by one round where video 14 goes over into 15, and the low layer goes on.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/belt/">checks/belt/</a></p><h1>layer_jump.py</h1><p>Shows that the high layer of BELT jumps by one round where video 14 goes over into 15, and the low layer goes on.</p><p class="dim">98 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/belt/layer_jump.py">Open the plain file</a> · <button type="button" class="site-save" data-save="layer_jump.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the high layer of BELT jumps by one round where video 14 goes over into 15, and the</span>
+<span class="sd">low layer goes on. Written to be read.</span>
+
+<span class="sd">    python3 layer_jump.py &quot;⊕BELT 14.mp4&quot; &quot;⊕BELT 15.mp4&quot;</span>
+
+<span class="sd">WHY. The music repeats a loop of 4.54526 seconds, but not everything in it repeats at once. The</span>
+<span class="sd">layer above 5,000 hertz comes back in the same form after three loops, the layer from 100 to 1,000</span>
+<span class="sd">hertz after four. If 15 goes on where 14 stops, its beginning must lie a whole number of these</span>
+<span class="sd">rounds after an equal passage in 14.</span>
+
+<span class="sd">HOW. The sound of each layer is cut into pieces of one second. Each piece is laid on the sound one,</span>
+<span class="sd">two, three and more loops earlier. The distances that are the same place in the round are averaged,</span>
+<span class="sd">and each piece names its best. This is done inside 14, and again for the beginning of 15 laid on</span>
+<span class="sd">the end of 14.</span>
+
+<span class="sd">GIVEN. The length of the loop, the lengths of the two rounds, and that the files overlap by 0.0552</span>
+<span class="sd">seconds. All were measured before (analysis/mnat-round19).</span>
+
+<span class="sd">CONTROL. The same count inside 14, where nothing jumps.</span>
+
+<span class="sd">EXPECTED. High layer: inside 14 three loops back is best for 21 of 24 pieces; from 14 to 15 two</span>
+<span class="sd">loops back, for 21 of 24. The round is off by one loop. Low layer: four loops back is best in both, for 14</span>
+<span class="sd">and 13 of 24, which is less clear.</span>
+
+<span class="sd">NOT SHOWN. Why the layer jumps. One loop later and two loops earlier are the same in a round of</span>
+<span class="sd">three.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+LOOP, OVERLAP = <span class="mf">4.54526</span>, <span class="mf">0.0552</span>                    <span class="c1"># seconds</span>
+LAYERS = ((<span class="s2">&quot;5,000 to 15,000 hertz&quot;</span>, <span class="mi">5000</span>, <span class="mi">15000</span>, <span class="mi">3</span>), (<span class="s2">&quot;100 to 1,000 hertz&quot;</span>, <span class="mi">100</span>, <span class="mi">1000</span>, <span class="mi">4</span>))
+STARTS = np.arange(<span class="mi">12</span>) * <span class="mf">0.95</span>                      <span class="c1"># when the 12 pieces begin, in seconds</span>
+<span class="c1"># Loops back that are tried. The first 11 seconds of 15 are laid on 14, so that three loops, or 13.6</span>
+<span class="c1"># seconds, are the least that keep every piece inside 14</span>
+INSIDE, ACROSS = np.arange(<span class="mi">1</span>, <span class="mi">7</span>), np.arange(<span class="mi">3</span>, <span class="mi">9</span>)
+SLACK = <span class="mf">0.004</span>                                      <span class="c1"># seconds by which a place may be off</span>
+
+
+<span class="k">def</span> <span class="nf">only_pitches</span>(wave, low, high):
+    spectrum = np.fft.rfft(wave)
+    hertz = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE)
+    spectrum[(hertz &lt; low) | (hertz &gt; high)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(spectrum, len(wave))
+
+
+<span class="k">def</span> <span class="nf">cut</span>(wave, second, seconds=<span class="mf">1.0</span>):
+    begin = int(second * RATE)
+    <span class="k">return</span> wave[begin:begin + int(seconds * RATE)]
+
+
+<span class="k">def</span> <span class="nf">alike_near</span>(piece, wave, second):
+    <span class="sd">&quot;&quot;&quot;The best likeness of the piece with the wave within the slack around this second.&quot;&quot;&quot;</span>
+    there = cut(wave, second - SLACK, <span class="mi">1</span> + <span class="mi">2</span> * SLACK)
+    products = np.correlate(there, piece, <span class="s2">&quot;valid&quot;</span>)
+    power = np.convolve(there ** <span class="mi">2</span>, np.ones(len(piece)), <span class="s2">&quot;valid&quot;</span>)
+    <span class="k">return</span> (products / np.sqrt(power * (piece @ piece) + <span class="mf">1e-12</span>)).max()
+
+
+<span class="k">def</span> <span class="nf">votes</span>(rows, distances, round_of):
+    <span class="sd">&quot;&quot;&quot;How many pieces fit best 1, 2, 3 ... loops back, counted within one round.&quot;&quot;&quot;</span>
+    means = np.array([[row[distances % round_of == rest].mean() <span class="k">for</span> rest <span class="ow">in</span> range(round_of)]
+                      <span class="k">for</span> row <span class="ow">in</span> rows])
+    count = np.bincount(means.argmax(axis=<span class="mi">1</span>), minlength=round_of)
+    <span class="k">return</span> <span class="s2">&quot;   &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{rest <span class="ow">or</span> round_of}<span class="s2">: </span>{count[rest]}<span class="s2">&quot;</span> <span class="k">for</span> rest <span class="ow">in</span> [*range(<span class="mi">1</span>, round_of), <span class="mi">0</span>])
+
+
+<span class="k">def</span> <span class="nf">main</span>(before, after):
+    <span class="k">for</span> title, low, high, round_of <span class="ow">in</span> LAYERS:
+        inside, across = [], []
+        <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+            one, other = sound(before, RATE, side), sound(after, RATE, side, seconds=<span class="mi">75</span>)
+            one = only_pitches(one[-<span class="mi">75</span> * RATE:], low, high)
+            other = only_pitches(other, low, high)
+            end = len(one) / RATE
+            <span class="k">for</span> start <span class="ow">in</span> STARTS:
+                piece = cut(one, end - <span class="mf">1.2</span> - start)
+                inside.append([alike_near(piece, one, end - <span class="mf">1.2</span> - start - loops * LOOP)
+                               <span class="k">for</span> loops <span class="ow">in</span> INSIDE])
+                piece = cut(other, <span class="mf">0.3</span> + start)
+                across.append([alike_near(piece, one, end - OVERLAP + <span class="mf">0.3</span> + start - loops * LOOP)
+                               <span class="k">for</span> loops <span class="ow">in</span> ACROSS])
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">, a round of </span>{round_of}<span class="s2"> loops. Pieces that fit best so many loops back:&quot;</span>)
+        inside = votes(np.array(inside), INSIDE, round_of)
+        across = votes(np.array(across), ACROSS, round_of)
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, inside 14:   </span>{inside}<span class="s2">   of </span>{<span class="mi">2</span> * len(STARTS)}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   from 14 to 15:        </span>{across}<span class="s2">   of </span>{<span class="mi">2</span> * len(STARTS)}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

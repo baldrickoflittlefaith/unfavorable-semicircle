@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_icon.py"><meta property="og:description" content="Draws the nine sizes of one computer icon that are held in the sound of the video LOCK."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/lock_icon.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_icon.py · Unfavorable Semicircle</title><meta name="description" content="Draws the nine sizes of one computer icon that are held in the sound of the video LOCK.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>lock_icon.py</h1><p>Draws the nine sizes of one computer icon that are held in the sound of the video LOCK.</p><p class="dim">125 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/lock_icon.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_icon.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/audio-composites.html">Files and pictures in sound</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Draws the nine sizes of one computer icon that are held in the sound of the video LOCK. Written to be read.</span>
+
+<span class="sd">    python3 lock_icon.py              downloads LOCK (43 MB), unless LOCK.mkv is in the folder already</span>
+<span class="sd">    python3 lock_icon.py FILE         the same with another copy of LOCK</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. Writes lock-icon-256.png down to lock-icon-16.png in the current folder.</span>
+
+<span class="sd">The idea: a Windows icon file holds one picture in several sizes, four bytes (numbers from 0 to 255) for a</span>
+<span class="sd">pixel: blue, green, red and see-through. LOCK&#39;s sound plays the program of a game, which holds this icon,</span>
+<span class="sd">backwards from its end; about a fifth of it is heard. So the height of the wave gives the colours back.</span>
+
+<span class="sd">ASSUMED: 32 sound samples to a byte (measured from the sound, see the wiki&#39;s page on LOCK), the usual layout</span>
+<span class="sd">of an icon file, and the start of the largest picture at 1.218 s, which was found with the help of the real</span>
+<span class="sd">icon. Step 6 measures two of the assumed things from the sound: the 256 pixels to a row, and which of the</span>
+<span class="sd">four bytes is the see-through one.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)      <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+PACKED = <span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span>
+PATH = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/</span>\u2650<span class="s2">LOCK.mkv&quot;</span>
+CHECKSUM = <span class="s2">&quot;8272544b&quot;</span>              <span class="c1"># CRC-32, as the archive&#39;s packed file states it</span>
+RATE = <span class="mi">48000</span>                       <span class="c1"># sound samples a second</span>
+BYTE = <span class="mi">32</span>                          <span class="c1"># sound samples to one byte</span>
+START = <span class="mi">58480</span>                      <span class="c1"># the first sample of the largest picture: 1.218 s</span>
+SIZES = (<span class="mi">256</span>, <span class="mi">192</span>, <span class="mi">128</span>, <span class="mi">96</span>, <span class="mi">64</span>, <span class="mi">48</span>, <span class="mi">32</span>, <span class="mi">24</span>, <span class="mi">16</span>)
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder under the name </span>{name}<span class="s2">.&quot;</span>)
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(<span class="s2">&quot;LOCK.mkv&quot;</span>):
+        print(<span class="s2">&quot;downloading LOCK.mkv, 43 MB&quot;</span>, flush=<span class="kc">True</span>)
+        fetch(PACKED + urllib.parse.quote(PATH, safe=<span class="s2">&quot;&quot;</span>), <span class="s2">&quot;LOCK.mkv&quot;</span>)
+    <span class="k">with</span> open(<span class="s2">&quot;LOCK.mkv&quot;</span>, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != CHECKSUM:
+            sys.exit(<span class="s2">&quot;LOCK.mkv is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> <span class="s2">&quot;LOCK.mkv&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(sound, place, n):
+    <span class="sd">&quot;&quot;&quot;Steps 2 to 4 for one picture of n x n pixels that begins at sample `place`.&quot;&quot;&quot;</span>
+    <span class="c1"># 2. One average for each byte. Read backwards, the bytes of a pixel are see-through, red, green, blue</span>
+    values = sound[place:place + n * n * <span class="mi">4</span> * BYTE].reshape(n, n, <span class="mi">4</span>, BYTE).mean(axis=<span class="mi">3</span>)
+    <span class="c1"># 3. A sound cannot hold a constant level, so its zero line drifts. The see-through byte is 255 nearly</span>
+    <span class="c1">#    everywhere in an icon, so each colour is measured from the see-through byte of its own pixel</span>
+    colours = values[..., <span class="mi">1</span>:] - values[..., :<span class="mi">1</span>]
+    <span class="c1"># 4. Icon files store rows from the bottom up. Read backwards, the rows come from the top down, but each</span>
+    <span class="c1">#    runs from right to left, so it is turned round</span>
+    <span class="k">return</span> colours[:, ::-<span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">resemblance_to_row_above</span>(colours):
+    <span class="sd">&quot;&quot;&quot;1 is identical, 0 unrelated.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.corrcoef(colours[<span class="mi">1</span>:].ravel(), colours[:-<span class="mi">1</span>].ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(colours, n):
+    low, high = np.percentile(colours, (<span class="mi">4</span>, <span class="mi">96</span>))            <span class="c1"># one scale of brightness for the whole picture</span>
+    picture = (np.clip((colours - low) / (high - low), <span class="mi">0</span>, <span class="mi">1</span>) * <span class="mi">255</span>).astype(np.uint8)
+    subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>,
+         <span class="s2">&quot;-s&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2">x</span>{n}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="sa">f</span><span class="s2">&quot;lock-icon-</span>{n}<span class="s2">.png&quot;</span>],
+        input=picture.tobytes(), check=<span class="kc">True</span>)
+
+
+<span class="c1"># 1. The first 372 seconds of the left channel</span>
+video = sys.argv[<span class="mi">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="k">else</span> download()
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(video):
+    sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{video!r}<span class="s2"> in this folder. Run the program with -h for help.&quot;</span>)
+raw = subprocess.run(
+    [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;372&quot;</span>, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+     <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+sound = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+place = START
+<span class="k">for</span> i, n <span class="ow">in</span> enumerate(SIZES):
+    colours = read_colours(sound, place, n)
+    write_picture(colours, n)
+    end = place + n * n * <span class="mi">4</span> * BYTE
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{n:<span class="s2">3</span>}<span class="s2"> pixels: </span>{place / RATE:<span class="s2">7.2f</span>}<span class="s2"> to </span>{end / RATE:<span class="s2">7.2f</span>}<span class="s2"> s   &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;each pixel resembles the one above it at </span>{resemblance_to_row_above(colours):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="c1"># 5. Between two pictures lie a header of 40 bytes and the mask of the next picture: one bit for each</span>
+    <span class="c1">#    pixel, in rows filled up to a multiple of 4 bytes</span>
+    <span class="k">if</span> i + <span class="mi">1</span> &lt; len(SIZES):
+        following = SIZES[i + <span class="mi">1</span>]
+        mask = following * -(-following // <span class="mi">32</span>) * <span class="mi">4</span>
+        place = end + (<span class="mi">40</span> + mask) * BYTE
+
+<span class="c1"># 6. Two tests that do not use the icon, on the minute from 0:35 to 1:35, inside the largest picture</span>
+pixel = <span class="mi">4</span> * BYTE
+values = sound[START:][:<span class="mi">256</span> * <span class="mi">256</span> * pixel].reshape(-<span class="mi">1</span>, <span class="mi">4</span>, BYTE).mean(axis=<span class="mi">2</span>)
+values = values[int(<span class="mi">34</span> * RATE / pixel):int(<span class="mi">94</span> * RATE / pixel)]
+shares = [<span class="sa">f</span><span class="s2">&quot;</span>{np.mean(values.argmax(axis=<span class="mi">1</span>) == k):<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)]
+print(<span class="s2">&quot;</span>\n<span class="s2">share of the pixels in which each of the four bytes is the highest&quot;</span>)
+print(<span class="s2">&quot;   (the see-through one is 255, so it should win):&quot;</span>, *shares)
+see_through = values[:, <span class="mi">0</span>] - values.mean(axis=<span class="mi">1</span>)
+likeness = {n: np.corrcoef(see_through[n:], see_through[:-n])[<span class="mi">0</span>, <span class="mi">1</span>] <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">60</span>, <span class="mi">400</span>)}
+best = max(likeness, key=likeness.get)
+rival = max(v <span class="k">for</span> n, v <span class="ow">in</span> likeness.items() <span class="k">if</span> abs(n - best) &gt; <span class="mi">10</span>)
+print(<span class="s2">&quot;row length from 60 to 399 at which the pixels most resemble those one row on:&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;   </span>{best}<span class="s2">, at </span>{likeness[best]:<span class="s2">.2f</span>}<span class="s2">; best more than ten away </span>{rival:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

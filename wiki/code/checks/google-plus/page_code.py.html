@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="page_code.py"><meta property="og:description" content="Shows that the first post on the Google+ page is made of pieces of the code of two web pages."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/google-plus/page_code.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>page_code.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the first post on the Google+ page is made of pieces of the code of two web pages.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/google-plus/">checks/google-plus/</a></p><h1>page_code.py</h1><p>Shows that the first post on the Google+ page is made of pieces of the code of two web pages.</p><p class="dim">77 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/google-plus/page_code.py">Open the plain file</a> · <button type="button" class="site-save" data-save="page_code.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the first post on the Google+ page is made of pieces of the code of two web pages.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 page_code.py first-post.txt twitter.html video.html googleplus.html</span>
+
+<span class="sd">first-post.txt is the post as a Reddit user decoded and quoted it on March 14, 2016. The other three are</span>
+<span class="sd">pages of that time, saved by the Internet Archive: a Twitter profile, that of @unfavorablesemi; the page</span>
+<span class="sd">of a YouTube video of somebody else; and the Google+ page itself. The box on the wiki has their</span>
+<span class="sd">addresses.</span>
+
+<span class="sd">HOW. Page code consists of TAGS, short commands between &lt; and &gt;. The program takes every tag of the post</span>
+<span class="sd">of 12 signs or more and looks for the most similar tag of each saved page. SIMILARITY is the share of</span>
+<span class="sd">signs that both have in the same order; 1 is an equal tag. The post has disturbed signs, so 0.85 counts</span>
+<span class="sd">as found.</span>
+
+<span class="sd">CONTROLS. The saved Google+ page, on which the post itself stands as text and not as code; and the tags</span>
+<span class="sd">of the post with the letters of each in random order.</span>
+
+<span class="sd">EXPECTED. 57 tags. 18 are found on the Twitter profile and 27 on the page of the other video, none</span>
+<span class="sd">on both. None is found on the Google+ page, and none of the tags in random order anywhere.</span>
+<span class="sd">The 12 tags found on neither page are printed. One is empty. The others name the video RELOCK</span>
+<span class="sd">(9pV9mwnaeVA), its channel, its category or a Google+ account, which another video&#39;s page lacks.</span>
+<span class="sd">Needs Python 3 only.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> difflib
+<span class="kn">import</span> html
+<span class="kn">import</span> random
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+FOUND = <span class="mf">0.85</span>
+
+
+<span class="k">def</span> <span class="nf">tidy</span>(text):
+    text = html.unescape(text)
+    <span class="k">for</span> sign <span class="ow">in</span> <span class="s2">&quot;</span>\u201d\u201c\uff02<span class="s2">&quot;</span>:                             <span class="c1"># curved quotation marks</span>
+        text = text.replace(sign, <span class="s1">&#39;&quot;&#39;</span>)
+    <span class="k">return</span> re.sub(<span class="sa">r</span><span class="s2">&quot;\s+&quot;</span>, <span class="s2">&quot; &quot;</span>, text).strip()
+
+
+<span class="k">def</span> <span class="nf">similarity</span>(one, other):
+    pairs = difflib.SequenceMatcher(<span class="kc">None</span>, one, other, <span class="kc">False</span>).get_matching_blocks()
+    <span class="k">return</span> sum(pair.size <span class="k">for</span> pair <span class="ow">in</span> pairs) / max(len(one), len(other))
+
+
+<span class="k">def</span> <span class="nf">found_on</span>(page, tags):
+    <span class="sd">&quot;&quot;&quot;The numbers of the tags that have a similar one on the page.&quot;&quot;&quot;</span>
+    page = re.sub(<span class="sa">r</span><span class="s2">&quot;(?s)&lt;script.*?&lt;/script&gt;&quot;</span>, <span class="s2">&quot;&quot;</span>, page)
+    there = {tidy(tag) <span class="k">for</span> tag <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;&lt;[^&lt;&gt;]{8,600}&gt;&quot;</span>, page)}
+    <span class="k">return</span> {k <span class="k">for</span> k, tag <span class="ow">in</span> enumerate(tags)
+            <span class="k">if</span> any(similarity(tag, other) &gt;= FOUND <span class="k">for</span> other <span class="ow">in</span> there
+                   <span class="k">if</span> abs(len(tag) - len(other)) &lt;= <span class="mf">0.18</span> * max(len(tag), len(other)))}
+
+
+<span class="k">def</span> <span class="nf">main</span>(post, *pages):
+    <span class="k">with</span> open(post, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        tags = [tag <span class="k">for</span> tag <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;&lt;[^&lt;&gt;]{10,}&gt;&quot;</span>, tidy(file.read())) <span class="k">if</span> len(tag) &gt;= <span class="mi">12</span>]
+    random.seed(<span class="mi">0</span>)
+    mixed = [<span class="s2">&quot;&lt;&quot;</span> + <span class="s2">&quot;&quot;</span>.join(random.sample(tag[<span class="mi">1</span>:-<span class="mi">1</span>], len(tag) - <span class="mi">2</span>)) + <span class="s2">&quot;&gt;&quot;</span> <span class="k">for</span> tag <span class="ow">in</span> tags]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(tags)}<span class="s2"> tags of 12 signs or more in the post&quot;</span>)
+    found = []
+    <span class="k">for</span> name <span class="ow">in</span> pages:
+        <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>) <span class="k">as</span> file:
+            page = file.read()
+        found.append(found_on(page, tags))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(found[-<span class="mi">1</span>]):<span class="s2">2</span>}<span class="s2"> are on </span>{name}<span class="s2">. CONTROL, letters in random order: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{len(found_on(page, mixed))}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;on both of the first two pages: </span>{len(found[<span class="mi">0</span>] &amp; found[<span class="mi">1</span>])}<span class="s2">; on neither:&quot;</span>)
+    <span class="k">for</span> k, tag <span class="ow">in</span> enumerate(tags):
+        <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> found[<span class="mi">0</span>] | found[<span class="mi">1</span>]:
+            print(<span class="s2">&quot;  &quot;</span>, tag[:<span class="mi">90</span>])
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">5</span>:
+        sys.exit(__doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

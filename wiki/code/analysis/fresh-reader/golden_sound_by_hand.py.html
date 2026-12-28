@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="golden_sound_by_hand.py"><meta property="og:description" content="One sentence in the sound of GOLDEN, from the wave to the numbers, with only the figures printed on the wiki page."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fresh-reader/golden_sound_by_hand.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>golden_sound_by_hand.py · Unfavorable Semicircle</title><meta name="description" content="One sentence in the sound of GOLDEN, from the wave to the numbers, with only the figures printed on the wiki page.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fresh-reader/">analysis/fresh-reader/</a></p><h1>golden_sound_by_hand.py</h1><p>One sentence in the sound of GOLDEN, from the wave to the numbers, with only the figures printed on the wiki page.</p><p class="dim">106 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fresh-reader/golden_sound_by_hand.py">Open the plain file</a> · <button type="button" class="site-save" data-save="golden_sound_by_hand.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/golden.html">GOLDEN</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;One sentence in the sound of GOLDEN, from the wave to the numbers, with only the</span>
+<span class="sd">figures printed on the wiki page. Nothing but the known sentence is compared or printed.</span>
+<span class="sd">python -B analysis/fresh-reader/golden_sound_by_hand.py&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> scipy.optimize <span class="kn">import</span> lsq_linear
+SR = <span class="mi">44100</span>
+f = glob.glob(<span class="s1">&#39;one-offs/second-channel/*GOLDEN*.webm&#39;</span>)[<span class="mi">0</span>]
+T0 = <span class="mf">17586.38</span>                                    <span class="c1"># from the page&#39;s link</span>
+SENT = <span class="s1">&#39;This network connection does not exist.&#39;</span>
+target = np.array([[ord(c), <span class="mi">0</span>] <span class="k">for</span> c <span class="ow">in</span> SENT]).ravel().astype(float)
+raw = subprocess.run([<span class="s1">&#39;ffmpeg&#39;</span>, <span class="s1">&#39;-nostdin&#39;</span>, <span class="s1">&#39;-v&#39;</span>, <span class="s1">&#39;error&#39;</span>, <span class="s1">&#39;-ss&#39;</span>, str(T0 - <span class="mi">5</span>), <span class="s1">&#39;-i&#39;</span>, f, <span class="s1">&#39;-t&#39;</span>, <span class="s1">&#39;12&#39;</span>,
+                      <span class="s1">&#39;-vn&#39;</span>, <span class="s1">&#39;-f&#39;</span>, <span class="s1">&#39;f32le&#39;</span>, <span class="s1">&#39;-&#39;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+x = np.frombuffer(raw, np.float32).astype(float)
+print(<span class="s1">&#39;mean </span>%.3f<span class="s1"> lowest </span>%.3f<span class="s1"> highest </span>%.3f<span class="s1">&#39;</span> % (x.mean(), x.min(), x.max()))
+F = np.fft.rfft(x); F[np.fft.rfftfreq(len(x), <span class="mi">1</span> / SR) &gt; <span class="mi">1500</span>] = <span class="mi">0</span>; x = np.fft.irfft(F, len(x))   <span class="c1"># the whine</span>
+step = SR / <span class="mf">27.29225</span>                             <span class="c1"># joins a second</span>
+near = step * (<span class="mi">1</span> - <span class="mi">1</span> / <span class="mf">3.193</span>)                    <span class="c1"># how far a piece goes back: &quot;about two thirds&quot;</span>
+
+<span class="k">def</span> <span class="nf">lay</span>(phase, wide=<span class="mi">600</span>, trim=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;moves every piece back; returns places of the pieces and the mean difference&quot;&quot;&quot;</span>
+    n = int((len(x) - phase) / step) - <span class="mi">1</span>
+    cut = [int(round(phase + k * step)) <span class="k">for</span> k <span class="ow">in</span> range(n + <span class="mi">1</span>)]
+    L = int(step) - <span class="mi">2</span> * trim
+    place, cost = [<span class="mi">0</span>], []
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, n):
+        a, b = x[cut[k-<span class="mi">1</span>] + trim:][:L], x[cut[k] + trim:][:L]
+        best = min((np.sqrt(np.mean((a[s:] - b[:L - s]) ** <span class="mi">2</span>)), s)
+                   <span class="k">for</span> s <span class="ow">in</span> range(int(step / <span class="mf">3.193</span>) - wide, min(int(step / <span class="mf">3.193</span>) + wide, L - <span class="mi">300</span>), <span class="mi">4</span>))
+        s = min((np.sqrt(np.mean((a[s:] - b[:L - s]) ** <span class="mi">2</span>)), s)
+                <span class="k">for</span> s <span class="ow">in</span> range(best[<span class="mi">1</span>] - <span class="mi">4</span>, best[<span class="mi">1</span>] + <span class="mi">5</span>))
+        cost.append(s[<span class="mi">0</span>]); place.append(place[-<span class="mi">1</span>] + s[<span class="mi">1</span>])
+    <span class="k">return</span> cut, place, cost
+
+best = min((np.median(lay(p, <span class="mi">400</span>, <span class="mi">40</span>)[<span class="mi">2</span>]), p) <span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">0</span>, int(step), <span class="mi">100</span>))
+best = min((np.median(lay(p, <span class="mi">400</span>, <span class="mi">40</span>)[<span class="mi">2</span>]), p) <span class="k">for</span> p <span class="ow">in</span> range(best[<span class="mi">1</span>] - <span class="mi">100</span>, best[<span class="mi">1</span>] + <span class="mi">101</span>, <span class="mi">20</span>))
+print(<span class="s1">&#39;phase of the joins </span>%d<span class="s1">, median difference in the overlaps </span>%.4f<span class="s1">&#39;</span> % best[::-<span class="mi">1</span>])
+phase = best[<span class="mi">1</span>]
+HEAD, TAIL = (int(a) <span class="k">for</span> a <span class="ow">in</span> (sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> (<span class="mi">145</span>, <span class="mi">80</span>)))   <span class="c1"># samples left out at the ends of a piece</span>
+L = int(step) - HEAD - TAIL
+n = int((len(x) - phase) / step) - <span class="mi">1</span>
+<span class="k">def</span> <span class="nf">cutting</span>(phase):
+    <span class="k">return</span> [x[int(round(phase + k * step)) + HEAD:][:L] <span class="k">for</span> k <span class="ow">in</span> range(n)]
+<span class="k">def</span> <span class="nf">on_all</span>(phase, rounds=<span class="mi">5</span>):
+    <span class="sd">&quot;&quot;&quot;every piece is laid on the mean of all the others, first in order, then again&quot;&quot;&quot;</span>
+    W = cutting(phase); tot = np.zeros(n * <span class="mi">700</span> + <span class="mi">3</span> * L); cnt = tot.copy(); place = [<span class="kc">None</span>] * n; err = []
+    <span class="k">for</span> turn <span class="ow">in</span> range(rounds):
+        err = []
+        <span class="k">for</span> k, w <span class="ow">in</span> enumerate(W):
+            <span class="k">if</span> turn: tot[place[k]:][:L] -= w; cnt[place[k]:][:L] -= <span class="mi">1</span>
+            <span class="k">if</span> turn <span class="ow">or</span> k:
+                near = place[k] <span class="k">if</span> turn <span class="k">else</span> place[k - <span class="mi">1</span>] + <span class="mi">506</span>
+                <span class="k">def</span> <span class="nf">off</span>(g):
+                    c = cnt[g:g + L]; o = c &gt; <span class="mi">0</span>
+                    <span class="k">return</span> np.abs(tot[g:g + L][o] / c[o] - w[o]).mean() <span class="k">if</span> o.sum() &gt; <span class="mi">300</span> <span class="k">else</span> <span class="mi">9</span>
+                e, g = min((off(g), g) <span class="k">for</span> g <span class="ow">in</span> range(max(near - <span class="mi">172</span>, <span class="mi">0</span>), near + <span class="mi">173</span>)); err.append(e)
+            <span class="k">else</span>: g = <span class="mi">200</span>
+            tot[g:g + L] += w; cnt[g:g + L] += <span class="mi">1</span>; place[k] = g
+    <span class="k">return</span> tot, cnt, place, np.median(err) * <span class="mi">128</span>
+place = min((on_all(q, <span class="mi">1</span>)[<span class="mi">3</span>], q) <span class="k">for</span> q <span class="ow">in</span> range(phase - <span class="mi">40</span>, phase + <span class="mi">41</span>, <span class="mi">10</span>)); phase = place[<span class="mi">1</span>]
+tot, cnt, place, e = on_all(phase)
+print(<span class="s1">&#39;pieces begin at </span>%d<span class="s1">; difference in the overlaps </span>%.2f<span class="s1"> of 255&#39;</span> % (phase, e))
+y = (tot / np.maximum(cnt, <span class="mi">1</span>))[place[<span class="mi">0</span>]:place[-<span class="mi">1</span>] + L]
+place = np.array(place) - place[<span class="mi">0</span>]
+print(<span class="s1">&#39;mean step between pieces </span>%.1f<span class="s1"> samples&#39;</span> % np.diff(place).mean())
+print(<span class="s1">&#39;laid back: </span>%.2f<span class="s1"> s of </span>%.2f<span class="s1"> s&#39;</span> % (len(y) / SR, len(x) / SR))
+R = <span class="mf">171.47</span>                                       <span class="c1"># numbers a second</span>
+t = np.arange(<span class="mi">0</span>, len(y) / SR * R - <span class="mi">1</span>, <span class="mf">.5</span>)       <span class="c1"># two heights for every number: the price of zeros depends on it</span>
+h = np.interp(t / R * SR, np.arange(len(y)), y)
+N = int(t[-<span class="mi">1</span>]) + <span class="mi">1</span>
+
+<span class="c1"># From here on the page of 24 December did not suffice. Five settings were taken from the</span>
+<span class="c1"># project&#39;s program analysis/golden-source/final.py; two heights a number,</span>
+<span class="c1"># the highest tone, volume, clipping and the price of zeros. &quot;page only&quot; shows the result without them.</span>
+FIRST, COUNT = int(<span class="mi">5</span> / <span class="mf">3.193</span> * R) - <span class="mi">90</span>, <span class="mi">200</span>
+keep = (t &gt; FIRST + <span class="mi">20</span>) &amp; (t &lt; FIRST + COUNT - <span class="mi">20</span>)
+<span class="k">def</span> <span class="nf">read</span>(shift, cut, volume, clip, zeros):
+    <span class="sd">&quot;&quot;&quot;cut: highest tone of the curve as a share of half the rate; volume and 1.25: height of</span>
+<span class="sd">    the wave to number; clip: heights below 0 only say &quot;0 or less&quot;; zeros: rule of most zeros&quot;&quot;&quot;</span>
+    v = ((h[keep] + <span class="mi">1</span>) * <span class="mi">128</span> - (<span class="mf">1.25</span> <span class="k">if</span> volume != <span class="mi">1</span> <span class="k">else</span> <span class="mi">0</span>)) / volume
+    u = t[keep][:, <span class="kc">None</span>] - np.arange(FIRST, FIRST + COUNT) - shift
+    A = cut * np.sinc(cut * u) * np.where(abs(u) &lt; <span class="mi">80</span>, np.cos(np.pi * u / <span class="mi">160</span>) ** <span class="mi">2</span>, <span class="mi">0</span>)
+    A = np.c_[A, np.ones(len(v)), -np.ones(len(v))]         <span class="c1"># a small free shift of the whole height</span>
+    use = np.ones(len(v), bool); w = np.r_[np.full(COUNT, <span class="mf">.03</span>), <span class="mi">1</span>, <span class="mi">1</span>]
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">8</span> <span class="k">if</span> zeros <span class="k">else</span> <span class="mi">3</span>):
+        q = lsq_linear(np.vstack([A[use], np.diag(w)]), np.r_[v[use], np.zeros(COUNT + <span class="mi">2</span>)], (<span class="mi">0</span>, <span class="mi">255</span>)).x
+        m = A @ q
+        <span class="k">if</span> clip: use = ~((v &lt; -<span class="mf">.6</span>) &amp; (m &lt; -<span class="mf">.3</span>))
+        <span class="k">if</span> zeros: w[:-<span class="mi">2</span>] = np.clip(<span class="mi">2</span> / (q[:-<span class="mi">2</span>] + <span class="mi">30</span> * (<span class="mf">1.5</span> / <span class="mi">30</span>) ** (min(k, <span class="mi">6</span>) / <span class="mi">6</span>)), <span class="mf">.01</span>, <span class="mf">1.5</span>)
+    <span class="k">return</span> q[:-<span class="mi">2</span>], np.sqrt(np.mean((m - v)[use] ** <span class="mi">2</span>))
+<span class="k">def</span> <span class="nf">compare</span>(b):
+    d = [np.sqrt(np.mean((b[k:k + <span class="mi">78</span>] - target) ** <span class="mi">2</span>)) <span class="k">for</span> k <span class="ow">in</span> range(len(b) - <span class="mi">78</span>)]
+    <span class="k">return</span> min(d), int(np.argmin(d))
+rng = np.random.default_rng(<span class="mi">1</span>)
+<span class="k">for</span> name, s <span class="ow">in</span> ((<span class="s1">&#39;page only&#39;</span>, (<span class="mi">1</span>, <span class="mi">1</span>, <span class="kc">False</span>, <span class="kc">False</span>)), (<span class="s1">&#39;without zeros&#39;</span>, (<span class="mf">.955</span>, <span class="mf">.966</span>, <span class="kc">True</span>, <span class="kc">False</span>)),
+                (<span class="s1">&#39;curve to half the rate&#39;</span>, (<span class="mi">1</span>, <span class="mf">.966</span>, <span class="kc">True</span>, <span class="kc">True</span>)), (<span class="s1">&#39;without volume&#39;</span>, (<span class="mf">.955</span>, <span class="mi">1</span>, <span class="kc">True</span>, <span class="kc">True</span>)),
+                (<span class="s1">&#39;without clipping&#39;</span>, (<span class="mf">.955</span>, <span class="mf">.966</span>, <span class="kc">False</span>, <span class="kc">True</span>)), (<span class="s1">&#39;all four&#39;</span>, (<span class="mf">.955</span>, <span class="mf">.966</span>, <span class="kc">True</span>, <span class="kc">True</span>))):
+    <span class="c1"># the start is the one with the smallest misfit; the sentence has no part in the choice</span>
+    miss, p = min((read(p, *s)[<span class="mi">1</span>], p) <span class="k">for</span> p <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mf">.05</span>))
+    b, miss = read(p, *s)
+    d, k = compare(b); w = b[k:k + <span class="mi">78</span>]
+    odd = [np.sqrt((((w[::<span class="mi">2</span>] - rng.permutation(target[::<span class="mi">2</span>])) ** <span class="mi">2</span>).sum() + (w[<span class="mi">1</span>::<span class="mi">2</span>] ** <span class="mi">2</span>).sum()) / <span class="mi">78</span>) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>)]
+    e = abs(np.round(w[::<span class="mi">2</span>]) - target[::<span class="mi">2</span>])
+    print(<span class="s1">&#39;</span>%-23s<span class="s1"> start </span>%.2f<span class="s1"> misfit </span>%.2f<span class="s1"> | difference </span>%.2f<span class="s1">, best of 10,000 orders </span>%.1f<span class="s1"> | letters exact </span>%d<span class="s1">, off by one </span>%d<span class="s1">, more </span>%d<span class="s1"> | place in the video </span>%.2f<span class="s1"> s&#39;</span>
+          % (name, p, miss, d, min(odd), (e == <span class="mi">0</span>).sum(), (e == <span class="mi">1</span>).sum(), (e &gt; <span class="mi">1</span>).sum(),
+             T0 - <span class="mi">5</span> + (phase + (FIRST + k + p) / R * SR * <span class="mf">3.193</span>) / SR), flush=<span class="kc">True</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

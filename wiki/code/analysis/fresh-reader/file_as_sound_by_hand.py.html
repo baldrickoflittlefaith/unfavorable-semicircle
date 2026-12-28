@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="file_as_sound_by_hand.py"><meta property="og:description" content="A soundtrack turned back into a file, from the words of the page wiki/pages/sound/audio-composites.md alone (version of December 25, 2026, before its rewriting)."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fresh-reader/file_as_sound_by_hand.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>file_as_sound_by_hand.py · Unfavorable Semicircle</title><meta name="description" content="A soundtrack turned back into a file, from the words of the page wiki/pages/sound/audio-composites.md alone (version of December 25, 2026, before its rewriting).">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fresh-reader/">analysis/fresh-reader/</a></p><h1>file_as_sound_by_hand.py</h1><p>A soundtrack turned back into a file, from the words of the page wiki/pages/sound/audio-composites.md alone (version of December 25, 2026, before its rewriting).</p><p class="dim">61 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fresh-reader/file_as_sound_by_hand.py">Open the plain file</a> · <button type="button" class="site-save" data-save="file_as_sound_by_hand.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/audio-composites.html">Files and pictures in sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;A soundtrack turned back into a file, from the words of the page</span>
+<span class="sd">wiki/pages/sound/audio-composites.md alone (version of 25 December 2026, before its rewriting).</span>
+<span class="sd">Used from the page: fire effect in 917263, one byte a value (unsigned), left and right in turn,</span>
+<span class="sd">5,000 values a second in each channel. Everything marked &#39;mine&#39; was not on the page.</span>
+<span class="sd">Run from the project folder: python3 -B analysis/fresh-reader/file_as_sound_by_hand.py&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, subprocess
+<span class="kn">import</span> numpy <span class="k">as</span> np
+SOUND = glob.glob(<span class="s1">&#39;archive-org/first-channel-clips/original/*917263*&#39;</span>)[<span class="mi">0</span>]
+FILE = <span class="s1">&#39;analysis/season15/ue4/genuine/Blueprint_Effect_Fire.uasset&#39;</span>
+RATE, HZ = <span class="mi">5000</span>, <span class="mi">44100</span>
+raw = subprocess.run([<span class="s1">&#39;ffmpeg&#39;</span>, <span class="s1">&#39;-nostdin&#39;</span>, <span class="s1">&#39;-v&#39;</span>, <span class="s1">&#39;error&#39;</span>, <span class="s1">&#39;-i&#39;</span>, SOUND, <span class="s1">&#39;-f&#39;</span>, <span class="s1">&#39;f32le&#39;</span>, <span class="s1">&#39;-ar&#39;</span>, str(HZ), <span class="s1">&#39;-&#39;</span>],
+                     stdin=subprocess.DEVNULL, capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+x = np.frombuffer(raw, <span class="s1">&#39;&lt;f4&#39;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>).astype(float)
+b = np.frombuffer(open(FILE, <span class="s1">&#39;rb&#39;</span>).read(), <span class="s1">&#39;u1&#39;</span>).astype(float)
+print(<span class="s1">&#39;sound&#39;</span>, x.shape, <span class="s1">&#39;peak&#39;</span>, np.abs(x).max().round(<span class="mi">3</span>), <span class="s1">&#39;| file&#39;</span>, len(b), <span class="s1">&#39;bytes, lasts&#39;</span>, len(b) / <span class="mi">2</span> / RATE, <span class="s1">&#39;s&#39;</span>)
+loud = np.flatnonzero(np.abs(x).max(<span class="mi">1</span>) &gt; <span class="mf">0.02</span>)
+print(<span class="s1">&#39;noise from </span>%.4f<span class="s1"> to </span>%.4f<span class="s1"> s&#39;</span> % (loud[<span class="mi">0</span>] / HZ, loud[-<span class="mi">1</span>] / HZ))
+corr = <span class="k">lambda</span> a, c: float(np.corrcoef(a, c)[<span class="mi">0</span>, <span class="mi">1</span>])
+
+<span class="k">def</span> <span class="nf">interp</span>(ch, t):               <span class="c1"># mine: band-limited reading between samples (sinc, 32 samples each side)</span>
+    i = np.floor(t * HZ).astype(int); out = np.zeros(len(t))
+    <span class="k">for</span> k <span class="ow">in</span> range(-<span class="mi">32</span>, <span class="mi">33</span>):
+        d = t * HZ - (i + k)
+        out += ch[np.clip(i + k, <span class="mi">0</span>, len(ch) - <span class="mi">1</span>)] * np.sinc(d) * np.cos(np.pi * d / <span class="mi">66</span>) ** <span class="mi">2</span>
+    <span class="k">return</span> out
+
+want = [b[<span class="mi">0</span>::<span class="mi">2</span>] - <span class="mi">128</span>, b[<span class="mi">1</span>::<span class="mi">2</span>] - <span class="mi">128</span>]                 <span class="c1"># left, right</span>
+n = len(want[<span class="mi">0</span>]); best = <span class="kc">None</span>
+<span class="k">for</span> start <span class="ow">in</span> np.arange(loud[<span class="mi">0</span>] / HZ - <span class="mf">0.02</span>, loud[<span class="mi">0</span>] / HZ + <span class="mf">0.02</span>, <span class="mi">1</span> / HZ):       <span class="c1"># mine: the start is searched</span>
+    t = start + np.arange(n) / RATE
+    <span class="k">if</span> t[-<span class="mi">1</span>] * HZ &gt; len(x) - <span class="mi">1</span>: <span class="k">continue</span>
+    j = np.round(t * HZ).astype(int).clip(<span class="mi">0</span>)
+    s = corr(x[j, <span class="mi">0</span>], want[<span class="mi">0</span>]) + corr(x[j, <span class="mi">1</span>], want[<span class="mi">1</span>])
+    <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> s &gt; best[<span class="mi">0</span>]: best = (s, start)
+fine = [(corr(interp(x[:, <span class="mi">0</span>], s + np.arange(n) / RATE), want[<span class="mi">0</span>]), s) <span class="k">for</span> s <span class="ow">in</span> best[<span class="mi">1</span>] + np.arange(-<span class="mi">20</span>, <span class="mi">21</span>) / HZ / <span class="mi">10</span>]
+start = max(fine)[<span class="mi">1</span>]
+t = start + np.arange(n) / RATE
+got = [interp(x[:, c], t) <span class="k">for</span> c <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+print(<span class="s1">&#39;first value at </span>%.5f<span class="s1"> s&#39;</span> % start)
+<span class="k">for</span> c <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>): print(<span class="s1">&#39;likeness&#39;</span>, <span class="s1">&#39;left right&#39;</span>.split()[c], round(corr(got[c], want[c]), <span class="mi">4</span>))
+print(<span class="s1">&#39;crossed over&#39;</span>, round(corr(got[<span class="mi">0</span>], want[<span class="mi">1</span>]), <span class="mi">3</span>), round(corr(got[<span class="mi">1</span>], want[<span class="mi">0</span>]), <span class="mi">3</span>))
+both, all_b = np.empty(<span class="mi">2</span> * n), np.empty(<span class="mi">2</span> * n)
+<span class="k">for</span> c <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>): both[c::<span class="mi">2</span>], all_b[c::<span class="mi">2</span>] = got[c], want[c]
+print(<span class="s1">&#39;both channels&#39;</span>, round(corr(both, all_b), <span class="mi">4</span>))
+print(<span class="s1">&#39;signed instead of unsigned&#39;</span>, round(corr(both, (all_b + <span class="mi">256</span>) % <span class="mi">256</span> - <span class="mi">128</span>), <span class="mi">3</span>))
+<span class="k">for</span> r <span class="ow">in</span> (<span class="mi">4950</span>, <span class="mi">4975</span>, <span class="mi">4990</span>, <span class="mi">5010</span>, <span class="mi">5025</span>, <span class="mi">5050</span>):        <span class="c1"># mine: a wrong rate, best of nearby starts</span>
+    print(<span class="s1">&#39;rate&#39;</span>, r, max(round(corr(interp(x[:, <span class="mi">0</span>], s + np.arange(n) / r), want[<span class="mi">0</span>]), <span class="mi">3</span>) <span class="k">for</span> s <span class="ow">in</span> start + np.arange(-<span class="mi">40</span>, <span class="mi">41</span>) / HZ))
+g, o = np.polyfit(both, all_b, <span class="mi">1</span>)                    <span class="c1"># heights to bytes, with the genuine file as the scale</span>
+back = np.clip(np.round(both * g + o + <span class="mi">128</span>), <span class="mi">0</span>, <span class="mi">255</span>).astype(int)
+true = (all_b + <span class="mi">128</span>).astype(int)
+print(<span class="s1">&#39;gain </span>%.1f<span class="s1">, offset </span>%.1f<span class="s1">&#39;</span> % (g, o), <span class="s1">&#39;| bytes exact </span>%.1f%%<span class="s1">, within 8: </span>%.1f%%<span class="s1">, typical miss </span>%.1f<span class="s1">&#39;</span> %
+      ((back == true).mean() * <span class="mi">100</span>, (np.abs(back - true) &lt;= <span class="mi">8</span>).mean() * <span class="mi">100</span>, np.abs(back - true).mean()))
+print(<span class="s1">&#39;last eighth of the file, likeness&#39;</span>, round(corr(both[-n // <span class="mi">4</span>:], all_b[-n // <span class="mi">4</span>:]), <span class="mi">4</span>))
+<span class="c1"># the same, without the genuine file: the scale 128 = full height</span>
+blind = np.clip(np.round(both * <span class="mi">128</span> + <span class="mi">128</span>), <span class="mi">0</span>, <span class="mi">255</span>).astype(int)
+print(<span class="s1">&#39;without the file as scale: typical miss </span>%.1f<span class="s1">, exact </span>%.1f%%<span class="s1">&#39;</span> % (np.abs(blind - true).mean(), (blind == true).mean() * <span class="mi">100</span>))
+<span class="c1"># where the file begins and ends in the sound: likeness of 100 values at a time, first and last kilobyte</span>
+<span class="k">for</span> lo <span class="ow">in</span> list(range(<span class="mi">0</span>, <span class="mi">600</span>, <span class="mi">100</span>)) + list(range(<span class="mi">2</span> * n - <span class="mi">600</span>, <span class="mi">2</span> * n - <span class="mi">99</span>, <span class="mi">100</span>)):
+    print(<span class="s1">&#39;bytes </span>%4d<span class="s1"> to </span>%4d<span class="s1">: likeness </span>%.3f<span class="s1">, loudest value </span>%.3f<span class="s1">&#39;</span> % (lo, lo + <span class="mi">99</span>, corr(both[lo:lo + <span class="mi">100</span>], all_b[lo:lo + <span class="mi">100</span>]), np.abs(both[lo:lo + <span class="mi">100</span>]).max()))
+silent = int(np.flatnonzero(np.abs(both) &gt; <span class="mf">0.05</span>)[<span class="mi">0</span>])
+print(<span class="s1">&#39;bytes before the first audible value&#39;</span>, silent, <span class="s1">&#39;| likeness without them&#39;</span>, round(corr(both[silent:], all_b[silent:]), <span class="mi">4</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

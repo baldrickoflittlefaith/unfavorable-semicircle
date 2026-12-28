@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="stray_dots.py"><meta property="og:description" content="Counts the stray dots in the frames of long videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/third-channel/stray_dots.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>stray_dots.py · Unfavorable Semicircle</title><meta name="description" content="Counts the stray dots in the frames of long videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/third-channel/">checks/third-channel/</a></p><h1>stray_dots.py</h1><p>Counts the stray dots in the frames of long videos.</p><p class="dim">80 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/third-channel/stray_dots.py">Open the plain file</a> · <button type="button" class="site-save" data-save="stray_dots.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts the stray dots in the frames of long videos. Written to be read.</span>
+
+<span class="sd">    python3 stray_dots.py VIDEO [VIDEO ...]</span>
+
+<span class="sd">BACKGROUND. The long videos show one plain color in each frame. In many of them a few single</span>
+<span class="sd">points of the frame are lighter or darker than the rest. The videos of the channels that all accept</span>
+<span class="sd">as genuine have such dots; the question is whether those of the disputed channels have the same.</span>
+
+<span class="sd">WHAT IT SHOWS. In the accepted videos a frame has one to six dots on average, and 18% of them or more</span>
+<span class="sd">are dark. In PORT, RUN, CFO and FORM 0, on the disputed channel, it has fewer than three, and nearly all</span>
+<span class="sd">are light. NODE, DIFF and GEN show none. The format of the file is not the reason, because the MP4</span>
+<span class="sd">copy of an accepted video has as many dots as its WebM copy.</span>
+
+<span class="sd">HOW. Every 20th frame is read, in shades of gray, at 50 x 50 points. A frame counts if it is plain</span>
+<span class="sd">and neither very dark nor very light (brightness 90 to 170 of 255), so that light and dark dots can</span>
+<span class="sd">both be seen. A dot is a point that differs from the middle brightness of the frame by more than 25</span>
+<span class="sd">and more than each of its eight neighbors. A picture that stands for several frames counts once.</span>
+<span class="sd">For videos without dots the last column is the check: how far the strongest single point of a</span>
+<span class="sd">typical plain frame lies from the plain color, whatever its brightness.</span>
+
+<span class="sd">GIVEN. The limits 25, 90 and 170, which were set before the first count.</span>
+
+<span class="sd">CONTROL. Videos held in two formats. BRING has dots in its WebM copy and none in its MP4 copy, so</span>
+<span class="sd">that a copy without dots does not prove that the uploaded video had none.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py. The videos are fetched with get_files.py. They</span>
+<span class="sd">are large; two are enough for a comparison.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, pictures
+
+LIMIT = <span class="mi">25</span>                                                <span class="c1"># levels of 255</span>
+EVERY = <span class="mi">20</span>                                                <span class="c1"># one frame in so many is read</span>
+
+
+<span class="k">def</span> <span class="nf">find_dots</span>(frame):
+    <span class="sd">&quot;&quot;&quot;Two pictures of the same size: where a light dot stands, and where a dark one.&quot;&quot;&quot;</span>
+    away = np.pad(frame.astype(float) - np.median(frame), <span class="mi">1</span>)
+    strength = np.abs(away)
+    neighbours = [np.roll(strength, (down, right), (<span class="mi">0</span>, <span class="mi">1</span>))
+                  <span class="k">for</span> down <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>) <span class="k">for</span> right <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>) <span class="k">if</span> down <span class="ow">or</span> right]
+    dot = (strength &gt; LIMIT) &amp; (strength &gt; np.max(neighbours, axis=<span class="mi">0</span>))
+    <span class="k">return</span> (dot &amp; (away &gt; <span class="mi">0</span>))[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>], (dot &amp; (away &lt; <span class="mi">0</span>))[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    print(<span class="s2">&quot;pictures  dots in one   dark ones   without a dot   strongest point   video&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        seen, counts, strongest = set(), [], []
+        <span class="k">for</span> frame <span class="ow">in</span> pictures(video, <span class="mi">50</span>, filters=<span class="sa">f</span><span class="s2">&quot;select=not(mod(n</span>\\<span class="s2">,</span>{EVERY}<span class="s2">))&quot;</span>, grey=<span class="kc">True</span>):
+            middle = np.median(frame)
+            away = np.abs(frame - middle)
+            <span class="k">if</span> (away &lt; <span class="mi">12</span>).mean() &lt; <span class="mf">0.97</span>:                 <span class="c1"># not a plain frame</span>
+                <span class="k">continue</span>
+            strongest.append(away.max())
+            <span class="k">if</span> <span class="ow">not</span> <span class="mi">90</span> &lt;= middle &lt;= <span class="mi">170</span>:
+                <span class="k">continue</span>
+            light, dark = find_dots(frame)
+            key = middle, light.tobytes(), dark.tobytes()
+            <span class="k">if</span> key <span class="ow">not</span> <span class="ow">in</span> seen:
+                seen.add(key)
+                counts.append((light.sum(), dark.sum()))
+        name = os.path.basename(video)
+        <span class="k">if</span> <span class="ow">not</span> counts:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="mi">0</span>:<span class="s2">8</span>}<span class="s2">   no plain frame of middle brightness   </span>{name}<span class="s2">&quot;</span>)
+            <span class="k">continue</span>
+        light, dark = np.array(counts).T
+        dots = light + dark
+        share = <span class="sa">f</span><span class="s2">&quot;</span>{dark.sum() / dots.sum():<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">if</span> dots.sum() <span class="k">else</span> <span class="s2">&quot;-&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{len(counts):<span class="s2">8,</span>}<span class="s2">  </span>{dots.mean():<span class="s2">11.2f</span>}<span class="s2">   </span>{share:<span class="s2">&gt;9</span>}<span class="s2">   </span>{(dots == <span class="mi">0</span>).mean():<span class="s2">13.0%</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.median(strongest):<span class="s2">15.0f</span>}<span class="s2">   </span>{name}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

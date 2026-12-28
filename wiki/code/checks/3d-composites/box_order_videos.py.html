@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="box_order_videos.py"><meta property="og:description" content="Tests whether the small faces of DUAL and LOCUS are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/3d-composites/box_order_videos.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>box_order_videos.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the small faces of DUAL and LOCUS are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/3d-composites/">checks/3d-composites/</a></p><h1>box_order_videos.py</h1><p>Tests whether the small faces of DUAL and LOCUS are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them.</p><p class="dim">93 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/3d-composites/box_order_videos.py">Open the plain file</a> · <button type="button" class="site-save" data-save="box_order_videos.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the small faces of DUAL and LOCUS are listed box by box, as the tool &quot;Remesh&quot; of</span>
+<span class="sd">the 3D program Blender lists them. Written to be read.</span>
+
+<span class="sd">    python3 box_order_videos.py LOCUS LOCUS-0.webm LOCUS-1.webm</span>
+<span class="sd">    python3 box_order_videos.py DUAL DUAL-0.webm DUAL-1.webm ... DUAL-9.webm</span>
+
+<span class="sd">with the names that the files have, in the order of their numbers.</span>
+
+<span class="sd">THE IDEA AND THE TEST are explained at the top of box_order.py, whose steps are used here: a cube</span>
+<span class="sd">round the object is halved in all directions, again and again, and the boxes are sent one after the</span>
+<span class="sd">other. Every color is a place in space. LOCUS sends six colors for one square, after one frame</span>
+<span class="sd">that stands alone; LOCUS 0 and 1 together hold the shape once. DUAL sends every color twice and</span>
+<span class="sd">three colors for one triangle.</span>
+
+<span class="sd">GIVEN. The middle of the cube, its width and its directions, in steps of a color. This project</span>
+<span class="sd">fitted them on parts of the lists; the picture that comes out is only as good as they are. For</span>
+<span class="sd">LOCUS the cube is tilted. Faces nearer than about 1.5 levels to a cut are left out, because an error</span>
+<span class="sd">of the video could put them on the wrong side.</span>
+
+<span class="sd">CONTROLS. The same faces in random order, and the cube moved by 3/32 of its width, so that</span>
+<span class="sd">no cut of the first four halvings stays where it was.</span>
+
+<span class="sd">EXPECTED. LOCUS: at four halvings the boxes are counted in the same way, with 96 to 99.7% of the</span>
+<span class="sd">pairs in this order. 90% of the last 3% of the faces lie at the first cuts, and 7% of the others.</span>
+<span class="sd">DUAL: 92 to 99% at four halvings, but at the second another way of counting does as well, and only</span>
+<span class="sd">19% of the last faces lie at the first cuts (6% of the others). Random order: 50 to 51%. Cube</span>
+<span class="sd">moved: 70 to 81% for LOCUS, 74 to 87% for DUAL.</span>
+
+<span class="sd">WHAT IT MEANS. The order is that of Remesh. Any program with the same method gives it. DUAL has</span>
+<span class="sd">three-cornered faces, which Remesh does not make, so another step must have followed.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and box_order.py and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> box_order <span class="kn">import</span> CUBE, test_the_order
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+<span class="c1"># name: (videos, frames before the list, frames for one face, middle, width, directions). Each line</span>
+<span class="c1"># of the directions is one colour (red, green, blue), each column one direction of the cube.</span>
+SHAPES = {
+    <span class="s2">&quot;LOCUS&quot;</span>: (<span class="mi">2</span>, <span class="mi">1</span>, <span class="mi">6</span>, (<span class="mf">76.4</span>, <span class="mf">135.6</span>, <span class="mf">103.1</span>), <span class="mf">158.8</span>,
+              ((<span class="mf">0.37260</span>, <span class="mf">0.91629</span>, <span class="mf">0.14694</span>), (-<span class="mf">0.92799</span>, <span class="mf">0.36796</span>, <span class="mf">0.05863</span>),
+               (-<span class="mf">0.00035</span>, -<span class="mf">0.15820</span>, <span class="mf">0.98741</span>))),
+    <span class="s2">&quot;DUAL&quot;</span>: (<span class="mi">10</span>, <span class="mi">0</span>, <span class="mi">6</span>, (<span class="mf">124.05</span>, <span class="mf">127.8</span>, <span class="mf">60.8</span>), <span class="mf">251.3</span>, ((<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">1</span>))),
+}
+UNSURE = <span class="mf">1.5</span>                                           <span class="c1"># levels</span>
+
+
+<span class="k">def</span> <span class="nf">middles_of_faces</span>(videos, skipped, frames):
+    <span class="sd">&quot;&quot;&quot;The average color of each face. A face with a black frame, an error of the video, is left</span>
+<span class="sd">    out: its place would be wrong.&quot;&quot;&quot;</span>
+    parts = []
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        points = colours(video)[skipped:]
+        points[points.sum(axis=<span class="mi">1</span>) &lt; <span class="mi">60</span>] = np.nan
+        parts.append(points[:len(points) // frames * frames].reshape(-<span class="mi">1</span>, frames, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>))
+    faces = np.concatenate(parts)
+    whole = np.isfinite(faces[:, <span class="mi">0</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(faces):<span class="s2">,</span>}<span class="s2"> faces, </span>{(~whole).sum():<span class="s2">,</span>}<span class="s2"> of them left out for a black frame&quot;</span>)
+    <span class="k">return</span> faces[whole]
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, videos):
+    count, skipped, frames, middle, width, directions = SHAPES[name]
+    <span class="k">if</span> len(videos) != count:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> needs </span>{count}<span class="s2"> videos, in the order of their numbers.&quot;</span>)
+    faces = middles_of_faces(videos, skipped, frames)
+    unsure = UNSURE / width * CUBE
+
+    <span class="k">def</span> <span class="nf">in_the_cube</span>(points, moved=<span class="mf">0.0</span>):
+        <span class="k">return</span> ((points - np.array(middle)) @ np.array(directions) / width + <span class="mf">0.5</span> + moved) * CUBE
+
+    print(name)
+    places = in_the_cube(faces)
+    test_the_order(places, unsure)
+    near = (np.abs(places - CUBE / <span class="mi">2</span>) &lt; unsure).any(axis=<span class="mi">1</span>)
+    last = round(<span class="mf">0.03</span> * len(places))
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{near[-last:].mean():<span class="s2">.1%</span>}<span class="s2"> of the last </span>{last:<span class="s2">,</span>}<span class="s2"> faces of the list lie within </span>{UNSURE}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;levels of the first cuts, and </span>{near[:-last].mean():<span class="s2">.1%</span>}<span class="s2"> of the others&quot;</span>)
+    print(<span class="s2">&quot;CONTROL, the same faces in random order&quot;</span>)
+    test_the_order(np.random.default_rng(<span class="mi">1</span>).permutation(places), unsure)
+    print(<span class="s2">&quot;CONTROL, the cube moved by 3/32 of its width&quot;</span>)
+    test_the_order(np.clip(in_the_cube(faces, <span class="mi">3</span> / <span class="mi">32</span>), <span class="mi">0</span>, CUBE - <span class="mf">0.001</span>), unsure)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> SHAPES:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">2</span>:])
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

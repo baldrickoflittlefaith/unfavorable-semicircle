@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fond_surface.py"><meta property="og:description" content="Tests whether one of the two patterns of FOND is a 3D surface, listed in the order of the tool &quot;Remesh&quot; of the 3D program Blender."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/fond/fond_surface.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fond_surface.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether one of the two patterns of FOND is a 3D surface, listed in the order of the tool &quot;Remesh&quot; of the 3D program Blender.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/fond/">checks/fond/</a></p><h1>fond_surface.py</h1><p>Tests whether one of the two patterns of FOND is a 3D surface, listed in the order of the tool &quot;Remesh&quot; of the 3D program Blender.</p><p class="dim">245 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/fond/fond_surface.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fond_surface.py" hidden>Download</button> (12 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether one of the two patterns of FOND is a 3D surface, listed in the order of the tool</span>
+<span class="sd">&quot;Remesh&quot; of the 3D program Blender. Written to be read.</span>
+
+<span class="sd">    python3 fond_surface.py &quot;FOND 0-3a9LSIXuKNc.webm&quot; &quot;FOND 1-Jbz7Ayc_zVs.webm&quot; ... &quot;FOND 7-...&quot;</span>
+
+<span class="sd">THE IDEA. Red, green and blue are read as a place in space. In FOND a second pattern has changed the</span>
+<span class="sd">brightness of the colors, so the distance from black is lost. The direction from black is kept, as</span>
+<span class="sd">the proportion of the three numbers. A square of a surface, cut into two triangles, takes six</span>
+<span class="sd">colors in a row: corners 1, 2, 3 and 3, 4, 1.</span>
+
+<span class="sd">THE TESTS</span>
+<span class="sd">  1. SIXES. Colors 3 and 4 of a group are then one corner, and so are 6 and 1. Their directions</span>
+<span class="sd">     should agree better than those of other neighbors. CONTROL: groups begun one to five</span>
+<span class="sd">     colors later.</span>
+<span class="sd">  2. THE ORDER. Remesh puts the object into a cube, here of 64 x 64 x 64 boxes, and sets one square</span>
+<span class="sd">     on each edge of a box that the surface crosses. It visits the edges box by box, in an order</span>
+<span class="sd">     fixed by its published source code (octree.cpp); edge_numbers() below follows it. Each square</span>
+<span class="sd">     of FOND lies somewhere on a known ray from black, and the ray passes about 200 edges. From each</span>
+<span class="sd">     ray at most one edge may be chosen. The program finds the longest chain of squares whose edge</span>
+<span class="sd">     numbers always rise. In the right order nearly all squares fit into it.</span>
+<span class="sd">     CONTROLS: the same squares backward and in random order; the 47 other ways to arrange the</span>
+<span class="sd">     three directions of space; and a plain order of the boxes. All may choose among as many edges.</span>
+
+<span class="sd">GIVEN. The place of black in the cube, in boxes. This project fitted it on FOND 0 to 3. The test</span>
+<span class="sd">uses FOND 4 to 7 only.</span>
+
+<span class="sd">EXPECTED. Colors 3 and 4, and 6 and 1, differ by 0.25 degrees, the other neighbors by 0.7 to 0.8;</span>
+<span class="sd">groups begun later have no such two places. 93% of the 3,245 squares of FOND 4 to 7 fit into one</span>
+<span class="sd">rising chain. Controls: backward 38%, in random order 26%, plain boxes 65%, the best of 47 other</span>
+<span class="sd">arrangements 69%.</span>
+
+<span class="sd">LIMIT. This shows the order. That Blender made the list is very likely, because no other program</span>
+<span class="sd">with these tables is known. The upright lines, the second pattern, are not tested here.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and video_steps.py in the same folder. Takes about a minute.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> itertools
+<span class="kn">import</span> sys
+<span class="kn">from</span> bisect <span class="kn">import</span> bisect_left
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+HELD = <span class="mf">7.5</span>                                             <span class="c1"># frames for one colour</span>
+PIXELS = <span class="mi">5700</span>                                          <span class="c1"># colours in a video</span>
+DARK = <span class="mi">12</span>                                              <span class="c1"># below this a colour has no clear direction</span>
+HALVINGS = <span class="mi">6</span>
+BLACK = (<span class="mf">1.25</span>, <span class="mf">1.5</span>, <span class="mf">1.4</span>)                               <span class="c1"># its place in the cube, in boxes</span>
+REACH = <span class="mf">0.5</span>                                            <span class="c1"># how near a ray must pass to an edge</span>
+
+
+<span class="c1"># ------------------------------------------------ The order of Remesh. The tables are Blender&#39;s</span>
+
+FACES_IN_A_BOX = ((<span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">0</span>), (<span class="mi">2</span>, <span class="mi">6</span>, <span class="mi">0</span>), (<span class="mi">3</span>, <span class="mi">7</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">1</span>), (<span class="mi">4</span>, <span class="mi">6</span>, <span class="mi">1</span>), (<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">1</span>),
+                  (<span class="mi">5</span>, <span class="mi">7</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>), (<span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">2</span>), (<span class="mi">4</span>, <span class="mi">5</span>, <span class="mi">2</span>), (<span class="mi">6</span>, <span class="mi">7</span>, <span class="mi">2</span>))
+EDGES_IN_A_BOX = ((<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">0</span>), (<span class="mi">4</span>, <span class="mi">5</span>, <span class="mi">6</span>, <span class="mi">7</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">1</span>), (<span class="mi">2</span>, <span class="mi">6</span>, <span class="mi">3</span>, <span class="mi">7</span>, <span class="mi">1</span>),
+                  (<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">4</span>, <span class="mi">6</span>, <span class="mi">2</span>), (<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">5</span>, <span class="mi">7</span>, <span class="mi">2</span>))
+FACES_IN_A_FACE = (((<span class="mi">4</span>, <span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">5</span>, <span class="mi">1</span>, <span class="mi">0</span>), (<span class="mi">6</span>, <span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">7</span>, <span class="mi">3</span>, <span class="mi">0</span>)),
+                   ((<span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">1</span>), (<span class="mi">6</span>, <span class="mi">4</span>, <span class="mi">1</span>), (<span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">7</span>, <span class="mi">5</span>, <span class="mi">1</span>)),
+                   ((<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>), (<span class="mi">3</span>, <span class="mi">2</span>, <span class="mi">2</span>), (<span class="mi">5</span>, <span class="mi">4</span>, <span class="mi">2</span>), (<span class="mi">7</span>, <span class="mi">6</span>, <span class="mi">2</span>)))
+EDGES_IN_A_FACE = (((<span class="mi">1</span>, <span class="mi">4</span>, <span class="mi">0</span>, <span class="mi">5</span>, <span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">2</span>, <span class="mi">7</span>, <span class="mi">3</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">6</span>, <span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">2</span>), (<span class="mi">0</span>, <span class="mi">5</span>, <span class="mi">7</span>, <span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">2</span>)),
+                   ((<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">6</span>, <span class="mi">7</span>, <span class="mi">4</span>, <span class="mi">5</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">6</span>, <span class="mi">4</span>, <span class="mi">2</span>), (<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">7</span>, <span class="mi">5</span>, <span class="mi">2</span>)),
+                   ((<span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">3</span>, <span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">4</span>, <span class="mi">7</span>, <span class="mi">6</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">3</span>, <span class="mi">7</span>, <span class="mi">2</span>, <span class="mi">6</span>, <span class="mi">1</span>)))
+EDGES_IN_AN_EDGE = (((<span class="mi">3</span>, <span class="mi">2</span>, <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">7</span>, <span class="mi">6</span>, <span class="mi">5</span>, <span class="mi">4</span>, <span class="mi">0</span>)), ((<span class="mi">5</span>, <span class="mi">1</span>, <span class="mi">4</span>, <span class="mi">0</span>, <span class="mi">1</span>), (<span class="mi">7</span>, <span class="mi">3</span>, <span class="mi">6</span>, <span class="mi">2</span>, <span class="mi">1</span>)),
+                    ((<span class="mi">6</span>, <span class="mi">4</span>, <span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">2</span>), (<span class="mi">7</span>, <span class="mi">5</span>, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">2</span>)))
+SIDES = ((<span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>))
+
+
+<span class="k">def</span> <span class="nf">edge_numbers</span>(halvings):
+    <span class="sd">&quot;&quot;&quot;The number of each edge in the order of Remesh, as a table [direction, x, y, z] for the edge</span>
+<span class="sd">    that starts at the corner x, y, z. The outer walls of the cube have no edges: -1.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** halvings
+    table = np.full((<span class="mi">3</span>, size, size, size), -<span class="mi">1</span>, np.int64)
+    count = <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">part</span>(box, which):                              <span class="c1"># one of the eight smaller boxes of a box</span>
+        x, y, z = box
+        <span class="k">return</span> <span class="mi">2</span> * x + (which &gt;&gt; <span class="mi">2</span> &amp; <span class="mi">1</span>), <span class="mi">2</span> * y + (which &gt;&gt; <span class="mi">1</span> &amp; <span class="mi">1</span>), <span class="mi">2</span> * z + (which &amp; <span class="mi">1</span>)
+
+    <span class="k">def</span> <span class="nf">edge</span>(boxes, level, direction):                 <span class="c1"># an edge between four boxes</span>
+        <span class="k">nonlocal</span> count
+        <span class="k">if</span> level == <span class="mi">0</span>:
+            table[(direction, *boxes[<span class="mi">3</span>])] = count
+            count += <span class="mi">1</span>
+            <span class="k">return</span>
+        <span class="k">for</span> a, b, c, d, turn <span class="ow">in</span> EDGES_IN_AN_EDGE[direction]:
+            edge((part(boxes[<span class="mi">0</span>], a), part(boxes[<span class="mi">1</span>], b), part(boxes[<span class="mi">2</span>], c), part(boxes[<span class="mi">3</span>], d)),
+                 level - <span class="mi">1</span>, turn)
+
+    <span class="k">def</span> <span class="nf">face</span>(boxes, level, direction):                 <span class="c1"># a face between two boxes</span>
+        <span class="k">if</span> level == <span class="mi">0</span>:
+            <span class="k">return</span>
+        <span class="k">for</span> a, b, turn <span class="ow">in</span> FACES_IN_A_FACE[direction]:
+            face((part(boxes[<span class="mi">0</span>], a), part(boxes[<span class="mi">1</span>], b)), level - <span class="mi">1</span>, turn)
+        <span class="k">for</span> side, *four, turn <span class="ow">in</span> EDGES_IN_A_FACE[direction]:
+            edge([part(boxes[SIDES[side][k]], four[k]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)], level - <span class="mi">1</span>, turn)
+
+    <span class="k">def</span> <span class="nf">inside</span>(box, level):
+        <span class="k">if</span> level == <span class="mi">0</span>:
+            <span class="k">return</span>
+        <span class="k">for</span> which <span class="ow">in</span> range(<span class="mi">8</span>):
+            inside(part(box, which), level - <span class="mi">1</span>)
+        <span class="k">for</span> a, b, turn <span class="ow">in</span> FACES_IN_A_BOX:
+            face((part(box, a), part(box, b)), level - <span class="mi">1</span>, turn)
+        <span class="k">for</span> *four, turn <span class="ow">in</span> EDGES_IN_A_BOX:
+            edge([part(box, which) <span class="k">for</span> which <span class="ow">in</span> four], level - <span class="mi">1</span>, turn)
+
+    inside((<span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>), halvings)
+    <span class="k">return</span> table
+
+
+<span class="k">def</span> <span class="nf">plain_boxes</span>(numbers):
+    <span class="sd">&quot;&quot;&quot;Box by box, without the rule for the squares on the cuts.&quot;&quot;&quot;</span>
+    direction, *place = np.indices(numbers.shape)
+    order = sum((place[<span class="mi">0</span>] &gt;&gt; bit &amp; <span class="mi">1</span>) * <span class="mi">4</span> + (place[<span class="mi">1</span>] &gt;&gt; bit &amp; <span class="mi">1</span>) * <span class="mi">2</span> + (place[<span class="mi">2</span>] &gt;&gt; bit &amp; <span class="mi">1</span>)
+                &lt;&lt; <span class="mi">3</span> * bit <span class="k">for</span> bit <span class="ow">in</span> range(HALVINGS)) * <span class="mi">3</span> + direction
+    <span class="k">return</span> np.where(numbers &lt; <span class="mi">0</span>, -<span class="mi">1</span>, order)
+
+
+<span class="c1"># ------------------------------------------------ The squares of FOND</span>
+
+<span class="k">def</span> <span class="nf">read_directions</span>(videos):
+    <span class="sd">&quot;&quot;&quot;The direction from black of each color, and nothing for a dark one.&quot;&quot;&quot;</span>
+    kept = []
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        frames = colours(video)
+        first = (np.arange(PIXELS) * HELD).astype(int) + <span class="mi">2</span>
+        kept.append(np.median([frames[first + k] <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">5</span>)], axis=<span class="mi">0</span>))
+    points = np.concatenate(kept)
+    points[(points &lt; DARK).any(axis=<span class="mi">1</span>)] = np.nan
+    <span class="k">return</span> points / np.linalg.norm(points, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">middle_angles</span>(directions, begin):
+    <span class="sd">&quot;&quot;&quot;The middle angle, in degrees, between neighbors in the group, from 1-2 to 6-1.&quot;&quot;&quot;</span>
+    groups = directions[begin:]
+    groups = groups[:len(groups) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+    along = (groups * np.roll(groups, -<span class="mi">1</span>, axis=<span class="mi">1</span>)).sum(axis=<span class="mi">2</span>)
+    <span class="k">return</span> np.nanmedian(np.degrees(np.arccos(np.clip(along, -<span class="mi">1</span>, <span class="mi">1</span>))), axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">rays_of_squares</span>(directions):
+    <span class="sd">&quot;&quot;&quot;The direction of the middle of each square, from the two diagonals that are known.&quot;&quot;&quot;</span>
+    one, two, three, four, five, six = directions.reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>).transpose(<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>)
+
+    <span class="k">def</span> <span class="nf">mean</span>(some):
+        some = np.stack(some)
+        known = np.isfinite(some[..., :<span class="mi">1</span>])
+        <span class="k">return</span> np.where(known, some, <span class="mi">0</span>).sum(axis=<span class="mi">0</span>) / np.where(known.any(axis=<span class="mi">0</span>),
+                                                               known.sum(axis=<span class="mi">0</span>), np.nan)
+    ray = mean([mean([one, six]) + mean([three, four]), two + five])
+    ray /= np.linalg.norm(ray, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> ray[np.isfinite(ray[:, <span class="mi">0</span>])]
+
+
+<span class="c1"># ------------------------------------------------ The longest rising chain</span>
+
+<span class="k">def</span> <span class="nf">edges_on_rays</span>(rays, black, numbers):
+    <span class="sd">&quot;&quot;&quot;For each ray the numbers of the edges whose middle it passes, from high to low.&quot;&quot;&quot;</span>
+    size, rows = numbers.shape[<span class="mi">1</span>], np.arange(len(rays))
+    main = rays.argmax(axis=<span class="mi">1</span>)                         <span class="c1"># each ray is followed along its main axis</span>
+    others = [(main + <span class="mi">1</span>) % <span class="mi">3</span>, (main + <span class="mi">2</span>) % <span class="mi">3</span>]
+    which, found = [], []
+    <span class="k">for</span> direction, layer <span class="ow">in</span> itertools.product(range(<span class="mi">3</span>), range(size)):
+        <span class="c1"># An edge runs from a corner x, y, z one box along its direction. Its middle:</span>
+        middle = np.where(np.arange(<span class="mi">3</span>) == direction, <span class="mf">0.5</span>, <span class="mf">1.0</span>)
+        height = layer + middle[main] - black[main]
+        <span class="k">with</span> np.errstate(divide=<span class="s2">&quot;ignore&quot;</span>, invalid=<span class="s2">&quot;ignore&quot;</span>):
+            steps = height / rays[rows, main]
+        near = [np.floor(black[o] + steps * rays[rows, o] - middle[o]) <span class="k">for</span> o <span class="ow">in</span> others]
+        <span class="k">for</span> move <span class="ow">in</span> itertools.product((<span class="mi">0</span>, <span class="mi">1</span>), repeat=<span class="mi">2</span>):
+            box = np.empty((len(rays), <span class="mi">3</span>), int)
+            box[rows, main] = layer
+            <span class="k">for</span> o, start, more <span class="ow">in</span> zip(others, near, move):
+                box[rows, o] = start + more
+            place = box + middle - black
+            along = (place * rays).sum(axis=<span class="mi">1</span>)
+            good = ((height &gt; <span class="mi">0</span>) &amp; (along &gt; <span class="mi">0</span>) &amp; (box &gt;= <span class="mi">0</span>).all(axis=<span class="mi">1</span>) &amp; (box &lt; size).all(axis=<span class="mi">1</span>)
+                    &amp; ((place ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>) - along ** <span class="mi">2</span> &lt;= REACH ** <span class="mi">2</span>))
+            corner = box[good] + (np.arange(<span class="mi">3</span>) != direction)
+            inside = (corner &lt; size).all(axis=<span class="mi">1</span>)
+            number = numbers[(direction, *corner[inside].T)]
+            which.append(np.flatnonzero(good)[inside][number &gt;= <span class="mi">0</span>])
+            found.append(number[number &gt;= <span class="mi">0</span>])
+    which, found = np.concatenate(which), np.concatenate(found)
+    order = np.lexsort((-found, which))
+    <span class="k">return</span> np.split(found[order], np.cumsum(np.bincount(which, minlength=len(rays)))[:-<span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">longest_chain</span>(choices):
+    <span class="sd">&quot;&quot;&quot;How many squares can be put on edges with rising numbers, at most one edge each.&quot;&quot;&quot;</span>
+    ends = []
+    <span class="k">for</span> numbers <span class="ow">in</span> choices:
+        <span class="k">for</span> number <span class="ow">in</span> numbers.tolist():                <span class="c1"># from high to low, so only one can count</span>
+            place = bisect_left(ends, number)
+            ends[place:place + <span class="mi">1</span>] = [number]
+    <span class="k">return</span> len(ends)
+
+
+<span class="k">def</span> <span class="nf">other_arrangements</span>(rays, black, numbers):
+    <span class="k">for</span> axes <span class="ow">in</span> itertools.permutations(range(<span class="mi">3</span>)):
+        <span class="k">for</span> turned <span class="ow">in</span> itertools.product((<span class="kc">False</span>, <span class="kc">True</span>), repeat=<span class="mi">3</span>):
+            <span class="k">if</span> axes == (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>) <span class="ow">and</span> <span class="ow">not</span> any(turned):
+                <span class="k">continue</span>
+            table = numbers
+            <span class="k">for</span> axis <span class="ow">in</span> np.flatnonzero(turned):
+                <span class="c1"># A corner at x is one box further from the other end, except along the edge</span>
+                table = np.stack([np.roll(np.flip(table[d], axis), int(d != axis), axis)
+                                  <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">3</span>)])
+            choices = edges_on_rays(rays[:, axes], black[list(axes)], table)
+            <span class="k">yield</span> longest_chain(choices) / len(rays)
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    directions = read_directions(videos)
+    tested = directions[len(directions) // <span class="mi">2</span>:]
+    print(<span class="s2">&quot;1. SIXES: middle angle in degrees between neighbors, FOND 4 to 7&quot;</span>)
+    print(<span class="s2">&quot;   groups begin       1-2   2-3   3-4   4-5   5-6   6-1&quot;</span>)
+    <span class="k">for</span> begin <span class="ow">in</span> range(<span class="mi">6</span>):
+        name = <span class="s2">&quot;with color 1&quot;</span> <span class="k">if</span> begin == <span class="mi">0</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{begin}<span class="s2"> later, CONTROL&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">17s</span>}<span class="s2">&quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{a:<span class="s2">6.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> a <span class="ow">in</span> middle_angles(tested, begin)))
+
+    black, numbers = np.array(BLACK), edge_numbers(HALVINGS)
+    rays = rays_of_squares(tested)
+    choices = edges_on_rays(rays, black, numbers)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE ORDER: </span>{len(rays):<span class="s2">,</span>}<span class="s2"> squares, </span>{np.mean([len(c) <span class="k">for</span> c <span class="ow">in</span> choices]):<span class="s2">.0f</span>}<span class="s2"> edges &quot;</span>
+          <span class="s2">&quot;on a ray. Share in one rising chain&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+
+    <span class="k">def</span> <span class="nf">show</span>(name, some):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">32s</span>}<span class="s2"> </span>{longest_chain(some) / len(rays):<span class="s2">.1%</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    show(<span class="s2">&quot;order of Remesh&quot;</span>, choices)
+    show(<span class="s2">&quot;CONTROL, squares backward&quot;</span>, choices[::-<span class="mi">1</span>])
+    show(<span class="s2">&quot;CONTROL, squares in random order&quot;</span>, [choices[k] <span class="k">for</span> k <span class="ow">in</span> chance.permutation(len(rays))])
+    show(<span class="s2">&quot;CONTROL, plain order of the boxes&quot;</span>, edges_on_rays(rays, black, plain_boxes(numbers)))
+    shares = list(other_arrangements(rays, black, numbers))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{len(shares)}<span class="s2"> other arrangements   </span>{max(shares):<span class="s2">.1%</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">9</span>:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">1</span>:])
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clean_by_hand.py"><meta property="og:description" content="Reads one round of the right channel and lines of the left channel of CLEAN 0 with the steps printed on the wiki page, not with the project&#x27;s programs."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fresh-reader/clean_by_hand.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clean_by_hand.py · Unfavorable Semicircle</title><meta name="description" content="Reads one round of the right channel and lines of the left channel of CLEAN 0 with the steps printed on the wiki page, not with the project&#x27;s programs.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fresh-reader/">analysis/fresh-reader/</a></p><h1>clean_by_hand.py</h1><p>Reads one round of the right channel and lines of the left channel of CLEAN 0 with the steps printed on the wiki page, not with the project&#x27;s programs.</p><p class="dim">123 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fresh-reader/clean_by_hand.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clean_by_hand.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/clean.html">CLEAN</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads one round of the right channel and lines of the left channel of CLEAN 0</span>
+<span class="sd">with the steps printed on the wiki page, not with the project&#39;s programs.</span>
+<span class="sd">Usage, from the project folder: python -B analysis/fresh-reader/clean_by_hand.py&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, subprocess
+<span class="kn">import</span> numpy <span class="k">as</span> np
+SR = <span class="mi">44100</span>
+f = glob.glob(<span class="s1">&#39;archive-org/unfavorablesemicircle_201912/youtube2/*CLEAN 0-*.webm&#39;</span>)[<span class="mi">0</span>]
+raw = subprocess.run([<span class="s1">&#39;ffmpeg&#39;</span>, <span class="s1">&#39;-nostdin&#39;</span>, <span class="s1">&#39;-v&#39;</span>, <span class="s1">&#39;error&#39;</span>, <span class="s1">&#39;-i&#39;</span>, f, <span class="s1">&#39;-vn&#39;</span>,
+    <span class="s1">&#39;-f&#39;</span>, <span class="s1">&#39;f32le&#39;</span>, <span class="s1">&#39;-&#39;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+both = np.frombuffer(raw, np.float32).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+left, right = both[:, <span class="mi">0</span>], both[:, <span class="mi">1</span>]
+np.set_printoptions(precision=<span class="mi">1</span>, suppress=<span class="kc">True</span>, linewidth=<span class="mi">150</span>)
+print(<span class="s1">&#39;samples&#39;</span>, len(both), <span class="s1">&#39;seconds&#39;</span>, len(both) / SR)
+
+<span class="k">def</span> <span class="nf">sharp</span>(w, top):
+    <span class="sd">&quot;&quot;&quot;removes everything above `top` Hz at once, with a Fourier transform&quot;&quot;&quot;</span>
+    F = np.fft.rfft(w)
+    F[np.fft.rfftfreq(len(w), <span class="mi">1</span> / SR) &gt; top] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(F, len(w))
+
+<span class="c1"># right channel</span>
+low = sharp(right[:<span class="mi">8</span> * SR], <span class="mi">150</span>)
+h = low[<span class="mi">129</span>:<span class="mi">7</span> * SR:<span class="mi">147</span>]                                      <span class="c1"># step 2</span>
+place = np.arange(<span class="mi">21</span>)
+<span class="k">def</span> <span class="nf">show</span>(v):
+    <span class="k">return</span> repr(<span class="s1">&#39;&#39;</span>.join(chr(int(round(q))) <span class="k">for</span> q <span class="ow">in</span> v))
+<span class="k">for</span> first <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">105</span>, <span class="mi">209</span>):                                     <span class="c1"># the page does not say which 90 rounds</span>
+    part = h[first:first + <span class="mi">90</span> * <span class="mi">21</span>]
+    v = <span class="mi">128</span> + <span class="mi">128</span> * np.median(part.reshape(-<span class="mi">1</span>, <span class="mi">21</span>), axis=<span class="mi">0</span>)  <span class="c1"># step 3</span>
+    <span class="c1"># the two runs of three equal marks: the two lowest stretches, 7 places apart</span>
+    k = min(range(<span class="mi">21</span>), key=<span class="k">lambda</span> k: np.roll(v, -k)[[<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">7</span>, <span class="mi">8</span>, <span class="mi">9</span>]].sum())
+    v = np.roll(v, -k)
+    print(<span class="s1">&#39;90 rounds from height&#39;</span>, first, <span class="s1">&#39; before step 4:&#39;</span>, show(v)); print(v)
+    <span class="c1"># step 4: the tone of 10 turns in 21 characters. (one) only its size changes;</span>
+    <span class="c1"># (two) size and phase are both free</span>
+    level = <span class="k">lambda</span> q: np.r_[q[<span class="mi">0</span>:<span class="mi">3</span>] - q[<span class="mi">0</span>:<span class="mi">3</span>].mean(), q[<span class="mi">7</span>:<span class="mi">10</span>] - q[<span class="mi">7</span>:<span class="mi">10</span>].mean()]
+    F = np.fft.rfft(v); only = np.zeros_like(F); only[<span class="mi">10</span>] = F[<span class="mi">10</span>]
+    tone = np.fft.irfft(only, <span class="mi">21</span>)
+    g = -(level(tone) @ level(v)) / (level(tone) @ level(tone))
+    c, s = np.cos(<span class="mi">2</span> * np.pi * <span class="mi">10</span> * place / <span class="mi">21</span>), np.sin(<span class="mi">2</span> * np.pi * <span class="mi">10</span> * place / <span class="mi">21</span>)
+    ab, *_ = np.linalg.lstsq(np.array([level(c), level(s)]).T, -level(v), rcond=<span class="kc">None</span>)
+    <span class="k">for</span> name, w <span class="ow">in</span> ((<span class="s1">&#39;one&#39;</span>, v + g * tone), (<span class="s1">&#39;two&#39;</span>, v + ab[<span class="mi">0</span>] * c + ab[<span class="mi">1</span>] * s)):
+        print(<span class="s1">&#39; step 4 (</span>%s<span class="s1">): added </span>%.2f<span class="s1">, size there before </span>%.2f<span class="s1">, runs level to </span>%.2f<span class="s1">&#39;</span> % (
+            name, np.hypot(*np.linalg.lstsq(np.array([c, s]).T, w - v, rcond=<span class="kc">None</span>)[<span class="mi">0</span>]),
+            <span class="mi">2</span> * abs(F[<span class="mi">10</span>]) / <span class="mi">21</span>, np.linalg.norm(level(w))), show(w)); print(w)
+<span class="c1"># which of the 147 starts is best by itself</span>
+part = low[int(<span class="mf">.8</span> * SR) // <span class="mi">147</span> * <span class="mi">147</span>:][:<span class="mi">90</span> * <span class="mi">21</span> * <span class="mi">147</span>].reshape(<span class="mi">90</span>, <span class="mi">21</span>, <span class="mi">147</span>)
+spread = np.median(part, axis=<span class="mi">0</span>).std(axis=<span class="mi">0</span>)
+print(<span class="s1">&#39;start with the greatest spread of heights:&#39;</span>, int(spread.argmax()))
+
+<span class="c1"># where the text begins and ends in this copy: envelope of the grid, by characters</span>
+g = <span class="mi">128</span> + <span class="mi">128</span> * sharp(right, <span class="mi">150</span>)[<span class="mi">129</span>::<span class="mi">147</span>]
+print(<span class="s1">&#39;right channel, characters 190 to 230:&#39;</span>, g[<span class="mi">190</span>:<span class="mi">230</span>])
+<span class="k">for</span> a, b <span class="ow">in</span> ((<span class="mi">299250</span>, <span class="mi">299420</span>),): print(<span class="s1">&#39;characters&#39;</span>, a, <span class="s1">&#39;on:&#39;</span>, g[a:b])
+
+<span class="c1"># left channel: &quot;100 bytes a second in the last stretch: one height for every 441 samples&quot;</span>
+t0 = int(<span class="mi">725</span> * SR)
+last = sharp(left[t0:], <span class="mi">50</span>)
+cp = [bytes([n]).decode(<span class="s1">&#39;cp437&#39;</span>) <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">256</span>)]        <span class="c1"># the order of MS-DOS</span>
+<span class="k">def</span> <span class="nf">windows</span>(n):
+    <span class="k">try</span>: <span class="k">return</span> cp[n].encode(<span class="s1">&#39;cp1252&#39;</span>)[<span class="mi">0</span>]
+    <span class="k">except</span> UnicodeEncodeError: <span class="k">return</span> <span class="kc">None</span>
+<span class="c1"># the start of the steps is not on the page. It is taken here as the one at which the</span>
+<span class="c1"># two line-end bytes come nearest to 13 and 10 over 60 lines in the first round</span>
+best = []
+<span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">1323</span>, <span class="mi">3</span>):
+    v = <span class="mi">128</span> + <span class="mi">128</span> * last[<span class="mi">3</span> * SR + k:][:<span class="mi">441</span> * <span class="mi">180</span>:<span class="mi">441</span>].reshape(<span class="mi">60</span>, <span class="mi">3</span>)
+    best.append((np.sqrt(((v[:, <span class="mi">1</span>:] - [<span class="mi">13</span>, <span class="mi">10</span>]) ** <span class="mi">2</span>).mean()), k))
+miss, k = min(best)
+print(<span class="s1">&#39;left: start </span>%d<span class="s1"> of 1323, line ends miss 13 and 10 by </span>%.2f<span class="s1">; starts 100 samples off by </span>%.2f<span class="s1"> and </span>%.2f<span class="s1">&#39;</span> % (
+    k, miss, best[(k // <span class="mi">3</span> - <span class="mi">33</span>) % <span class="mi">441</span>][<span class="mi">0</span>], best[(k // <span class="mi">3</span> + <span class="mi">33</span>) % <span class="mi">441</span>][<span class="mi">0</span>]))
+k %= <span class="mi">441</span>
+v = <span class="mi">128</span> + <span class="mi">128</span> * last[k::<span class="mi">441</span>]
+print(<span class="s1">&#39;first 45 steps from </span>%.2f<span class="s1"> s:&#39;</span> % ((t0 + k) / SR)); print(v[:<span class="mi">45</span>])
+<span class="c1"># line 1 is the first step after the silence, where the channel rests at 128. (Looking for</span>
+<span class="c1"># A to Z by height alone was tried first and came out two lines wrong: the blur lowers them)</span>
+one_step = int(np.argmax(np.abs(v[:<span class="mi">200</span>] - <span class="mi">128</span>) &gt; <span class="mi">20</span>))
+one = t0 + k + one_step * <span class="mi">441</span>
+place_of = {n: <span class="mi">3</span> * (n - <span class="mi">1</span>) <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">32</span>)}                    <span class="c1"># lines 1 to 31, from the start of the list</span>
+place_of |= {n: <span class="mi">115</span> + <span class="mi">3</span> * (n - <span class="mi">40</span>) <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">40</span>, <span class="mi">255</span>)}          <span class="c1"># lines 40 to 254</span>
+print(<span class="s1">&#39;line 1 at step&#39;</span>, one_step, <span class="s1">&#39;sample&#39;</span>, one, <span class="s1">&#39;time </span>%.3f<span class="s1"> s&#39;</span> % (one / SR))
+print(<span class="s1">&#39;steps read one by one, first round (character, line end, line end):&#39;</span>)
+<span class="k">for</span> n <span class="ow">in</span> [<span class="mi">65</span>, <span class="mi">66</span>, <span class="mi">67</span>, <span class="mi">88</span>, <span class="mi">89</span>, <span class="mi">90</span>, <span class="mi">130</span>, <span class="mi">131</span>, <span class="mi">132</span>, <span class="mi">133</span>]:
+    q = one_step + place_of[n]
+    print(<span class="s1">&#39;  line&#39;</span>, n, cp[n], v[q:q + <span class="mi">3</span>], <span class="s1">&#39;Windows number&#39;</span>, windows(n))
+<span class="c1"># Two steps that the page lacked (found in the project&#39;s program, written anew here):</span>
+<span class="c1"># the line ends are held at 13 and 10, so that only the characters are unknown, and the</span>
+<span class="c1"># samples at which the wave is cut off at the lowest height are left out. One round of</span>
+<span class="c1"># the list is 767 bytes, and the rounds after the first follow each other without a gap.</span>
+N = <span class="mi">767</span>; L = N * <span class="mi">441</span>
+second = one + <span class="mi">701</span> * <span class="mi">441</span>                                             <span class="c1"># page: the first round stops after 701 bytes</span>
+<span class="k">def</span> <span class="nf">solve</span>(first, top, cut=<span class="kc">True</span>):
+    <span class="sd">&quot;&quot;&quot;first: sample of line 1. Returns the 767 values and the miss of the wave, in units of a byte&quot;&quot;&quot;</span>
+    t = np.arange(<span class="mi">0</span>, L, <span class="mi">49</span>)                                          <span class="c1"># nine samples to a step</span>
+    y = <span class="mi">128</span> + <span class="mi">128</span> * left[first + t].astype(float)
+    H = np.arange(<span class="mi">1</span>, int(top * N / <span class="mi">100</span>) + <span class="mi">1</span>)
+    turn = np.exp(<span class="mi">2</span>j * np.pi * np.outer(t / <span class="mi">441</span>, H) / N)
+    M = np.empty((len(t), N))
+    <span class="k">for</span> q <span class="ow">in</span> range(N):
+        M[:, q] = (<span class="mi">1</span> + <span class="mi">2</span> * (turn @ np.exp(-<span class="mi">2</span>j * np.pi * H * q / N)).real) / N
+    fixed = {}
+    <span class="k">for</span> q <span class="ow">in</span> place_of.values(): fixed[(q + <span class="mi">1</span>) % N] = <span class="mi">13</span>; fixed[(q + <span class="mi">2</span>) % N] = <span class="mi">10</span>
+    free = [q <span class="k">for</span> q <span class="ow">in</span> range(N) <span class="k">if</span> q <span class="ow">not</span> <span class="ow">in</span> fixed]
+    A = np.c_[M[:, free], np.ones(len(t))]                           <span class="c1"># the last unknown is a constant height</span>
+    known = M[:, list(fixed)] @ np.array(list(fixed.values()), float)
+    use = y &gt; <span class="mi">1</span> <span class="k">if</span> cut <span class="k">else</span> np.ones(len(t), bool)
+    c, *_ = np.linalg.lstsq(A[use], (y - known)[use], rcond=<span class="kc">None</span>)
+    out = np.zeros(N); out[list(fixed)] = list(fixed.values()); out[free] = c[:-<span class="mi">1</span>]
+    <span class="k">return</span> out, np.sqrt((((A @ c + known - y)[use]) ** <span class="mi">2</span>).mean()), <span class="mi">1</span> - use.mean()
+<span class="k">for</span> top <span class="ow">in</span> (<span class="mi">46</span>, <span class="mi">47</span>, <span class="mi">48</span>, <span class="mi">49</span>):
+    print(<span class="s1">&#39;  pitches to&#39;</span>, top, <span class="s1">&#39;Hz: miss </span>%.2f<span class="s1">, cut-off samples left out </span>%.3f<span class="s1">&#39;</span> % solve(second, top)[<span class="mi">1</span>:], <span class="s1">&#39;; with them the miss is </span>%.2f<span class="s1">&#39;</span> % solve(second, top, <span class="kc">False</span>)[<span class="mi">1</span>])
+top = min((<span class="mi">46</span>, <span class="mi">47</span>, <span class="mf">47.7</span>, <span class="mi">48</span>, <span class="mi">49</span>), key=<span class="k">lambda</span> q: solve(second, q)[<span class="mi">1</span>])
+b, miss, _ = solve(second, top)
+print(<span class="s1">&#39;  used:&#39;</span>, top, <span class="s1">&#39;Hz, miss </span>%.2f<span class="s1">; begun 100 samples late: </span>%.2f<span class="s1">&#39;</span> % (miss, solve(second + <span class="mi">100</span>, top)[<span class="mi">1</span>]))
+<span class="k">for</span> n <span class="ow">in</span> [<span class="mi">65</span>, <span class="mi">66</span>, <span class="mi">67</span>, *range(<span class="mi">128</span>, <span class="mi">140</span>), <span class="mi">156</span>]:
+    print(<span class="s1">&#39;  line&#39;</span>, n, cp[n], <span class="s1">&#39;</span>%.1f<span class="s1">&#39;</span> % b[place_of[n]], <span class="s1">&#39;Windows number&#39;</span>, windows(n))
+got = {n: b[q] <span class="k">for</span> n, q <span class="ow">in</span> place_of.items()}
+<span class="k">for</span> lo, hi <span class="ow">in</span> ((<span class="mi">40</span>, <span class="mi">126</span>), (<span class="mi">128</span>, <span class="mi">254</span>)):
+    d = np.array([got[n] - windows(n) <span class="k">for</span> n <span class="ow">in</span> range(lo, hi + <span class="mi">1</span>) <span class="k">if</span> windows(n) <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>])
+    print(<span class="s1">&#39;lines </span>%d<span class="s1"> to </span>%d<span class="s1"> with a Windows number: </span>%d<span class="s1">, median off </span>%+.2f<span class="s1">, within 1.5: </span>%d<span class="s1">, 2.5: </span>%d<span class="s1">&#39;</span> % (lo, hi, len(d), np.median(d), (abs(d) &lt; <span class="mf">1.5</span>).sum(), (abs(d) &lt; <span class="mf">2.5</span>).sum()))
+print(<span class="s1">&#39;places 93 to 114, between lines 31 and 40:&#39;</span>, b[<span class="mi">93</span>:<span class="mi">115</span>])
+print(<span class="s1">&#39;the last seven places, after line 254:&#39;</span>, b[<span class="mi">760</span>:<span class="mi">767</span>])
+print(<span class="s1">&#39;lines 1 to 31:&#39;</span>, b[<span class="mi">0</span>:<span class="mi">93</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

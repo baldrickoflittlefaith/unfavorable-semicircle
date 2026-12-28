@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/blender-remesh/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/blender-remesh/">analysis/blender-remesh/</a></p><h1>CHECKS.txt</h1><p class="dim">82 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/blender-remesh/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/programs.html">Programs that made the videos</a></li><li><a href="../../../../wiki/fend.html">FEND</a></li><li><a href="../../../../wiki/slim.html">SLIM</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>DOES BLENDER&#39;S REMESH GIVE THE POINT ORDER OF DUAL, LOCUS AND FEND?  23 December 2026.  Written before anything here was measured.
+
+A CHANGE FROM THE PLAN, FORCED. The plan was to run Blender 2.79 itself. download.blender.org (and projects.blender.org) answer every automated request,
+ checksum files included, with 403 and a browser check. That was not worked around, and no copy from another site was run.
+ So NO BLENDER WAS RUN HERE. Instead the v2.79b source was READ on Blender&#39;s own GitHub mirror (octree.cpp, dualcon_c_api.cpp, MOD_remesh.c, subsurf_ccg.c,
+ particle_distribute.c, the OBJ, PLY, STL and X3D exporters), and the parts that decide the ORDER were written again in Python (remesh.py).
+ A pass here therefore means &quot;Blender&#39;s code, as read, gives this&quot;. It can&#39;t settle what the program itself does.
+
+KNOWN BEFORE WRITING THIS
+ The numbers in analysis/point-order/ (so the order of the tail, 4567 2637 1357, was known).
+ From the source, just read: corners are written child box by child box with no tail; faces are written insides, then 12 face calls, then 6 edge calls;
+ PLY writes corners in the order faces first use them; STL writes faces; OBJ and X3D write corners as kept; Subdivision Surface writes the new points face by face,
+ then edges, then old corners; hair points, whose number can be set freely, are sorted by face.
+ LOCUS: 262,050 / 4,240 filled cells = 61.8 points a cell. 262,144 = 512 x 512 = 64 x 4,096 (noticed now, before the runs).
+
+TEST SHAPES, made here and never fitted to the videos: a ball; a tilted head (ball with ears, brow, eye holes; stands in for Blender&#39;s monkey, which comes only with
+ Blender); a flat drawing pushed out (a star with a hole and a bar, turned 17 degrees in its plane). Scale 0.9. Depth 5 and 6, and 7 for the ball.
+MODES: Blocks (middle of the box), Smooth (mean of the edge crossings), Sharp (least squares, as in the source; its fallbacks simplified).
+
+OUTPUT ORDERS
+ A corners as kept = OBJ, X3D        B corners in PLY, smooth        C corners in PLY, flat (each face its own copy)
+ D face centres                      E STL, three corners a triangle
+ F Subdivision Surface level 1-3, corners as kept      G points at random on the faces, face by face (hair; 512 x 512 of them)
+
+SCORES, the same for every order and for the three videos
+ 1 BOX: share of pairs the wrong way in plain box order, in the shape&#39;s true cube, 8 halvings, straight directions. Mark: under 0.05. Also at the finest level of the grid only.
+ 2 TAIL: groups of 50 points, most common big box. The tail starts after the first run of box 7 (last big box present). A tail EXISTS if its groups go back to lower boxes
+   and it holds 0.2% of the points or more. TABLE ORDER: among tail points, each given to its nearest middle plane and quadrant, under 0.10 of pairs from different
+   places are out of the order 4567 2637 1357. FINGERPRINT: on the second plane 2637 must beat 2367.
+ 3 ON THE CUTS: tail points&#39; distance from their middle plane, in cells: median and nine tenths.
+ 4 INSIDE THE CELLS: points a filled cell, and where they sit (share within a tenth of a cell of a cell wall; even spread gives 0.488).
+
+MARKS
+ &quot;BLENDER&quot;: one output order passes 1 and 2 (exists, table order, fingerprint) in all three test shapes at one setting. Nothing is tuned on DUAL, LOCUS or FEND.
+   As no Blender was run, the best this can earn is &quot;Blender&#39;s code fits&quot;.
+ EXPLAINS LOCUS further needs: tail within 0.3 cell of the cut for nine tenths (LOCUS about 0.21), 50 to 75 points a filled cell, and thin cell walls as in LOCUS.
+ &quot;NOT BLENDER&#39;S OWN ORDER&quot;: no order passes 1 and 2.
+ POISSONRECON: read or build only if easy. POLYMENDER: its page answers 403 as well.
+
+RESULT OF THE PLAN AS WRITTEN: FAILS. At depth 5 and 6 no order passes both marks in all three shapes. Corners pass BOX and have no tail; face-by-face orders (C, D, E, G) have the right
+ tail and miss BOX (0.05 to 0.14). Subdivided corners fail both. At depth 7, planned for the ball only, C, D, E and G pass both.
+A SLIP: the tail finder stops at the first group outside box 7. In DUAL that is a stray (point-order made the same slip). It now starts at the end of the LONGEST run of box 7.
+
+FIRST ADDITION, after seeing that, before running deeper.py. Prompted by the results, so it is weaker than the plan.
+ a) Depth 7 for the other two shapes, same marks. (The share of wrong pairs halves with each level, so a pass is expected. It is reported as &quot;passes only from depth 7&quot;.)
+ b) Missed out of the plan: H, orders written face by face AFTER Subdivision (the new faces stay with their old face): face centres, and PLY corners by first use.
+ c) LOCUS AT OTHER DEPTHS. faces.py gave LOCUS&#39;s points to grid edges at depth 5 only (0.12, fail). Its tail lies within about 0.6 level of the cuts, which is half a box at depth 7, not 5.
+    Same cube, same 0.58 shift, same table, depth 5 to 9. Mark: best depth at most half of the plain boxes at the same shift (0.0405, so 0.020).
+    Controls: the other five orders of the three planes must all be worse at that depth. And the table on a cube moved by half a finest box must be worse.
+ d) DUAL and FEND the same, depth 6 to 10, same mark (0.013 and 0.005). The video blurs points by 1 to 2 levels, so failing may only mean &quot;can&#39;t see&quot;. To tell: the test shapes, random points on
+    faces, at DUAL&#39;s cube size (251.3 levels) and blur of 0, 0.5, 1 and 2 levels: plain score, table score, tail share, against DUAL&#39;s own. No mark; it says what could be seen.
+
+SECOND ADDITION, after deeper.py, before inner.py. LOCUS passes c at depth 7: 0.0151 against a mark of 0.0205 (depth 6: 0.0227, depth 8: 0.0246), and all controls are worse, the plane orders
+ only just (0.0152 to 0.0156), so that control says little. But point-order&#39;s older model, five halvings with the points ON the walls last, gave 0.0093. Two readings:
+   DEEP: faces of a depth 7 mesh.  SHALLOW: only 32 boxes to a side, walls last, nothing sorted below that.
+ They differ inside the 4.94 boxes. DEEP says points in one box are still sorted by its two further halvings. SHALLOW says they are not.
+ Test: pairs of points in the same 4.94 box, both more than 0.6 level from its walls. Share the wrong way by the depth 7 face table, leaving out equal places. The same for the test shapes
+ at depth 7, on LOCUS&#39;s cube (158.1 levels), blur 0.5 and 1 level. And the walls model on those test shapes.
+ Mark: LOCUS under 0.25 = DEEP. Over 0.40 = SHALLOW, and then c&#39;s pass is an accident of box size. Between: can&#39;t tell. The test only counts if the test shapes give under 0.25 themselves.
+
+RESULT OF THE SECOND: DOESN&#39;T COUNT. The depth 7 test shapes give 0.42 at blur 0.5, not under 0.25, so the test can&#39;t tell at that blur. LOCUS gives 0.363, between the marks. Undecided.
+THIRD ADDITION, exploring, NO MARK, can&#39;t turn the result above into a pass (last.py):
+ a) the same test at blur 0 and 0.25: could it ever have worked?
+ b) do points repeat at 4.94, 2.47, 1.24 or 0.62 levels along the cube&#39;s directions (strength per point, 0 to 1)? Blocks, or corners and face centres, sit on such a lattice; random points on smooth faces don&#39;t.
+ c) share of points near the walls of the 4.94 boxes (LOCUS&#39;s thin walls) in depth 7 test shapes.
+
+FOURTH ADDITION, after last.py: LOCUS repeats at 128 boxes to a side (0.131, 0.102, 0.023), the depth 7 box. Still exploring, no mark. Could be the video&#39;s own colour steps.
+ repeats.py: all repeats from 40 to 260 boxes: is 128 the top one, how sharp, and do 200 other directions give as much? Each of the eight copies alone too:
+ a repeat made by the video sits at one place in colour space, a real one is mirrored with the copies.
+
+RESULT.
+ Plan as written (depths 5 and 6): no order passes in all three shapes. FAILS.
+ First addition a, b: at depth 7 every order written face by face passes both marks in all three shapes (PLY flat, face centres, STL, points on faces, and the same after one subdivision).
+  At depth 6 only one does, PLY corners after one subdivision. Corners as kept (OBJ, X3D) and smooth PLY never have a tail. Subdivided corners as kept: 0.23 wrong or more.
+ c: LOCUS passes at depth 7, 0.0151 (mark 0.0205). d: DUAL and FEND fail (best 0.029 and 0.0103, marks 0.013 and 0.005); blur of 1 to 2 levels hides it in the test shapes too.
+ Second: doesn&#39;t count. At blur 0 the test shapes give 0.17 to 0.18, at 0.25 about 0.30, LOCUS 0.363.
+ Fourth: LOCUS repeats at 127.75, 129.25 and 128.00 boxes to a side in its three grid directions, up to 0.136. 200 other directions: 0.011 at most. Red, green and blue alone: none.
+  All eight copies have it alone (127.25 to 127.50 in the first two directions). 4 x 32 = 128, so it is also what any pattern of four steps inside each 4.94 box would give.
+  Direction 1&#39;s strongest repeat is 64.75, not 128.
+ LOCUS marks: tail 0.13 box from the cut for nine tenths, pass; 54.6 points a filled box, pass; thin box walls, NOT explained (0.40 near walls, test shapes 0.49 to 0.57). So &quot;explains LOCUS&quot; is not met.
+ VERDICT: &quot;Blender&#39;s code fits the order, from depth 7, if points were taken from faces.&quot; Not proven: no Blender was run, the passing depth came after the first look, and Ju&#39;s own program has the same tables by descent
+  (not checked: its page could not be opened). PoissonRecon, read only: version 4 writes the points on box edges FIRST and runs its first direction fastest; version 9.01 works slice by slice. Neither fits. Neither was built.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

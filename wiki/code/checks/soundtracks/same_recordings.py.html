@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="same_recordings.py"><meta property="og:description" content="Counts how many different sounds a series of videos has."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/same_recordings.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>same_recordings.py · Unfavorable Semicircle</title><meta name="description" content="Counts how many different sounds a series of videos has.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>same_recordings.py</h1><p>Counts how many different sounds a series of videos has.</p><p class="dim">159 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/same_recordings.py">Open the plain file</a> · <button type="button" class="site-save" data-save="same_recordings.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts how many different sounds a series of videos has. Written to be read.</span>
+
+<span class="sd">    python3 same_recordings.py &quot;♐BROTHER 0-CZhfDh5QtAM.webm&quot; ...     all videos of one series</span>
+
+<span class="sd">It counts twice. 1. SOUND FILES. The compressed sound of each video is copied out unchanged, and a</span>
+<span class="sd">number is calculated from all of it (MD5). Two videos with the same number hold the same sound</span>
+<span class="sd">file, bit for bit. 2. RECORDINGS. From each different sound file three pieces of eight seconds</span>
+<span class="sd">are taken, at a quarter, half and three quarters of what is not silent, and laid on every place of</span>
+<span class="sd">each other sound file. The measure is the likeness (correlation): 1 is the same wave, 0 unrelated.</span>
+<span class="sd">Two files hold one recording if all three pieces are found at more than 0.9 and at the</span>
+<span class="sd">same distance in time.</span>
+
+<span class="sd">GIVEN. Nothing but the videos.</span>
+
+<span class="sd">CONTROL. The same pieces played backward, which have the same pitches and loudness.</span>
+
+<span class="sd">EXPECTED. BROTHER, 32 videos: 18 sound files, 10 recordings. MOTH, 54 videos with sound: 4 sound</span>
+<span class="sd">files, 1 recording. A video without sound is named and left out. MOTH&#39;s videos last nine hours</span>
+<span class="sd">each, so they need about ten minutes.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files
+
+RATE = <span class="mi">4000</span>                                        <span class="c1"># heights a second</span>
+PIECE = <span class="mi">8</span> * RATE
+BLOCK = <span class="mi">2</span> ** <span class="mi">18</span>                                    <span class="c1"># heights held at a time</span>
+ENOUGH = <span class="mf">0.9</span>
+SILENCE = <span class="mf">1e-10</span>                                    <span class="c1"># power of a height</span>
+
+
+<span class="k">def</span> <span class="nf">sound_file</span>(video):
+    <span class="sd">&quot;&quot;&quot;The MD5 of the compressed sound, or None if the video has no sound.&quot;&quot;&quot;</span>
+    result = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+                             <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;md5&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL)
+    <span class="k">return</span> result.stdout.decode().strip() <span class="ow">or</span> <span class="kc">None</span>
+
+
+<span class="k">def</span> <span class="nf">short</span>(video):
+    <span class="sd">&quot;&quot;&quot;The name without the sign in front and the code of YouTube behind it.&quot;&quot;&quot;</span>
+    <span class="k">return</span> video[<span class="mi">1</span>:].rsplit(<span class="s2">&quot;.&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>][:<span class="mi">10</span>].split(<span class="s2">&quot;-&quot;</span>)[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">in_blocks</span>(video):
+    <span class="sd">&quot;&quot;&quot;The sound, 65 seconds at a time, so that a video of nine hours does not fill the memory.</span>
+<span class="sd">    Each block repeats the last eight seconds of the one before. With each comes its place.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+               <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    place, block = <span class="mi">0</span>, np.zeros(<span class="mi">0</span>, np.float32)
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> data := process.stdout.read(<span class="mi">4</span> * (BLOCK - len(block))):
+            block = np.concatenate([block, np.frombuffer(data, <span class="s2">&quot;&lt;f4&quot;</span>)])
+            <span class="k">yield</span> place, block
+            place, block = place + max(<span class="mi">0</span>, len(block) - PIECE + <span class="mi">1</span>), block[-(PIECE - <span class="mi">1</span>):]
+
+
+<span class="k">def</span> <span class="nf">sounding</span>(video):
+    <span class="sd">&quot;&quot;&quot;The beginnings of all pieces of eight seconds that are not silent.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> place, block <span class="ow">in</span> in_blocks(video):
+        <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(block) - PIECE + <span class="mi">1</span>, PIECE):
+            <span class="k">if</span> block[start:start + PIECE].std() &gt; <span class="mf">0.01</span>:
+                found.append(place + start)
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">take</span>(video, starts):
+    <span class="sd">&quot;&quot;&quot;The pieces that begin at these places.&quot;&quot;&quot;</span>
+    pieces = {}
+    <span class="k">for</span> place, block <span class="ow">in</span> in_blocks(video):
+        <span class="k">for</span> start <span class="ow">in</span> starts:
+            <span class="k">if</span> start <span class="ow">not</span> <span class="ow">in</span> pieces <span class="ow">and</span> place &lt;= start <span class="ow">and</span> start + PIECE &lt;= place + len(block):
+                pieces[start] = block[start - place:][:PIECE].astype(float)
+    <span class="k">return</span> [pieces[start] <span class="k">for</span> start <span class="ow">in</span> starts]
+
+
+<span class="k">def</span> <span class="nf">three_pieces</span>(video):
+    <span class="sd">&quot;&quot;&quot;Three pieces at a quarter, half and three quarters of what is not silent, and where they</span>
+<span class="sd">    begin. Some sounds are silent for hours.&quot;&quot;&quot;</span>
+    places = sounding(video)
+    <span class="k">if</span> len(places) &lt; <span class="mi">4</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The sound of </span>{video!r}<span class="s2"> is silent or too short.&quot;</span>)
+    starts = [places[len(places) * part // <span class="mi">4</span>] <span class="k">for</span> part <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>)]
+    <span class="k">return</span> starts, take(video, starts)
+
+
+<span class="k">def</span> <span class="nf">best_places</span>(pieces, video):
+    <span class="sd">&quot;&quot;&quot;For each piece the highest likeness with any place of the sound, and that place.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> * BLOCK
+    pieces = [piece - piece.mean() <span class="k">for</span> piece <span class="ow">in</span> pieces]
+    spectra = [np.conj(np.fft.rfft(piece, size)) <span class="k">for</span> piece <span class="ow">in</span> pieces]
+    powers = [max(piece @ piece, <span class="mf">1e-12</span>) <span class="k">for</span> piece <span class="ow">in</span> pieces]
+    best = [(-<span class="mf">1.0</span>, <span class="mi">0</span>)] * len(pieces)
+    <span class="k">for</span> place, block <span class="ow">in</span> in_blocks(video):
+        <span class="k">if</span> len(block) &lt; PIECE:
+            <span class="k">continue</span>
+        wave = block.astype(float)
+        sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(wave)], np.r_[<span class="mi">0</span>, np.cumsum(wave ** <span class="mi">2</span>)]
+        power = squares[PIECE:] - squares[:-PIECE] - (sums[PIECE:] - sums[:-PIECE]) ** <span class="mi">2</span> / PIECE
+        quiet = power &lt; PIECE * SILENCE            <span class="c1"># silence resembles nothing</span>
+        spectrum = np.fft.rfft(wave, size)
+        <span class="k">for</span> k, (own, strength) <span class="ow">in</span> enumerate(zip(spectra, powers)):
+            products = np.fft.irfft(spectrum * own, size)[:len(power)]
+            scores = np.where(quiet, <span class="mi">0</span>, products / np.sqrt(np.maximum(power, <span class="mf">1e-12</span>) * strength))
+            highest = int(scores.argmax())
+            best[k] = max(best[k], (float(scores[highest]), place + highest))
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    files = {}
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        number = sound_file(video)
+        <span class="k">if</span> number:
+            files.setdefault(number, []).append(video)
+        <span class="k">else</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{short(video)}<span class="s2"> has no sound&quot;</span>)
+    groups = list(files.values())
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{sum(map(len, groups))}<span class="s2"> videos with sound, </span>{len(groups)}<span class="s2"> different sound files&quot;</span>)
+    recording = list(range(len(groups)))           <span class="c1"># the first file with the same recording</span>
+    later, highest_other, lowest_same, control = [<span class="mf">0.0</span>] * len(groups), <span class="mf">0.0</span>, <span class="mf">1.0</span>, <span class="mf">0.0</span>
+    <span class="k">for</span> j <span class="ow">in</span> range(len(groups)):
+        starts, pieces = three_pieces(groups[j][<span class="mi">0</span>])
+        <span class="k">for</span> i <span class="ow">in</span> range(j):
+            <span class="k">if</span> recording[i] != i:
+                <span class="k">continue</span>
+            <span class="c1"># The three pieces, and after them the same three backwards</span>
+            found = best_places(pieces + [piece[::-<span class="mi">1</span>] <span class="k">for</span> piece <span class="ow">in</span> pieces], groups[i][<span class="mi">0</span>])
+            control = max(control, *(score <span class="k">for</span> score, _ <span class="ow">in</span> found[<span class="mi">3</span>:]))
+            found = found[:<span class="mi">3</span>]
+            distance = [start - place <span class="k">for</span> start, (_, place) <span class="ow">in</span> zip(starts, found)]
+            lowest = min(score <span class="k">for</span> score, _ <span class="ow">in</span> found)
+            <span class="k">if</span> lowest &gt; ENOUGH <span class="ow">and</span> max(distance) - min(distance) &lt;= <span class="mi">2</span>:
+                recording[j], later[j] = i, float(np.median(distance)) / RATE
+                lowest_same = min(lowest_same, lowest)
+                <span class="k">break</span>
+            highest_other = max(highest_other, lowest)
+    kinds = sorted(set(recording))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(kinds)}<span class="s2"> different recordings:&quot;</span>)
+    <span class="k">for</span> kind <span class="ow">in</span> kinds:
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;; &quot;</span>.join(
+            <span class="s2">&quot;, &quot;</span>.join(short(video) <span class="k">for</span> video <span class="ow">in</span> groups[j])
+            + (<span class="sa">f</span><span class="s2">&quot; (</span>{later[j]:<span class="s2">+.3f</span>}<span class="s2"> s)&quot;</span> <span class="k">if</span> j != kind <span class="k">else</span> <span class="s2">&quot;&quot;</span>)
+            <span class="k">for</span> j <span class="ow">in</span> range(len(groups)) <span class="k">if</span> recording[j] == kind))
+    print(<span class="s2">&quot;   In parentheses: how much later the recording begins than in the first file of the line&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;lowest likeness within a recording </span>{lowest_same:<span class="s2">.4f</span>}<span class="s2">; between two recordings, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{highest_other:<span class="s2">.3f</span>}<span class="s2"> at most for the weakest of three pieces&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, pieces played backward: </span>{control:<span class="s2">.3f</span>}<span class="s2"> at most for any piece&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

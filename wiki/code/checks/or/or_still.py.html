@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="or_still.py"><meta property="og:description" content="Shows that the videos OR are one still picture without sound, at different lengths."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/or/or_still.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>or_still.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the videos OR are one still picture without sound, at different lengths.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/or/">checks/or/</a></p><h1>or_still.py</h1><p>Shows that the videos OR are one still picture without sound, at different lengths.</p><p class="dim">125 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/or/or_still.py">Open the plain file</a> · <button type="button" class="site-save" data-save="or_still.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/or.html">OR</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the videos OR are one still picture without sound, at different lengths.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 or_still.py           downloads OR_101 and OR_1601 (17 MB)</span>
+<span class="sd">    python3 or_still.py all       and OR_10001 (60 MB more)</span>
+
+<span class="sd">HOW. 1. The number of frames and the length of each video are counted. 2. Every frame is compared</span>
+<span class="sd">with the first frame of the same video, and the first minute of the videos with each other, value</span>
+<span class="sd">by value. 3. The highest sample of the sound is looked up.</span>
+
+<span class="sd">CONTROL for step 2: the still picture is compared with itself turned upside down, in the same way.</span>
+<span class="sd">It shows what the figures look like when two pictures differ.</span>
+
+<span class="sd">NOT TESTED: the fourth video, OR_110001, which is 11 hours long (661 MB).</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. 60, 960 and 3,600 seconds. In the first minute all videos are identical at the same</span>
+<span class="sd">moment. No value is ever more than 30 of 255 from the first frame, which is the flicker of</span>
+<span class="sd">compression. The picture upside down differs by up to 255. Every sample of the sound is 0.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+VIDEOS = [(<span class="s2">&quot;OR series/&quot;</span>, <span class="s2">&quot;OR_101-9bnyGDKP5Mw.mp4&quot;</span>, <span class="s2">&quot;8e5420be&quot;</span>),
+          (<span class="s2">&quot;OR series/&quot;</span>, <span class="s2">&quot;OR_1601-oI5AIAg-X2E.mp4&quot;</span>, <span class="s2">&quot;0bcc3453&quot;</span>),
+          (<span class="s2">&quot;OR series/&quot;</span>, <span class="s2">&quot;OR_10001-grAWkOoRwLI.mp4&quot;</span>, <span class="s2">&quot;396c388b&quot;</span>)]
+SIZE = <span class="mi">16</span>                         <span class="c1"># the pictures are 16 x 16 pixels</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">frames_of</span>(video):
+    <span class="sd">&quot;&quot;&quot;One frame after the other, so that an hour of video needs little memory.&quot;&quot;&quot;</span>
+    program = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+                                <span class="s2">&quot;-vf&quot;</span>,
+                                <span class="sa">f</span><span class="s2">&quot;scale=</span>{SIZE}<span class="s2">:</span>{SIZE}<span class="s2">&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>,
+                                <span class="s2">&quot;rawvideo&quot;</span>,
+                                <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    <span class="k">while</span> len(frame := program.stdout.read(SIZE * SIZE * <span class="mi">3</span>)) == SIZE * SIZE * <span class="mi">3</span>:
+        <span class="k">yield</span> np.frombuffer(frame, np.uint8).reshape(SIZE, SIZE, <span class="mi">3</span>).astype(int)
+    program.wait()
+
+
+<span class="k">def</span> <span class="nf">highest_sample</span>(video):
+    program = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+                                <span class="s2">&quot;-f&quot;</span>,
+                                <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    highest, samples = <span class="mf">0.0</span>, <span class="mi">0</span>
+    <span class="k">while</span> block := program.stdout.read(<span class="mi">1</span> &lt;&lt; <span class="mi">20</span>):
+        part = np.frombuffer(block, <span class="s2">&quot;&lt;f4&quot;</span>)
+        highest, samples = max(highest, float(np.abs(part).max())), samples + len(part)
+    program.wait()
+    <span class="k">return</span> highest, samples
+
+
+<span class="k">def</span> <span class="nf">frames_a_second</span>(video):
+    <span class="sd">&quot;&quot;&quot;ffmpeg prints a description of the file, with a figure such as &quot;25 fps&quot;.&quot;&quot;&quot;</span>
+    text = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video],
+                          stderr=subprocess.PIPE).stderr.decode()
+    words = text.replace(<span class="s2">&quot;,&quot;</span>, <span class="s2">&quot; &quot;</span>).split()
+    <span class="k">return</span> float(words[words.index(<span class="s2">&quot;fps&quot;</span>) - <span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> arguments <span class="ow">not</span> <span class="ow">in</span> ([], [<span class="s2">&quot;all&quot;</span>]):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    reference = <span class="kc">None</span>
+    <span class="k">for</span> number, video <span class="ow">in</span> enumerate(VIDEOS[:<span class="mi">3</span> <span class="k">if</span> arguments <span class="k">else</span> <span class="mi">2</span>]):
+        name = fetch(*video)
+        speed = frames_a_second(name)
+        first, minute, count, moved, moved_in_minute = <span class="kc">None</span>, [], <span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>
+        <span class="k">for</span> count, frame <span class="ow">in</span> enumerate(frames_of(name), <span class="mi">1</span>):
+            first = frame <span class="k">if</span> first <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> first
+            moved = max(moved, int(np.abs(frame - first).max()))
+            <span class="k">if</span> count &lt;= <span class="mi">60</span> * speed:
+                minute.append(frame)
+                moved_in_minute = moved
+        minute = np.array(minute)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>\n{name}<span class="s2">: </span>{count:<span class="s2">,</span>}<span class="s2"> frames, </span>{speed:<span class="s2">g</span>}<span class="s2"> a second: </span>{count / speed:<span class="s2">,.0f</span>}<span class="s2"> seconds&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   furthest that any value moves from the first frame, of 255: </span>{moved_in_minute}<span class="s2"> &quot;</span>
+              <span class="s2">&quot;in the first &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;minute, </span>{moved}<span class="s2"> in the whole video&quot;</span>)
+        <span class="k">if</span> reference <span class="ow">is</span> <span class="kc">None</span>:
+            reference = minute
+            print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the first frame upside down: </span>{np.abs(first[::-<span class="mi">1</span>] - first).max()}<span class="s2">&quot;</span>)
+        <span class="k">else</span>:
+            length = min(len(reference), len(minute))
+            print(<span class="sa">f</span><span class="s2">&quot;   first minute against </span>{VIDEOS[<span class="mi">0</span>][<span class="mi">1</span>][:<span class="mi">6</span>]}<span class="s2">, the same moment: largest &quot;</span>
+                  <span class="s2">&quot;difference &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{np.abs(reference[:length] - minute[:length]).max()}<span class="s2">, in </span>{length:<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+        highest, samples = highest_sample(name)
+        print(<span class="sa">f</span><span class="s2">&quot;   sound: </span>{samples:<span class="s2">,</span>}<span class="s2"> samples, the highest is </span>{highest:<span class="s2">g</span>}<span class="s2">&quot;</span>)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

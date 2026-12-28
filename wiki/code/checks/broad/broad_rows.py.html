@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="broad_rows.py"><meta property="og:description" content="Shows that the sound of BROAD holds tables: rows of equal length, one after another."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/broad/broad_rows.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>broad_rows.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of BROAD holds tables: rows of equal length, one after another.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/broad/">checks/broad/</a></p><h1>broad_rows.py</h1><p>Shows that the sound of BROAD holds tables: rows of equal length, one after another.</p><p class="dim">98 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/broad/broad_rows.py">Open the plain file</a> · <button type="button" class="site-save" data-save="broad_rows.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of BROAD holds tables: rows of equal length, one after another. Written to</span>
+<span class="sd">be read.</span>
+
+<span class="sd">    python3 broad_rows.py &quot;♐BROAD 0-pyxlwyGrvPI.webm&quot;</span>
+
+<span class="sd">WHY. BROAD plays the bytes of computer files as heights of a wave, 4,419.19 a second. A list in</span>
+<span class="sd">which every entry has the same number of bytes, as programs hold them, comes back to similar</span>
+<span class="sd">heights after each entry. Its sound is therefore like itself at a distance of one row.</span>
+
+<span class="sd">HOW. At each of the places in PLACES the program lays the sound on itself at every distance from 3</span>
+<span class="sd">to 300 bytes, in steps of a fiftieth of a byte, and notes the distance with the highest likeness.</span>
+<span class="sd">Before that all pitches are made equally loud, so that no hum decides.</span>
+
+<span class="sd">GIVEN. The places, which a search of the whole sound found (analysis/table-rows), and the rate. Not</span>
+<span class="sd">given is any length of a row.</span>
+
+<span class="sd">THE TEST. A row of a table has a WHOLE number of bytes. The search knew nothing of the rate, so</span>
+<span class="sd">whole numbers are a test of it: by luck one length in 10 lies within a twentieth of a whole number.</span>
+
+<span class="sd">CONTROL. The same lengths counted at 400 other rates, up to 10% away.</span>
+
+<span class="sd">EXPECTED. 19 of the 29 lengths lie within a twentieth of a whole number of bytes, and all others</span>
+<span class="sd">within an eighth. At the 400 other rates it is 3 in the middle case and 11 at most. The length found</span>
+<span class="sd">is often that of several rows, such as 128 bytes for rows of 32.</span>
+
+<span class="sd">NOT SHOWN. Which files hold these tables, and the other places with short rows.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+CLOCK = <span class="mf">4419.19</span>                                    <span class="c1"># bytes a second</span>
+SHORTEST, LONGEST, STEP = <span class="mi">3</span>, <span class="mi">300</span>, <span class="mf">0.02</span>             <span class="c1"># bytes</span>
+NEAR = <span class="mf">0.05</span>                                        <span class="c1"># how near a whole number a length must be</span>
+<span class="c1"># seconds, from and to: all places of at least 1.4 seconds</span>
+PLACES = [(<span class="mf">254.1</span>, <span class="mf">257.5</span>), (<span class="mf">258.6</span>, <span class="mf">262.5</span>), (<span class="mf">554.3</span>, <span class="mf">557.3</span>), (<span class="mf">948.6</span>, <span class="mf">951.4</span>), (<span class="mf">974.1</span>, <span class="mf">975.6</span>),
+          (<span class="mi">989</span>, <span class="mf">994.9</span>), (<span class="mi">1070</span>, <span class="mf">1074.4</span>), (<span class="mf">1079.6</span>, <span class="mf">1085.6</span>), (<span class="mi">1086</span>, <span class="mf">1087.4</span>), (<span class="mf">1107.9</span>, <span class="mf">1110.1</span>),
+          (<span class="mf">1119.6</span>, <span class="mi">1121</span>), (<span class="mf">1145.1</span>, <span class="mf">1148.3</span>), (<span class="mf">1157.9</span>, <span class="mf">1159.5</span>), (<span class="mf">1355.3</span>, <span class="mf">1361.2</span>), (<span class="mf">1361.7</span>, <span class="mf">1374.3</span>),
+          (<span class="mf">1373.1</span>, <span class="mf">1419.2</span>), (<span class="mf">1420.7</span>, <span class="mf">1433.3</span>), (<span class="mf">1451.2</span>, <span class="mf">1453.7</span>), (<span class="mf">1453.4</span>, <span class="mi">1463</span>), (<span class="mf">1464.5</span>, <span class="mf">1468.2</span>),
+          (<span class="mf">1575.2</span>, <span class="mi">1579</span>), (<span class="mf">1615.6</span>, <span class="mf">1617.2</span>), (<span class="mf">1758.8</span>, <span class="mf">1764.7</span>), (<span class="mf">1775.9</span>, <span class="mf">1778.1</span>), (<span class="mf">2124.8</span>, <span class="mf">2133.3</span>),
+          (<span class="mf">2929.1</span>, <span class="mf">2942.4</span>), (<span class="mf">2943.2</span>, <span class="mf">2946.1</span>), (<span class="mf">2946.1</span>, <span class="mf">2948.4</span>), (<span class="mi">3065</span>, <span class="mf">3067.3</span>)]
+
+
+<span class="k">def</span> <span class="nf">level_pitches</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The wave with all pitches equally loud, up to the highest that the bytes can make.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> * len(wave)
+    spectrum = np.fft.rfft(wave - wave.mean(), size)
+    power = np.abs(spectrum) ** <span class="mi">2</span>
+    around = np.convolve(power, np.ones(<span class="mi">301</span>) / <span class="mi">301</span>, <span class="s2">&quot;same&quot;</span>)
+    spectrum /= np.sqrt(around + around.max() / <span class="mi">1000</span>)
+    hertz = np.fft.rfftfreq(size, <span class="mi">1</span> / RATE)
+    spectrum[(hertz &lt; <span class="mi">60</span>) | (hertz &gt; CLOCK / <span class="mi">2</span>)] = <span class="mi">0</span>
+    <span class="k">return</span> spectrum
+
+
+<span class="k">def</span> <span class="nf">best_row</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The distance at which the wave is most like itself, in seconds, and the likeness.&quot;&quot;&quot;</span>
+    spectrum = level_pitches(wave)
+    alike = np.fft.irfft(np.abs(spectrum) ** <span class="mi">2</span>)
+    overlap = <span class="mi">1</span> - np.arange(len(alike)) / len(wave)          <span class="c1"># less is compared at large distances</span>
+    distances = np.arange(SHORTEST, LONGEST, STEP) / CLOCK
+    distances = distances[distances * RATE &lt; len(wave) / <span class="mi">3</span>]  <span class="c1"># at least three rows</span>
+    places = distances * RATE
+    scores = (np.interp(places, np.arange(len(alike)), alike)
+              / np.interp(places, np.arange(len(alike)), overlap) / alike[<span class="mi">0</span>])
+    <span class="k">return</span> distances[scores.argmax()], scores.max()
+
+
+<span class="k">def</span> <span class="nf">whole</span>(lengths, clock):
+    <span class="sd">&quot;&quot;&quot;How many of the lengths are whole numbers of bytes at this rate.&quot;&quot;&quot;</span>
+    count = lengths * clock
+    <span class="k">return</span> int((np.abs(count - np.round(count)) &lt; NEAR).sum())
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    print(<span class="s2">&quot;   from        to       row in milliseconds   in bytes   likeness&quot;</span>)
+    lengths = []
+    <span class="k">for</span> first, last <span class="ow">in</span> PLACES:
+        seconds, score = best_row(sound(video, RATE, start=first, seconds=last - first))
+        lengths.append(seconds)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{first:<span class="s2">7.1f</span>}<span class="s2">   </span>{last:<span class="s2">7.1f</span>}<span class="s2"> s   </span>{seconds * <span class="mi">1000</span>:<span class="s2">12.3f</span>}<span class="s2">   </span>{seconds * CLOCK:<span class="s2">15.2f</span>}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;   </span>{score:<span class="s2">8.2f</span>}<span class="s2">&quot;</span>)
+    lengths = np.array(lengths)
+    others = [whole(lengths, CLOCK * change) <span class="k">for</span> change <span class="ow">in</span> np.linspace(<span class="mf">0.9</span>, <span class="mf">1.1</span>, <span class="mi">400</span>)
+              <span class="k">if</span> abs(change - <span class="mi">1</span>) &gt; <span class="mf">0.003</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">whole numbers of bytes: </span>{whole(lengths, CLOCK)}<span class="s2"> of </span>{len(lengths)}<span class="s2"> rows&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, at 400 other rates: </span>{np.median(others):<span class="s2">.0f</span>}<span class="s2"> in the middle case, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(others)}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

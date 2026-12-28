@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="read_text.py"><meta property="og:description" content="Reads the text that is stored in the colors of videos of the third channel."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/hidden-text/read_text.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>read_text.py · Unfavorable Semicircle</title><meta name="description" content="Reads the text that is stored in the colors of videos of the third channel.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/hidden-text/">checks/hidden-text/</a></p><h1>read_text.py</h1><p>Reads the text that is stored in the colors of videos of the third channel.</p><p class="dim">120 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/hidden-text/read_text.py">Open the plain file</a> · <button type="button" class="site-save" data-save="read_text.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the text that is stored in the colors of videos of the third channel. Written to be read.</span>
+
+<span class="sd">    python3 read_text.py marks ♐PORT.mp4 ♐RUN.mp4 ♐NODE.mp4 ♐CFO.mp4</span>
+<span class="sd">    python3 read_text.py letters ♐NEO.mp4 ♐DIFF.webm</span>
+
+<span class="sd">TWO METHODS. marks: a letter is eight black or white frames, its number in ones (white) and zeros</span>
+<span class="sd">(black), and a gray frame stands before the next. letters: each frame is one letter. Its number</span>
+<span class="sd">from 0 to 255 is 16 x first half + second half; red is 16 x the first half, and green (NEO) or blue</span>
+<span class="sd">(AZO, DIFF) 16 x the second.</span>
+
+<span class="sd">HOW. 1. Each frame becomes one color, the mean of its points. 2. Videos made at 25 pictures a</span>
+<span class="sd">second and saved at 30 repeat one frame in six. The program looks for the place in each six at</span>
+<span class="sd">which the color hardly changes, and leaves these frames out. 3. marks: the first 3,000 frames are</span>
+<span class="sd">read from every place, and a text of four or more printable characters is printed. letters: both</span>
+<span class="sd">halves are rounded, and the whole text is saved as NAME.txt.</span>
+
+<span class="sd">GIVEN. The two methods, and for the letters that red comes first. Which other color is used is</span>
+<span class="sd">found by the program: the one that varies, or blue if both do.</span>
+
+<span class="sd">CONTROLS. marks: black and white exchanged, and CFO, a picture of the same channel without words.</span>
+<span class="sd">letters: the halves exchanged; and the distance of the colors from the nearest multiple of 16,</span>
+<span class="sd">which for unrelated colors is 5.66 in the middle case (the larger of two).</span>
+
+<span class="sd">EXPECTED. marks: &quot;help me&quot;, &quot;Did you hear my song&quot;, &quot;help&quot; and &quot;song&quot;, and nothing when exchanged</span>
+<span class="sd">or in CFO. letters: 717,614 characters from NEO; 1,025 from DIFF, whose first letter is sent twice;</span>
+<span class="sd">150,513, 149,092, 144,788 and 73,853 from AZO 1 to 4. The beginning of each text is printed. More</span>
+<span class="sd">than 98% of the characters are of the plain kind; the others are quotation marks and accents. With</span>
+<span class="sd">the halves exchanged about 40% are. The distance from a multiple of 16 is 1 level, and 3 in DIFF,</span>
+<span class="sd">where 47 letters are wrong.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. That the books agree with an edition word for word, which needs that</span>
+<span class="sd">edition, or who made the videos.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode
+
+
+<span class="k">def</span> <span class="nf">true_colours</span>(video, count=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;One color for each frame, without the repeated frames. BT.601 is the rule by which these</span>
+<span class="sd">    videos store color. Some of the files are labeled with another.&quot;&quot;&quot;</span>
+    limit = [<span class="s2">&quot;-frames:v&quot;</span>, str(count)] <span class="k">if</span> count <span class="k">else</span> []
+    data = decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, *limit, <span class="s2">&quot;-vf&quot;</span>,
+                  <span class="s2">&quot;scale=1:1:flags=area:in_color_matrix=bt601&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+    colours = np.frombuffer(data, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(int)
+    change = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>)
+    place = np.arange(<span class="mi">1</span>, len(colours)) % <span class="mi">6</span>
+    mean = np.array([change[place == p].mean() <span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">6</span>)])
+    still = int(mean.argmin())
+    <span class="k">if</span> mean[still] &lt; <span class="mf">0.1</span> * np.median(mean):
+        colours = colours[np.arange(len(colours)) % <span class="mi">6</span> != still]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">: number </span>{still}<span class="s2"> of every six frames is a repeat; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames without them&quot;</span>)
+    <span class="k">else</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">: no repeats; </span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">words</span>(signs):
+    <span class="sd">&quot;&quot;&quot;The texts in a row of 1 (white), 0 (black) and g (between), with the frame where each begins.&quot;&quot;&quot;</span>
+    found, begin = [], <span class="mi">0</span>
+    <span class="k">while</span> begin &lt; len(signs) - <span class="mi">9</span>:
+        text, at = <span class="s2">&quot;&quot;</span>, begin
+        <span class="k">if</span> begin == <span class="mi">0</span> <span class="ow">and</span> <span class="s2">&quot;g&quot;</span> <span class="ow">not</span> <span class="ow">in</span> signs[:<span class="mi">8</span>]:          <span class="c1"># RUN and NODE begin without a grey frame</span>
+            text, at = chr(int(signs[:<span class="mi">8</span>], <span class="mi">2</span>)), <span class="mi">8</span>
+        <span class="k">while</span> signs[at:at + <span class="mi">1</span>] == <span class="s2">&quot;g&quot;</span> <span class="ow">and</span> len(signs) &gt; at + <span class="mi">8</span> <span class="ow">and</span> <span class="s2">&quot;g&quot;</span> <span class="ow">not</span> <span class="ow">in</span> signs[at + <span class="mi">1</span>:at + <span class="mi">9</span>]:
+            text += chr(int(signs[at + <span class="mi">1</span>:at + <span class="mi">9</span>], <span class="mi">2</span>))
+            at += <span class="mi">9</span>
+        text = text.rstrip(<span class="s2">&quot;</span>\0<span class="s2">&quot;</span>)
+        <span class="k">if</span> len(text) &gt;= <span class="mi">4</span> <span class="ow">and</span> text.isascii() <span class="ow">and</span> text.isprintable():
+            found.append((begin, text))
+            begin = at
+        <span class="k">else</span>:
+            begin += <span class="mi">1</span>
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">marks</span>(video):
+    colours = true_colours(video, <span class="mi">3000</span>)
+    signs = <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;1&quot;</span> <span class="k">if</span> c.min() &gt; <span class="mi">200</span> <span class="k">else</span> <span class="s2">&quot;0&quot;</span> <span class="k">if</span> c.max() &lt; <span class="mi">55</span> <span class="k">else</span> <span class="s2">&quot;g&quot;</span> <span class="k">for</span> c <span class="ow">in</span> colours)
+    <span class="k">for</span> begin, text <span class="ow">in</span> words(signs):
+        print(<span class="sa">f</span><span class="s1">&#39;   from frame </span>{begin + <span class="mi">1</span>:<span class="s1">,</span>}<span class="s1">: &quot;</span>{text}<span class="s1">&quot;&#39;</span>)
+    exchanged = words(signs.translate(str.maketrans(<span class="s2">&quot;01&quot;</span>, <span class="s2">&quot;10&quot;</span>)))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, black and white exchanged: </span>{len(exchanged)}<span class="s2"> texts&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">printable</span>(text):
+    <span class="sd">&quot;&quot;&quot;The share of the characters that are letters, digits, usual marks, spaces or line ends.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.mean([<span class="mi">32</span> &lt;= byte &lt; <span class="mi">127</span> <span class="ow">or</span> byte <span class="ow">in</span> (<span class="mi">9</span>, <span class="mi">10</span>, <span class="mi">13</span>) <span class="k">for</span> byte <span class="ow">in</span> text])
+
+
+<span class="k">def</span> <span class="nf">letters</span>(video):
+    colours = true_colours(video)
+    second = <span class="mi">1</span> <span class="k">if</span> colours[:, <span class="mi">2</span>].mean() &lt; <span class="mi">5</span> <span class="k">else</span> <span class="mi">2</span>
+    pair = colours[:, [<span class="mi">0</span>, second]]
+    half = np.clip(np.rint(pair / <span class="mi">16</span>), <span class="mi">0</span>, <span class="mi">15</span>).astype(int)
+    text = (half[:, <span class="mi">0</span>] * <span class="mi">16</span> + half[:, <span class="mi">1</span>]).astype(np.uint8).tobytes()
+    exchanged = (half[:, <span class="mi">1</span>] * <span class="mi">16</span> + half[:, <span class="mi">0</span>]).astype(np.uint8).tobytes()
+    distance = np.median(np.abs(pair - <span class="mi">16</span> * half).max(axis=<span class="mi">1</span>))
+    name = os.path.splitext(os.path.basename(video))[<span class="mi">0</span>].lstrip(<span class="s2">&quot;</span>\u2650<span class="s2">&quot;</span>) + <span class="s2">&quot;.txt&quot;</span>
+    <span class="k">with</span> open(name, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> file:
+        file.write(text)
+    print(<span class="sa">f</span><span class="s2">&quot;   red and </span>{(<span class="s1">&#39;&#39;</span>, <span class="s1">&#39;green&#39;</span>, <span class="s1">&#39;blue&#39;</span>)[second]}<span class="s2">: </span>{len(text):<span class="s2">,</span>}<span class="s2"> characters, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{printable(text):<span class="s2">.1%</span>}<span class="s2"> printable. Saved as </span>{name}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   it begins: </span>{<span class="s1">&#39; &#39;</span>.join(text[:<span class="mi">200</span>].decode(<span class="s1">&#39;utf-8&#39;</span>, <span class="s1">&#39;replace&#39;</span>).split())[:<span class="mi">66</span>]}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   distance from the nearest step of 16, middle case: </span>{distance:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the halves exchanged: </span>{printable(exchanged):<span class="s2">.1%</span>}<span class="s2"> printable&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;marks&quot;</span>, <span class="s2">&quot;letters&quot;</span>):
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">2</span>:], __doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">2</span>:]:
+        (marks <span class="k">if</span> sys.argv[<span class="mi">1</span>] == <span class="s2">&quot;marks&quot;</span> <span class="k">else</span> letters)(file_name)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

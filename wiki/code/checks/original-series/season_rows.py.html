@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="season_rows.py"><meta property="og:description" content="Asks of each season of the original series whether its colors lie in rows."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/original-series/season_rows.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>season_rows.py · Unfavorable Semicircle</title><meta name="description" content="Asks of each season of the original series whether its colors lie in rows.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/original-series/">checks/original-series/</a></p><h1>season_rows.py</h1><p>Asks of each season of the original series whether its colors lie in rows.</p><p class="dim">162 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/original-series/season_rows.py">Open the plain file</a> · <button type="button" class="site-save" data-save="season_rows.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Asks of each season of the original series whether its colors lie in rows. Written to be read.</span>
+
+<span class="sd">    python3 season_rows.py videos.csv                  tests every season of 100 videos or more</span>
+<span class="sd">    python3 season_rows.py videos.csv 17               tests one season</span>
+<span class="sd">    python3 season_rows.py videos.csv picture 17 95    draws a season, here 95 videos to a row</span>
+
+<span class="sd">WHAT IT SHOWS. Each video has one color. In the order of posting, the colors of seasons 4, 16 and</span>
+<span class="sd">17 are most alike at one fixed distance, as those of a picture are at the length of its row.</span>
+
+<span class="sd">HOW. In a picture a pixel usually resembles the one above it. If a row has 95 pixels, the one above</span>
+<span class="sd">came 95 videos earlier. For every distance from 12 to 250 the average color difference of two</span>
+<span class="sd">videos that far apart is measured. A row shows as a dip: one distance with a smaller difference</span>
+<span class="sd">than those around it.</span>
+
+<span class="sd">CONTROLS, which should have no such dip:</span>
+<span class="sd">   shuffled    the same videos in random order</span>
+<span class="sd">   pieces      the videos cut into pieces of six, and the pieces put in random order. Neighbors,</span>
+<span class="sd">               which are alike because colors come in short runs, stay together here</span>
+
+<span class="sd">INPUT. videos.csv, the table on this wiki with one line for each video of the first channel: its</span>
+<span class="sd">season, its time and its color. Nothing is downloaded. clips_to_colours.py shows with real videos</span>
+<span class="sd">that the colors in the table are right. Needs Python 3 and numpy, and Pillow for the picture.</span>
+
+<span class="sd">EXPECTED. Seasons 4, 16 and 17 have a dip that no copy reaches, at 68, 99 or 100, and 95. Others</span>
+<span class="sd">are weak or have none. That does not show that they hold no picture: videos that never appeared</span>
+<span class="sd">break the rows.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SHORTEST, LONGEST = <span class="mi">12</span>, <span class="mi">250</span>       <span class="c1"># the distances tried</span>
+LENGTH_OF_7A = <span class="mi">270</span>                <span class="c1"># season 7 is two runs of uploads. The first has 270 videos</span>
+
+
+<span class="c1"># ------------------------------------------------------------ The table</span>
+
+<span class="k">def</span> <span class="nf">read_seasons</span>(name):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    {season: its colors in the order of posting}. Of nine videos only the sound is saved. The</span>
+<span class="sd">    table gives their color as -1. They keep their places here, without a color (nan).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = [row <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file) <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>]
+    rows.sort(key=<span class="k">lambda</span> row: int(row[<span class="s2">&quot;order&quot;</span>]))
+    seasons = {}
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        colour = [int(row[<span class="s2">&quot;r&quot;</span>]), int(row[<span class="s2">&quot;g&quot;</span>]), int(row[<span class="s2">&quot;b&quot;</span>])]
+        seasons.setdefault(row[<span class="s2">&quot;season&quot;</span>], []).append(colour)
+    whole = seasons.pop(<span class="s2">&quot;7&quot;</span>)
+    seasons[<span class="s2">&quot;7a&quot;</span>], seasons[<span class="s2">&quot;7b&quot;</span>] = whole[:LENGTH_OF_7A], whole[LENGTH_OF_7A:]
+    seasons = {name: np.array(colours, float) <span class="k">for</span> name, colours <span class="ow">in</span> seasons.items()}
+    <span class="k">for</span> colours <span class="ow">in</span> seasons.values():
+        colours[colours[:, <span class="mi">0</span>] &lt; <span class="mi">0</span>] = np.nan
+    <span class="k">return</span> seasons
+
+
+<span class="c1"># ------------------------------------------------------------ The test</span>
+
+<span class="k">def</span> <span class="nf">differences</span>(colours, longest):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The average difference of two videos 1, 2, 3 ... places apart: red, green and blue added up.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> np.array([np.nanmean(np.abs(colours[distance:] - colours[:-distance]).sum(axis=<span class="mi">1</span>))
+                     <span class="k">for</span> distance <span class="ow">in</span> range(<span class="mi">1</span>, longest + <span class="mi">1</span>)])
+
+
+<span class="k">def</span> <span class="nf">dips</span>(colours):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    How far each distance lies below its surroundings, which are the ten distances 3 to 7 places to</span>
+<span class="sd">    either side. The result is divided by the usual size of such ups and downs, so that seasons can</span>
+<span class="sd">    be compared.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    longest = min(LONGEST, len(colours) // <span class="mi">2</span>)
+    difference = differences(colours, longest + <span class="mi">7</span>)
+    distances = np.arange(SHORTEST, longest + <span class="mi">1</span>)
+    around = np.array([-<span class="mi">7</span>, -<span class="mi">6</span>, -<span class="mi">5</span>, -<span class="mi">4</span>, -<span class="mi">3</span>, <span class="mi">3</span>, <span class="mi">4</span>, <span class="mi">5</span>, <span class="mi">6</span>, <span class="mi">7</span>])
+    depth = np.array([np.median(difference[d - <span class="mi">1</span> + around]) - difference[d - <span class="mi">1</span>]
+                      <span class="k">for</span> d <span class="ow">in</span> distances])
+    usual = <span class="mf">1.4826</span> * np.median(np.abs(depth - np.median(depth)))
+    <span class="k">return</span> distances, depth / usual
+
+
+<span class="k">def</span> <span class="nf">in_random_pieces</span>(colours, length, chance):
+    pieces = [colours[start:start + length] <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(colours), length)]
+    <span class="k">return</span> np.concatenate([pieces[i] <span class="k">for</span> i <span class="ow">in</span> chance.permutation(len(pieces))])
+
+
+<span class="k">def</span> <span class="nf">test_season</span>(name, colours):
+    distances, depth = dips(colours)
+    best = np.argsort(-depth)[:<span class="mi">3</span>]
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    line = <span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">&gt;4</span>}<span class="s2"> </span>{len(colours):<span class="s2">6,</span>}<span class="s2">  &quot;</span>
+    line += <span class="s2">&quot;  &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{distances[i]:<span class="s2">3d</span>}<span class="s2"> (</span>{depth[i]:<span class="s2">4.1f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> i <span class="ow">in</span> best)
+    <span class="c1"># small seasons are quick, so they get more copies</span>
+    many = <span class="mi">60</span> <span class="k">if</span> len(colours) &gt; <span class="mi">2000</span> <span class="k">else</span> <span class="mi">200</span>
+    as_deep = []
+    <span class="k">for</span> length <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">6</span>):                          <span class="c1"># pieces of one video are a complete shuffle</span>
+        copies = [dips(in_random_pieces(colours, length, chance))[<span class="mi">1</span>].max() <span class="k">for</span> _ <span class="ow">in</span> range(many)]
+        as_deep.append(sum(copy &gt;= depth.max() <span class="k">for</span> copy <span class="ow">in</span> copies))
+        line += <span class="sa">f</span><span class="s2">&quot;   </span>{np.median(copies):<span class="s2">4.1f</span>}<span class="s2"> </span>{as_deep[-<span class="mi">1</span>]:<span class="s2">4d</span>}<span class="s2"> of </span>{many:<span class="s2">&lt;3d</span>}<span class="s2">&quot;</span>
+        as_deep[-<span class="mi">1</span>] /= many
+    verdict = <span class="s2">&quot;ROWS&quot;</span> <span class="k">if</span> max(as_deep) == <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;weak&quot;</span> <span class="k">if</span> max(as_deep) &lt; <span class="mf">0.05</span> <span class="k">else</span> <span class="s2">&quot;not shown&quot;</span>
+    different = len(np.unique(colours[~np.isnan(colours[:, <span class="mi">0</span>])], axis=<span class="mi">0</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{line}<span class="s2">   </span>{verdict:<span class="s2">9</span>}<span class="s2">  </span>{different:<span class="s2">5,</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">test_all</span>(seasons):
+    print(<span class="s2">&quot;The three deepest dips are given as distance (strength). For the copies: the strength &quot;</span>
+          <span class="s2">&quot;of the&quot;</span>)
+    print(<span class="s2">&quot;deepest dip in a typical copy, and how many copies have one as deep as the season.</span>\n<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;season videos  deepest dips                          shuffled           pieces of six&quot;</span>
+          <span class="s2">&quot;      result     colors&quot;</span>)
+    <span class="k">for</span> name, colours <span class="ow">in</span> seasons.items():
+        <span class="k">if</span> len(colours) &gt;= <span class="mi">100</span>:
+            test_season(name, colours)
+    print(<span class="s2">&quot;</span>\n<span class="s2">ROWS: no copy has a dip as deep. weak: fewer than 1 copy in 20. not shown: more. &quot;</span>
+          <span class="s2">&quot;With 20 seasons</span>\n<span class="s2">in the list, one or two can be weak by chance alone.&quot;</span>)
+    print(<span class="s2">&quot;The last column counts the different colors. A short list of colors played again &quot;</span>
+          <span class="s2">&quot;and again&quot;</span>)
+    print(<span class="s2">&quot;would also repeat at one distance, but would have no more colors than that distance.&quot;</span>)
+    print(<span class="s2">&quot;A distance is probably shorter than the true row, because missing videos bring rows &quot;</span>
+          <span class="s2">&quot;closer.&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ The picture</span>
+
+<span class="k">def</span> <span class="nf">draw</span>(name, colours, width):
+    <span class="kn">from</span> PIL <span class="kn">import</span> Image
+    height = -(-len(colours) // width)
+    page = np.zeros((height * width, <span class="mi">3</span>), np.uint8)
+    page[:len(colours)] = np.nan_to_num(colours)
+    picture = Image.fromarray(page.reshape(height, width, <span class="mi">3</span>))
+    file = <span class="sa">f</span><span class="s2">&quot;season-</span>{name}<span class="s2">-</span>{width}<span class="s2">.png&quot;</span>
+    picture.resize((width * <span class="mi">6</span>, height * <span class="mi">6</span>), Image.NEAREST).save(file)
+    print(<span class="sa">f</span><span class="s2">&quot;wrote </span>{file}<span class="s2">: </span>{width}<span class="s2"> videos to a row, </span>{height}<span class="s2"> rows, each video 6 x 6 pixels&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> <span class="ow">not</span> arguments <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    seasons = read_seasons(arguments[<span class="mi">0</span>])
+    <span class="k">if</span> arguments[<span class="mi">1</span>:<span class="mi">2</span>] == [<span class="s2">&quot;picture&quot;</span>] <span class="ow">and</span> len(arguments) == <span class="mi">4</span> <span class="ow">and</span> arguments[<span class="mi">3</span>].isdigit():
+        <span class="k">if</span> arguments[<span class="mi">2</span>] <span class="ow">not</span> <span class="ow">in</span> seasons <span class="ow">or</span> int(arguments[<span class="mi">3</span>]) &lt; <span class="mi">1</span>:
+            sys.exit(<span class="s2">&quot;The seasons are &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(seasons) + <span class="s2">&quot;, and a row needs at least one &quot;</span>
+                                                               <span class="s2">&quot;video.&quot;</span>)
+        <span class="k">return</span> draw(arguments[<span class="mi">2</span>], seasons[arguments[<span class="mi">2</span>]], int(arguments[<span class="mi">3</span>]))
+    <span class="k">if</span> len(arguments) == <span class="mi">1</span>:
+        <span class="k">return</span> test_all(seasons)
+    <span class="k">if</span> len(arguments) == <span class="mi">2</span> <span class="ow">and</span> len(seasons.get(arguments[<span class="mi">1</span>], ())) &gt;= <span class="mi">100</span>:
+        <span class="k">return</span> test_all({arguments[<span class="mi">1</span>]: seasons[arguments[<span class="mi">1</span>]]})
+    sys.exit(<span class="s2">&quot;The seasons that can be tested are &quot;</span>
+             + <span class="s2">&quot;, &quot;</span>.join(name <span class="k">for</span> name <span class="ow">in</span> seasons <span class="k">if</span> len(seasons[name]) &gt;= <span class="mi">100</span>) + <span class="s2">&quot;. -h gives &quot;</span>
+                                                                                  <span class="s2">&quot;help.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="count_tweets.py"><meta property="og:description" content="Were the missing clips of MUL and NIL online on April 11, 2016?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/twitter/count_tweets.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>count_tweets.py · Unfavorable Semicircle</title><meta name="description" content="Were the missing clips of MUL and NIL online on April 11, 2016?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/twitter/">checks/twitter/</a></p><h1>count_tweets.py</h1><p>Were the missing clips of MUL and NIL online on April 11, 2016?</p><p class="dim">74 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/twitter/count_tweets.py">Open the plain file</a> · <button type="button" class="site-save" data-save="count_tweets.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Were the missing clips of MUL and NIL online on April 11, 2016? Twitter&#39;s own count decides.</span>
+
+<span class="sd">    python3 count_tweets.py 20160328060001_unfavorablesemi.html \\</span>
+<span class="sd">                            20160411083711_unfavorablesemi.html mul-values.csv nil.txt</span>
+
+<span class="sd">WHAT IT SHOWS. Two saved profile pages, of March 28 and April 11, 2016, each name the number of</span>
+<span class="sd">tweets that the account had. A clip that was online is counted, even if nobody saved it. The program</span>
+<span class="sd">compares the RISE between the pages with the number of clips KNOWN from the time between.</span>
+
+<span class="sd">HOW. 1. It reads from each page the count and the newest tweet, whose number contains its time.</span>
+<span class="sd">2. It counts the known clips: the saved clips of MUL after the newest on the first page, the</span>
+<span class="sd">932 clips of April 10, and the characters of NIL up to the newest on the second page.</span>
+<span class="sd">3. The rise less the known clips is the most that can have been online unseen.</span>
+
+<span class="sd">COMPARISON. Had all missing clips been online, that number would equal the count of the missing.</span>
+
+<span class="sd">NEEDED. Python 3 and the four files, which the wiki&#39;s page &quot;Twitter&quot; links. The count of 932 is</span>
+<span class="sd">taken from the community&#39;s list. Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. A rise of 5,149 against 5,146 known clips: at most 3 of the 107 missing were online.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> datetime
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+CLIPS_OF_10_APRIL = <span class="mi">932</span>
+SIZE_OF_MUL = <span class="mi">4096</span>                              <span class="c1"># its numbers are 0 to 4095</span>
+
+
+<span class="k">def</span> <span class="nf">time_of_tweet</span>(number):
+    <span class="sd">&quot;&quot;&quot;The upper bits of a tweet&#39;s number are thousandths of a second since November 4, 2010.&quot;&quot;&quot;</span>
+    milliseconds = (number &gt;&gt; <span class="mi">22</span>) + <span class="mi">1288834974657</span>
+    <span class="k">return</span> datetime.datetime.fromtimestamp(milliseconds / <span class="mi">1000</span>, datetime.timezone.utc)
+
+
+<span class="k">def</span> <span class="nf">read_page</span>(name):
+    <span class="sd">&quot;&quot;&quot;(count of tweets, series and number of the newest tweet)&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>) <span class="k">as</span> file:
+        page = file.read()
+    count = int(re.search(<span class="sa">r</span><span class="s2">&quot;statuses_count&amp;quot;:(\d+)&quot;</span>, page)[<span class="mi">1</span>])
+    series, number = re.search(<span class="sa">r</span><span class="s2">&quot;(MUL|NIL) (\d+)&quot;</span>, page).groups()
+    time = time_of_tweet(int(re.search(<span class="sa">r</span><span class="s1">&#39;data-tweet-id=&quot;(\d+)&quot;&#39;</span>, page)[<span class="mi">1</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{count:<span class="s2">,</span>}<span class="s2"> tweets; the newest is </span>{series}<span class="s2"> </span>{number}<span class="s2">, </span>{time:<span class="s2">%d %B, %H:%M:%S</span>}<span class="s2"> UTC&quot;</span>)
+    <span class="k">return</span> count, int(number)
+
+
+<span class="k">def</span> <span class="nf">main</span>(first_page, second_page, mul_list, nil_list):
+    first_count, last_mul = read_page(first_page)
+    second_count, last_nil = read_page(second_page)
+    <span class="k">with</span> open(mul_list, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        mul = sum(int(row[<span class="s2">&quot;number&quot;</span>]) &gt; last_mul <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file))
+    <span class="k">with</span> open(nil_list, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        characters = <span class="s2">&quot;&quot;</span>.join(file.read().split())[:last_nil + <span class="mi">1</span>]
+    nil = sum(character != <span class="s2">&quot;-&quot;</span> <span class="k">for</span> character <span class="ow">in</span> characters)     <span class="c1"># &quot;-&quot; stands for a missing clip</span>
+    known = mul + CLIPS_OF_10_APRIL + nil
+    missing = (SIZE_OF_MUL - <span class="mi">1</span> - last_mul - mul) + (last_nil + <span class="mi">1</span> - nil)
+    rise = second_count - first_count
+    print(<span class="sa">f</span><span class="s2">&quot;known clips: </span>{mul:<span class="s2">,</span>}<span class="s2"> of MUL + </span>{CLIPS_OF_10_APRIL}<span class="s2"> of April 10 + </span>{nil:<span class="s2">,</span>}<span class="s2"> of NIL = &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{known:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;missing numbers of MUL and NIL: </span>{missing}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;the count rose by </span>{rise:<span class="s2">,</span>}<span class="s2">, which is </span>{rise - known}<span class="s2"> more than the known clips&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;COMPARISON: had all missing clips been online, it would be </span>{missing}<span class="s2"> more&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;At most </span>{rise - known}<span class="s2"> of the </span>{missing}<span class="s2"> were online when the page was saved.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">5</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> path <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(path):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{path!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="copies.py"><meta property="og:description" content="Lists every copy held of a video, and says where each comes from."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/copies.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>copies.py · Unfavorable Semicircle</title><meta name="description" content="Lists every copy held of a video, and says where each comes from.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>copies.py</h1><p>Lists every copy held of a video, and says where each comes from.</p><p class="dim">112 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/copies.py">Open the plain file</a> · <button type="button" class="site-save" data-save="copies.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../wiki/test-log-files.html#were-the-mp4-files-counted-as-second-copies-really-copies">Were the MP4 files counted as second copies really copies?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Lists every copy held of a video, and says where each comes from. Use it before a test counts two files as two copies.</span>
+
+<span class="sd">  python3 -B tools/copies.py &quot;CLEAN 0&quot; [WINGSET &quot;BROTHER 3&quot; &quot;⊕BROTHER 3&quot; ...]</span>
+
+<span class="sd">Two files are independent only if they were compressed separately from the uploaded video. The files in viewer/mp4/ are not: viewer/build.py</span>
+<span class="sd">makes them for the player from the other files here, and they repeat all errors of those. They are marked MADE HERE or REPACKED.</span>
+
+<span class="sd">Origins: &quot;YouTube WebM&quot; and &quot;YouTube MP4&quot; (also a file whose streams were joined or repacked by a download program), &quot;Twitter&quot;, &quot;other&quot;.</span>
+<span class="sd">MADE HERE = compressed again by viewer/build.py. REPACKED = the same streams in a new file; checked by a checksum of the undecoded streams.</span>
+<span class="sd">The large archive is not unpacked: its files are read from analysis/better-copies/packed.tsv, which ffprobe made on December 23, 2026.</span>
+<span class="sd">Only names of common programs are printed as encoder, and no other note that stands in a file. Needs ffmpeg.&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv, re, subprocess, sys
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FOLDERS = [<span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube2&quot;</span>, <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/extracted&quot;</span>,
+           <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/extracted-brine-mp4&quot;</span>, <span class="s2">&quot;one-offs&quot;</span>, <span class="s2">&quot;brine&quot;</span>, <span class="s2">&quot;stabilitory-newing-BROTHER&quot;</span>,
+           <span class="s2">&quot;stabilitory-newing-BELT&quot;</span>, <span class="s2">&quot;sources/web-finds/third-channel-live&quot;</span>, <span class="s2">&quot;viewer/mp4&quot;</span>]
+PACKED = ROOT / <span class="s2">&quot;analysis/better-copies/packed.tsv&quot;</span>
+ALIAS = {<span class="s2">&quot;max tend&quot;</span>: <span class="s2">&quot;max tend malform&quot;</span>}     <span class="c1"># the viewer&#39;s short names</span>
+KNOWN = re.compile(<span class="sa">r</span><span class="s2">&quot;Lav[fc][\d.]+(?: \w+)?|Google|L-SMASH&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">name</span>(path):
+    <span class="sd">&quot;&quot;&quot;A title without signs, id and case: &#39;♐CLEAN 0-RqJooF8SNL8.webm&#39; -&gt; &#39;clean 0&#39;; Stabilitory Newing keeps its sign.&quot;&quot;&quot;</span>
+    p = Path(path)
+    <span class="k">if</span> <span class="s2">&quot;viewer/mp4/&quot;</span> <span class="ow">in</span> str(path):
+        s = p.stem.replace(<span class="s2">&quot;-&quot;</span>, <span class="s2">&quot; &quot;</span>)
+        <span class="k">if</span> p.parent.name == <span class="s2">&quot;brine&quot;</span>: s = <span class="s2">&quot;brine &quot;</span> + s
+        <span class="k">if</span> p.parent.name <span class="ow">in</span> (<span class="s2">&quot;brother&quot;</span>, <span class="s2">&quot;belt&quot;</span>): s = <span class="sa">f</span><span class="s2">&quot;⊕</span>{p.parent.name}<span class="s2"> </span>{s}<span class="s2">&quot;</span>
+        s = s.removeprefix(<span class="s2">&quot;numbered &quot;</span>)
+    <span class="k">else</span>:
+        s = re.sub(<span class="sa">r</span><span class="s2">&quot;(?&lt;=.)\s?-\s?[\w-]{9,11}$&quot;</span>, <span class="s2">&quot;&quot;</span>, p.stem)
+        <span class="k">if</span> <span class="s2">&quot;tabilitory&quot;</span> <span class="ow">in</span> str(path) <span class="ow">and</span> <span class="s2">&quot;⊕&quot;</span> <span class="ow">not</span> <span class="ow">in</span> s: s = <span class="s2">&quot;⊕&quot;</span> + s
+    s = re.sub(<span class="sa">r</span><span class="s2">&quot;[♐_\s]+&quot;</span>, <span class="s2">&quot; &quot;</span>, s).strip().lower()
+    s = re.sub(<span class="sa">r</span><span class="s2">&quot;⊕\s*&quot;</span>, <span class="s2">&quot;⊕&quot;</span>, s)
+    <span class="k">return</span> ALIAS.get(s, s)
+
+
+<span class="k">def</span> <span class="nf">fits</span>(path, want):
+    <span class="sd">&quot;&quot;&quot;The same title, or the title with words behind it (&#39;BRILL 49999&#39; also finds &#39;brill 49999 long&#39;), but no other number of a series.&quot;&quot;&quot;</span>
+    n = name(path)
+    <span class="k">return</span> n == want <span class="ow">or</span> n.startswith(want + <span class="s2">&quot; &quot;</span>) <span class="ow">and</span> <span class="ow">not</span> n[len(want) + <span class="mi">1</span>:].isdigit()
+
+
+<span class="k">def</span> <span class="nf">probe</span>(path):
+    <span class="k">def</span> <span class="nf">ask</span>(what, *more):
+        out = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *more, <span class="s2">&quot;-show_entries&quot;</span>, what, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;default=nw=1&quot;</span>, path], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+        <span class="k">return</span> dict(line.split(<span class="s2">&quot;=&quot;</span>, <span class="mi">1</span>) <span class="k">for</span> line <span class="ow">in</span> out.splitlines() <span class="k">if</span> <span class="s2">&quot;=&quot;</span> <span class="ow">in</span> line)
+    v = ask(<span class="s2">&quot;stream=codec_name:stream_tags=encoder&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>)
+    a = ask(<span class="s2">&quot;stream=codec_name,bit_rate,channels:stream_tags=encoder&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>)
+    f = ask(<span class="s2">&quot;format=duration:format_tags=encoder&quot;</span>)
+    rate = a.get(<span class="s2">&quot;bit_rate&quot;</span>, <span class="s2">&quot;&quot;</span>)
+    <span class="k">if</span> a <span class="ow">and</span> <span class="ow">not</span> rate.isdigit():     <span class="c1"># WebM and MKV do not state it: count the packets</span>
+        out = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;packet=size&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, path], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+        size = sum(int(x.strip(<span class="s2">&quot;,&quot;</span>)) <span class="k">for</span> x <span class="ow">in</span> out.split() <span class="k">if</span> x.strip(<span class="s2">&quot;,&quot;</span>).isdigit())
+        rate = str(int(size * <span class="mi">8</span> / float(f[<span class="s2">&quot;duration&quot;</span>]))) <span class="k">if</span> f.get(<span class="s2">&quot;duration&quot;</span>, <span class="s2">&quot;N/A&quot;</span>) != <span class="s2">&quot;N/A&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">return</span> dict(video=v.get(<span class="s2">&quot;codec_name&quot;</span>, <span class="s2">&quot;none&quot;</span>), audio=a.get(<span class="s2">&quot;codec_name&quot;</span>, <span class="s2">&quot;none&quot;</span>), channels=a.get(<span class="s2">&quot;channels&quot;</span>, <span class="s2">&quot;0&quot;</span>),
+                kbit=str(round(int(rate) / <span class="mi">1000</span>)) <span class="k">if</span> rate.isdigit() <span class="k">else</span> <span class="s2">&quot;?&quot;</span>, encoder=v.get(<span class="s2">&quot;TAG:encoder&quot;</span>, <span class="s2">&quot;&quot;</span>) <span class="ow">or</span> f.get(<span class="s2">&quot;TAG:encoder&quot;</span>, <span class="s2">&quot;&quot;</span>))
+
+
+<span class="k">def</span> <span class="nf">stream</span>(path, which):
+    <span class="sd">&quot;&quot;&quot;Checksum of one undecoded stream; the packets of MP4 and WebM keep it when they are only repacked.&quot;&quot;&quot;</span>
+    <span class="k">return</span> subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, path, <span class="s2">&quot;-map&quot;</span>, <span class="sa">f</span><span class="s2">&quot;0:</span>{which}<span class="s2">:0&quot;</span>, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;md5&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout.strip()
+
+
+<span class="k">def</span> <span class="nf">origin</span>(path, p, others):
+    <span class="k">if</span> <span class="s2">&quot;viewer/mp4/&quot;</span> <span class="ow">in</span> path:
+        <span class="k">if</span> <span class="s2">&quot;libx264&quot;</span> <span class="ow">in</span> p[<span class="s2">&quot;encoder&quot;</span>]:
+            <span class="k">return</span> <span class="s2">&quot;MADE HERE, picture and sound compressed again; no copy&quot;</span>
+        same = {w: [o <span class="k">for</span> o <span class="ow">in</span> others <span class="k">if</span> stream(str(ROOT / o), w) == stream(str(ROOT / path), w)] <span class="k">for</span> w <span class="ow">in</span> <span class="s2">&quot;va&quot;</span>}
+        <span class="k">if</span> same[<span class="s2">&quot;a&quot;</span>]:
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;REPACKED here from </span>{Path(same[<span class="s1">&#39;a&#39;</span>][<span class="mi">0</span>]).name}<span class="s2">; no further copy&quot;</span>
+        <span class="k">return</span> <span class="s2">&quot;MADE HERE, &quot;</span> + (<span class="s2">&quot;sound compressed again, picture as in &quot;</span> + Path(same[<span class="s2">&quot;v&quot;</span>][<span class="mi">0</span>]).name <span class="k">if</span> same[<span class="s2">&quot;v&quot;</span>] <span class="k">else</span> <span class="s2">&quot;source not found&quot;</span>) + <span class="s2">&quot;; no copy&quot;</span>
+    <span class="k">if</span> <span class="s2">&quot;Twitter&quot;</span> <span class="ow">in</span> path <span class="ow">or</span> <span class="s2">&quot;one-offs/twitter&quot;</span> <span class="ow">in</span> path: <span class="k">return</span> <span class="s2">&quot;Twitter&quot;</span>
+    <span class="k">if</span> p[<span class="s2">&quot;video&quot;</span>] <span class="ow">in</span> (<span class="s2">&quot;vp8&quot;</span>, <span class="s2">&quot;vp9&quot;</span>) <span class="ow">and</span> p[<span class="s2">&quot;audio&quot;</span>] <span class="ow">in</span> (<span class="s2">&quot;vorbis&quot;</span>, <span class="s2">&quot;opus&quot;</span>, <span class="s2">&quot;none&quot;</span>): <span class="k">return</span> <span class="s2">&quot;YouTube WebM&quot;</span>
+    <span class="k">if</span> p[<span class="s2">&quot;video&quot;</span>] == <span class="s2">&quot;h264&quot;</span> <span class="ow">and</span> p[<span class="s2">&quot;audio&quot;</span>] <span class="ow">in</span> (<span class="s2">&quot;aac&quot;</span>, <span class="s2">&quot;none&quot;</span>): <span class="k">return</span> <span class="s2">&quot;YouTube MP4&quot;</span>
+    <span class="k">if</span> p[<span class="s2">&quot;video&quot;</span>] == <span class="s2">&quot;h264&quot;</span> <span class="ow">and</span> p[<span class="s2">&quot;audio&quot;</span>] == <span class="s2">&quot;opus&quot;</span>: <span class="k">return</span> <span class="s2">&quot;YouTube, picture of the MP4 and sound of the WebM&quot;</span>
+    <span class="k">return</span> <span class="s2">&quot;other&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>): sys.exit(__doc__)
+    files = [str(f.relative_to(ROOT)) <span class="k">for</span> d <span class="ow">in</span> FOLDERS <span class="k">for</span> f <span class="ow">in</span> sorted((ROOT / d).rglob(<span class="s2">&quot;*&quot;</span>)) <span class="k">if</span> f.suffix <span class="ow">in</span> (<span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>)]
+    packed = list(csv.DictReader(PACKED.open(encoding=<span class="s2">&quot;utf-8&quot;</span>), delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)) <span class="k">if</span> PACKED.exists() <span class="k">else</span> []
+    <span class="k">for</span> title <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        want = name(title + <span class="s2">&quot;.x&quot;</span>)
+        here = [f <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> fits(f, want)]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: &quot;</span>)
+        own = [f <span class="k">for</span> f <span class="ow">in</span> here <span class="k">if</span> <span class="ow">not</span> f.startswith(<span class="s2">&quot;viewer/mp4/&quot;</span>)]
+        rows = []
+        <span class="k">for</span> f <span class="ow">in</span> here:
+            p = probe(str(ROOT / f))
+            rows.append((f, origin(f, p, own), p))
+        unpacked = {(Path(f).name, (ROOT / f).stat().st_size) <span class="k">for</span> f <span class="ow">in</span> own}
+        <span class="k">for</span> r <span class="ow">in</span> packed:
+            <span class="k">if</span> fits(r[<span class="s2">&quot;file&quot;</span>], want) <span class="ow">and</span> (Path(r[<span class="s2">&quot;file&quot;</span>]).name, int(r[<span class="s2">&quot;bytes&quot;</span>])) <span class="ow">not</span> <span class="ow">in</span> unpacked:
+                p = dict(video=r[<span class="s2">&quot;v_codec&quot;</span>], audio=r[<span class="s2">&quot;a_codec&quot;</span>], channels=r[<span class="s2">&quot;channels&quot;</span>], kbit=r[<span class="s2">&quot;a_kbit&quot;</span>], encoder=r[<span class="s2">&quot;encoder&quot;</span>])
+                rows.append((r[<span class="s2">&quot;file&quot;</span>].replace(<span class="s2">&quot;packed/&quot;</span>, <span class="s2">&quot;in the RAR of 2023: &quot;</span>), origin(r[<span class="s2">&quot;file&quot;</span>], p, own), p))
+        <span class="k">for</span> f, o, p <span class="ow">in</span> rows:
+            e = KNOWN.search(p[<span class="s2">&quot;encoder&quot;</span>])
+            print(<span class="sa">f</span><span class="s2">&quot;  </span>{o}\n<span class="s2">      </span>{f}\n<span class="s2">      </span>{p[<span class="s1">&#39;video&#39;</span>]}<span class="s2">, </span>{p[<span class="s1">&#39;audio&#39;</span>]}<span class="s2"> </span>{p[<span class="s1">&#39;kbit&#39;</span>]}<span class="s2"> kbit/s, </span>{p[<span class="s1">&#39;channels&#39;</span>]}<span class="s2"> channel(s); encoder note: </span>{e[<span class="mi">0</span>] <span class="k">if</span> e <span class="k">else</span> <span class="s1">&#39;none&#39;</span> <span class="k">if</span> <span class="ow">not</span> p[<span class="s1">&#39;encoder&#39;</span>] <span class="k">else</span> <span class="s1">&#39;not shown&#39;</span>}<span class="s2">&quot;</span>)
+        <span class="k">if</span> <span class="ow">not</span> rows:
+            print(<span class="s2">&quot;  nothing found; give the title as in the file&#39;s name&quot;</span>)
+            <span class="k">continue</span>
+        kinds = {<span class="sa">f</span><span class="s2">&quot;</span>{o}<span class="s2">, </span>{p[<span class="s1">&#39;audio&#39;</span>]}<span class="s2"> </span>{p[<span class="s1">&#39;kbit&#39;</span>]}<span class="s2"> kbit/s&quot;</span> <span class="k">for</span> _, o, p <span class="ow">in</span> rows <span class="k">if</span> <span class="ow">not</span> o.startswith((<span class="s2">&quot;MADE HERE&quot;</span>, <span class="s2">&quot;REPACKED&quot;</span>))}
+        print(<span class="sa">f</span><span class="s2">&quot;  Separately compressed sounds: at most </span>{len(kinds)}<span class="s2"> (</span>{<span class="s1">&#39;; &#39;</span>.join(sorted(kinds)) <span class="ow">or</span> <span class="s1">&#39;none&#39;</span>}<span class="s2">)&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

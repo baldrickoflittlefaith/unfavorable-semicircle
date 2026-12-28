@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fond_place.py"><meta property="og:description" content="Puts FOND&#x27;s squares on the grid of Remesh: a chain as in fond_order.py, then rounds in which squares that share a corner must agree on its direction."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/mnat-repo/solids/fond_place.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fond_place.py · Unfavorable Semicircle</title><meta name="description" content="Puts FOND&#x27;s squares on the grid of Remesh: a chain as in fond_order.py, then rounds in which squares that share a corner must agree on its direction.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/mnat-repo/solids/">analysis/mnat-repo/solids/</a></p><h1>fond_place.py</h1><p>Puts FOND&#x27;s squares on the grid of Remesh: a chain as in fond_order.py, then rounds in which squares that share a corner must agree on its direction.</p><p class="dim">79 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/mnat-repo/solids/fond_place.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fond_place.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/fond.html">FOND</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Puts FOND&#39;s squares on the grid of Remesh: a chain as in fond_order.py, then rounds in which squares that share a corner must agree on its direction. Writes the places to WORK/fond-place.npz.</span>
+<span class="sd">Run: python3 fond_place.py WORK&quot;&quot;&quot;</span>
+<span class="kn">from</span> fond_order <span class="kn">import</span> *
+<span class="kn">from</span> numba.typed <span class="kn">import</span> Dict
+D = <span class="mi">6</span>; n = <span class="mi">64</span>; O = np.array([<span class="mf">1.25</span>, <span class="mf">1.5</span>, <span class="mf">1.4</span>]); R = remesh(D)
+RING = np.zeros((<span class="mi">3</span>, <span class="mi">4</span>, <span class="mi">3</span>), np.int64)                       <span class="c1"># the four boxes round an edge, as steps from its low box, once round</span>
+<span class="k">for</span> A, (p, q) <span class="ow">in</span> enumerate(((<span class="mi">1</span>, <span class="mi">2</span>), (<span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">1</span>))): RING[A][[<span class="mi">1</span>, <span class="mi">2</span>], p] = <span class="mi">1</span>; RING[A][[<span class="mi">2</span>, <span class="mi">3</span>], q] = <span class="mi">1</span>
+WIND = np.array([[np.roll(np.arange(<span class="mi">4</span>), -k) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)] + [np.roll(np.arange(<span class="mi">4</span>)[::-<span class="mi">1</span>], -k) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)]])[<span class="mi">0</span>]    <span class="c1"># eight ways to begin and go round</span>
+
+@nb.njit
+<span class="k">def</span> <span class="nf">scores</span>(E, L, cor, O, n, RING, WIND, allowed, V, NV, lam):
+    <span class="sd">&quot;&quot;&quot;score of every place: how well the four sent directions fit the four boxes (their centres, or the corner already known there)&quot;&quot;&quot;</span>
+    S = np.full(E.shape, -<span class="mf">1e9</span>); W = np.full(E.shape, -<span class="mi">1</span>, np.int64)
+    <span class="k">for</span> i <span class="ow">in</span> range(len(L)):
+        <span class="k">for</span> j <span class="ow">in</span> range(L[i]):
+            e = E[i, j]; ax = e // n**<span class="mi">3</span>; lo = np.array([e // n**<span class="mi">2</span> % n, e // n % n, e % n]); 
+            err = np.full(<span class="mi">8</span>, <span class="mf">0.</span>); kn = <span class="mi">0</span>
+            u = np.empty((<span class="mi">4</span>, <span class="mi">3</span>)); known = np.zeros(<span class="mi">4</span>)
+            <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>):
+                b = lo + RING[ax, k]; f = (b[<span class="mi">0</span>] * n + b[<span class="mi">1</span>]) * n + b[<span class="mi">2</span>]
+                P = b + <span class="mf">.5</span> - O; r = np.sqrt((P * P).sum()); u[k] = P / r
+                <span class="k">if</span> NV[f] &gt; <span class="mi">0</span>: known[k] = <span class="mi">1</span>; u[k] = V[f]
+                known[k] += <span class="mi">0</span>
+            r = np.sqrt(((lo + <span class="mf">.5</span> - O) ** <span class="mi">2</span>).sum()); m = <span class="mi">0</span>
+            <span class="k">for</span> w <span class="ow">in</span> range(<span class="mi">8</span>):
+                <span class="k">if</span> <span class="ow">not</span> allowed[w]: err[w] = <span class="mf">1e9</span>; <span class="k">continue</span>
+                m = <span class="mi">0</span>; t = <span class="mf">0.</span>
+                <span class="k">for</span> q <span class="ow">in</span> range(<span class="mi">4</span>):
+                    <span class="k">if</span> np.isnan(cor[i, q, <span class="mi">0</span>]): <span class="k">continue</span>
+                    k = WIND[w, q]; dd = ((cor[i, q] - u[k]) ** <span class="mi">2</span>).sum() * r * r; m += <span class="mi">1</span>      <span class="c1"># in boxes</span>
+                    t += min(dd / <span class="mf">.08</span>, <span class="mf">6.</span>) <span class="k">if</span> known[k] <span class="k">else</span> min(dd / <span class="mf">.35</span>, <span class="mf">6.</span>)
+                err[w] = t / max(m, <span class="mi">1</span>)
+            w = int(np.argmin(err)); S[i, j] = <span class="mf">3.</span> - lam * err[w]; W[i, j] = w
+    <span class="k">return</span> S, W
+@nb.njit
+<span class="k">def</span> <span class="nf">wchain</span>(K, L, S, T):
+    tv = np.zeros(T + <span class="mi">2</span>); ti = np.full(T + <span class="mi">2</span>, -<span class="mi">1</span>, np.int64); tot = L.sum(); back = np.full(tot, -<span class="mi">1</span>, np.int64); who = np.empty(tot, np.int64); at = np.empty(tot, np.int64); u = <span class="mi">0</span>
+    <span class="k">for</span> i <span class="ow">in</span> range(len(K)):
+        m = L[i]; bv = np.empty(m); bp = np.empty(m, np.int64)
+        <span class="k">for</span> j <span class="ow">in</span> range(m):
+            b = <span class="mf">0.</span>; q = -<span class="mi">1</span>; k = K[i, j]                    <span class="c1"># ranks below this one</span>
+            <span class="k">while</span> k &gt; <span class="mi">0</span>:
+                <span class="k">if</span> tv[k] &gt; b: b = tv[k]; q = ti[k]
+                k -= k &amp; -k
+            bv[j] = b + S[i, j]; bp[j] = q
+        <span class="k">for</span> j <span class="ow">in</span> range(m):
+            <span class="k">if</span> S[i, j] &lt;= <span class="mi">0</span>: <span class="k">continue</span>
+            back[u] = bp[j]; who[u] = i; at[u] = j; k = K[i, j] + <span class="mi">1</span>
+            <span class="k">while</span> k &lt;= T:
+                <span class="k">if</span> tv[k] &lt; bv[j]: tv[k] = bv[j]; ti[k] = u
+                k += k &amp; -k
+            u += <span class="mi">1</span>
+    out = np.full(len(K), -<span class="mi">1</span>, np.int64); b = <span class="mf">0.</span>; q = -<span class="mi">1</span>; k = T
+    <span class="k">while</span> k &gt; <span class="mi">0</span>:
+        <span class="k">if</span> tv[k] &gt; b: b = tv[k]; q = ti[k]
+        k -= k &amp; -k
+    <span class="k">while</span> q &gt;= <span class="mi">0</span>: out[who[q]] = at[q]; q = back[q]
+    <span class="k">return</span> out
+<span class="k">def</span> <span class="nf">vertices</span>(E, out, W, cor):
+    w = np.where(out &gt;= <span class="mi">0</span>)[<span class="mi">0</span>]; e = E[w, out[w]]; ax = e // n**<span class="mi">3</span>; lo = np.stack([e // n**<span class="mi">2</span> % n, e // n % n, e % n], <span class="mi">1</span>); wd = W[w, out[w]]
+    box = lo[:, <span class="kc">None</span>] + RING[ax[:, <span class="kc">None</span>], WIND[wd]]; f = (box[..., <span class="mi">0</span>] * n + box[..., <span class="mi">1</span>]) * n + box[..., <span class="mi">2</span>]
+    V = np.zeros((n**<span class="mi">3</span>, <span class="mi">3</span>)); N = np.zeros(n**<span class="mi">3</span>); ok = np.isfinite(cor[w, :, <span class="mi">0</span>]); np.add.at(V, f[ok], cor[w][ok]); np.add.at(N, f[ok], <span class="mi">1</span>)
+    miss = <span class="kc">None</span>; q = N &gt; <span class="mi">0</span>; V[q] /= np.linalg.norm(V[q], axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>); <span class="k">return</span> w, ax, lo, f, V, N, wd
+<span class="k">def</span> <span class="nf">run</span>(rays, cor, R, rounds=<span class="mi">14</span>, allowed=(<span class="mi">1</span>,) * <span class="mi">8</span>, verbose=<span class="kc">True</span>):
+    K, E, L = options(rays, O, n, R, <span class="mf">1.0</span>); T = <span class="mi">3</span> * n**<span class="mi">3</span>; V = np.zeros((n**<span class="mi">3</span>, <span class="mi">3</span>)); NV = np.zeros(n**<span class="mi">3</span>)
+    <span class="k">for</span> t <span class="ow">in</span> range(rounds):
+        S, W = scores(E, L, cor, O, n, RING, WIND, np.array(allowed, bool), V, NV, <span class="mf">.6</span> + <span class="mf">.05</span> * t); out = wchain(K, L, S, T); w, ax, lo, f, V, N, wd = vertices(E, out, W, cor)
+        NV = (N &gt;= <span class="mi">2</span>).astype(float)                        <span class="c1"># known from two squares at least</span>
+        <span class="k">if</span> verbose: print(<span class="s2">&quot;  round&quot;</span>, t, <span class="s2">&quot;placed&quot;</span>, len(w), <span class="s2">&quot; windings&quot;</span>, np.bincount(wd, minlength=<span class="mi">8</span>), <span class="s2">&quot; corners on boxes used by 2 squares or more: </span>%.3f<span class="s2">&quot;</span> % (N[f] &gt;= <span class="mi">2</span>).mean())
+    <span class="k">return</span> w, ax, lo, f, V, N, wd, out
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    cor = np.stack([a, g[:, <span class="mi">1</span>], d, g[:, <span class="mi">4</span>]], <span class="mi">1</span>); cor = cor / np.linalg.norm(cor, axis=<span class="mi">2</span>, keepdims=<span class="kc">True</span>); idx = np.where(use)[<span class="mi">0</span>]
+    print(<span class="s2">&quot;first pass, all eight ways round allowed&quot;</span>); r0 = run(ray[use], cor[use], R, <span class="mi">3</span>)
+    wd = np.bincount(r0[<span class="mi">6</span>], minlength=<span class="mi">8</span>); print(<span class="s2">&quot;the two commonest:&quot;</span>, np.argsort(-wd)[:<span class="mi">2</span>], wd)
+    al = np.zeros(<span class="mi">8</span>); al[np.argsort(-wd)[:<span class="mi">2</span>]] = <span class="mi">1</span>
+    r = run(ray[use], cor[use], R, <span class="mi">14</span>, al); np.savez(sys.argv[<span class="mi">1</span>] + <span class="s2">&quot;/fond-place.npz&quot;</span>, face=idx[r[<span class="mi">0</span>]], ax=r[<span class="mi">1</span>], lo=r[<span class="mi">2</span>], box=r[<span class="mi">3</span>], V=r[<span class="mi">4</span>], N=r[<span class="mi">5</span>], wd=r[<span class="mi">6</span>])
+    <span class="k">if</span> len(sys.argv) &gt; <span class="mi">2</span>:
+        rng = np.random.default_rng(<span class="mi">2</span>); print(<span class="s2">&quot;control: squares shuffled&quot;</span>); run(ray[use][q := rng.permutation(use.sum())], cor[use][q], R, <span class="mi">14</span>, al)
+        ax, x, y, z = np.indices(R.shape); M = morton(x, y, z, <span class="mi">6</span>) * <span class="mi">3</span> + ax; M[R &lt; <span class="mi">0</span>] = -<span class="mi">1</span>; print(<span class="s2">&quot;control: plain box order&quot;</span>); run(ray[use], cor[use], M, <span class="mi">14</span>, al)
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

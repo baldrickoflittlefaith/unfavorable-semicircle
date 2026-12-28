@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brill_b_frame.py"><meta property="og:description" content="Shows that BRILL B is one still frame with ten dots, seven of them with a whole ring, and that its sound is silence."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brill-b/brill_b_frame.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brill_b_frame.py · Unfavorable Semicircle</title><meta name="description" content="Shows that BRILL B is one still frame with ten dots, seven of them with a whole ring, and that its sound is silence.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brill-b/">checks/brill-b/</a></p><h1>brill_b_frame.py</h1><p>Shows that BRILL B is one still frame with ten dots, seven of them with a whole ring, and that its sound is silence.</p><p class="dim">112 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brill-b/brill_b_frame.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brill_b_frame.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that BRILL B is one still frame with ten dots, seven of them with a whole ring, and that</span>
+<span class="sd">its sound is silence. Written to be read.</span>
+
+<span class="sd">    python3 brill_b_frame.py &quot;♐BRILL B.mp4&quot; [BRILL-CLIP.mp4 ...]</span>
+
+<span class="sd">HOW. 1. Every point is averaged over all frames. The ground is the middle value (median) of all</span>
+<span class="sd">points. 2. Points that differ from the ground by more than 50 of 255 levels in red, green or blue</span>
+<span class="sd">are marked. Marked points that touch belong to one dot. 3. A ring: the eight neighbors of a point</span>
+<span class="sd">have a brightness at least 40 levels from the ground, and it adds up to 255 with that of the</span>
+<span class="sd">point, to within 15. A bright point then has a dark ring, and a dark point a bright one. 4. The</span>
+<span class="sd">largest height of the sound is taken on each side.</span>
+
+<span class="sd">GIVEN. The limits of 50, 40 and 15 levels.</span>
+
+<span class="sd">CONTROLS. The dots are counted with other limits as well. A clip of the BRILL series, if named,</span>
+<span class="sd">has dots too, but no rings. If more than ten are named, only a table of their dots is printed.</span>
+
+<span class="sd">EXPECTED. 50 x 50 points, 1,500 frames, ground 31, 126, 115. Ten dots at every limit from 40 to</span>
+<span class="sd">70. Seven rings. In the other three dots the edge of the frame cuts the ring. 2,205,696 samples</span>
+<span class="sd">on each side, all 0. In BRILL 0 no ring, and 8, 8, 8 and 5 dots with limits of 40, 50, 60 and 70:</span>
+<span class="sd">in the series the dots have shades drawn at random, and those close to the ground are missed. In 301</span>
+<span class="sd">videos, every 97th of the series, it finds 8, 7, 6 and 5 in the middle case, and never more than 10.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode, pictures
+
+SIDE = <span class="mi">50</span>
+LIMITS = (<span class="mi">40</span>, <span class="mi">50</span>, <span class="mi">60</span>, <span class="mi">70</span>)
+
+
+<span class="k">def</span> <span class="nf">average_frame</span>(video, grey=<span class="kc">False</span>):
+    <span class="sd">&quot;&quot;&quot;The mean of all frames, and their number.&quot;&quot;&quot;</span>
+    total, count = <span class="mf">0.0</span>, <span class="mi">0</span>
+    <span class="k">for</span> frame <span class="ow">in</span> pictures(video, SIDE, grey=grey):
+        total, count = total + frame.astype(float), count + <span class="mi">1</span>
+    <span class="k">return</span> total / count, count
+
+
+<span class="k">def</span> <span class="nf">dots</span>(frame, limit):
+    <span class="sd">&quot;&quot;&quot;The marked points in groups that touch, each as a list of (row, column).&quot;&quot;&quot;</span>
+    ground = np.median(frame.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>)
+    left = set(zip(*(k.tolist() <span class="k">for</span> k <span class="ow">in</span> np.nonzero(abs(frame - ground).max(axis=<span class="mi">2</span>) &gt; limit))))
+    groups = []
+    <span class="k">while</span> left:
+        waiting, group = [left.pop()], []
+        <span class="k">while</span> waiting:
+            row, column = waiting.pop()
+            group.append((row, column))
+            near = {(row + i, column + j) <span class="k">for</span> i <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>) <span class="k">for</span> j <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>)} &amp; left
+            left -= near
+            waiting += near
+        groups.append(sorted(group))
+    <span class="k">return</span> sorted(groups)
+
+
+<span class="k">def</span> <span class="nf">rings</span>(bright):
+    <span class="sd">&quot;&quot;&quot;The points whose eight neighbors have the opposite brightness.&quot;&quot;&quot;</span>
+    ground, found = np.median(bright), []
+    <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">1</span>, SIDE - <span class="mi">1</span>):
+        <span class="k">for</span> column <span class="ow">in</span> range(<span class="mi">1</span>, SIDE - <span class="mi">1</span>):
+            around = np.delete(bright[row - <span class="mi">1</span>:row + <span class="mi">2</span>, column - <span class="mi">1</span>:column + <span class="mi">2</span>].ravel(), <span class="mi">4</span>)
+            ring, middle = np.median(around), bright[row, column]
+            <span class="k">if</span> abs(ring - ground) &gt;= <span class="mi">40</span> <span class="ow">and</span> abs(middle + ring - <span class="mi">255</span>) &lt;= <span class="mi">15</span>:
+                found.append((row, column, round(middle), round(ring)))
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">table</span>(videos):
+    <span class="sd">&quot;&quot;&quot;The dots and rings of many videos, counted in the same way.&quot;&quot;&quot;</span>
+    counts, ringed = [], <span class="mi">0</span>
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        frame = average_frame(video)[<span class="mi">0</span>]
+        counts.append([len(dots(frame, limit)) <span class="k">for</span> limit <span class="ow">in</span> LIMITS])
+        ringed += bool(rings(average_frame(video, grey=<span class="kc">True</span>)[<span class="mi">0</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(videos)}<span class="s2"> other videos; </span>{ringed}<span class="s2"> of them have a ring&quot;</span>)
+    <span class="k">for</span> limit, found <span class="ow">in</span> zip(LIMITS, np.array(counts).T):
+        print(<span class="sa">f</span><span class="s2">&quot;  limit </span>{limit}<span class="s2">: </span>{np.median(found):<span class="s2">.0f</span>}<span class="s2"> dots in the middle case, from </span>{found.min()}<span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;to </span>{found.max()}<span class="s2">; ten in </span>{np.mean(found == <span class="mi">10</span>):<span class="s2">.0%</span>}<span class="s2"> of the videos, more in &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.mean(found &gt; <span class="mi">10</span>):<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    many = len(sys.argv) &gt; <span class="mi">12</span>
+    <span class="k">for</span> number, video <span class="ow">in</span> enumerate(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>] <span class="k">if</span> many <span class="k">else</span> sys.argv[<span class="mi">1</span>:]):
+        frame, count = average_frame(video)
+        ground = np.median(frame.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">: </span>{count:<span class="s2">,</span>}<span class="s2"> frames. Ground: &quot;</span>
+              + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> ground))
+        print(<span class="s2">&quot;  dots, with limits of 40, 50, 60 and 70 levels:&quot;</span>,
+              <span class="s2">&quot;, &quot;</span>.join(str(len(dots(frame, limit))) <span class="k">for</span> limit <span class="ow">in</span> LIMITS))
+        found = rings(average_frame(video, grey=<span class="kc">True</span>)[<span class="mi">0</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;  whole rings: </span>{len(found)}<span class="s2">&quot;</span>)
+        <span class="k">for</span> row, column, middle, ring <span class="ow">in</span> found:
+            print(<span class="sa">f</span><span class="s2">&quot;    row </span>{row}<span class="s2">, column </span>{column}<span class="s2">: brightness </span>{middle}<span class="s2"> in the middle, &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{ring}<span class="s2"> around it&quot;</span>)
+        <span class="k">if</span> number == <span class="mi">0</span>:
+            wave = np.frombuffer(decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>), <span class="s2">&quot;&lt;f4&quot;</span>)
+            wave = wave.reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+            print(<span class="sa">f</span><span class="s2">&quot;  sound: </span>{len(wave):<span class="s2">,</span>}<span class="s2"> samples on each side, the largest &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{abs(wave[:, <span class="mi">0</span>]).max():<span class="s2">g</span>}<span class="s2"> and </span>{abs(wave[:, <span class="mi">1</span>]).max():<span class="s2">g</span>}<span class="s2">&quot;</span>)
+    <span class="k">if</span> many:
+        table(sys.argv[<span class="mi">2</span>:])
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

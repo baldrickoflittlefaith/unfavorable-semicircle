@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clouds.py"><meta property="og:description" content="List everything the 3D viewer can show, and serve it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/viewer/clouds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clouds.py · Unfavorable Semicircle</title><meta name="description" content="List everything the 3D viewer can show, and serve it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#viewer/">viewer/</a></p><h1>clouds.py</h1><p>List everything the 3D viewer can show, and serve it.</p><p class="dim">219 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/viewer/clouds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clouds.py" hidden>Download</button> (16 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/3d-composites.html">Composites in 3D</a></li><li><a href="../../../wiki/files.html">All project files</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;List everything the 3D viewer can show, and serve it.  Run after composites.py and before wiki/build.py (rebuild.sh does).</span>
+
+<span class="sd">Three kinds of source, each a list of colors:</span>
+<span class="sd">  - every video&#39;s composite (one color per frame), made by composites.py</span>
+<span class="sd">  - series of one-color clips: the first channel&#39;s seasons, BRILL, and the Twitter series (one color per clip, in order; POINT has 44)</span>
+<span class="sd">  - flat composites that exist only as pictures, from the community wiki</span>
+
+<span class="sd">Frames of the same color land on the same dot, so nothing needs trimming: a .dots file lists each color once, with when it first</span>
+<span class="sd">appears and how often. MOTH&#39;s first 10 videos are 10 million frames but 206,893 dots. Whole series are merged the same way.</span>
+<span class="sd">A .dots file is N first frames (4 bytes), N times red, green, blue, and N times commonness (0-255, log scale), in order of appearance. A .model</span>
+<span class="sd">file is a drawing made with tools/model.py. Both are stored as planes() writes them, which halves what is sent; cloud.js reads them.</span>
+<span class="sd">Writes web/3d.json, the &quot;clips&quot; list in web/manifest.json, composites/clips/*.rgb, composites/dots/*.dots, and /3d... routes.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> base64, csv, json, re, sys
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">import</span> addresses
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DOCS = ROOT / <span class="s2">&quot;sources/community-wiki/docs&quot;</span>
+TWITTER = {<span class="s2">&quot;EL&quot;</span>: <span class="s2">&quot;EL&quot;</span>, <span class="s2">&quot;RIA&quot;</span>: <span class="s2">&quot;RIA&quot;</span>, <span class="s2">&quot;LEE&quot;</span>: <span class="s2">&quot;LEE&quot;</span>, <span class="s2">&quot;CAB&quot;</span>: <span class="s2">&quot;CAB&quot;</span>, <span class="s2">&quot;MUL&quot;</span>: <span class="s2">&quot;MUL&quot;</span>, <span class="s2">&quot;April&quot;</span>: <span class="s2">&quot;April 10 series&quot;</span>, <span class="s2">&quot;NIL&quot;</span>: <span class="s2">&quot;NIL&quot;</span>, <span class="s2">&quot;POINT&quot;</span>: <span class="s2">&quot;POINT&quot;</span>}
+MIME = {<span class="s2">&quot;.png&quot;</span>: <span class="s2">&quot;image/png&quot;</span>, <span class="s2">&quot;.jpg&quot;</span>: <span class="s2">&quot;image/jpeg&quot;</span>, <span class="s2">&quot;.jpeg&quot;</span>: <span class="s2">&quot;image/jpeg&quot;</span>, <span class="s2">&quot;.webp&quot;</span>: <span class="s2">&quot;image/webp&quot;</span>}
+
+<span class="c1"># Lengths worth looking at in the 3D viewer&#39;s drawing order, in frames: each is measured on the wiki page of the video.</span>
+STRETCHES = {<span class="s2">&quot;one-offs/stem&quot;</span>: [[<span class="s2">&quot;One square&quot;</span>, <span class="mi">6</span>], [<span class="s2">&quot;A row of 16 squares&quot;</span>, <span class="mi">96</span>], [<span class="s2">&quot;One round of the shape&quot;</span>, <span class="mi">294192</span>]], <span class="s2">&quot;series/breadth-0&quot;</span>: [[<span class="s2">&quot;About one ring&quot;</span>, <span class="mi">85</span>]], <span class="s2">&quot;series/breadth-1&quot;</span>: [[<span class="s2">&quot;About one ring&quot;</span>, <span class="mi">85</span>]],
+             <span class="s2">&quot;one-offs/cullet&quot;</span>: [[<span class="s2">&quot;One face&quot;</span>, <span class="mi">6</span>], [<span class="s2">&quot;A block of 16 faces&quot;</span>, <span class="mi">96</span>], [<span class="s2">&quot;One larger face&quot;</span>, <span class="mi">384</span>]]}
+
+
+<span class="k">def</span> <span class="nf">to_rgb</span>(c):   <span class="c1"># analysis/blends/data holds the Twitter clips as Y, Cb, Cr (BT.601, limited range)</span>
+    y, u, v = ((np.asarray(c, float) - [<span class="mi">16</span>, <span class="mi">128</span>, <span class="mi">128</span>]) * <span class="mi">255</span> / [<span class="mi">219</span>, <span class="mi">224</span>, <span class="mi">224</span>]).T
+    <span class="k">return</span> np.stack([y + <span class="mf">1.402</span> * v, y - <span class="mf">.344136</span> * u - <span class="mf">.714136</span> * v, y + <span class="mf">1.772</span> * u], <span class="mi">1</span>).clip(<span class="mi">0</span>, <span class="mi">255</span>)
+
+
+<span class="k">def</span> <span class="nf">planes</span>(a):
+    <span class="sd">&quot;&quot;&quot;Rows of whole numbers as bytes that compress well: each less the one above it, column by column, all the lowest bytes first, then the next.&quot;&quot;&quot;</span>
+    a = np.asarray(a); n, wide = a.shape
+    d = np.diff(a, axis=<span class="mi">0</span>, prepend=np.zeros((<span class="mi">1</span>, wide), a.dtype)).astype(a.dtype.newbyteorder(<span class="s2">&quot;&lt;&quot;</span>))   <span class="c1"># wraps round, and so does the reader</span>
+    <span class="k">return</span> np.ascontiguousarray(d.T).view(np.uint8).reshape(wide, n, a.itemsize).transpose(<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">1</span>).tobytes()
+
+
+<span class="k">def</span> <span class="nf">packed</span>(m, dst):
+    <span class="sd">&quot;&quot;&quot;A drawing as one file: the length of a description, the description (JSON), then each part&#39;s places and colors. Points are put in</span>
+<span class="sd">    order of place, which halves them again; those in the same place keep their order. A part with filled faces keeps its corners as they are, and adds the faces and their places in the list.&quot;&quot;&quot;</span>
+    data, parts = <span class="sa">b</span><span class="s2">&quot;&quot;</span>, []
+    <span class="k">for</span> p <span class="ow">in</span> m[<span class="s2">&quot;parts&quot;</span>]:
+        lines, read = <span class="s2">&quot;lines&quot;</span> <span class="ow">in</span> p, <span class="k">lambda</span> k, t: np.frombuffer(base64.b64decode(p[k]), t).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+        at = read(<span class="s2">&quot;lines&quot;</span> <span class="k">if</span> lines <span class="k">else</span> <span class="s2">&quot;points&quot;</span>, <span class="s2">&quot;&lt;u2&quot;</span>); order = slice(<span class="kc">None</span>)
+        <span class="k">if</span> <span class="ow">not</span> lines <span class="ow">and</span> <span class="s2">&quot;faces&quot;</span> <span class="ow">not</span> <span class="ow">in</span> p:
+            code = np.zeros(len(at), np.uint64)
+            <span class="k">for</span> bit <span class="ow">in</span> range(<span class="mi">16</span>):
+                <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">3</span>):
+                    code |= (at[:, c].astype(np.uint64) &gt;&gt; np.uint64(bit) &amp; np.uint64(<span class="mi">1</span>)) &lt;&lt; np.uint64(<span class="mi">3</span> * bit + c)
+            order = np.argsort(code, kind=<span class="s2">&quot;stable&quot;</span>)
+        data += planes(at[order]) + (planes(read(<span class="s2">&quot;tints&quot;</span>, np.uint8)[order]) <span class="k">if</span> p.get(<span class="s2">&quot;tints&quot;</span>) <span class="k">else</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>)
+        more = {}
+        <span class="k">if</span> <span class="s2">&quot;faces&quot;</span> <span class="ow">in</span> p:
+            f = np.frombuffer(base64.b64decode(p[<span class="s2">&quot;faces&quot;</span>]), <span class="s2">&quot;&lt;u2&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">4</span>); more = dict(faces=len(f))
+            data += planes(f) + planes(np.frombuffer(base64.b64decode(p[<span class="s2">&quot;number&quot;</span>]), <span class="s2">&quot;&lt;u4&quot;</span>)[:, <span class="kc">None</span>])
+        parts.append({k: v <span class="k">for</span> k, v <span class="ow">in</span> p.items() <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;points&quot;</span>, <span class="s2">&quot;lines&quot;</span>, <span class="s2">&quot;tints&quot;</span>, <span class="s2">&quot;faces&quot;</span>, <span class="s2">&quot;number&quot;</span>)} | dict(n=len(at), lines=lines, tinted=bool(p.get(<span class="s2">&quot;tints&quot;</span>))) | more)
+    head = json.dumps(m | dict(parts=parts), separators=(<span class="s2">&quot;,&quot;</span>, <span class="s2">&quot;:&quot;</span>)).encode()
+    dst.parent.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+    dst.write_bytes(len(head).to_bytes(<span class="mi">4</span>, <span class="s2">&quot;little&quot;</span>) + head + data)
+    <span class="k">return</span> dst
+
+
+<span class="k">def</span> <span class="nf">dots</span>(files, dst):
+    <span class="sd">&quot;&quot;&quot;Merge frame-color files, in order, into one .dots file. Returns (dots, frames).&quot;&quot;&quot;</span>
+    stamp = dst.with_suffix(<span class="s2">&quot;.from&quot;</span>)   <span class="c1"># what it was made from, so unchanged ones are skipped</span>
+    made = <span class="s2">&quot;planes &quot;</span> + json.dumps([[f.name, f.stat().st_size, f.stat().st_mtime_ns] <span class="k">for</span> f <span class="ow">in</span> files])
+    frames = sum(f.stat().st_size <span class="k">for</span> f <span class="ow">in</span> files) // <span class="mi">3</span>
+    <span class="k">if</span> dst.exists() <span class="ow">and</span> stamp.exists() <span class="ow">and</span> stamp.read_text() == made:
+        <span class="k">return</span> dst.stat().st_size // <span class="mi">8</span>, frames
+    keys, firsts, counts, start = [], [], [], <span class="mi">0</span>
+    <span class="k">for</span> f <span class="ow">in</span> files:
+        a = np.fromfile(f, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(np.uint32)
+        k, i, c = np.unique(a[:, <span class="mi">0</span>] &lt;&lt; <span class="mi">16</span> | a[:, <span class="mi">1</span>] &lt;&lt; <span class="mi">8</span> | a[:, <span class="mi">2</span>], return_index=<span class="kc">True</span>, return_counts=<span class="kc">True</span>)
+        keys.append(k); firsts.append(i + start); counts.append(c); start += len(a)
+    k, first, back = np.unique(np.concatenate(keys), return_index=<span class="kc">True</span>, return_inverse=<span class="kc">True</span>)   <span class="c1"># earlier files come first</span>
+    first = np.concatenate(firsts)[first]
+    count = np.bincount(back, np.concatenate(counts))
+    level = (np.log(count) * <span class="mi">255</span> / max(np.log(count.max()), <span class="mf">1e-9</span>)).round()
+    order = np.argsort(first)
+    rgbn = np.stack([k &gt;&gt; <span class="mi">16</span>, k &gt;&gt; <span class="mi">8</span> &amp; <span class="mi">255</span>, k &amp; <span class="mi">255</span>, level], <span class="mi">1</span>)[order].astype(np.uint8)
+    dst.parent.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+    dst.write_bytes(planes(first[order].astype(<span class="s2">&quot;&lt;u4&quot;</span>)[:, <span class="kc">None</span>]) + planes(rgbn))
+    stamp.write_text(made)
+    <span class="k">return</span> len(k), frames
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    manifest = json.loads((HERE / <span class="s2">&quot;web/manifest.json&quot;</span>).read_text())
+    routes = addresses.load(without=<span class="s2">&quot;/3d&quot;</span>)
+    items = []
+
+    <span class="k">def</span> <span class="nf">serve</span>(path, url, mime):
+        <span class="k">return</span> addresses.add(routes, path, url, mime)
+
+    <span class="k">def</span> <span class="nf">dotted</span>(item, files):
+        <span class="k">assert</span> item[<span class="s2">&quot;key&quot;</span>] <span class="ow">not</span> <span class="ow">in</span> {i[<span class="s2">&quot;key&quot;</span>] <span class="k">for</span> i <span class="ow">in</span> items}, item[<span class="s2">&quot;key&quot;</span>]
+        d = HERE / <span class="s2">&quot;composites/dots&quot;</span> / <span class="sa">f</span><span class="s1">&#39;</span>{item[<span class="s2">&quot;key&quot;</span>].replace(<span class="s2">&quot;/&quot;</span>, <span class="s2">&quot;-&quot;</span>)}<span class="s1">.dots&#39;</span>
+        item[<span class="s2">&quot;colours&quot;</span>], item[<span class="s2">&quot;n&quot;</span>] = dots(files, d)
+        item[<span class="s2">&quot;dots&quot;</span>] = serve(d, <span class="sa">f</span><span class="s1">&#39;/3d/dots/</span>{d.name}<span class="s1">&#39;</span>, <span class="s2">&quot;application/octet-stream&quot;</span>)
+        items.append(item)
+
+    raw = <span class="k">lambda</span> v: HERE / <span class="s2">&quot;composites&quot;</span> / v[<span class="s2">&quot;coll&quot;</span>] / <span class="sa">f</span><span class="s1">&#39;</span>{v[<span class="s2">&quot;slug&quot;</span>]}<span class="s1">.rgb&#39;</span>
+    names = {<span class="s2">&quot;one-offs&quot;</span>: <span class="kc">None</span>, <span class="s2">&quot;brother&quot;</span>: <span class="s2">&quot;Stabilitory Newing&quot;</span>, <span class="s2">&quot;belt&quot;</span>: <span class="s2">&quot;Stabilitory Newing&quot;</span>, <span class="s2">&quot;brine&quot;</span>: <span class="s2">&quot;BRINE&quot;</span>}
+    whole = {}
+    <span class="k">for</span> v <span class="ow">in</span> manifest[<span class="s2">&quot;videos&quot;</span>]:
+        <span class="k">if</span> v[<span class="s2">&quot;coll&quot;</span>] != <span class="s2">&quot;one-offs&quot;</span>:
+            whole.setdefault((v[<span class="s2">&quot;coll&quot;</span>], names.get(v[<span class="s2">&quot;coll&quot;</span>]) <span class="ow">or</span> v.get(<span class="s2">&quot;group&quot;</span>)), []).append(v)
+    <span class="k">for</span> (coll, group), vs <span class="ow">in</span> whole.items():
+        have = [v <span class="k">for</span> v <span class="ow">in</span> vs <span class="k">if</span> v.get(<span class="s2">&quot;pixels&quot;</span>)]
+        <span class="k">if</span> len(vs) &gt; <span class="mi">1</span> <span class="ow">and</span> have:
+            title = <span class="sa">f</span><span class="s2">&quot;</span>{group}<span class="s2">, &quot;</span> + (<span class="sa">f</span><span class="s2">&quot;all </span>{len(vs)}<span class="s2"> videos&quot;</span> <span class="k">if</span> len(have) == len(vs) <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{len(have)}<span class="s2"> of the </span>{len(vs)}<span class="s2"> videos held&quot;</span>)
+            twice = sum(<span class="s2">&quot;(other copy)&quot;</span> <span class="ow">in</span> v[<span class="s2">&quot;title&quot;</span>] <span class="k">for</span> v <span class="ow">in</span> vs)
+            <span class="k">if</span> twice <span class="ow">and</span> len(have) == len(vs):   <span class="c1"># BROTHER 2 was uploaded twice, and both copies are kept</span>
+                title = <span class="sa">f</span><span class="s2">&quot;</span>{group}<span class="s2">, all </span>{len(vs) - twice}<span class="s2"> videos, one in two copies&quot;</span>
+            <span class="k">if</span> group == <span class="s2">&quot;Stabilitory Newing&quot;</span>:
+                title = <span class="sa">f</span><span class="s2">&quot;⊕</span>{coll.upper()}<span class="s2">, &quot;</span> + title.split(<span class="s2">&quot;, &quot;</span>)[<span class="mi">1</span>]
+            key = <span class="sa">f</span><span class="s2">&quot;newing-</span>{coll}<span class="s2">&quot;</span> <span class="k">if</span> group == <span class="s2">&quot;Stabilitory Newing&quot;</span> <span class="k">else</span> coll <span class="k">if</span> coll != <span class="s2">&quot;series&quot;</span> <span class="k">else</span> re.sub(<span class="sa">r</span><span class="s2">&quot;[^a-z0-9]+&quot;</span>, <span class="s2">&quot;-&quot;</span>, group.lower()).strip(<span class="s2">&quot;-&quot;</span>)
+            dotted(dict(key=<span class="sa">f</span><span class="s2">&quot;all/</span>{key}<span class="s2">&quot;</span>, title=title, group=<span class="s2">&quot;Whole series&quot;</span>, unit=<span class="s2">&quot;frames&quot;</span>, of=[<span class="sa">f</span><span class="s1">&#39;</span>{v[<span class="s2">&quot;coll&quot;</span>]}<span class="s1">/</span>{v[<span class="s2">&quot;slug&quot;</span>]}<span class="s1">&#39;</span> <span class="k">for</span> v <span class="ow">in</span> have]), [raw(v) <span class="k">for</span> v <span class="ow">in</span> have])
+    copies = json.loads((ROOT / <span class="s2">&quot;analysis/shape-tools/copies.json&quot;</span>).read_text())   <span class="c1"># shapes sent more than once, and how each copy is turned</span>
+    <span class="k">for</span> v <span class="ow">in</span> manifest[<span class="s2">&quot;videos&quot;</span>]:
+        <span class="k">if</span> v.get(<span class="s2">&quot;pixels&quot;</span>):
+            dotted(dict(key=<span class="sa">f</span><span class="s1">&#39;</span>{v[<span class="s2">&quot;coll&quot;</span>]}<span class="s1">/</span>{v[<span class="s2">&quot;slug&quot;</span>]}<span class="s1">&#39;</span>, title=v[<span class="s2">&quot;title&quot;</span>], group=names.get(v[<span class="s2">&quot;coll&quot;</span>]) <span class="ow">or</span> v.get(<span class="s2">&quot;group&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;Videos&quot;</span>,
+                              src=v[<span class="s2">&quot;pixels&quot;</span>][<span class="s2">&quot;src&quot;</span>], unit=<span class="s2">&quot;frames&quot;</span>, end=v[<span class="s2">&quot;pictureEnd&quot;</span>], **({<span class="s2">&quot;copies&quot;</span>: copies[k]} <span class="k">if</span> (k := <span class="sa">f</span><span class="s1">&#39;</span>{v[<span class="s2">&quot;coll&quot;</span>]}<span class="s1">/</span>{v[<span class="s2">&quot;slug&quot;</span>]}<span class="s1">&#39;</span>) <span class="ow">in</span> copies <span class="k">else</span> {}), **({<span class="s2">&quot;stretches&quot;</span>: STRETCHES[k]} <span class="k">if</span> k <span class="ow">in</span> STRETCHES <span class="k">else</span> {})), [raw(v)])
+
+    folder = HERE / <span class="s2">&quot;composites/clips&quot;</span>
+    folder.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+
+    <span class="k">def</span> <span class="nf">clips</span>(key, title, group, colours):
+        f = folder / <span class="sa">f</span><span class="s2">&quot;</span>{key}<span class="s2">.rgb&quot;</span>
+        f.write_bytes(np.asarray(colours).round().clip(<span class="mi">0</span>, <span class="mi">255</span>).astype(np.uint8).tobytes())
+        items.append(dict(key=<span class="sa">f</span><span class="s2">&quot;clips/</span>{key}<span class="s2">&quot;</span>, title=title, group=group, src=serve(f, <span class="sa">f</span><span class="s2">&quot;/3d/clips/</span>{key}<span class="s2">.rgb&quot;</span>, <span class="s2">&quot;application/octet-stream&quot;</span>), n=len(colours), unit=<span class="s2">&quot;clips&quot;</span>))
+
+    <span class="c1"># The original series is 26 separate series: analysis/original-series/parts/ says which video is in which (season 7 is two), and in what order.</span>
+    where = {r[<span class="s2">&quot;youtube_id&quot;</span>]: (r[<span class="s2">&quot;part&quot;</span>], int(r[<span class="s2">&quot;place&quot;</span>])) <span class="k">for</span> r <span class="ow">in</span> csv.DictReader(open(ROOT / <span class="s2">&quot;analysis/original-series/parts/videos.tsv&quot;</span>), delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)}
+    parts = list(csv.DictReader(open(ROOT / <span class="s2">&quot;analysis/original-series/parts.tsv&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>), delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>))
+    seasons, split = {}, {}
+    <span class="k">for</span> r <span class="ow">in</span> csv.DictReader(open(ROOT / <span class="s2">&quot;analysis/videos.csv&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>)):
+        <span class="k">if</span> r[<span class="s2">&quot;r&quot;</span>]:
+            c = [float(r[k]) <span class="k">for</span> k <span class="ow">in</span> <span class="s2">&quot;rgb&quot;</span>]
+            <span class="k">if</span> r[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>:
+                part, place = where[r[<span class="s2">&quot;youtube_id&quot;</span>]]
+                seasons.setdefault(int(r[<span class="s2">&quot;season&quot;</span>]), []).append((part, place, c))
+                split.setdefault(part, []).append((place, c))
+    first = <span class="s2">&quot;First channel, by clip&quot;</span>
+    clips(<span class="s2">&quot;original-series&quot;</span>, <span class="s2">&quot;Original series, all 26 together&quot;</span>, first, [c <span class="k">for</span> s <span class="ow">in</span> sorted(seasons) <span class="k">for</span> *_, c <span class="ow">in</span> sorted(seasons[s])])
+    <span class="k">if</span> (table := ROOT / <span class="s2">&quot;analysis/layout/tab.npz&quot;</span>).exists():   <span class="c1"># videos.csv has no colours for BRILL; season 99 here is BRILL</span>
+        z = np.load(table, allow_pickle=<span class="kc">True</span>)
+        brill = z[<span class="s2">&quot;season&quot;</span>] == <span class="mi">99</span>
+        clips(<span class="s2">&quot;brill&quot;</span>, <span class="s2">&quot;BRILL, all&quot;</span>, first, z[<span class="s2">&quot;rgb&quot;</span>][brill][np.argsort(z[<span class="s2">&quot;num&quot;</span>][brill])])
+    <span class="k">else</span>:
+        print(<span class="s2">&quot;Not here, so not in the 3D viewer: BRILL, all. analysis/layout/make_tab.py makes its colors from the clips of the first channel&quot;</span>)
+    <span class="k">for</span> s <span class="ow">in</span> sorted(seasons):
+        clips(<span class="sa">f</span><span class="s2">&quot;season-</span>{s}<span class="s2">&quot;</span>, <span class="sa">f</span><span class="s2">&quot;Original series, season </span>{s}<span class="s2">&quot;</span>, first, [c <span class="k">for</span> *_, c <span class="ow">in</span> sorted(seasons[s])])
+        <span class="k">for</span> p <span class="ow">in</span> (<span class="sa">f</span><span class="s2">&quot;</span>{s}<span class="s2">a&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{s}<span class="s2">b&quot;</span>):
+            <span class="k">if</span> p <span class="ow">in</span> split:
+                clips(<span class="sa">f</span><span class="s2">&quot;season-</span>{p}<span class="s2">&quot;</span>, <span class="sa">f</span><span class="s2">&quot;Original series, season </span>{p}<span class="s2">&quot;</span>, first, [c <span class="k">for</span> _, c <span class="ow">in</span> sorted(split[p])])
+    <span class="k">for</span> k, title <span class="ow">in</span> TWITTER.items():
+        <span class="k">if</span> k == <span class="s2">&quot;POINT&quot;</span>:   <span class="c1"># 44 colours in every clip: all 255,376 known ones, in order, from the community&#39;s picture (analysis/point-page/read_clips.txt compares it with the saved clips)</span>
+            <span class="kn">from</span> PIL <span class="kn">import</span> Image
+            pic = np.asarray(Image.open(ROOT / <span class="s2">&quot;checks/point/POINT_composite.full.png&quot;</span>).convert(<span class="s2">&quot;RGBA&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[:<span class="mi">5819</span> * <span class="mi">44</span>]
+            f = folder / <span class="s2">&quot;point.rgb&quot;</span>; new = pic[pic[:, <span class="mi">3</span>] &gt; <span class="mi">0</span>, :<span class="mi">3</span>].tobytes()
+            <span class="k">if</span> <span class="ow">not</span> f.exists() <span class="ow">or</span> f.read_bytes() != new:
+                f.write_bytes(new)
+            dotted(dict(key=<span class="s2">&quot;clips/point&quot;</span>, title=<span class="s2">&quot;POINT, 44 colors a clip&quot;</span>, group=<span class="s2">&quot;Twitter, by clip&quot;</span>, src=serve(f, <span class="s2">&quot;/3d/clips/point.rgb&quot;</span>, <span class="s2">&quot;application/octet-stream&quot;</span>), unit=<span class="s2">&quot;colors&quot;</span>), [f])
+            <span class="k">continue</span>
+        z = np.load(ROOT / <span class="sa">f</span><span class="s2">&quot;analysis/blends/data/clips-</span>{k}<span class="s2">.npz&quot;</span>)
+        number = [int(re.search(<span class="sa">r</span><span class="s2">&quot;\d+&quot;</span>, str(s))[<span class="mi">0</span>]) <span class="k">for</span> s <span class="ow">in</span> z[<span class="s2">&quot;stem&quot;</span>]]
+        clips(<span class="s2">&quot;april-10&quot;</span> <span class="k">if</span> k == <span class="s2">&quot;April&quot;</span> <span class="k">else</span> k.lower(), title, <span class="s2">&quot;Twitter, by clip&quot;</span>, to_rgb(z[<span class="s2">&quot;whole&quot;</span>][np.argsort(number)]))
+
+    <span class="c1"># STEM is one shape sent about 3.4 times, turned each time. This is one round, with the turns undone and the rounds averaged, blown up 6 times.</span>
+    clips(<span class="s2">&quot;stem-one-round&quot;</span>, <span class="s2">&quot;STEM, one round, cleaned by this project&quot;</span>, <span class="s2">&quot;Second channel, cleaned up&quot;</span>, np.fromfile(ROOT / <span class="s2">&quot;analysis/stem-size/stem-one-round.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>))
+
+    <span class="c1"># The same files for the composite maker, one entry for each separate series, with the width it is best drawn at.</span>
+    listed = {i[<span class="s2">&quot;key&quot;</span>]: i <span class="k">for</span> i <span class="ow">in</span> items}
+    manifest[<span class="s2">&quot;clips&quot;</span>] = [dict(key=k, title=i[<span class="s2">&quot;title&quot;</span>], pixels=dict(src=i[<span class="s2">&quot;src&quot;</span>], frames=i[<span class="s2">&quot;n&quot;</span>], widths=[int(p[<span class="s2">&quot;width&quot;</span>])] <span class="k">if</span> p[<span class="s2">&quot;width&quot;</span>] <span class="k">else</span> []), sure=p[<span class="s2">&quot;width_is&quot;</span>])
+                         <span class="k">for</span> p <span class="ow">in</span> parts <span class="k">if</span> (k := <span class="sa">f</span><span class="s1">&#39;clips/season-</span>{p[<span class="s2">&quot;part&quot;</span>]}<span class="s1">&#39;</span>) <span class="ow">in</span> listed <span class="k">for</span> i <span class="ow">in</span> [listed[k]]]
+    addresses.dump(HERE / <span class="s2">&quot;web/manifest.json&quot;</span>, manifest)
+
+    <span class="c1"># The community&#39;s flat composites, as listed for the gallery page.</span>
+    <span class="k">for</span> page, kind, who, name <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;^([\w-]+):$|^  - </span>\&quot;<span class="s2">(\w+) \| (\w+) \| ([^|]+?) \| &quot;</span>, (ROOT / <span class="s2">&quot;wiki/gallery.yaml&quot;</span>).read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>), re.M):
+        <span class="k">if</span> page:
+            title = page.upper().replace(<span class="s2">&quot;-&quot;</span>, <span class="s2">&quot; &quot;</span>)
+            <span class="k">continue</span>
+        f = DOCS / name
+        <span class="k">if</span> who == <span class="s2">&quot;community&quot;</span> <span class="ow">and</span> kind <span class="ow">in</span> (<span class="s2">&quot;flat&quot;</span>, <span class="s2">&quot;bars&quot;</span>) <span class="ow">and</span> f.exists() <span class="ow">and</span> f.suffix.lower() <span class="ow">in</span> MIME <span class="ow">and</span> <span class="ow">not</span> re.search(<span class="sa">r</span><span class="s2">&quot;scope|text|annot|recursive|decompose&quot;</span>, name, re.I):
+            slug = re.sub(<span class="sa">r</span><span class="s2">&quot;[^a-z0-9]+&quot;</span>, <span class="s2">&quot;-&quot;</span>, name.rsplit(<span class="s2">&quot;.&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>].lower()).strip(<span class="s2">&quot;-&quot;</span>)
+            items.append(dict(key=<span class="sa">f</span><span class="s2">&quot;picture/</span>{slug}<span class="s2">&quot;</span>, title=<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">, flat&quot;</span>, group=<span class="s2">&quot;Community pictures&quot;</span>, src=serve(f, <span class="sa">f</span><span class="s2">&quot;/3d/picture/</span>{slug}{f.suffix.lower()}<span class="s2">&quot;</span>, MIME[f.suffix.lower()]), picture=<span class="kc">True</span>))
+
+    <span class="c1"># Stabilitory Newing&#39;s hidden pictures, in the colours analysis/sn-bars recovered. Most green and blue values are estimates.</span>
+    <span class="k">for</span> n <span class="ow">in</span> (<span class="s2">&quot;rate&quot;</span>, <span class="s2">&quot;belt&quot;</span>, <span class="s2">&quot;brother&quot;</span>):
+        <span class="k">for</span> kind, words <span class="ow">in</span> ((<span class="s2">&quot;filled&quot;</span>, <span class="s2">&quot;with estimates by this project&quot;</span>), (<span class="s2">&quot;3d-known-only&quot;</span>, <span class="s2">&quot;certain colors only&quot;</span>)):
+            f = ROOT / <span class="sa">f</span><span class="s2">&quot;analysis/sn-bars/pictures/</span>{n}<span class="s2">-</span>{<span class="s1">&#39;colour-&#39;</span> <span class="k">if</span> kind == <span class="s1">&#39;filled&#39;</span> <span class="k">else</span> <span class="s1">&#39;&#39;</span>}{kind}<span class="s2">.png&quot;</span>
+            <span class="k">if</span> f.exists():
+                items.append(dict(key=<span class="sa">f</span><span class="s2">&quot;hidden/</span>{n}<span class="s2">-</span>{<span class="s1">&#39;filled&#39;</span> <span class="k">if</span> kind == <span class="s1">&#39;filled&#39;</span> <span class="k">else</span> <span class="s1">&#39;known&#39;</span>}<span class="s2">&quot;</span>, title=<span class="sa">f</span><span class="s2">&quot;⊕</span>{n.upper()}<span class="s2">&#39;s hidden picture, </span>{words}<span class="s2">&quot;</span>, group=<span class="s2">&quot;Stabilitory Newing&quot;</span>, src=serve(f, <span class="sa">f</span><span class="s2">&quot;/3d/hidden/</span>{f.name}<span class="s2">&quot;</span>, <span class="s2">&quot;image/png&quot;</span>), picture=<span class="kc">True</span>))
+
+    <span class="c1"># Models: any other 3D drawing, saved with tools/model.py.</span>
+    <span class="k">for</span> f <span class="ow">in</span> sorted((ROOT / <span class="s2">&quot;analysis&quot;</span>).glob(<span class="s2">&quot;**/*.model.json&quot;</span>)):
+        m, name = json.loads(f.read_text()), f.name.removesuffix(<span class="s2">&quot;.model.json&quot;</span>)
+        <span class="k">if</span> name == <span class="s2">&quot;dual-parts&quot;</span>: <span class="k">continue</span>    <span class="c1"># replaced by dual-pieces; the file stays because older scripts read it</span>
+        <span class="k">assert</span> <span class="sa">f</span><span class="s2">&quot;models/</span>{name}<span class="s2">&quot;</span> <span class="ow">not</span> <span class="ow">in</span> {i[<span class="s2">&quot;key&quot;</span>] <span class="k">for</span> i <span class="ow">in</span> items}, name
+        items.append(dict(key=<span class="sa">f</span><span class="s2">&quot;models/</span>{name}<span class="s2">&quot;</span>, title=m[<span class="s2">&quot;title&quot;</span>], group=<span class="s2">&quot;Shapes and drawings&quot;</span>, model=serve(packed(m, HERE / <span class="s2">&quot;composites/models&quot;</span> / <span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">.model&quot;</span>), <span class="sa">f</span><span class="s2">&quot;/3d/models/</span>{name}<span class="s2">.model&quot;</span>, <span class="s2">&quot;application/octet-stream&quot;</span>), parts=[[p[<span class="s2">&quot;name&quot;</span>], <span class="ow">not</span> p.get(<span class="s2">&quot;hidden&quot;</span>)] <span class="k">for</span> p <span class="ow">in</span> m[<span class="s2">&quot;parts&quot;</span>]], **({<span class="s2">&quot;front&quot;</span>: <span class="s2">&quot;blue 0&quot;</span>} <span class="k">if</span> name.startswith(<span class="s2">&quot;dual-&quot;</span>) <span class="k">else</span> {}), **({<span class="s2">&quot;faces&quot;</span>: k, <span class="s2">&quot;sent&quot;</span>: m.get(<span class="s2">&quot;sent&quot;</span>)} <span class="k">if</span> (k := sum(len(p.get(<span class="s2">&quot;faces&quot;</span>, <span class="s2">&quot;&quot;</span>)) * <span class="mi">3</span> // <span class="mi">32</span> <span class="k">for</span> p <span class="ow">in</span> m[<span class="s2">&quot;parts&quot;</span>])) <span class="k">else</span> {}), n=sum(len(p.get(<span class="s2">&quot;points&quot;</span>, <span class="s2">&quot;&quot;</span>)) // <span class="mi">8</span> <span class="k">for</span> p <span class="ow">in</span> m[<span class="s2">&quot;parts&quot;</span>]), unit=<span class="s2">&quot;points&quot;</span>))
+
+    (HERE / <span class="s2">&quot;web/3d.json&quot;</span>).write_text(json.dumps(items, ensure_ascii=<span class="kc">False</span>, indent=<span class="mi">0</span>))
+    <span class="k">for</span> name, url, mime <span class="ow">in</span> [(<span class="s2">&quot;3d.html&quot;</span>, <span class="s2">&quot;/3d&quot;</span>, <span class="s2">&quot;text/html; charset=utf-8&quot;</span>), (<span class="s2">&quot;3d.js&quot;</span>, <span class="s2">&quot;/3d.js&quot;</span>, <span class="s2">&quot;text/javascript; charset=utf-8&quot;</span>),
+                            (<span class="s2">&quot;cloud.js&quot;</span>, <span class="s2">&quot;/3d/cloud.js&quot;</span>, <span class="s2">&quot;text/javascript; charset=utf-8&quot;</span>), (<span class="s2">&quot;shared.js&quot;</span>, <span class="s2">&quot;/3d/shared.js&quot;</span>, <span class="s2">&quot;text/javascript; charset=utf-8&quot;</span>), (<span class="s2">&quot;shared.css&quot;</span>, <span class="s2">&quot;/3d/shared.css&quot;</span>, <span class="s2">&quot;text/css; charset=utf-8&quot;</span>),
+                            (<span class="s2">&quot;3d.json&quot;</span>, <span class="s2">&quot;/3d.json&quot;</span>, <span class="s2">&quot;application/json&quot;</span>), (<span class="s2">&quot;descriptions.json&quot;</span>, <span class="s2">&quot;/3d/descriptions.json&quot;</span>, <span class="s2">&quot;application/json&quot;</span>)]:
+        <span class="k">if</span> name != <span class="s2">&quot;descriptions.json&quot;</span> <span class="ow">or</span> (HERE / <span class="s2">&quot;web&quot;</span> / name).exists():   <span class="c1"># made by descriptions.py, which runs after this</span>
+            serve(HERE / <span class="s2">&quot;web&quot;</span> / name, url, mime)
+    addresses.save(routes)
+    print(len(items), <span class="s2">&quot;3D sources&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    sys.exit(main())
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

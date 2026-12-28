@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="decode_posts.py"><meta property="og:description" content="Decodes the four posts on the project&#x27;s Google+ page."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/google-plus/decode_posts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>decode_posts.py · Unfavorable Semicircle</title><meta name="description" content="Decodes the four posts on the project&#x27;s Google+ page.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/google-plus/">checks/google-plus/</a></p><h1>decode_posts.py</h1><p>Decodes the four posts on the project&#x27;s Google+ page.</p><p class="dim">104 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/google-plus/decode_posts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="decode_posts.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Decodes the four posts on the project&#39;s Google+ page. Written to be read.</span>
+
+<span class="sd">    python3 decode_posts.py</span>
+
+<span class="sd">The posts stand in the program, as the page of the wiki and its sources give them.</span>
+
+<span class="sd">WHAT IT SHOWS. 1. In the post of March 14, 2016, every sign was replaced by the one three places</span>
+<span class="sd">further on in the computer&#39;s table of signs. 2. A number in that post holds the time at which its</span>
+<span class="sd">writer had opened a page of YouTube. 3. The two numbers in the post of September 2016 are the signs</span>
+<span class="sd">of two channels, each followed by a date. 4. The last post is a list of accounts.</span>
+
+<span class="sd">GIVEN. Post 1: the one line whose signs are known. The Reddit user who quoted it had already moved</span>
+<span class="sd">its letters back, so they are moved forward again first. Time: that the first four bytes of the</span>
+<span class="sd">number are a count of seconds since the beginning of 1970, with the lowest byte first; the page</span>
+<span class="sd">tells how this was tried on saved pages of YouTube.</span>
+
+<span class="sd">CONTROLS. Post 1: all other shifts from 1 to 9, with the number of words of page code that appear.</span>
+<span class="sd">Time: the four bytes in the opposite order, and the share of all possible numbers that would give a</span>
+<span class="sd">time between the posting of RELOCK (February 26, 2016) and the post. Dates: all other ways of</span>
+<span class="sd">reading the digits are printed.</span>
+
+<span class="sd">EXPECTED. A shift of 3 gives 6 of 6 words, and any other none. The time is March 13, 2016, 21:07:06</span>
+<span class="sd">UTC; one number in about 2,900 would fall between the two dates. The dates are September 3 and 23,</span>
+<span class="sd">2016; no other reading is a day on which both channels did something, as the page explains.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. Who wrote the posts, or that they are quoted correctly.</span>
+
+<span class="sd">Needs Python 3 only.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> base64
+<span class="kn">import</span> datetime
+
+QUOTED = <span class="s2">&quot;?link#itemprop@</span>%u<span class="s2">rl</span>%#hr<span class="s2">Ýf@%http=22www1|Çutube1com2channel2UCLEBJ|qL4KKsKK}yaBqfPaQ</span>%X<span class="s2">&quot;</span>
+WORDS = (<span class="s2">&quot;link&quot;</span>, <span class="s2">&quot;itemprop&quot;</span>, <span class="s2">&quot;url&quot;</span>, <span class="s2">&quot;http&quot;</span>, <span class="s2">&quot;channel&quot;</span>, <span class="s2">&quot;com&quot;</span>)
+VISIT = <span class="s2">&quot;etblVoPnOo6B-QWe-J64CA&quot;</span>                 <span class="c1"># YouTube&#39;s number for one visit to a page</span>
+RELOCK = datetime.datetime(<span class="mi">2016</span>, <span class="mi">2</span>, <span class="mi">26</span>, tzinfo=datetime.timezone.utc)
+POST = datetime.datetime(<span class="mi">2016</span>, <span class="mi">3</span>, <span class="mi">14</span>, <span class="mi">1</span>, <span class="mi">12</span>, tzinfo=datetime.timezone.utc)
+THIRD = <span class="s2">&quot;8853201639#98082016239&quot;</span>
+LAST = <span class="s2">&quot;&quot;&quot;OR_UClZgZSNNQkhncRVj6lmNpWw TW_@unfavorablesemiUNTL91517 NE_UCLEBJyqL1KKsKKz_aBqfPaQ</span>
+<span class="s2">          ST_UCEUj7apDhQq5hh87U8iP4-w OT_UCA2j2wFhXsQej79c9V4v_Lg GO_100522957117354193465</span>
+<span class="s2">          LA_@unfavorablesem&quot;&quot;&quot;</span>
+ACCOUNTS = {<span class="s2">&quot;OR&quot;</span>: <span class="s2">&quot;first YouTube channel&quot;</span>, <span class="s2">&quot;TW&quot;</span>: <span class="s2">&quot;first Twitter account&quot;</span>,
+            <span class="s2">&quot;NE&quot;</span>: <span class="s2">&quot;second YouTube channel&quot;</span>, <span class="s2">&quot;ST&quot;</span>: <span class="s2">&quot;Stabilitory Newing, YouTube&quot;</span>,
+            <span class="s2">&quot;OT&quot;</span>: <span class="s2">&quot;OT channel, YouTube&quot;</span>, <span class="s2">&quot;GO&quot;</span>: <span class="s2">&quot;this Google+ page&quot;</span>, <span class="s2">&quot;LA&quot;</span>: <span class="s2">&quot;new Twitter account&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">letters_forward</span>(text, places):
+    <span class="sd">&quot;&quot;&quot;Moves the letters alone, within the alphabet, and leaves other signs as they are.&quot;&quot;&quot;</span>
+    moved = <span class="s2">&quot;&quot;</span>
+    <span class="k">for</span> sign <span class="ow">in</span> text:
+        first = <span class="s2">&quot;A&quot;</span> <span class="k">if</span> <span class="s2">&quot;A&quot;</span> &lt;= sign &lt;= <span class="s2">&quot;Z&quot;</span> <span class="k">else</span> <span class="s2">&quot;a&quot;</span> <span class="k">if</span> <span class="s2">&quot;a&quot;</span> &lt;= sign &lt;= <span class="s2">&quot;z&quot;</span> <span class="k">else</span> <span class="kc">None</span>
+        moved += chr((ord(sign) - ord(first) + places) % <span class="mi">26</span> + ord(first)) <span class="k">if</span> first <span class="k">else</span> sign
+    <span class="k">return</span> moved
+
+
+<span class="k">def</span> <span class="nf">back</span>(text, places):
+    <span class="sd">&quot;&quot;&quot;Moves every sign back in the computer&#39;s table. ? stands for one that leaves the keyboard:</span>
+<span class="sd">    it had been put in place of another before the text was enciphered.&quot;&quot;&quot;</span>
+    signs = (chr(ord(sign) - places) <span class="k">for</span> sign <span class="ow">in</span> text)
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(sign <span class="k">if</span> <span class="s2">&quot; &quot;</span> &lt;= sign &lt;= <span class="s2">&quot;~&quot;</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> sign <span class="ow">in</span> signs)
+
+
+<span class="k">def</span> <span class="nf">dates</span>(digits):
+    <span class="sd">&quot;&quot;&quot;Every way to read the digits after the year 2016.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> cut <span class="ow">in</span> range(<span class="mi">1</span>, len(digits)):
+        one, two = int(digits[:cut]), int(digits[cut:])
+        <span class="k">for</span> name, day, month <span class="ow">in</span> ((<span class="s2">&quot;day, month&quot;</span>, one, two), (<span class="s2">&quot;month, day&quot;</span>, two, one)):
+            <span class="k">try</span>:
+                found.append(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{datetime.date(<span class="mi">2016</span>, month, day)}<span class="s2">&quot;</span>)
+            <span class="k">except</span> ValueError:
+                <span class="k">pass</span>                                              <span class="c1"># there is no such date</span>
+    day = datetime.date(<span class="mi">2016</span>, <span class="mi">1</span>, <span class="mi">1</span>) + datetime.timedelta(int(digits) - <span class="mi">1</span>)
+    <span class="k">return</span> <span class="s2">&quot;; &quot;</span>.join(found + [<span class="sa">f</span><span class="s2">&quot;day of the year: </span>{day}<span class="s2">&quot;</span>])
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    print(<span class="s2">&quot;1. March 14, 2016&quot;</span>)
+    post = letters_forward(QUOTED, <span class="mi">3</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   posted : </span>{post}\n<span class="s2">   decoded: </span>{back(post, <span class="mi">3</span>)}<span class="s2">&quot;</span>)
+    counts = {places: sum(word <span class="ow">in</span> back(post, places) <span class="k">for</span> word <span class="ow">in</span> WORDS) <span class="k">for</span> places <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">10</span>)}
+    print(<span class="sa">f</span><span class="s2">&quot;   words of page code, of </span>{len(WORDS)}<span class="s2">, with a shift of 3: </span>{counts.pop(<span class="mi">3</span>)}<span class="s2">. CONTROL, highest &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;of the shifts 1 to 9 without 3: </span>{max(counts.values())}<span class="s2">&quot;</span>)
+
+    four = base64.urlsafe_b64decode(VISIT + <span class="s2">&quot;==&quot;</span>)[:<span class="mi">4</span>]
+    <span class="k">for</span> name, order <span class="ow">in</span> ((<span class="s2">&quot;time in the number&quot;</span>, <span class="s2">&quot;little&quot;</span>), (<span class="s2">&quot;CONTROL, bytes in the other order&quot;</span>, <span class="s2">&quot;big&quot;</span>)):
+        seconds = int.from_bytes(four, order)
+        print(<span class="sa">f</span><span class="s2">&quot;2. </span>{name}<span class="s2">: </span>{datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   chance that a random number falls between RELOCK and the post: one in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{<span class="mi">2</span> ** <span class="mi">32</span> / (POST - RELOCK).total_seconds():<span class="s2">,.0f</span>}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;3. September 22, 2016&quot;</span>)
+    <span class="k">for</span> part <span class="ow">in</span> THIRD.split(<span class="s2">&quot;#&quot;</span>):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{part}<span class="s2">: sign </span>{part[:<span class="mi">4</span>]}<span class="s2"> is </span>{chr(int(part[:<span class="mi">4</span>]))}<span class="s2">, year </span>{part[<span class="mi">4</span>:<span class="mi">8</span>]}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{part[<span class="mi">8</span>:]}<span class="s2"> is </span>{dates(part[<span class="mi">8</span>:])}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;4. March 2019&quot;</span>)
+    <span class="k">for</span> line <span class="ow">in</span> LAST.split():
+        code, account = line.split(<span class="s2">&quot;_&quot;</span>, <span class="mi">1</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{ACCOUNTS[code]}<span class="s2">: </span>{account.replace(<span class="s1">&#39;UNTL91517&#39;</span>, <span class="s1">&#39; until 9/15/17&#39;</span>)}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

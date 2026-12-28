@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/point-order/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/point-order/">analysis/point-order/</a></p><h1>CHECKS.txt</h1><p class="dim">94 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/point-order/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/locus.html">LOCUS</a></li><li><a href="../../../../wiki/3d-composites.html">Composites in 3D</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>WHAT ORDER ARE THE POINTS OF EACH 3D SHAPE POSTED IN?  23 December 2026.  Written before anything here was measured.
+Known beforehand: DUAL 0.038 and LOCUS 0.054 in nearest-box order; FEND&#39;s last 90% 0.032 and STEM 0.204 (analysis/ramps/results/tree-orders.txt).
+Noticed beforehand from frame counts only: a LOCUS video holds 131,025 colours, 47 short of 2^17; all sixteen together 2,096,400, 752 short of 2^21.
+About how the shapes were made only. Nothing here reads the points as text, data or codes.
+
+SCORE: share of 200,000 random pairs of moments that an order puts the wrong way round. 0 perfect, 0.5 shuffled. Equal places count half.
+ Every order is tried forwards and backwards. Up to 60,000 points a shape, evenly spaced in time. Near-black frames (all channels under 7; LOCUS and ROOT: under 40) left out.
+
+THE LIST (fixed now)
+ 1 HALVING, three kinds that are nearly the same order:
+    1a middle of the box, in the shape&#39;s own box, 5 halvings each way = Morton / Z-order in that box. 48 axis orders and directions.
+    1b the same in the whole 0-255 colour cube (straight only).
+    1c middle point of the points = k-d tree: axes in turn (48), or always the widest axis (8 directions). No box needed.
+ 2 HILBERT in the same box, 5 levels, 48 orientations.
+ 3 ROW BY ROW: 32 slices, then 32 rows, then along the row. 48 ways.
+ 4 LIGHT: brightness (Y), plain sum, hue, saturation.
+ 5 DISTANCE from the centre, from each of the 8 corners of the box, from the first point posted.
+ 6 MESH: steps from the first point posted, over a net joining each point to its 6 nearest neighbours (8,000 points).
+ 7 RANDOM: nothing under 0.40.
+ Path along the shape: a path of unknown shape can&#39;t be scored by pairs. Instead STEP = average jump between points posted one after another / average distance of random pairs.
+   Under 0.10 with no order found = &quot;drawn along a path, not sorted&quot;. An order from the list can also have small steps, so STEP decides nothing else.
+BOXES: straight = 0.1 to 99.9 percent of the points along red, green, blue. Tilted = smallest box over all turns (search on the outline), same percentages.
+ The best version of each of 1a, 2 and 3 is then tuned with the same number of tries (400: corner, size, and turn for the tilted one).
+
+MARKS
+ AN ORDER COUNTS if it is under 0.10 and at most half the score of the next best KIND (1 to 6; 1a, 1b and 1c are one kind).
+ METHOD: DUAL must give 0.038 +- 0.01 and LOCUS (one piece, on its grid axes) 0.054 +- 0.01, both kind 1. If not, the method is no good.
+ 0.10 to 0.40: &quot;partly sorted, order not known&quot;.
+
+SHAPES: DUAL, LOCUS (each of the 8 copies as averaged piece), FEND&#39;s last 90%, BREADTH 0 and 1, DIAGONAL, JALVINSACH, ROOT, SLIM 0-3, MOTH (one reading of its chart), POINT, STEM, LOCK, and the panels of
+ GOLDEN and HARVEST. HULL is a stack of frames: slices in order by its nature, not tested. Then the same list, straight box only, over every other colour file of 1,000 frames or more: a look for others, same marks.
+
+QUESTION 2, only for shapes where kind 1 counts.
+ TREE FROM THE ORDER (tree.py): take a run of points in time order. Find the axis, direction, cutting moment and level that put the fewest points on the wrong side. Repeat in both parts, 6 deep.
+  Use only clean cuts: under 5% on the wrong side, 500 points or more. For each: f = share of points before the cut; p = where the level lies in its box (box = the cuts above it, or the shape&#39;s own extent).
+  MIDDLE OF THE BOX (octree, Morton): median |p-0.5| under 0.05 and median |f-0.5| over 0.05.
+  MIDDLE POINT (k-d tree): median |f-0.5| under 0.02 and median |p-0.5| over 0.05.
+  Both or neither: can&#39;t tell. Second opinion: 1a tuned against 1c; a lead of 0.01 or more.
+ SMALLEST BOX: in ever smaller runs, the share of points on the wrong side of the best cut the kind predicts. The order ends where it passes 0.40.
+  The video blurs each point by about 1 to 2 levels, so nothing under about 4 levels can be seen.
+ SHAPE MADE OF COPIES OF ITSELF: a recursive shape (fractal) is posted in this order without any sorting. Cut the piece into 8 equal runs, fit run k onto run 0 point by point in time order (any turn, stretch, shift).
+  Copies: over 0.95 of the spread explained for all 7. Not copies: under 0.5. Between: say so.
+  LOCUS runs are cut at powers of two, counting the 47 colours missing at the end of each video.
+QUESTION 3. Same group = same kind, same axis order and directions, same kind of split. One shared feature alone is not a group.
+
+FIRST ADDITION, after the first run of tree.py (kept as results/tree-first.txt).
+ Failed: &quot;fewest points on the wrong side&quot; is won by cuts that shave off a handful of points at an edge (0.0000 wrong because almost nothing is cut).
+ Repair: each side must hold at least 5% of the run, and the score is the wrong side / the smaller side. &quot;Clean&quot; is now under 5% of that. Marks for f and p unchanged.
+ p is measured in the box made by the cuts above it, so an uneven shape can only give 0.5 if the box is known. The outer box is not known: the shape&#39;s extent stands in for it, as written.
+ Seen in the first run: FEND&#39;s cuts lie near 57, 127 and 198 along both red and green, evenly 70.7 apart. That makes a box of about 283, not the shape&#39;s 255. DUAL and LOCUS also look bigger than the shape.
+ New question, written before measuring it: how much bigger is the box than the shape&#39;s longest side? BOX RATIO = (4 x distance between neighbouring second-level cuts) / longest extent.
+  Rivals to be looked up in documentation: about 1.00 (tight box), 1.01, 1.10, 1.11. A ratio is only claimed to its own error: the spread between separate cuts.
+  This was prompted by the data, so it says which tools remain possible. It can&#39;t prove one.
+
+SECOND ADDITION, after the repaired tree, before running cube.py.
+ Seen: all three shapes cut at evenly spaced planes. The first box model let each side have its own length. The cuts look instead like a CUBE (one length for all sides), with parts of it empty where the shape is flat.
+ Test: fit one cube (centre and side only, 4 numbers, fewer than before) with the same axis order, at 8 halvings.
+ CUBE holds if its score is lower than the free box&#39;s for all of DUAL, LOCUS and FEND. Otherwise it is only an impression.
+ The box ratio is then: cube side / longest side of the shape (0.02 to 99.98 percent).  Error: rerun on two separate halves of the points and three seeds.
+ LOCUS&#39;s grid step is 4.96. If the grid is the last halving of this cube, side / 4.96 must be a power of two within 1%, and the cube&#39;s planes must fall on the grid&#39;s own planes between its clumps.
+
+DOCUMENTED BOX RATIOS, looked up after DUAL&#39;s cube (1.111 to 1.114) was known, before LOCUS&#39;s and FEND&#39;s:
+ Blender Remesh modifier (source, v2.79): Scale 0.9 by default, &quot;the ratio of the largest dimension of the model over the size of the grid&quot; = 1.1111. Points come out child box by child box, first axis first.
+ PoissonRecon version 4: --scale 1.1. CloudCompare and Open3D octrees: 1.01.
+ 1.100 and 1.111 differ by 1%, so the error of the shape&#39;s longest side decides. For DUAL that side is about 226 +- 1, which is not good enough alone.
+
+THIRD ADDITION, after cube.py: the cube holds for all three. The first list only had boxes with free sides, so every other shape gets the cube too (cube_all.py, 48 ways, best 3 tuned). Marks unchanged.
+ inside.py: a) do the cube&#39;s planes fall between LOCUS&#39;s clumps; b) how far from the cut are the points on the wrong side; c) the copies test above.
+
+FOURTH ADDITION, after strays.py, before faces.py.
+ Seen: the eight big boxes come out 0 to 7 in perfect order, but DUAL and LOCUS then have a short tail (about 1% and 3%) that goes round the boxes again.
+ LOCUS&#39;s tail goes 4 5 6 7, 2 6 3 7, 1 3 5 7. That is how &quot;dual contouring&quot; (T. Ju; also the code inside Blender&#39;s Remesh) lists its FACES: first everything inside the eight boxes, then the faces that cross
+ the first middle plane (0-4, 1-5, 2-6, 3-7), the second (0-2, 4-6, 1-3, 5-7), the third (0-1, 2-3, 4-5, 6-7), and the same inside every smaller box. Its table is in the source and was not adjusted.
+ Tests: a) tail points lie within one cell of a middle plane of the cube: 90% or more in LOCUS, and at least 3 times the share of the rest.
+        b) order rebuilt with that table (each point given to its nearest grid edge, 5 halvings for LOCUS): at most half of the plain cube&#39;s score (0.033). DUAL: same at one depth out of 6, 7, 8 (0.026).
+        c) control: the same with the three planes in the five other orders. The documented order must be the best of six in LOCUS.
+
+RESULT OF THE FOURTH: a) passes in LOCUS: 8,100 tail points, all within one cell of a middle plane, against 0.31 of the rest. b) FAILS: with whole faces the score is 0.120, not under 0.016. c) says nothing then.
+ A slip: faces.py found the wrong tail start for DUAL (426,600). strays.py shows it at 585,900. tail.py uses that.
+ tail.py looks closer (exploring, no mark): how thin is the tail&#39;s layer, and do smaller boxes have tails of their own?
+
+FIFTH ADDITION, after tail.py, before walls.py (one try, nothing tuned).
+ Seen: LOCUS&#39;s tail is a thin layer on the middle planes, and big boxes 0 and 4 have tails of their own with the same round (2 6 3 7, then 1 3 5 7).
+ Model: points inside boxes first, then points ON the planes (within 0.6 level, after moving the cube by the tail&#39;s own middle offset, 0.58), by the same table, 5 halvings. Mark: at most half of the plain cube (0.016) in LOCUS.
+ Fingerprint: across the second plane the table goes 2 6 3 7, not 2 3 6 7. Share of pairs the wrong way in each big plane&#39;s part of the tail, both ways. Also DUAL&#39;s tail, and the boxes of FEND.
+
+A FAULT FOUND LATE: in 1c, equal points were ranked by when they were posted, which gives the answer away in pictures of a few colours (SQEN, OR, MAX TEND, BRILL B and CAB scored near 0).
+ Equal points are now ranked at random. The look over the other files was run again. The main table was made before the repair: there 1c can only look too good, and it never won. kd_again.py repeats it for the three that count.
+
+RESULT. 1: DUAL, LOCUS and FEND&#39;s last 90% count, all kind 1. MOTH counts as rows. Nothing else in the list of shapes does.
+2: middle of the box. The strict marks from the tree alone: DUAL and FEND just miss p (0.050 and 0.053, needed under 0.05), LOCUS too (0.110), because the shape&#39;s extent stood in for the box. The second opinion passes easily.
+ Smallest box: LOCUS 32 to a side, where the order ends. In DUAL and FEND the video&#39;s blur hides it. LOCUS is not made of copies of itself below the eight pieces (0.05 to 0.47 explained).
+ CUBE holds for all three. Fifth addition (walls after insides): passes for LOCUS, 0.0093. For DUAL and FEND it does not help.
+3: DUAL, LOCUS and FEND share the kind, the kind of split and the tail. They do not share axis directions (DUAL runs blue backwards, LOCUS is turned), so by the strict mark they are not one group.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

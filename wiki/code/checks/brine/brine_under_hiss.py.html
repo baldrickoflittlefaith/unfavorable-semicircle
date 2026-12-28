@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brine_under_hiss.py"><meta property="og:description" content="Shows that BRINE hides pieces of DEPTH&#x27;s recording under its hiss."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brine/brine_under_hiss.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brine_under_hiss.py · Unfavorable Semicircle</title><meta name="description" content="Shows that BRINE hides pieces of DEPTH&#x27;s recording under its hiss.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brine/">checks/brine/</a></p><h1>brine_under_hiss.py</h1><p>Shows that BRINE hides pieces of DEPTH&#x27;s recording under its hiss.</p><p class="dim">101 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brine/brine_under_hiss.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brine_under_hiss.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that BRINE hides pieces of DEPTH&#39;s recording under its hiss. Written to be read.</span>
+
+<span class="sd">    python3 brine_under_hiss.py JOINED.mp4 DEPTH_composite.png &quot;BRINE 8-....webm&quot; [more of BRINE]</span>
+
+<span class="sd">JOINED.mp4 is https://youtu.be/EZjXKBDxSE0, 661 clips of DEPTH one behind the other, and</span>
+<span class="sd">DEPTH_composite.png the picture that depth_files.py needs as well.</span>
+
+<span class="sd">HOW. 1. The hiss of BRINE is one sound, louder on the left by one fixed factor. The recording</span>
+<span class="sd">under it is not. So right - left / factor takes out the hiss and leaves the recording. The program</span>
+<span class="sd">finds the factor from the video: the one that leaves the least. 2. depth_files.py gives each clip</span>
+<span class="sd">of DEPTH the number of its sound file, 0 to 100, with the random number generator of .NET. One</span>
+<span class="sd">clip is taken for each file. 3. Each of the 100 sounds is laid on every place of BRINE without the</span>
+<span class="sd">hiss. If BRINE plays DEPTH&#39;s recording, files that follow one another by number lie one behind the</span>
+<span class="sd">other, 2.3 seconds apart, because this is the length of a piece.</span>
+
+<span class="sd">GIVEN. The numbers of the files, which were found without BRINE.</span>
+
+<span class="sd">CONTROLS. The same 100 sounds played backward, and the same on the left side as it is, with the</span>
+<span class="sd">hiss.</span>
+
+<span class="sd">EXPECTED. 14 files are found at a likeness of 0.82 or more, 2.2 to 2.4 seconds apart:</span>
+<span class="sd">    BRINE 8   31 32 33          BRINE 2   52 53       BRINE 7   54 55 56</span>
+<span class="sd">    BRINE 9   75 76             BRINE 3   90          BRINE 0   91 92 93</span>
+<span class="sd">All others reach 0.76 at most, backward 0.66, with the hiss 0.46. They reach so much because the</span>
+<span class="sd">recording has a steady hum. The limit of 0.8 was set after the likenesses had been seen; the order</span>
+<span class="sd">of the numbers does not depend on it. Pieces that BRINE plays only in part, such as 30, 51 and 89,</span>
+<span class="sd">are not found. BRINE 5 hides nothing: 0.09 at most.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg, and video_steps.py and depth_files.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">import</span> depth_files <span class="k">as</span> depth
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = depth.RATE                                 <span class="c1"># 4,000 heights a second</span>
+LOWEST, HIGHEST = <span class="mi">150</span>, <span class="mi">1700</span>                       <span class="c1"># hertz: the pitches that are compared</span>
+FOUND = <span class="mf">0.8</span>                                       <span class="c1"># likeness from which a file counts as found</span>
+
+
+<span class="k">def</span> <span class="nf">only_pitches</span>(heights):
+    spectrum = np.fft.rfft(heights)
+    hertz = np.fft.rfftfreq(len(heights), <span class="mi">1</span> / RATE)
+    spectrum[(hertz &lt; LOWEST) | (hertz &gt; HIGHEST)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(spectrum, len(heights))
+
+
+<span class="k">def</span> <span class="nf">sounds_of_depth</span>(joined, composite):
+    <span class="sd">&quot;&quot;&quot;One clip for each of the 100 files that are not silent: number and wave.&quot;&quot;&quot;</span>
+    starts = depth.clip_starts(depth.picture_starts(joined))
+    numbers = depth.numbers_of_clips(composite, len(starts))
+    <span class="k">if</span> len(starts) &lt; <span class="mi">1000</span>:                        <span class="c1"># the short video runs backwards</span>
+        numbers = numbers[::-<span class="mi">1</span>]
+    row = depth.random_numbers(depth.START, int(max(numbers)) + <span class="mi">2</span>)
+    whole = only_pitches(depth.load_sound(joined).astype(float))
+    pieces = {}
+    <span class="k">for</span> number, start <span class="ow">in</span> zip(numbers, starts):
+        file = int(row[number] / depth.M * depth.FILES)
+        <span class="k">if</span> file != depth.SILENT_FILE <span class="ow">and</span> file <span class="ow">not</span> <span class="ow">in</span> pieces:
+            pieces[file] = depth.cut(whole, start / depth.FRAMES + depth.FIRST, depth.LENGTH)
+    <span class="k">return</span> pieces
+
+
+<span class="k">def</span> <span class="nf">without_hiss</span>(video):
+    <span class="sd">&quot;&quot;&quot;The right side less the left side at the factor that leaves the least.&quot;&quot;&quot;</span>
+    left, right = (only_pitches(sound(video, RATE, side)) <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>))
+    factors = np.arange(<span class="mf">1.3</span>, <span class="mf">2.0</span>, <span class="mf">0.01</span>)
+    <span class="c1"># The middle of the loudness of many short pieces, so that the recording itself does not count</span>
+    <span class="k">def</span> <span class="nf">rest</span>(factor):
+        remains = right - left / factor
+        pieces = remains[:len(remains) // RATE * RATE].reshape(-<span class="mi">1</span>, RATE)
+        <span class="k">return</span> np.median((pieces ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>))
+    factor = min(factors, key=rest)
+    <span class="k">return</span> right - left / factor, left, factor
+
+
+<span class="k">def</span> <span class="nf">main</span>(joined, composite, videos):
+    pieces = sounds_of_depth(joined, composite)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(pieces)}<span class="s2"> different sounds of DEPTH&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        clean, left, factor = without_hiss(video)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>\n{os.path.basename(video)}<span class="s2">: the hiss is </span>{factor:<span class="s2">.2f</span>}<span class="s2"> times louder on the left&quot;</span>)
+        results = {file: depth.best_place(piece, clean) <span class="k">for</span> file, piece <span class="ow">in</span> pieces.items()}
+        found = sorted((file <span class="k">for</span> file <span class="ow">in</span> results <span class="k">if</span> results[file][<span class="mi">0</span>] &gt;= FOUND),
+                       key=<span class="k">lambda</span> file: results[file][<span class="mi">1</span>])
+        <span class="k">for</span> file <span class="ow">in</span> found:
+            print(<span class="sa">f</span><span class="s2">&quot;   file </span>{file:<span class="s2">3</span>}<span class="s2">: likeness </span>{results[file][<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2"> at &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{results[file][<span class="mi">1</span>] - depth.FIRST:<span class="s2">7.2f</span>}<span class="s2"> s&quot;</span>)
+        others = [value <span class="k">for</span> file, (value, _) <span class="ow">in</span> results.items() <span class="k">if</span> file <span class="ow">not</span> <span class="ow">in</span> found]
+        backwards = max(depth.best_place(piece[::-<span class="mi">1</span>], clean)[<span class="mi">0</span>] <span class="k">for</span> piece <span class="ow">in</span> pieces.values())
+        hiss = max(depth.best_place(piece, left)[<span class="mi">0</span>] <span class="k">for</span> piece <span class="ow">in</span> pieces.values())
+        print(<span class="sa">f</span><span class="s2">&quot;   the other </span>{len(others)}<span class="s2"> files: </span>{max(others):<span class="s2">.2f</span>}<span class="s2"> at most. CONTROLS: backward &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{backwards:<span class="s2">.2f</span>}<span class="s2">, with the hiss </span>{hiss:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, least=<span class="mi">3</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>], sys.argv[<span class="mi">3</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

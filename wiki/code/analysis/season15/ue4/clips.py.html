@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clips.py"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/season15/ue4/clips.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clips.py · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/season15/ue4/">analysis/season15/ue4/</a></p><h1>clips.py</h1><p class="dim">38 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/season15/ue4/clips.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clips.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/audio-composites.html">Files and pictures in sound</a></li><li><a href="../../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="kn">import</span> sys,numpy <span class="k">as</span> np,pickle
+B=np.arange(<span class="mi">256</span>)
+<span class="k">def</span> <span class="nf">alaw</span>():
+    t=[]
+    <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">256</span>):
+        i=b^0x55;m=(i&amp;<span class="mi">15</span>)&lt;&lt;<span class="mi">4</span>;e=(i&amp;0x70)&gt;&gt;<span class="mi">4</span>
+        v=m+<span class="mi">8</span> <span class="k">if</span> e==<span class="mi">0</span> <span class="k">else</span> (m+0x108)&lt;&lt;(e-<span class="mi">1</span>)
+        t.append(v <span class="k">if</span> i&amp;0x80 <span class="k">else</span> -v)
+    <span class="k">return</span> np.array(t)/<span class="mi">32768</span>
+TAB={<span class="s1">&#39;u8&#39;</span>:(B-<span class="mi">128</span>)/<span class="mi">128</span>,<span class="s1">&#39;s8&#39;</span>:((B+<span class="mi">128</span>)%<span class="mi">256</span>-<span class="mi">128</span>)/<span class="mi">128</span>,<span class="s1">&#39;alaw&#39;</span>:alaw()}
+CL={<span class="s1">&#39;8f9439bb&#39;</span>:(<span class="s1">&#39;u8&#39;</span>,<span class="mi">2</span>),<span class="s1">&#39;d66ea459&#39;</span>:(<span class="s1">&#39;s8&#39;</span>,<span class="mi">1</span>),<span class="s1">&#39;fa8ce465&#39;</span>:(<span class="s1">&#39;alaw&#39;</span>,<span class="mi">1</span>),<span class="s1">&#39;d23dbbbe&#39;</span>:(<span class="s1">&#39;s16&#39;</span>,<span class="mi">1</span>),<span class="s1">&#39;ff765913&#39;</span>:(<span class="s1">&#39;s16&#39;</span>,<span class="mi">1</span>)}
+P=sys.argv[-<span class="mi">1</span>] <span class="k">if</span> sys.argv[-<span class="mi">1</span>].endswith(<span class="s1">&#39;.pkl&#39;</span>) <span class="k">else</span> <span class="s1">&#39;noise.pkl&#39;</span>
+<span class="k">def</span> <span class="nf">load</span>():
+    d=pickle.load(open(P,<span class="s1">&#39;rb&#39;</span>));o={}
+    <span class="k">for</span> k,(e,ch) <span class="ow">in</span> CL.items():
+        a=[v <span class="k">for</span> m,v <span class="ow">in</span> d.items() <span class="k">if</span> m.startswith(k)][<span class="mi">0</span>][<span class="s1">&#39;a&#39;</span>].astype(<span class="s1">&#39;f8&#39;</span>)
+        o[k]=(a[<span class="mi">1600</span>:].reshape(-<span class="mi">1</span>) <span class="k">if</span> ch==<span class="mi">2</span> <span class="k">else</span> a[<span class="mi">1600</span>:,<span class="mi">0</span>])
+    <span class="k">return</span> o
+fc=<span class="mf">.71</span>;t=np.arange(-<span class="mi">12</span>,<span class="mi">13</span>);H=np.sinc(fc*t)*fc*np.hamming(<span class="mi">25</span>);H/=H.sum()
+<span class="k">def</span> <span class="nf">lp</span>(x,ch):
+    <span class="k">if</span> ch==<span class="mi">1</span>:<span class="k">return</span> np.convolve(x,H,<span class="s1">&#39;same&#39;</span>)
+    n=len(x)//<span class="mi">2</span>*<span class="mi">2</span>;y=np.zeros(n)
+    <span class="k">for</span> c <span class="ow">in</span>(<span class="mi">0</span>,<span class="mi">1</span>):y[c::<span class="mi">2</span>]=np.convolve(x[:n][c::<span class="mi">2</span>],H,<span class="s1">&#39;same&#39;</span>)
+    <span class="k">return</span> y
+<span class="k">def</span> <span class="nf">synth</span>(b,e,ch,ph=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;bytes-&gt;heard signal; for s16, ph 0/1 = byte alignment; ch2 u8: even alignment ph&quot;&quot;&quot;</span>
+    b=np.frombuffer(b,<span class="s1">&#39;u1&#39;</span>)[ph:]
+    <span class="k">if</span> e==<span class="s1">&#39;s16&#39;</span>:
+        b=b[:len(b)//<span class="mi">2</span>*<span class="mi">2</span>];x=b.view(<span class="s1">&#39;&lt;i2&#39;</span>)/<span class="mf">32768.</span>
+    <span class="k">else</span>:x=TAB[e][b]
+    <span class="k">return</span> lp(x,ch)
+<span class="k">def</span> <span class="nf">ncc</span>(sig,tm):
+    <span class="sd">&quot;&quot;&quot;sliding NCC of template tm within sig&quot;&quot;&quot;</span>
+    n=len(tm);N=<span class="mi">1</span>&lt;&lt;int(np.ceil(np.log2(len(sig)+n)));tm=tm-tm.mean()
+    c=np.fft.irfft(np.fft.rfft(sig,N)*np.conj(np.fft.rfft(tm,N)),N)[:len(sig)-n+<span class="mi">1</span>]
+    cs=np.r_[<span class="mi">0</span>,np.cumsum(sig)];c2=np.r_[<span class="mi">0</span>,np.cumsum(sig*sig)]
+    v=(c2[n:]-c2[:-n])-(cs[n:]-cs[:-n])**<span class="mi">2</span>/n
+    <span class="k">return</span> c/np.sqrt(np.maximum(v,<span class="mf">1e-3</span>)*(tm@tm))
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

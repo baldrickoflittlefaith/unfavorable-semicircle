@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="orders.py"><meta property="og:description" content="is there a picture under other pixel orders?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/hunt/creator/orders.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>orders.py · Unfavorable Semicircle</title><meta name="description" content="is there a picture under other pixel orders?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/hunt/creator/">analysis/hunt/creator/</a></p><h1>orders.py</h1><p>is there a picture under other pixel orders?</p><p class="dim">64 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/hunt/creator/orders.py">Open the plain file</a> · <button type="button" class="site-save" data-save="orders.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../../wiki/test-log-pictures.html#other-pixel-orders">Other pixel orders</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="c1"># is there a picture under other pixel orders? z of products of whitened increments for vertical neighbours; chance ~ N(0,1) under no structure</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np,sys,math
+sys.path.insert(<span class="mi">0</span>,<span class="s1">&#39;WORK_FOLDER/hunt/creator&#39;</span>)
+<span class="kn">from</span> lib <span class="kn">import</span> *
+P=<span class="s1">&#39;PROJECT_FOLDER/viewer/composites/one-offs/&#39;</span>
+Q={n:np.fromfile(P+n+<span class="s1">&#39;.rgb&#39;</span>,np.uint8).reshape(-<span class="mi">1</span>,<span class="mi">3</span>).astype(float) <span class="k">for</span> n <span class="ow">in</span> <span class="s1">&#39;fold lanyard delock lone wingset retio love recover upright per quot hull crem crimp redloc bring diagonal rate resqen limit-short loyal lock brill-49999-long max-tend holdout&#39;</span>.split()}
+<span class="k">for</span> s <span class="ow">in</span> by:
+    <span class="k">if</span> len(by[s])&gt;<span class="mi">90</span>: Q[<span class="sa">f</span><span class="s1">&#39;s</span>{s}<span class="s1">&#39;</span>]=np.array([[int(r[k] <span class="ow">or</span> <span class="mi">0</span>) <span class="k">for</span> k <span class="ow">in</span> <span class="s1">&#39;rgb&#39;</span>] <span class="k">for</span> r <span class="ow">in</span> by[s]],float)
+tries=<span class="mi">0</span>
+<span class="k">def</span> <span class="nf">white</span>(a):
+    y=a-a.mean(<span class="mi">0</span>); y=y.sum(<span class="mi">1</span>); 
+    r=np.argsort(np.argsort(y,kind=<span class="s1">&#39;stable&#39;</span>))  <span class="c1"># rank transform limits outliers</span>
+    y=r/len(r)-<span class="mf">.5</span>; k=<span class="mi">9</span>; pad=np.pad(y,k//<span class="mi">2</span>,mode=<span class="s1">&#39;reflect&#39;</span>); y=y-np.convolve(pad,np.ones(k)/k,<span class="s1">&#39;valid&#39;</span>); <span class="k">return</span> y/(y.std()+<span class="mf">1e-12</span>)
+<span class="k">def</span> <span class="nf">pairs</span>(name,n,w):
+    i=np.arange(n); r=i//w; c=i%w
+    <span class="k">if</span> name==<span class="s1">&#39;raster&#39;</span>: j=i+w
+    <span class="k">elif</span> name==<span class="s1">&#39;serp&#39;</span>: j=(r+<span class="mi">1</span>)*w+(w-<span class="mi">1</span>-c)          <span class="c1"># boustrophedon</span>
+    <span class="k">elif</span> name==<span class="s1">&#39;diag&#39;</span>:                              <span class="c1"># zig-zag / plain anti-diagonal scan of a w-wide square</span>
+        <span class="k">return</span> D(w,n)
+    <span class="k">elif</span> name==<span class="s1">&#39;spiral&#39;</span>: <span class="k">return</span> SP(w,n)
+    <span class="k">else</span>: j=i
+    ok=(j&lt;n)&amp;(j-i&gt;<span class="mi">8</span>); <span class="k">return</span> i[ok],j[ok]
+<span class="k">def</span> <span class="nf">nb</span>(order,w,n):  <span class="c1"># order: (r,c) of i-th pixel in w x w</span>
+    idx=-np.ones((w,w),int); idx[order[:,<span class="mi">0</span>],order[:,<span class="mi">1</span>]]=np.arange(len(order)); a=np.r_[idx[<span class="mi">1</span>:].ravel(),idx[:,<span class="mi">1</span>:].ravel()]; b=np.r_[idx[:-<span class="mi">1</span>].ravel(),idx[:,:-<span class="mi">1</span>].ravel()]
+    lo,hi=np.minimum(a,b),np.maximum(a,b); ok=(lo&gt;=<span class="mi">0</span>)&amp;(hi&lt;n)&amp;(hi-lo&gt;<span class="mi">8</span>); <span class="k">return</span> lo[ok],hi[ok]
+<span class="k">def</span> <span class="nf">D</span>(w,n,zig=<span class="kc">False</span>):
+    g=[(r,s-r) <span class="k">for</span> s <span class="ow">in</span> range(<span class="mi">2</span>*w-<span class="mi">1</span>) <span class="k">for</span> r <span class="ow">in</span> (range(max(<span class="mi">0</span>,s-w+<span class="mi">1</span>),min(w,s+<span class="mi">1</span>)) <span class="k">if</span> <span class="ow">not</span>(zig <span class="ow">and</span> s%<span class="mi">2</span>) <span class="k">else</span> reversed(range(max(<span class="mi">0</span>,s-w+<span class="mi">1</span>),min(w,s+<span class="mi">1</span>))))]; <span class="k">return</span> nb(np.array(g),w,n)
+<span class="k">def</span> <span class="nf">SP</span>(w,n,inout=<span class="kc">False</span>):
+    m=np.arange(w*w).reshape(w,w); o=[]
+    <span class="k">while</span> m.size: o+=list(m[<span class="mi">0</span>]); m=np.rot90(m[<span class="mi">1</span>:])
+    o=np.array(o); 
+    <span class="k">if</span> inout:o=o[::-<span class="mi">1</span>]
+    <span class="k">return</span> nb(np.c_[o//w,o%w],w,n)
+<span class="k">def</span> <span class="nf">HB</span>(w,n):
+    <span class="k">def</span> <span class="nf">d2xy</span>(N,d):
+        t=d;x=y=<span class="mi">0</span>;s=<span class="mi">1</span>
+        <span class="k">while</span> s&lt;N:
+            rx=<span class="mi">1</span>&amp;(t//<span class="mi">2</span>);ry=<span class="mi">1</span>&amp;(t^rx)
+            <span class="k">if</span> ry==<span class="mi">0</span>:
+                <span class="k">if</span> rx==<span class="mi">1</span>:x=s-<span class="mi">1</span>-x;y=s-<span class="mi">1</span>-y
+                x,y=y,x
+            x+=s*rx;y+=s*ry;t//=<span class="mi">4</span>;s*=<span class="mi">2</span>
+        <span class="k">return</span> y,x
+    <span class="k">return</span> nb(np.array([d2xy(w,d) <span class="k">for</span> d <span class="ow">in</span> range(min(n,w*w))]),w,n)
+<span class="k">for</span> n,a <span class="ow">in</span> Q.items():
+    N=len(a); 
+    <span class="k">if</span> len(np.unique(a,axis=<span class="mi">0</span>))&lt;<span class="mi">3</span>: print(n,<span class="s1">&#39;constant&#39;</span>); <span class="k">continue</span>
+    y=white(a); res=[]
+    <span class="k">def</span> <span class="nf">z</span>(pr,lab):
+        <span class="k">global</span> tries
+        i,j=pr
+        <span class="k">if</span> len(i)&lt;<span class="mi">20</span>:<span class="k">return</span>
+        tries+=<span class="mi">1</span>; p=y[i]*y[j]; res.append((p.sum()/math.sqrt(len(i)),lab))
+    <span class="k">for</span> w <span class="ow">in</span> range(<span class="mi">9</span>,min(N//<span class="mi">3</span>,<span class="mi">1200</span>)):
+        z(pairs(<span class="s1">&#39;raster&#39;</span>,N,w),<span class="sa">f</span><span class="s1">&#39;rows </span>{w}<span class="s1">&#39;</span>); z(pairs(<span class="s1">&#39;serp&#39;</span>,N,w),<span class="sa">f</span><span class="s1">&#39;serpentine </span>{w}<span class="s1">&#39;</span>)
+    s=math.isqrt(N)
+    <span class="k">for</span> w <span class="ow">in</span> {s-<span class="mi">1</span>,s,s+<span class="mi">1</span>}:
+        <span class="k">if</span> <span class="mi">6</span>&lt;w&lt;=<span class="mi">400</span>: z(D(w,N),<span class="sa">f</span><span class="s1">&#39;diagonal </span>{w}<span class="s1">&#39;</span>); z(D(w,N,<span class="kc">True</span>),<span class="sa">f</span><span class="s1">&#39;zigzag </span>{w}<span class="s1">&#39;</span>); z(SP(w,N),<span class="sa">f</span><span class="s1">&#39;spiral-in </span>{w}<span class="s1">&#39;</span>); z(SP(w,N,<span class="kc">True</span>),<span class="sa">f</span><span class="s1">&#39;spiral-out </span>{w}<span class="s1">&#39;</span>)
+    h=<span class="mi">1</span>
+    <span class="k">while</span> h*h&lt;N:h*=<span class="mi">2</span>
+    <span class="k">if</span> h&lt;=<span class="mi">256</span>: z(HB(h,N),<span class="sa">f</span><span class="s1">&#39;hilbert </span>{h}<span class="s1">&#39;</span>)
+    <span class="k">if</span> h//<span class="mi">2</span>&gt;<span class="mi">4</span>: z(HB(h//<span class="mi">2</span>,N),<span class="sa">f</span><span class="s1">&#39;hilbert </span>{h//<span class="mi">2</span>}<span class="s1">&#39;</span>)
+    res.sort(reverse=<span class="kc">True</span>); print(n,N,[(round(float(a_),<span class="mi">1</span>),l) <span class="k">for</span> a_,l <span class="ow">in</span> res[:<span class="mi">3</span>]],<span class="s1">&#39;| best other:&#39;</span>,[(round(float(a_),<span class="mi">1</span>),l) <span class="k">for</span> a_,l <span class="ow">in</span> res <span class="k">if</span> <span class="ow">not</span> l.startswith(<span class="s1">&#39;rows&#39;</span>)][:<span class="mi">2</span>],flush=<span class="kc">True</span>)
+print(<span class="s1">&#39;tries&#39;</span>,tries,<span class="s1">&#39;expected max |z| ~&#39;</span>,round(math.sqrt(<span class="mi">2</span>*math.log(tries)),<span class="mi">1</span>))
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="older_colours.py"><meta property="og:description" content="Compares the brightnesses of the two equal squares in BROTHER."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brother/older_colours.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>older_colours.py · Unfavorable Semicircle</title><meta name="description" content="Compares the brightnesses of the two equal squares in BROTHER.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brother/">checks/brother/</a></p><h1>older_colours.py</h1><p>Compares the brightnesses of the two equal squares in BROTHER.</p><p class="dim">84 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brother/older_colours.py">Open the plain file</a> · <button type="button" class="site-save" data-save="older_colours.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Compares the brightnesses of the two equal squares in BROTHER. Written to be read.</span>
+
+<span class="sd">    python3 picture_size.py BROTHER &quot;BROTHER 0 ...&quot; ...    writes BROTHER-picture.png first</span>
+<span class="sd">    python3 older_colours.py BROTHER-picture.png</span>
+
+<span class="sd">THE BACKGROUND. One square of BROTHER, standing on its corner, is in the picture twice: in the</span>
+<span class="sd">middle, and cut into four quarters at the corners (copied_parts.py shows it). Which of the two is</span>
+<span class="sd">nearer to the original?</span>
+
+<span class="sd">THE IDEA. A picture drawn with few colors holds few different numbers. Any later change of size or</span>
+<span class="sd">color adds many between them. The square with fewer numbers has been changed less.</span>
+
+<span class="sd">THE TEST. A LEVEL is a number that at least 1.5% of the lit values have; lit means above 20 of 255.</span>
+<span class="sd">The levels are read from every second row of the corner square only. Then the share of lit values</span>
+<span class="sd">within 2 of a level is counted in the other rows of that square, in the middle square and in the</span>
+<span class="sd">rest of the picture. CONTROLS: the levels moved by 10, 20 and 30; and levels read in the same way</span>
+<span class="sd">from the middle square, which could fit that one better.</span>
+
+<span class="sd">EXPECTED. 85% of the corner square&#39;s lit values lie on its levels, 30% of the middle&#39;s and 33% of</span>
+<span class="sd">the rest. (The wiki gives 83, 28 and 33%, read from all rows.) Moved levels: 3% at most. Levels</span>
+<span class="sd">read from the middle square hold only 7% of its own values.</span>
+
+<span class="sd">WHAT IT MEANS. The corner square holds an older state of the colors: very likely, because a change</span>
+<span class="sd">that brings values together on eight levels would give the same count. Its dots are not the same as</span>
+<span class="sd">those of the middle, so it is no exact copy.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+HALF = <span class="mi">146</span>                                 <span class="c1"># from the middle of the square to its corner, in pixels</span>
+LIT = <span class="mi">20</span>
+COMMON = <span class="mf">0.015</span>
+NEAR = <span class="mi">2</span>
+
+
+<span class="k">def</span> <span class="nf">share_on</span>(values, levels):
+    <span class="sd">&quot;&quot;&quot;The share of the lit values that lie on one of the levels or up to NEAR beside it.&quot;&quot;&quot;</span>
+    lit = values[values &gt; LIT].astype(int)
+    <span class="k">return</span> np.isin(lit, [level + step <span class="k">for</span> level <span class="ow">in</span> levels
+                         <span class="k">for</span> step <span class="ow">in</span> range(-NEAR, NEAR + <span class="mi">1</span>)]).mean()
+
+
+<span class="k">def</span> <span class="nf">read_levels</span>(values):
+    lit = values[values &gt; LIT]
+    <span class="k">return</span> np.flatnonzero(np.bincount(lit, minlength=<span class="mi">256</span>) &gt;= COMMON * len(lit)).tolist()
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>))
+    <span class="k">if</span> picture.shape[:<span class="mi">2</span>] != (<span class="mi">512</span>, <span class="mi">512</span>):
+        sys.exit(<span class="s2">&quot;The picture must have 512 x 512 pixels. picture_size.py writes it.&quot;</span>)
+    rows, columns = np.mgrid[:<span class="mi">512</span>, :<span class="mi">512</span>]
+    from_middle = abs(rows - <span class="mf">255.5</span>) + abs(columns - <span class="mf">255.5</span>)
+    middle = from_middle &lt;= HALF
+    corner = np.roll(middle, (<span class="mi">256</span>, <span class="mi">256</span>), (<span class="mi">0</span>, <span class="mi">1</span>))
+    from_corner = np.roll(from_middle, (<span class="mi">256</span>, <span class="mi">256</span>), (<span class="mi">0</span>, <span class="mi">1</span>))
+    rest = (from_middle &gt; <span class="mi">150</span>) &amp; (from_corner &gt; <span class="mi">150</span>)
+    <span class="c1"># The two squares hold the same shapes, so every second row of each is comparable</span>
+    even = rows % <span class="mi">2</span> == <span class="mi">0</span>
+    <span class="k">for</span> title, source <span class="ow">in</span> ((<span class="s2">&quot;corner&quot;</span>, corner), (<span class="s2">&quot;middle&quot;</span>, middle)):
+        levels = read_levels(picture[source &amp; even])
+        print(<span class="sa">f</span><span class="s2">&quot;levels read from every second row of the </span>{title}<span class="s2"> square: </span>{levels}<span class="s2">&quot;</span>)
+        <span class="k">for</span> place, area <span class="ow">in</span> ((<span class="s2">&quot;corner square&quot;</span>, corner &amp; ~even), (<span class="s2">&quot;middle square&quot;</span>, middle &amp; ~even),
+                            (<span class="s2">&quot;rest&quot;</span>, rest)):
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{place:<span class="s2">14s</span>}<span class="s2"> </span>{share_on(picture[area], levels):<span class="s2">.0%</span>}<span class="s2"> of the lit values &quot;</span>
+                  <span class="s2">&quot;lie on them&quot;</span>)
+        <span class="k">if</span> title == <span class="s2">&quot;corner&quot;</span>:
+            moved = [share_on(picture[corner &amp; ~even], [level + step <span class="k">for</span> level <span class="ow">in</span> levels])
+                     <span class="k">for</span> step <span class="ow">in</span> (<span class="mi">10</span>, <span class="mi">20</span>, <span class="mi">30</span>)]
+            print(<span class="s2">&quot;   CONTROL, levels moved by 10, 20 and 30, corner square: &quot;</span>
+                  + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{share:<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> share <span class="ow">in</span> moved))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here. picture_size.py writes it.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

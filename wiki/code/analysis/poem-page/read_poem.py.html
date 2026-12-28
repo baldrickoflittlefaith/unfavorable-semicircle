@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="read_poem.py"><meta property="og:description" content="Reads the hidden poem out of the sound of three YouTube videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/poem-page/read_poem.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>read_poem.py · Unfavorable Semicircle</title><meta name="description" content="Reads the hidden poem out of the sound of three YouTube videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/poem-page/">analysis/poem-page/</a></p><h1>read_poem.py</h1><p>Reads the hidden poem out of the sound of three YouTube videos.</p><p class="dim">384 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/poem-page/read_poem.py">Open the plain file</a> · <button type="button" class="site-save" data-save="read_poem.py" hidden>Download</button> (20 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/text-in-sound.html">Text played as sound</a></li><li><a href="../../../../wiki/poem-extraction.html">Extracting the poem</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Reads the hidden poem out of the sound of three YouTube videos. Written to be read, and for anyone to check.</span>
+
+<span class="sd">    python3 read_poem.py                                downloads the videos (53 MB) and reads the poem</span>
+<span class="sd">    python3 read_poem.py FEND.webm FOND.webm MAX.webm   the same, with files you already have</span>
+<span class="sd">    python3 read_poem.py -h                             shows this help</span>
+
+<span class="sd">It needs Python 3, numpy (pip install numpy) and ffmpeg (ffmpeg.org), and takes a few minutes.</span>
+
+<span class="sd">It is not given any word of the poem. What it is given: the page is 236 characters wide, and the 25 marks at</span>
+<span class="sd">the start of FOND are the letters b to z. It prints two checks of that, on a blank and on the ten digits.</span>
+<span class="sd">The steps have the same numbers here and on the wiki&#39;s page &quot;Extracting the poem&quot;.</span>
+
+<span class="sd">The idea: somebody opened a text file as if it were a sound recording. In a text file every character is a</span>
+<span class="sd">number (a space is 32, &quot;a&quot; is 97, &quot;b&quot; is 98). In a sound recording every number is the height of the wave at</span>
+<span class="sd">one moment. So the text became a wave, and the height of the wave gives the text back.</span>
+
+<span class="sd">In these videos every number is 3 higher than that: a space is stored as 35 and &quot;a&quot; as 100. If silence is</span>
+<span class="sd">taken as 128, the wave therefore reads &quot;E|#wkh#vzlqj&quot; where the poem has &quot;By the swing&quot;. The program does not</span>
+<span class="sd">need the 3. It measures heights from the height of a blank and takes the scale from the alphabet in FOND.</span>
+
+<span class="sd">CONTROLS. Before the poem is printed, the search for the poem&#39;s path is repeated with other widths of the page, and with the</span>
+<span class="sd">same marks in random order.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+CHARACTERS_PER_SECOND = <span class="mi">100</span>
+SAMPLES_PER_CHARACTER = <span class="mi">441</span>            <span class="c1"># so 44,100 samples a second, as in the video</span>
+SAMPLES_PER_SECOND = CHARACTERS_PER_SECOND * SAMPLES_PER_CHARACTER
+PAGE_WIDTH = <span class="mi">236</span>                       <span class="c1"># characters in a row; the alphabet in FEND 2 shows this</span>
+SPACE = <span class="mi">32</span>
+SILENCE = <span class="mi">128</span>                          <span class="c1"># in an 8-bit recording, silence is the number 128</span>
+
+<span class="c1"># The videos as YouTube served them, saved at the Internet Archive in 2019, with the SHA-1 it lists for each.</span>
+ARCHIVE = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+VIDEOS = [
+    (<span class="s2">&quot;FEND 12-aHdHjDQxbOo.webm&quot;</span>, <span class="s2">&quot;53526b8dd111ceb090ee627404616ba20dc6709e&quot;</span>),      <span class="c1"># the poem starts at once</span>
+    (<span class="s2">&quot;FOND 0-3a9LSIXuKNc.webm&quot;</span>, <span class="s2">&quot;f3cf31b8bf843435ff62a45771badf29763f161c&quot;</span>),       <span class="c1"># the alphabet, then the poem</span>
+    (<span class="s2">&quot;</span>\u2650<span class="s2">MAX_TEND MALFORM-rc__oa08k4Q.webm&quot;</span>, <span class="s2">&quot;c0fee7bd34e75b1e0319d2320128eb2ffe8077d7&quot;</span>),   <span class="c1"># the same, very quiet</span>
+]
+
+
+<span class="c1"># ---------------------------------------------------------------- Steps 1 and 2. Get the wave out of the video</span>
+
+<span class="k">def</span> <span class="nf">download</span>(name, sha1):
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        print(<span class="s2">&quot;downloading&quot;</span>, name)
+        address = ARCHIVE + urllib.parse.quote(name)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != sha1:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file this program was written for. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_wave</span>(video):
+    <span class="sd">&quot;&quot;&quot;The sound as a list of heights, on the scale of an 8-bit recording: 0 to 255, with silence at 128.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;aformat=channel_layouts=stereo,pan=mono|c0=c1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_PER_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    <span class="c1"># &quot;pan&quot; keeps the right channel only. FOND&#39;s poem is on the right. FEND and MAX TEND are the same on both sides</span>
+    right_channel = np.frombuffer(subprocess.run(command, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout, dtype=<span class="s2">&quot;&lt;f4&quot;</span>)
+    <span class="k">return</span> right_channel * np.float32(<span class="mi">128</span>) + np.float32(<span class="mi">128</span>)
+
+
+<span class="k">def</span> <span class="nf">remove_high_pitches</span>(wave):
+    <span class="sd">&quot;&quot;&quot;100 characters a second cannot make any pitch above 50 Hz. What lies above is noise from the compression.&quot;&quot;&quot;</span>
+    <span class="c1"># Ten minutes at a time, to save memory. Each part is taken with a minute more on both sides, which is cut off again.</span>
+    <span class="c1"># The last fraction of a second, which is silent, is dropped: a Fourier transform of a whole number of seconds needs far less memory.</span>
+    wave = wave[:len(wave) // SAMPLES_PER_SECOND * SAMPLES_PER_SECOND]
+    result = np.empty(len(wave), dtype=np.float32)
+    part, margin = <span class="mi">600</span> * SAMPLES_PER_SECOND, <span class="mi">60</span> * SAMPLES_PER_SECOND
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(wave), part):
+        first = max(<span class="mi">0</span>, start - margin)
+        piece = wave[first:start + part + margin]
+        pitches = np.fft.rfft(piece)
+        pitches[np.fft.rfftfreq(len(piece), <span class="mi">1</span> / SAMPLES_PER_SECOND) &gt; CHARACTERS_PER_SECOND / <span class="mi">2</span>] = <span class="mi">0</span>
+        result[start:start + part] = np.fft.irfft(pitches, len(piece))[start - first:start - first + part]
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">cut_at_silence</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The page ends where the sound first falls silent for a whole second. Keep only what comes before.&quot;&quot;&quot;</span>
+    whole = len(wave) // SAMPLES_PER_SECOND * SAMPLES_PER_SECOND
+    seconds = wave[:whole].reshape(-<span class="mi">1</span>, SAMPLES_PER_SECOND)
+    is_silent = np.abs(seconds - SILENCE).max(axis=<span class="mi">1</span>) &lt; <span class="mi">8</span>
+    <span class="k">if</span> is_silent.any():
+        wave = wave[:np.argmax(is_silent) * SAMPLES_PER_SECOND]
+        loud = np.flatnonzero(np.abs(wave - SILENCE) &gt;= <span class="mi">8</span>)
+        <span class="k">if</span> len(loud) &lt; <span class="mi">100</span> * SAMPLES_PER_SECOND:
+            sys.exit(<span class="s2">&quot;This sound is silent, or holds less than 100 seconds of the kind that is read here. The poem &quot;</span>
+                     <span class="s2">&quot;is in FEND 5, 7, 9, 12 and 14, in FOND and in MAX TEND. The other videos of FEND do not hold it.&quot;</span>)
+        last_sound = loud[-<span class="mi">1</span>]
+        wave = wave[:last_sound - <span class="mi">2</span> * SAMPLES_PER_CHARACTER]
+    <span class="k">return</span> wave
+
+
+<span class="c1"># ---------------------------------------------------------------- Step 3. Read one height for each character</span>
+
+<span class="k">def</span> <span class="nf">read_heights</span>(wave, delay):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The height of the wave once per character. `delay` says how far into each character to look.</span>
+<span class="sd">    The copies differ in volume, so each is put on one scale here: a blank becomes 0, and silence becomes 96.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    heights = wave[delay::SAMPLES_PER_CHARACTER]
+    blank_height = np.median(heights)                 <span class="c1"># most of the page is blank</span>
+    <span class="k">return</span> (heights - blank_height) * (SILENCE - SPACE) / (SILENCE - blank_height)
+
+
+<span class="k">def</span> <span class="nf">line_up</span>(heights, first_heights):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Cut out the part of a copy that holds the poem, by sliding the first copy along it.</span>
+<span class="sd">    Where the two are at the same character, high meets high, and the sum of their products is largest.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(heights) + len(first_heights))))
+    match = np.fft.irfft(np.fft.rfft(heights, size) * np.conj(np.fft.rfft(first_heights, size)), size)
+    start = int(np.argmax(match[:len(heights)]))      <span class="c1"># the products for every slide at once, by Fourier transform</span>
+    part = heights[start:start + len(first_heights)]
+    <span class="k">return</span> np.pad(part, (<span class="mi">0</span>, len(first_heights) - len(part))), start
+
+
+<span class="c1"># ---------------------------------------------------------------- Step 4. Undo the smear</span>
+
+<span class="c1"># Slowing the text down turned each character from a single value into a peak with ripples on both sides.</span>
+<span class="c1"># The ripples reach the neighbouring characters and change their heights. REACH is how many neighbours count.</span>
+<span class="c1"># This is the shape that theory gives for one character. learn_smear() improves it later.</span>
+REACH = <span class="mi">100</span>
+distance = np.arange(-REACH, REACH + <span class="mi">1</span>)
+SWEEPS = <span class="mi">40</span>
+IDEAL_SMEAR = <span class="mf">0.944</span> * np.sinc(<span class="mf">0.944</span> * distance) * np.kaiser(<span class="mi">2</span> * REACH + <span class="mi">1</span>, <span class="mi">4</span>)
+
+
+<span class="k">def</span> <span class="nf">remove_smear</span>(heights, smear=IDEAL_SMEAR):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Most of the page is blank, so the few marks on it can be found one by one:</span>
+<span class="sd">    take the tallest peak, write it down, subtract its ripples from the page, and look for the next tallest.</span>
+<span class="sd">    Returns the size of every mark (0 where the page is blank) and what was left over at the end.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    remaining = np.pad(heights, REACH)
+    marks = np.zeros(len(remaining))
+
+    <span class="k">def</span> <span class="nf">add_to_mark</span>(place, amount):
+        marks[place] += amount
+        remaining[place - REACH:place + REACH + <span class="mi">1</span>] -= amount * smear
+
+    <span class="c1"># First find the marks. Tall ones go first, since their ripples hide the small ones.</span>
+    <span class="k">for</span> smallest <span class="ow">in</span> (<span class="mi">60</span>, <span class="mi">40</span>, <span class="mi">25</span>, <span class="mi">15</span>, <span class="mi">8</span>, <span class="mi">6</span>):
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">60</span>):
+            size = np.abs(remaining)
+            size[:REACH] = size[-REACH:] = <span class="mi">0</span>
+            is_peak = (size &gt;= smallest) &amp; (size &gt;= np.roll(size, <span class="mi">1</span>)) &amp; (size &gt;= np.roll(size, -<span class="mi">1</span>))
+            <span class="k">if</span> <span class="ow">not</span> is_peak.any():
+                <span class="k">break</span>
+            <span class="k">for</span> place <span class="ow">in</span> np.flatnonzero(is_peak):
+                add_to_mark(place, remaining[place] / smear[REACH])
+
+    <span class="c1"># Then go over them again and again, and correct each one by whatever its ripples still leave unexplained.</span>
+    <span class="k">for</span> _ <span class="ow">in</span> range(SWEEPS):
+        <span class="k">for</span> place <span class="ow">in</span> np.flatnonzero(marks):
+            around = remaining[place - REACH:place + REACH + <span class="mi">1</span>]
+            add_to_mark(place, around @ smear / (smear @ smear))
+
+    <span class="k">return</span> marks[REACH:-REACH], np.std(remaining)
+
+
+<span class="k">def</span> <span class="nf">learn_smear</span>(heights, marks):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The real ripples differ a little from the ideal ones. Every height near a mark is a sum of ripples:</span>
+<span class="sd">        height = mark here x smear[0] + mark one place away x smear[1] + ...</span>
+<span class="sd">    That gives thousands of equations with 201 unknowns, so the smear can be solved for (least squares).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    neighbours = np.lib.stride_tricks.sliding_window_view(np.pad(marks, REACH), <span class="mi">2</span> * REACH + <span class="mi">1</span>)[:, ::-<span class="mi">1</span>]
+    near_a_mark = np.convolve(marks != <span class="mi">0</span>, np.ones(<span class="mi">5</span>), <span class="s2">&quot;same&quot;</span>) &gt; <span class="mi">0</span>
+    <span class="k">return</span> np.linalg.lstsq(neighbours[near_a_mark], heights[near_a_mark], rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">find_best_delay</span>(wave):
+    <span class="sd">&quot;&quot;&quot;Try places inside a character, and keep the one that explains the wave best: first roughly, then closely.&quot;&quot;&quot;</span>
+    end = len(wave) // SAMPLES_PER_CHARACTER * SAMPLES_PER_CHARACTER
+    sample = wave[end - <span class="mi">5000</span> * SAMPLES_PER_CHARACTER:end]     <span class="c1"># the end, because MAX TEND has a voice at the start</span>
+
+    <span class="k">def</span> <span class="nf">left_over</span>(delay):
+        <span class="k">return</span> remove_smear(read_heights(sample, delay))[<span class="mi">1</span>]
+
+    rough = min(range(<span class="mi">0</span>, SAMPLES_PER_CHARACTER, <span class="mi">10</span>), key=left_over)
+    <span class="k">return</span> min(range(max(<span class="mi">0</span>, rough - <span class="mi">9</span>), rough + <span class="mi">10</span>), key=left_over)
+
+
+<span class="c1"># ---------------------------------------------------------------- Steps 5 and 6. Lay the characters out as a page, and follow the poem</span>
+
+<span class="k">def</span> <span class="nf">lay_out</span>(marks):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Give every mark its place on the page: 0, 1, 2 ... reading along the rows.</span>
+<span class="sd">    Ordinary characters take one number. Special symbols take two or three (this is UTF-8), but one place.</span>
+<span class="sd">    Returns {place on the page: position in the list of marks}.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    page = {}
+    place = i = <span class="mi">0</span>
+    <span class="k">while</span> i &lt; len(marks):
+        <span class="k">if</span> marks[i] != <span class="mi">0</span>:
+            page[place] = i
+        numbers_used = <span class="mi">1</span> <span class="k">if</span> marks[i] &lt; <span class="mi">118</span> <span class="k">else</span> <span class="mi">2</span> <span class="k">if</span> marks[i] &lt; <span class="mi">180</span> <span class="k">else</span> <span class="mi">3</span>
+        i += numbers_used
+        place += <span class="mi">1</span>
+    <span class="k">return</span> page
+
+
+<span class="k">def</span> <span class="nf">follow_the_poem</span>(page, moves=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The poem runs down the page. Each letter is one place below the letter before it, or one place to its right.</span>
+<span class="sd">    An empty place on the way is a space. The other marks on the page are random.</span>
+
+<span class="sd">    So the poem is the longest chain of marks that can be walked in this way. For each mark, in order, this</span>
+<span class="sd">    finds the best chain that ends there, by adding it to the best chain that ends at a mark just before it.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    score, previous, steps_taken = {}, {}, {}
+    <span class="k">for</span> here <span class="ow">in</span> sorted(page):
+        score[here], previous[here], steps_taken[here] = <span class="mf">1.0</span>, <span class="kc">None</span>, <span class="mi">1</span>
+        <span class="k">for</span> steps, move, penalty <span class="ow">in</span> moves <span class="ow">or</span> MOVES:
+            before = here - move
+            <span class="k">if</span> before <span class="ow">in</span> score <span class="ow">and</span> score[before] + <span class="mi">1</span> - penalty &gt; score[here]:
+                score[here], previous[here], steps_taken[here] = score[before] + <span class="mi">1</span> - penalty, before, steps
+    path = []
+    here = max(score, key=score.get)
+    <span class="k">while</span> here <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+        path.append((here, steps_taken[here]))
+        here = previous[here]
+    <span class="k">return</span> path[::-<span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">allowed_moves</span>(width=PAGE_WIDTH):
+    <span class="sd">&quot;&quot;&quot;Every way to get from one letter to the next: (steps, how far along the text that is, penalty).&quot;&quot;&quot;</span>
+    moves = []
+    <span class="k">for</span> steps <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">11</span>):
+        <span class="k">for</span> down <span class="ow">in</span> range(steps + <span class="mi">1</span>):
+            across = steps - down
+            penalty = <span class="mf">0.45</span> * (steps - <span class="mi">1</span>)              <span class="c1"># skipping places costs a little</span>
+            <span class="k">if</span> down == <span class="mi">0</span>:
+                penalty += <span class="mf">0.02</span>                       <span class="c1"># when both are possible, prefer down</span>
+            moves.append((steps, down * width + across, penalty))
+            <span class="k">if</span> <span class="mi">0</span> &lt; across &lt; down:                     <span class="c1"># in six places, after a gap, the column slips to the left</span>
+                moves.append((steps, down * width - across, penalty + <span class="mf">0.25</span>))
+    <span class="k">return</span> moves
+
+
+MOVES = allowed_moves()
+
+
+<span class="c1"># ---------------------------------------------------------------- Steps 7 and 8. Turn sizes into letters</span>
+
+<span class="k">def</span> <span class="nf">to_character</span>(number):
+    number = round(float(number))
+    <span class="k">if</span> <span class="mi">32</span> &lt; number &lt; <span class="mi">127</span>:
+        <span class="k">return</span> chr(number)
+    <span class="k">return</span> <span class="s2">&quot;</span>\n<span class="s2">&quot;</span> <span class="k">if</span> <span class="mi">8</span> &lt; number &lt; <span class="mi">16</span> <span class="k">else</span> <span class="s2">&quot;</span>\ufffd<span class="s2">&quot;</span>      <span class="c1"># 13 and 10 end a line; \ufffd is a symbol we can&#39;t identify</span>
+
+
+<span class="k">def</span> <span class="nf">scale_from_alphabet</span>(heights, smear):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    A first scale: how big a mark is for each character. FOND has an alphabet page before the poem: 35 marks, one below the</span>
+<span class="sd">    other. The first 25 are b to z (the a is cut off), so their numbers are known: 98 to 122. The marks rise</span>
+<span class="sd">    evenly, and a straight line through them gives the scale.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># This page rests a little lower than the poem&#39;s page, so sizes are measured from its own blank height.</span>
+    <span class="c1"># The volume is the same, because both pages are in one recording.</span>
+    marks, _ = remove_smear(heights - np.median(heights), smear)
+    alphabet = marks[marks &gt; <span class="mi">10</span>][:<span class="mi">35</span>]
+    slope, offset = np.polyfit(alphabet[:<span class="mi">25</span>], [ord(letter) <span class="k">for</span> letter <span class="ow">in</span> <span class="s2">&quot;bcdefghijklmnopqrstuvwxyz&quot;</span>], <span class="mi">1</span>)
+
+    <span class="c1"># Two checks. A blank was not used for the line, but should come out as 32. Nor were the digits.</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   scale from the letters b to z: a blank comes out as </span>{offset:<span class="s2">.1f</span>}<span class="s2">, and should be </span>{SPACE}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   the digits come out as&quot;</span>, *np.round(slope * alphabet[<span class="mi">25</span>:] + offset, <span class="mi">1</span>))
+    print(<span class="s2">&quot;            and should be&quot;</span>, *[ord(digit) <span class="k">for</span> digit <span class="ow">in</span> <span class="s2">&quot;1234567890&quot;</span>])
+    <span class="k">return</span> slope, offset
+
+
+<span class="k">def</span> <span class="nf">refine_scale</span>(copies, numbers):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Characters are whole numbers, so on the right scale the marks lie close to whole numbers. The first scale is</span>
+<span class="sd">    good enough to round most of them correctly. So: average the copies, round, fit each copy to the rounded</span>
+<span class="sd">    numbers with a straight line, and repeat until the rounded numbers stay the same. No word is needed for this.</span>
+<span class="sd">    `copies` holds the sizes of the marks on the poem&#39;s path in each copy, `numbers` the same on the first scale.</span>
+<span class="sd">    Returns a straight line (slope, offset) and a weight for each copy. A copy with smaller errors counts for more.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    average = np.mean(numbers, axis=<span class="mi">0</span>)
+    ordinary = (average &gt; <span class="mf">32.5</span>) &amp; (average &lt; <span class="mf">126.5</span>)   <span class="c1"># leave out the symbols and the line ends</span>
+    weights = np.ones(len(copies))
+    rounded = <span class="kc">None</span>
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">50</span>):
+        average = np.average(numbers, axis=<span class="mi">0</span>, weights=weights)[ordinary]
+        <span class="k">if</span> rounded <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> np.array_equal(np.round(average), rounded):
+            <span class="k">break</span>
+        rounded = np.round(average)
+        lines = [np.polyfit(marks[ordinary], rounded, <span class="mi">1</span>) <span class="k">for</span> marks <span class="ow">in</span> copies]
+        numbers = [np.polyval(line, marks) <span class="k">for</span> line, marks <span class="ow">in</span> zip(lines, copies)]
+        weights = [<span class="mi">1</span> / np.std(number[ordinary] - rounded) ** <span class="mi">2</span> <span class="k">for</span> number <span class="ow">in</span> numbers]
+
+    <span class="c1"># Two checks. A blank was not used for the lines, but should come out as 32.</span>
+    print(<span class="s2">&quot;</span>\n<span class="s2">scale refined on the reading itself&quot;</span>)
+    print(<span class="s2">&quot;   a blank comes out as&quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{offset:<span class="s2">.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> _, offset <span class="ow">in</span> lines], <span class="sa">f</span><span class="s2">&quot;in the three copies, and should be </span>{SPACE}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   typical distance from a whole number: </span>{np.std(average - rounded):<span class="s2">.3f</span>}<span class="s2"> (numbers without meaning would give 0.289)&quot;</span>)
+    <span class="k">return</span> lines, weights
+
+
+<span class="k">def</span> <span class="nf">write_out</span>(numbers, page, path):
+    text = <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot; &quot;</span> * (steps - <span class="mi">1</span>) + to_character(numbers[page[place]]) <span class="k">for</span> place, steps <span class="ow">in</span> path)
+    <span class="k">return</span> <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(line.strip() <span class="k">for</span> line <span class="ow">in</span> text.split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>) <span class="k">if</span> line.strip())
+
+
+<span class="c1"># ---------------------------------------------------------------- Controls</span>
+
+<span class="k">def</span> <span class="nf">print_controls</span>(marks, path):
+    <span class="sd">&quot;&quot;&quot;How long a chain of marks can be followed on a page of another width, or with the marks in random order.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">chain</span>(some_marks, width):
+        <span class="k">return</span> len(follow_the_poem(lay_out(some_marks), allowed_moves(width)))
+
+    others = {width: chain(marks, width) <span class="k">for</span> width <span class="ow">in</span> range(<span class="mi">200</span>, <span class="mi">273</span>) <span class="k">if</span> abs(width - PAGE_WIDTH) &gt; <span class="mi">2</span>}
+    longest = max(others, key=others.get)
+    order = np.random.default_rng(<span class="mi">1</span>)
+    shuffled = [chain(order.permutation(marks), PAGE_WIDTH) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">5</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">CONTROLS. The poem&#39;s path has </span>{len(path)}<span class="s2"> marks.&quot;</span>)
+    print(<span class="s2">&quot;   The path may step one place aside, so a page one or two places narrower gives nearly the same length:&quot;</span>,
+          <span class="sa">f</span><span class="s2">&quot;</span>{chain(marks, <span class="mi">235</span>)}<span class="s2"> at 235 and </span>{chain(marks, <span class="mi">234</span>)}<span class="s2"> at 234.</span>\n<span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;   A page one or two places wider does not: </span>{chain(marks, <span class="mi">237</span>)}<span class="s2"> at 237 and </span>{chain(marks, <span class="mi">238</span>)}<span class="s2"> at 238&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(others)}<span class="s2"> other widths from 200 to 272: </span>{np.median(list(others.values())):<span class="s2">.0f</span>}<span class="s2"> in the middle, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{others[longest]}<span class="s2"> at most, at </span>{longest}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the marks in random order, five times: </span>{max(shuffled)}<span class="s2"> at most&quot;</span>)
+
+
+<span class="c1"># ---------------------------------------------------------------- All together</span>
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    copies = []
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        print(<span class="s2">&quot;reading&quot;</span>, os.path.basename(video))
+        wave = cut_at_silence(remove_high_pitches(load_wave(video)))
+        heights = whole = read_heights(wave, find_best_delay(wave))
+        <span class="k">if</span> copies:
+            heights, start = line_up(whole, copies[<span class="mi">0</span>][<span class="mi">0</span>])
+            print(<span class="sa">f</span><span class="s2">&quot;   the poem starts </span>{start / CHARACTERS_PER_SECOND:<span class="s2">.2f</span>}<span class="s2"> seconds in&quot;</span>)
+        first_try, _ = remove_smear(heights)
+        smear = learn_smear(heights, first_try)
+        marks, _ = remove_smear(heights, smear)
+        copies.append((heights, marks))
+        <span class="k">if</span> len(copies) == <span class="mi">2</span>:                          <span class="c1"># this is FOND</span>
+            slope, offset = scale_from_alphabet(whole[:start - <span class="mi">100</span>], smear)
+
+    <span class="c1"># FEND 12 decides which places on the page are marked. Its path through the page is used for all the copies.</span>
+    page = lay_out(copies[<span class="mi">0</span>][<span class="mi">1</span>])
+    path = follow_the_poem(page)
+    on_path = [page[place] <span class="k">for</span> place, _ <span class="ow">in</span> path]
+
+    <span class="c1"># The first scale is FOND&#39;s, from the alphabet. The other copies differ in volume, so each is fitted to FOND.</span>
+    marks_on_path = [marks[on_path] <span class="k">for</span> _, marks <span class="ow">in</span> copies]
+    fond = slope * marks_on_path[<span class="mi">1</span>] + offset
+    first_numbers = [np.polyval(np.polyfit(marks, fond, <span class="mi">1</span>), marks) <span class="k">for</span> marks <span class="ow">in</span> marks_on_path]
+    lines, weights = refine_scale(marks_on_path, first_numbers)
+
+    numbers = [np.polyval(line, marks) <span class="k">for</span> line, (_, marks) <span class="ow">in</span> zip(lines, copies)]
+    print_controls(copies[<span class="mi">0</span>][<span class="mi">1</span>], path)
+    print(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span> + write_out(np.average(numbers, axis=<span class="mi">0</span>, weights=weights), page, path))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">4</span>):
+        sys.exit(<span class="s2">&quot;Give no file, and the videos are downloaded. Or give all three, in this order: FEND 12, FOND 0, MAX TEND.&quot;</span>)
+    <span class="k">for</span> file <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file!r}<span class="s2">. Run the program with -h for help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> [download(name, sha1) <span class="k">for</span> name, sha1 <span class="ow">in</span> VIDEOS])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

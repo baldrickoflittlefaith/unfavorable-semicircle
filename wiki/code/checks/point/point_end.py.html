@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="point_end.py"><meta property="og:description" content="Shows that the end of the list of POINT is missing, and how much."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/point/point_end.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>point_end.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the end of the list of POINT is missing, and how much.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/point/">checks/point/</a></p><h1>point_end.py</h1><p>Shows that the end of the list of POINT is missing, and how much.</p><p class="dim">176 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/point/point_end.py">Open the plain file</a> · <button type="button" class="site-save" data-save="point_end.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/point.html">POINT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the end of the list of POINT is missing, and how much. Written to be read.</span>
+
+<span class="sd">    python3 point_end.py POINT_composite.full.png point-surface.obj</span>
+
+<span class="sd">The picture, made by the community, holds the 44 colors of each of the 5,819 clips. The second</span>
+<span class="sd">file is a result of this wiki: the 2,672 larger faces of the model, the last five of them calculated</span>
+<span class="sd">and not sent. It is tested here and not taken on trust.</span>
+
+<span class="sd">BACKGROUND. The colors are places in space and draw the faces of a 3D model. A small face takes six</span>
+<span class="sd">colors, and 16 small faces make one larger face (point_shape.py and blender_squares.py show this).</span>
+<span class="sd">A larger face therefore takes 96 colors.</span>
+
+<span class="sd">WHAT IT SHOWS</span>
+<span class="sd">  1. The list stops inside a face. If it were complete, its length would be a multiple of 96, and</span>
+<span class="sd">     at least one of 6.</span>
+<span class="sd">  2. The surface in the file is the one that was sent. Blender&#39;s tool Subdivision Surface divides a</span>
+<span class="sd">     larger face by a published rule (Catmull and Clark, 1978). The program applies it twice to the</span>
+<span class="sd">     file and compares five points of each larger face with the colors: its middle and the middles</span>
+<span class="sd">     of its four quarters. The file does not say with which quarter a face begins, so the best of</span>
+<span class="sd">     the four is taken. CONTROL: each face compared with the colors of the next one, with the same</span>
+<span class="sd">     choice.</span>
+<span class="sd">  3. The faces that were sent leave holes. In a closed surface every side belongs to an even number</span>
+<span class="sd">     of faces. The sides that do not are counted, once for the 2,667 faces sent and once for all.</span>
+<span class="sd">     CONTROL: any other five faces left out.</span>
+<span class="sd">  4. The number of colors sent is a square number, the largest that fits into the complete list.</span>
+<span class="sd">     How many of the lengths from 5,000 to 5,830 clips are square numbers too?</span>
+
+<span class="sd">EXPECTED. 256,036 colors are 2,667 larger faces and 4 colors more, so the list stops inside a</span>
+<span class="sd">face. The file agrees with the colors to 1.1 levels in the middle case, and 97% of the points</span>
+<span class="sd">within 2; control 11.5 levels and 1%. The faces sent leave 20 open sides, and with the last five</span>
+<span class="sd">none is left; control, 38 to 40. The complete list has 256,512 colors, 11 clips more. Of 831</span>
+<span class="sd">numbers of clips two give a square, 5,324 and 5,819.</span>
+
+<span class="sd">WHAT REMAINS OPEN. That the list was cut in order to fill a square picture is an inference from 4.</span>
+<span class="sd">A separate piece of the model of which nothing was sent would leave no hole, so the complete list</span>
+<span class="sd">could be longer than calculated.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> math
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">from</span> collections <span class="kn">import</span> defaultdict
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+CLIPS = <span class="mi">5819</span>                                           <span class="c1"># numbers 0 to 5818</span>
+COLOURS = <span class="mi">44</span>                                           <span class="c1"># of a clip</span>
+SMALL = <span class="mi">6</span>                                              <span class="c1"># colours of a small face</span>
+LARGER = <span class="mi">16</span> * SMALL
+<span class="c1"># Where the five points stand among the 16 x 4 corners of the small faces in Blender&#39;s order: the</span>
+<span class="c1"># first corner of the first small face is the middle of the larger one, and in each quarter of</span>
+<span class="c1"># four small faces the third corner of the first is the middle of the quarter.</span>
+MIDDLES = [<span class="mi">0</span>] + [<span class="mi">16</span> * quarter + <span class="mi">2</span> <span class="k">for</span> quarter <span class="ow">in</span> range(<span class="mi">4</span>)]
+
+
+<span class="k">def</span> <span class="nf">read_picture</span>(name):
+    pixels = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGBA&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[:CLIPS * COLOURS]
+    colours = pixels[:, :<span class="mi">3</span>].astype(float)
+    colours[pixels[:, <span class="mi">3</span>] == <span class="mi">0</span>] = np.nan                <span class="c1"># the 15 clips that nobody saved</span>
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">read_surface</span>(name):
+    corners, faces = [], []
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        <span class="k">for</span> line <span class="ow">in</span> file:
+            <span class="k">if</span> line.startswith(<span class="s2">&quot;v &quot;</span>):
+                corners.append([float(word) <span class="k">for</span> word <span class="ow">in</span> line.split()[<span class="mi">1</span>:]])
+            <span class="k">elif</span> line.startswith(<span class="s2">&quot;f &quot;</span>):
+                faces.append([int(word) - <span class="mi">1</span> <span class="k">for</span> word <span class="ow">in</span> line.split()[<span class="mi">1</span>:]])
+    <span class="k">return</span> np.array(corners), np.array(faces)
+
+
+<span class="k">def</span> <span class="nf">sides</span>(faces):
+    <span class="sd">&quot;&quot;&quot;The faces on each side. A side is a pair of corners, in either direction.&quot;&quot;&quot;</span>
+    table = defaultdict(list)
+    <span class="k">for</span> number, face <span class="ow">in</span> enumerate(faces.tolist()):
+        <span class="k">for</span> one, other <span class="ow">in</span> zip(face, face[<span class="mi">1</span>:] + face[:<span class="mi">1</span>]):
+            table[min(one, other), max(one, other)].append(number)
+    <span class="k">return</span> table
+
+
+<span class="k">def</span> <span class="nf">subdivide</span>(corners, faces):
+    <span class="sd">&quot;&quot;&quot;The rule of Catmull and Clark. Each face becomes four; quarter k holds corner k.&quot;&quot;&quot;</span>
+    middles = corners[faces].mean(axis=<span class="mi">1</span>)
+    table = sides(faces)
+    number = {side: k <span class="k">for</span> k, side <span class="ow">in</span> enumerate(table)}
+    on_sides = np.array([np.concatenate([corners[list(side)], middles[near]]).mean(axis=<span class="mi">0</span>)
+                         <span class="k">for</span> side, near <span class="ow">in</span> table.items()])
+    moved = corners.copy()
+    faces_at, sides_at = defaultdict(list), defaultdict(list)
+    <span class="k">for</span> k, face <span class="ow">in</span> enumerate(faces.tolist()):
+        <span class="k">for</span> corner <span class="ow">in</span> face:
+            faces_at[corner].append(k)
+    <span class="k">for</span> side <span class="ow">in</span> table:
+        <span class="k">for</span> corner <span class="ow">in</span> side:
+            sides_at[corner].append(corners[list(side)].mean(axis=<span class="mi">0</span>))
+    <span class="k">for</span> corner, near <span class="ow">in</span> faces_at.items():
+        count = len(sides_at[corner])
+        moved[corner] = (middles[near].mean(axis=<span class="mi">0</span>) + <span class="mi">2</span> * np.mean(sides_at[corner], axis=<span class="mi">0</span>)
+                         + (count - <span class="mi">3</span>) * corners[corner]) / count
+    new, first_side, first_middle = [], len(corners), len(corners) + len(table)
+    <span class="k">for</span> k, face <span class="ow">in</span> enumerate(faces.tolist()):
+        around = [first_side + number[min(a, b), max(a, b)]
+                  <span class="k">for</span> a, b <span class="ow">in</span> zip(face, face[<span class="mi">1</span>:] + face[:<span class="mi">1</span>])]
+        new += [[first_middle + k, around[q - <span class="mi">1</span>], face[q], around[q]] <span class="k">for</span> q <span class="ow">in</span> range(<span class="mi">4</span>)]
+    <span class="k">return</span> np.concatenate([moved, on_sides, middles]), np.array(new)
+
+
+<span class="k">def</span> <span class="nf">test_surface</span>(colours, corners, faces, sent):
+    points, quarters = subdivide(corners, faces)
+    middle_of_face = len(points) - len(faces) + np.arange(len(faces))
+    finer, _ = subdivide(points, quarters)
+    of_quarters = finer[len(finer) - len(quarters):].reshape(-<span class="mi">1</span>, <span class="mi">4</span>, <span class="mi">3</span>)
+    calculated = np.concatenate([finer[middle_of_face][:, <span class="kc">None</span>], of_quarters], axis=<span class="mi">1</span>)[:sent]
+    small = colours[:sent * LARGER].reshape(-<span class="mi">1</span>, <span class="mi">16</span>, SMALL, <span class="mi">3</span>)[:, :, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]]
+    seen = small.reshape(sent, <span class="mi">64</span>, <span class="mi">3</span>)[:, MIDDLES]
+    <span class="k">for</span> name, moved <span class="ow">in</span> ((<span class="s2">&quot;in place&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;CONTROL, the next face&quot;</span>, <span class="mi">1</span>)):
+        starts = []
+        <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">4</span>):                         <span class="c1"># with which quarter a face begins</span>
+            turned = np.concatenate([calculated[:, :<span class="mi">1</span>], np.roll(calculated[:, <span class="mi">1</span>:], start, <span class="mi">1</span>)], <span class="mi">1</span>)
+            starts.append(np.linalg.norm(turned[:sent - moved] - seen[moved:], axis=<span class="mi">2</span>))
+        starts = np.array(starts)
+        best = np.nansum(starts, axis=<span class="mi">2</span>)
+        apart = starts[best.argmin(axis=<span class="mi">0</span>), np.arange(sent - moved)]
+        known = apart[np.isfinite(apart)]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">24s</span>}<span class="s2"> </span>{np.median(known):<span class="s2">5.2f</span>}<span class="s2"> levels apart in the middle case; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{(known &lt; <span class="mi">2</span>).mean():<span class="s2">.1%</span>}<span class="s2"> of </span>{len(known):<span class="s2">,</span>}<span class="s2"> points within 2&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">open_sides</span>(faces):
+    <span class="k">return</span> [side <span class="k">for</span> side, near <span class="ow">in</span> sides(faces).items() <span class="k">if</span> len(near) % <span class="mi">2</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(picture, surface):
+    colours = read_picture(picture)
+    total = len(colours)
+    sent, rest = divmod(total, LARGER)
+    print(<span class="sa">f</span><span class="s2">&quot;1. </span>{total:<span class="s2">,</span>}<span class="s2"> colors = </span>{sent:<span class="s2">,</span>}<span class="s2"> larger faces of </span>{LARGER}<span class="s2"> and </span>{rest}<span class="s2"> colors more&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   The last small face has </span>{total % SMALL}<span class="s2"> of its </span>{SMALL}<span class="s2"> colors. At least &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{LARGER - rest}<span class="s2"> colors are missing, </span>{math.ceil((LARGER - rest) / COLOURS)}<span class="s2"> clips&quot;</span>)
+
+    corners, faces = read_surface(surface)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE FILE, </span>{len(faces):<span class="s2">,</span>}<span class="s2"> larger faces, COMPARED WITH THE COLORS&quot;</span>)
+    test_surface(colours, corners, faces, sent)
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. OPEN SIDES&quot;</span>)
+    holes = open_sides(faces[:sent])
+    print(<span class="sa">f</span><span class="s2">&quot;   the </span>{sent:<span class="s2">,</span>}<span class="s2"> faces sent: </span>{len(holes)}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   with the </span>{len(faces) - sent}<span class="s2"> last ones: </span>{len(open_sides(faces))}<span class="s2">&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    others = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>):
+        kept = np.ones(len(faces), bool)
+        kept[chance.choice(sent, len(faces) - sent, replace=<span class="kc">False</span>)] = <span class="kc">False</span>
+        others.append(len(open_sides(faces[kept][:-(len(faces) - sent)])))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, five others also left out, 200 times: </span>{min(others)}<span class="s2"> to </span>{max(others)}<span class="s2">&quot;</span>)
+
+    whole = len(faces) * LARGER
+    side = math.isqrt(whole)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">4. The complete list has </span>{whole:<span class="s2">,</span>}<span class="s2"> colors, </span>{math.ceil(whole / COLOURS):<span class="s2">,</span>}<span class="s2"> clips, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{math.ceil(whole / COLOURS) - CLIPS}<span class="s2"> more than were sent&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   The largest square in it is </span>{side}<span class="s2"> x </span>{side}<span class="s2"> = </span>{side * side:<span class="s2">,</span>}<span class="s2">. Sent: </span>{total:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    square = [n <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">5000</span>, <span class="mi">5831</span>) <span class="k">if</span> math.isqrt(n * COLOURS) ** <span class="mi">2</span> == n * COLOURS]
+    print(<span class="sa">f</span><span class="s2">&quot;   Of 831 numbers of clips, these give a square: </span>{square}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    <span class="k">for</span> path <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(path):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{path!r}<span class="s2"> here. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

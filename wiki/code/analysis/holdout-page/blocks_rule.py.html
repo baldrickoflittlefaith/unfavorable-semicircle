@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="blocks_rule.py"><meta property="og:description" content="blocks_rule.py &gt; blocks_rule.txt : does a fixed number of stored characters, silent ones included, explain where the 23 blocks of HOLDOUT end?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/holdout-page/blocks_rule.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>blocks_rule.py · Unfavorable Semicircle</title><meta name="description" content="blocks_rule.py &gt; blocks_rule.txt : does a fixed number of stored characters, silent ones included, explain where the 23 blocks of HOLDOUT end?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/holdout-page/">analysis/holdout-page/</a></p><h1>blocks_rule.py</h1><p>blocks_rule.py &gt; blocks_rule.txt : does a fixed number of stored characters, silent ones included, explain where the 23 blocks of HOLDOUT end?</p><p class="dim">43 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/holdout-page/blocks_rule.py">Open the plain file</a> · <button type="button" class="site-save" data-save="blocks_rule.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/holdout.html">HOLDOUT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;blocks_rule.py &gt; blocks_rule.txt : does a fixed number of stored characters, silent ones included, explain where the 23 blocks of HOLDOUT end?</span>
+<span class="sd">Plan, rival, control and mark: CHECKS-blocks.txt. Reads poem.txt (the lines with their marks) and join_order.txt. Run from the project folder. Needs numpy.&quot;&quot;&quot;</span>
+<span class="kn">import</span> re
+<span class="kn">import</span> numpy <span class="k">as</span> np
+raw = [l.replace(<span class="s2">&quot;[&quot;</span>, <span class="s2">&quot;&quot;</span>).replace(<span class="s2">&quot;]&quot;</span>, <span class="s2">&quot;&quot;</span>).rstrip() <span class="k">for</span> l <span class="ow">in</span> open(<span class="s2">&quot;analysis/poem/poem.txt&quot;</span>).read().split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>) <span class="k">if</span> l.strip()]
+raw[<span class="mi">14</span>] += <span class="s2">&quot; bureaucracy belated&quot;</span>; raw[<span class="mi">15</span>] = raw[<span class="mi">15</span>].replace(<span class="s2">&quot;comes wind&quot;</span>, <span class="s2">&quot;comes at a cost and wind&quot;</span>); raw[<span class="mi">17</span>] += <span class="s2">&quot; &quot;</span>
+<span class="k">assert</span> len(raw) == <span class="mi">19</span> <span class="ow">and</span> <span class="s2">&quot;abrasive, the bureaucracy&quot;</span> <span class="ow">in</span> raw[<span class="mi">14</span>], raw[<span class="mi">14</span>:<span class="mi">18</span>]
+heard, marks, ends = [], [], []                 <span class="c1"># the text as heard; before how many heard characters each mark and line end stands</span>
+<span class="k">for</span> line <span class="ow">in</span> raw:
+    <span class="k">for</span> c <span class="ow">in</span> line:
+        <span class="k">if</span> c <span class="ow">in</span> <span class="s2">&quot;,.&quot;</span>: marks.append(len(heard))
+        <span class="k">else</span>: heard.append(c)
+    ends.append(len(heard))
+N = len(heard); print(<span class="s2">&quot;heard characters in a turn&quot;</span>, N, <span class="s2">&quot;| marks&quot;</span>, len(marks), <span class="s2">&quot;| line ends&quot;</span>, len(ends)); <span class="k">assert</span> N == <span class="mi">708</span>
+table = re.findall(<span class="sa">r</span><span class="s2">&quot;^ +(\d+) +(\d+) +\d+ +(\d+)   [+-]\d+$&quot;</span>, open(<span class="s2">&quot;analysis/holdout-page/join_order.txt&quot;</span>).read(), re.M)
+<span class="k">assert</span> len(table) == <span class="mi">23</span>
+border = np.array([int(t[<span class="mi">1</span>]) <span class="k">for</span> t <span class="ow">in</span> table[<span class="mi">1</span>:]] + [int(table[-<span class="mi">1</span>][<span class="mi">1</span>]) + int(table[-<span class="mi">1</span>][<span class="mi">2</span>]) + <span class="mi">1</span>])
+TOTAL = <span class="mi">8</span> * N
+<span class="k">def</span> <span class="nf">rule</span>(silent, M, lost_first):                <span class="c1"># silent[i]: silent characters directly before heard character i (0 to 8 turns)</span>
+    place = np.arange(TOTAL) + np.cumsum(silent)     <span class="c1"># place of each heard character in the stored text</span>
+    b = np.searchsorted(place, M * np.arange(<span class="mi">1</span>, <span class="mi">24</span>)) <span class="c1"># first heard character of each following file</span>
+    <span class="k">return</span> b + (<span class="mi">1</span> <span class="k">if</span> lost_first <span class="k">else</span> <span class="mi">0</span>)
+<span class="k">def</span> <span class="nf">per_turn</span>(points, weights, extra):
+    s = np.zeros(N + <span class="mi">1</span>, int); np.add.at(s, points, weights); s[N] += extra
+    t = np.tile(s[:N], <span class="mi">8</span>); t[N::N] += s[N]; <span class="k">return</span> t
+<span class="k">def</span> <span class="nf">search</span>(marks, ends):
+    out = []
+    <span class="k">for</span> e <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>):
+        <span class="k">for</span> m <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+            <span class="k">for</span> x <span class="ow">in</span> range(<span class="mi">5</span>):
+                s = per_turn(np.array(marks + ends), np.array([m] * len(marks) + [e] * len(ends)), x)
+                <span class="k">for</span> M <span class="ow">in</span> range(<span class="mi">236</span>, <span class="mi">276</span>):
+                    <span class="k">for</span> lost <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+                        b = rule(s, M, lost); out.append((int((b == border).sum()), -int(np.abs(b - border).sum()), M, e, m, x, <span class="s2">&quot;first&quot;</span> <span class="k">if</span> lost <span class="k">else</span> <span class="s2">&quot;last&quot;</span>))
+    <span class="k">return</span> sorted(out, reverse=<span class="kc">True</span>)
+best = search(marks, ends)
+print(<span class="s2">&quot;exact borders of 23, minus the sum of the misses, M, characters in a line end, marks counted, extra between turns, noise lost&quot;</span>)
+<span class="k">for</span> r <span class="ow">in</span> best[:<span class="mi">12</span>]: print(<span class="s2">&quot;  &quot;</span>, r)
+print(<span class="s2">&quot;rival, only heard characters counted, best:&quot;</span>, max(r <span class="k">for</span> r <span class="ow">in</span> best <span class="k">if</span> r[<span class="mi">3</span>] == r[<span class="mi">4</span>] == r[<span class="mi">5</span>] == <span class="mi">0</span>))
+R = np.random.default_rng(<span class="mi">1</span>); c = []
+<span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>):
+    p = R.integers(<span class="mi">0</span>, N + <span class="mi">1</span>, len(marks) + len(ends)).tolist(); c.append(search(p[:len(marks)], p[len(marks):])[<span class="mi">0</span>][<span class="mi">0</span>])
+c = np.array(c); print(<span class="s2">&quot;1,000 texts with the silent characters at random places: best </span>%d<span class="s2">, middle </span>%d<span class="s2">&quot;</span> % (c.max(), np.median(c)))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

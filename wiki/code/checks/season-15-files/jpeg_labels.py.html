@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="jpeg_labels.py"><meta property="og:description" content="Shows that the noise of the video 970558 is a JPEG picture played as sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/jpeg_labels.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jpeg_labels.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the noise of the video 970558 is a JPEG picture played as sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>jpeg_labels.py</h1><p>Shows that the noise of the video 970558 is a JPEG picture played as sound.</p><p class="dim">163 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/jpeg_labels.py">Open the plain file</a> · <button type="button" class="site-save" data-save="jpeg_labels.py" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the noise of the video 970558 is a JPEG picture played as sound. Written to be read.</span>
+
+<span class="sd">    python3 jpeg_labels.py            downloads the video (70 KB)</span>
+<span class="sd">    python3 jpeg_labels.py FILE       uses another copy of it</span>
+
+<span class="sd">HOW. A JPEG file that stores its picture in layers (&quot;progressive&quot;) has a label before each layer,</span>
+<span class="sd">and the standard of the JPEG format fixes the bytes of these labels. Where a layer is empty, the</span>
+<span class="sd">next label follows at once. The program writes down five such labels in a row, 184 bytes, as the</span>
+<span class="sd">usual JPEG program (libjpeg) writes them. Nothing about this picture is used. It turns the bytes</span>
+<span class="sd">into a sound and slides that along the noise. The likeness (correlation) is 1 if two sounds are</span>
+<span class="sd">identical and 0 if they are unrelated.</span>
+
+<span class="sd">ASSUMED. One byte is one height of the wave, 44,100 a second, from 0, the lowest, to 255, the</span>
+<span class="sd">highest. The place in the noise is not assumed.</span>
+
+<span class="sd">CONTROLS. All other places in the noise; the same bytes backwards; the same bytes in random order,</span>
+<span class="sd">20 times, each at its best place.</span>
+
+<span class="sd">THEN the bytes after the labels are read as the last layer: one bit for each of 128 x 128 blocks of</span>
+<span class="sd">the picture, in rows. A row is 128 blocks of three colours, or 48 bytes. So a bit should resemble</span>
+<span class="sd">the one 48 bytes later, and no other distance nearby.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. The labels fit at one place, at 0.85. Other places reach 0.30, random orders 0.42. Rows</span>
+<span class="sd">of 48 bytes stand out. THE LABELS BACKWARDS REACH 0.77, so that control does not fail clearly: the</span>
+<span class="sd">five labels are alike, 34 bytes apart, and mostly zeros, and this rhythm survives when they are</span>
+<span class="sd">turned round. That the noise has this rhythm is certain; that it is the JPEG label and not its</span>
+<span class="sd">reverse rests on 0.85 against 0.77.</span>
+<span class="sd">What the picture shows is not decided by this program.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+VIDEO = (<span class="s2">&quot;original unnamed series/900000/&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">970558-_Rv6XkYkos0.mp4&quot;</span>, <span class="s2">&quot;12bca08d&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_noise</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;0.4&quot;</span>, <span class="s2">&quot;-ac&quot;</span>,
+                          <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>,
+                          <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    wave = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    loud = np.flatnonzero(np.abs(wave) &gt; <span class="mf">0.02</span>)
+    <span class="c1"># The first 1,600 heights hold the pause that the coding of the video puts in front</span>
+    <span class="k">return</span> wave[<span class="mi">1600</span>:loud[-<span class="mi">1</span>]]
+
+
+<span class="c1"># ------------------------------------------------------------ The labels, from the JPEG standard</span>
+
+<span class="k">def</span> <span class="nf">empty_layer</span>(table, colour, first, last, bits):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The 34 bytes of a layer without content.</span>
+<span class="sd">    FF C4: a table of codes follows. 0 20: it is 20 bytes long. Then its number, and how many codes</span>
+<span class="sd">           it has of each length from 1 to 16: one code of length 1. Then the only thing that this</span>
+<span class="sd">           code means, 0.</span>
+<span class="sd">    FF DA: a layer follows. 0 8: its description is 8 bytes long. Then: 1 colour, which one, which</span>
+<span class="sd">           table, the first and the last detail that the layer holds, and which bits of them.</span>
+<span class="sd">    127 127: the content, nothing but the code for &quot;empty&quot;.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> ([0xFF, 0xC4, <span class="mi">0</span>, <span class="mi">20</span>, table, <span class="mi">1</span>] + [<span class="mi">0</span>] * <span class="mi">15</span> + [<span class="mi">0</span>]
+            + [0xFF, 0xDA, <span class="mi">0</span>, <span class="mi">8</span>, <span class="mi">1</span>, colour, table &amp; <span class="mi">15</span>, first, last, bits] + [<span class="mi">127</span>, <span class="mi">127</span>])
+
+
+<span class="k">def</span> <span class="nf">all_labels</span>():
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The layers in the order in which libjpeg writes them. Colour 1 is brightness, 2 blue, 3 red.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    labels = empty_layer(0x10, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">2</span>) + empty_layer(0x11, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">63</span>,
+                                                         <span class="mi">1</span>) + empty_layer(0x11, <span class="mi">2</span>, <span class="mi">1</span>, <span class="mi">63</span>, <span class="mi">1</span>)
+    labels += empty_layer(0x10, <span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">63</span>, <span class="mi">2</span>) + empty_layer(0x10, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">63</span>, 0x21)
+    <span class="c1"># The next layer holds one bit for each block. It has three colours and needs no table</span>
+    <span class="k">return</span> labels + [0xFF, 0xDA, <span class="mi">0</span>, <span class="mi">12</span>, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">3</span>, <span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>, 0x10]
+
+
+<span class="c1"># ------------------------------------------------------------ The comparison</span>
+
+<span class="k">def</span> <span class="nf">as_sound</span>(values):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Bytes as heights, without the pitches above 15,600 Hz, which the coding of the video removes.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    around = np.arange(-<span class="mi">12</span>, <span class="mi">13</span>)
+    smooth = np.sinc(<span class="mf">0.71</span> * around) * np.hamming(<span class="mi">25</span>)
+    heights = np.convolve((np.array(values, float) - <span class="mi">128</span>) / <span class="mi">128</span>, smooth / smooth.sum(), <span class="s2">&quot;same&quot;</span>)
+    <span class="k">return</span> heights - heights.mean()
+
+
+<span class="k">def</span> <span class="nf">slide</span>(noise, piece):
+    <span class="sd">&quot;&quot;&quot;The likeness of the piece with the noise, at every place.&quot;&quot;&quot;</span>
+    windows = np.lib.stride_tricks.sliding_window_view(noise, len(piece))
+    windows = windows - windows.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> windows @ piece / np.sqrt((windows ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>) * (piece @ piece) + <span class="mf">1e-9</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    noise = load_noise(arguments[<span class="mi">0</span>] <span class="k">if</span> arguments <span class="k">else</span> fetch(*VIDEO))
+    labels = all_labels()
+    likeness = slide(noise, as_sound(labels))
+    place = int(np.argmax(likeness))
+    far = np.abs(np.arange(len(likeness)) - place) &gt; <span class="mi">200</span>
+    print(<span class="sa">f</span><span class="s2">&quot;the noise has </span>{len(noise):<span class="s2">,</span>}<span class="s2"> heights. The labels, </span>{len(labels)}<span class="s2"> bytes, fit best at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;height </span>{place:<span class="s2">,</span>}<span class="s2">: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;likeness </span>{likeness[place]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   one layer, 34 bytes, before and after: </span>{likeness[place - <span class="mi">34</span>]:<span class="s2">.2f</span>}<span class="s2"> and &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{likeness[place + <span class="mi">34</span>]:<span class="s2">.2f</span>}<span class="s2">,&quot;</span>
+          <span class="s2">&quot; because the layers are alike&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, all places more than 200 heights away: </span>{likeness[far].max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the labels backwards: </span>{slide(noise, as_sound(labels[::-<span class="mi">1</span>])).max():<span class="s2">.2f</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;at most&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    random = [slide(noise, as_sound(chance.permutation(labels))).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the same bytes in 20 random orders: </span>{max(random):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+    start, needed = place + len(labels), <span class="mi">128</span> * <span class="mi">128</span> * <span class="mi">3</span> // <span class="mi">8</span>
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">after the labels </span>{len(noise) - start:<span class="s2">,</span>}<span class="s2"> heights remain. One bit for each of 128 x &quot;</span>
+          <span class="s2">&quot;128 blocks in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;three colours takes </span>{needed:<span class="s2">,</span>}<span class="s2"> bytes&quot;</span>)
+    <span class="c1"># Only the highest bit of each byte is read: is the height above the middle?</span>
+    high = noise[start:start + needed] &gt; <span class="mi">0</span>
+    alike = {apart: np.mean(high[apart:] == high[:-apart]) <span class="k">for</span> apart <span class="ow">in</span> range(<span class="mi">40</span>, <span class="mi">57</span>)}
+    print(<span class="s2">&quot;share of bits that equal the one so many bytes later:&quot;</span>,
+          <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{apart}<span class="s2">: </span>{alike[apart]:<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> apart <span class="ow">in</span> (<span class="mi">45</span>, <span class="mi">46</span>, <span class="mi">47</span>, <span class="mi">48</span>, <span class="mi">49</span>, <span class="mi">50</span>, <span class="mi">51</span>)))
+    print(<span class="s2">&quot;brightness of every eighth block, in every fourth row (# is 1):&quot;</span>)
+    <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">128</span>, <span class="mi">4</span>):
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;##&quot;</span> <span class="k">if</span> bit <span class="k">else</span> <span class="s2">&quot;. &quot;</span> <span class="k">for</span> bit <span class="ow">in</span> high[row * <span class="mi">48</span>:row * <span class="mi">48</span> + <span class="mi">48</span>:<span class="mi">3</span>]))
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

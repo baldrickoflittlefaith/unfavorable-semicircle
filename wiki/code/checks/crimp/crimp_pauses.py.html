@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="crimp_pauses.py"><meta property="og:description" content="Shows that sound and picture of CRIMP go on after each pause where they stopped before it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/crimp/crimp_pauses.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>crimp_pauses.py · Unfavorable Semicircle</title><meta name="description" content="Shows that sound and picture of CRIMP go on after each pause where they stopped before it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/crimp/">checks/crimp/</a></p><h1>crimp_pauses.py</h1><p>Shows that sound and picture of CRIMP go on after each pause where they stopped before it.</p><p class="dim">114 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/crimp/crimp_pauses.py">Open the plain file</a> · <button type="button" class="site-save" data-save="crimp_pauses.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/crimp.html">CRIMP</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that sound and picture of CRIMP go on after each pause where they stopped before it.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 crimp_pauses.py CRIMP-Oh5MZWl2S8o.webm</span>
+
+<span class="sd">CRIMP is silent and black five times. Between the pauses the right side of the sound gives 1,000</span>
+<span class="sd">pulses a minute, and their heights spell LIST: 50 pulses for each letter, 200 for the word. The</span>
+<span class="sd">picture repeats every 42 frames.</span>
+
+<span class="sd">HOW, SOUND. The six stretches with sound are found. Each is read by itself: the program finds the</span>
+<span class="sd">beat of its pulses, the height of each pulse, and the place in the word, from 0 to 200, that</span>
+<span class="sd">explains the heights best. If the sound stopped and went on, each stretch begins at the place where</span>
+<span class="sd">the one before ended. If the pause only covered it, the word ran on in silence.</span>
+<span class="sd">HOW, PICTURE. For each stretch the program measures how much the picture changes from one frame to</span>
+<span class="sd">the next, averaged for each of the 42 places of the round. The frames of the pauses are left out of</span>
+<span class="sd">the count. This course is compared with that of the next stretch, moved by 0 to 41 frames.</span>
+
+<span class="sd">GIVEN. The four heights (75.8, 72.9, 82.7, 83.8 of 255: the letters L, I, S and T), 60</span>
+<span class="sd">milliseconds from pulse to pulse, and the round of 42 frames. read_crimp.py on CRIMP&#39;s page finds</span>
+<span class="sd">the first two.</span>
+
+<span class="sd">CONTROL. The place that would be heard and seen if the word and the round had run on in the pause.</span>
+
+<span class="sd">EXPECTED. Sound: all five stretches begin within 0.1 of a pulse of the place where the one before</span>
+<span class="sd">ended; the control is 23 to 100 pulses away. Picture: at all five pauses the courses agree best if</span>
+<span class="sd">moved by 0 frames, at 0.51 to 0.66. By luck this would happen once in 42 x 42 x 42 x 42 x 42 tries.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, pictures, sound
+
+RATE = <span class="mi">48000</span>
+PULSE = <span class="mi">2880</span>                                       <span class="c1"># 60 milliseconds</span>
+WORD = <span class="mi">200</span>                                         <span class="c1"># pulses</span>
+LETTERS = np.repeat([<span class="mf">75.8</span>, <span class="mf">72.9</span>, <span class="mf">82.66</span>, <span class="mf">83.84</span>], <span class="mi">50</span>)
+ROUND = <span class="mi">42</span>                                         <span class="c1"># frames</span>
+FRAMES_A_SECOND = <span class="mi">30</span>
+
+
+<span class="k">def</span> <span class="nf">stretches_with_sound</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Begin and end of each stretch. A pause is 0.3 seconds or more close to the middle, 128.&quot;&quot;&quot;</span>
+    quiet = np.abs(heights - <span class="mi">128</span>) &lt; <span class="mi">3</span>
+    edges = np.flatnonzero(np.diff(np.r_[<span class="mi">0</span>, quiet.astype(int), <span class="mi">0</span>]))
+    pauses = [(a, b) <span class="k">for</span> a, b <span class="ow">in</span> edges.reshape(-<span class="mi">1</span>, <span class="mi">2</span>) <span class="k">if</span> b - a &gt; <span class="mf">0.3</span> * RATE]
+    <span class="k">return</span> [(end, start) <span class="k">for</span> (_, end), (start, _) <span class="ow">in</span> zip(pauses, pauses[<span class="mi">1</span>:])]
+
+
+<span class="k">def</span> <span class="nf">place_in_word</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The place in the word, 0 to 200, at which a stretch begins, and how well it fits.&quot;&quot;&quot;</span>
+    whole = len(heights) // PULSE - <span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">step</span>(first):                               <span class="c1"># how clearly pulses begin at this moment</span>
+        rows = heights[first:first + whole * PULSE].reshape(whole, PULSE)
+        <span class="k">return</span> np.mean(np.median(rows[:, <span class="mi">100</span>:<span class="mi">860</span>], axis=<span class="mi">1</span>) - np.median(rows[:, <span class="mi">1100</span>:<span class="mi">2700</span>], axis=<span class="mi">1</span>))
+
+    first = max(range(<span class="mi">0</span>, PULSE, <span class="mi">24</span>), key=step)
+    count = (len(heights) - first) // PULSE
+    pulses = heights[first:first + count * PULSE].reshape(count, PULSE)
+    pulses = np.median(pulses[:, <span class="mi">240</span>:<span class="mi">720</span>], axis=<span class="mi">1</span>)
+    misses = [np.abs(pulses - LETTERS[(np.arange(count) + start) % WORD]).mean()
+              <span class="k">for</span> start <span class="ow">in</span> range(WORD)]
+    start = int(np.argmin(misses))
+    <span class="k">return</span> (start - first / PULSE) % WORD, misses[start]
+
+
+
+<span class="k">def</span> <span class="nf">course</span>(frames, first, stop, taken_out):
+    <span class="sd">&quot;&quot;&quot;How much the picture changes from frame to frame, for each of the 42 places in the round.</span>
+<span class="sd">    The frames of the pauses before are not counted.&quot;&quot;&quot;</span>
+    change = np.log(np.abs(np.diff(frames[first:stop], axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>) + <span class="mf">0.003</span>)
+    places = (np.arange(first, stop - <span class="mi">1</span>) - taken_out) % ROUND
+    <span class="k">return</span> np.array([np.median(change[places == place]) <span class="k">for</span> place <span class="ow">in</span> range(ROUND)])
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    heights = <span class="mi">128</span> + <span class="mi">128</span> * sound(video, RATE, <span class="mi">1</span>)
+    parts = stretches_with_sound(heights)
+    print(<span class="s2">&quot;SOUND. Places in the word, 0 to 200 pulses&quot;</span>)
+    print(<span class="s2">&quot;   from       to          begins at   the one before ended at   if it had run on&quot;</span>)
+    ended = last = <span class="kc">None</span>
+    <span class="k">for</span> begin, end <span class="ow">in</span> parts:
+        place, miss = place_in_word(heights[begin:end])
+        text = <span class="s2">&quot;&quot;</span>
+        <span class="k">if</span> ended <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            ran_on = (ended + (begin - last) / PULSE) % WORD
+            text = <span class="sa">f</span><span class="s2">&quot;</span>{ended:<span class="s2">10.2f</span>}<span class="s2">               </span>{ran_on:<span class="s2">10.2f</span>}<span class="s2">&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{begin / RATE:<span class="s2">6.2f</span>}<span class="s2"> s   </span>{end / RATE:<span class="s2">6.2f</span>}<span class="s2"> s   </span>{place:<span class="s2">7.2f</span>}<span class="s2">     </span>{text}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;     (heights miss by </span>{miss:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+        ended, last = (place + (end - begin) / PULSE) % WORD, end
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">PICTURE. The round of 42 frames in each stretch, compared with that in the next&quot;</span>)
+    frames = np.array([frame.ravel() <span class="k">for</span> frame <span class="ow">in</span> pictures(video, <span class="mi">50</span>, grey=<span class="kc">True</span>)], float)
+    taken_out, rounds = <span class="mi">0</span>, []
+    <span class="k">for</span> number, (begin, end) <span class="ow">in</span> enumerate(parts):
+        first, stop = (round(place / RATE * FRAMES_A_SECOND) <span class="k">for</span> place <span class="ow">in</span> (begin, end))
+        <span class="k">if</span> number:                                 <span class="c1"># the frames of all pauses so far</span>
+            pause = (begin - parts[number - <span class="mi">1</span>][<span class="mi">1</span>]) / RATE * FRAMES_A_SECOND
+            taken_out += round(pause)
+        rounds.append((course(frames, first + <span class="mi">1</span>, stop - <span class="mi">1</span>, taken_out), taken_out))
+    <span class="k">for</span> number, ((one, out), (other, out_later)) <span class="ow">in</span> enumerate(zip(rounds, rounds[<span class="mi">1</span>:]), <span class="mi">1</span>):
+        fits = np.array([likeness(one, np.roll(other, moved)) <span class="k">for</span> moved <span class="ow">in</span> range(ROUND)])
+        moved, ran_on = int(fits.argmax()), (out - out_later) % ROUND
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{number}<span class="s2"> and </span>{number + <span class="mi">1</span>}<span class="s2">: best if moved by </span>{moved:<span class="s2">2</span>}<span class="s2"> frames, likeness &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{fits.max():<span class="s2">.2f</span>}<span class="s2">. CONTROL, if the round had run on: moved by </span>{ran_on}<span class="s2"> frames, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;likeness </span>{fits[ran_on]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

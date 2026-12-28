@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="textread.py"><meta property="og:description" content="Read a soundtrack as one value per imported byte (8-bit unsigned: byte = sample*128+128), at a given rate of bytes a second."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/sound-files/textread.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>textread.py · Unfavorable Semicircle</title><meta name="description" content="Read a soundtrack as one value per imported byte (8-bit unsigned: byte = sample*128+128), at a given rate of bytes a second.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/sound-files/">analysis/sound-files/</a></p><h1>textread.py</h1><p>Read a soundtrack as one value per imported byte (8-bit unsigned: byte = sample*128+128), at a given rate of bytes a second.</p><p class="dim">58 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/sound-files/textread.py">Open the plain file</a> · <button type="button" class="site-save" data-save="textread.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Read a soundtrack as one value per imported byte (8-bit unsigned: byte = sample*128+128), at a given rate of bytes a second.</span>
+<span class="sd">values(path, channel, rate, ph=None) -&gt; (float32 array, phase). The sound is decoded on the fly, cut off above half the byte rate</span>
+<span class="sd">(FFT, in overlapping blocks) and sampled at (k+ph)/rate. ph, if not given, is the one of 40 that puts the values nearest whole numbers</span>
+<span class="sd">over the first 200,000 samples that are not silent.&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, numpy <span class="k">as</span> np
+<span class="k">def</span> <span class="nf">pcm</span>(path, block=<span class="mi">1</span> &lt;&lt; <span class="mi">22</span>, sr=<span class="kc">None</span>, t0=<span class="kc">None</span>, dur=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;yield (block, channels) float32 at the file&#39;s own rate&quot;&quot;&quot;</span>
+    j = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=sample_rate,channels&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, path], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout.strip().split(<span class="s2">&quot;,&quot;</span>)
+    ch = int(j[<span class="mi">1</span>])
+    c = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>] + ([<span class="s2">&quot;-ss&quot;</span>, str(t0)] <span class="k">if</span> t0 <span class="k">else</span> []) + [<span class="s2">&quot;-i&quot;</span>, path] + ([<span class="s2">&quot;-t&quot;</span>, str(dur)] <span class="k">if</span> dur <span class="k">else</span> []) + [<span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    p = subprocess.Popen(c, stdout=subprocess.PIPE)
+    <span class="k">while</span> <span class="kc">True</span>:
+        b = p.stdout.read(block * ch * <span class="mi">4</span>)
+        <span class="k">if</span> <span class="ow">not</span> b: <span class="k">break</span>
+        <span class="k">yield</span> np.frombuffer(b[:len(b) // (<span class="mi">4</span> * ch) * <span class="mi">4</span> * ch], <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, ch)
+    p.stdout.close(); p.wait()
+<span class="k">def</span> <span class="nf">rate_of</span>(path):
+    <span class="k">return</span> int(subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=sample_rate&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, path], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout.strip().strip(<span class="s2">&quot;,&quot;</span>))
+<span class="k">def</span> <span class="nf">lowpassed</span>(path, channel, cut, t0=<span class="kc">None</span>, dur=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;yield (first sample number, filtered block); the blocks join without gaps&quot;&quot;&quot;</span>
+    sr = rate_of(path); B = <span class="mi">1</span> &lt;&lt; <span class="mi">20</span>; E = <span class="mi">1</span> &lt;&lt; <span class="mi">16</span>; hold = np.zeros(E); buf = np.zeros(<span class="mi">0</span>); pos = <span class="mi">0</span>
+    <span class="k">def</span> <span class="nf">filt</span>(seg):
+        F = np.fft.rfft(seg); f = np.fft.rfftfreq(len(seg), <span class="mi">1</span> / sr)
+        F *= np.clip((cut * <span class="mf">1.03</span> - f) / (cut * <span class="mf">.03</span>), <span class="mi">0</span>, <span class="mi">1</span>)
+        <span class="k">return</span> np.fft.irfft(F, len(seg))
+    <span class="k">for</span> a <span class="ow">in</span> pcm(path, B, t0=t0, dur=dur):
+        buf = np.r_[buf, a[:, channel].astype(<span class="s2">&quot;f8&quot;</span>)]
+        <span class="k">while</span> len(buf) &gt;= B + E:
+            y = filt(np.r_[hold, buf[:B + E]])[E:E + B]; <span class="k">yield</span> pos, y; hold = buf[B - E:B]; buf = buf[B:]; pos += B
+    <span class="k">if</span> len(buf):
+        y = filt(np.r_[hold, buf, np.zeros(E)])[E:E + len(buf)]; <span class="k">yield</span> pos, y
+<span class="k">def</span> <span class="nf">values</span>(path, channel, rate, ph=<span class="kc">None</span>, t0=<span class="kc">None</span>, dur=<span class="kc">None</span>, scale=<span class="mf">128.</span>, offset=<span class="mf">128.</span>):
+    sr = rate_of(path); step = sr / rate
+    <span class="k">if</span> ph <span class="ow">is</span> <span class="kc">None</span>:
+        got = []; n = <span class="mi">0</span>
+        <span class="k">for</span> _, y <span class="ow">in</span> lowpassed(path, channel, rate / <span class="mi">2</span>, t0, dur):
+            <span class="k">if</span> <span class="ow">not</span> got:
+                nz = np.nonzero(np.abs(y - np.median(y[:<span class="mi">1000</span>])) &gt; <span class="mf">2e-3</span>)[<span class="mi">0</span>]
+                <span class="k">if</span> <span class="ow">not</span> len(nz): <span class="k">continue</span>
+                y = y[nz[<span class="mi">0</span>]:]
+            got.append(y); n += len(y)
+            <span class="k">if</span> n &gt;= int(<span class="mi">300000</span> * max(<span class="mi">1</span>, step / <span class="mi">8</span>)) <span class="ow">or</span> n &gt; <span class="mi">3</span> &lt;&lt; <span class="mi">20</span>: <span class="k">break</span>
+        y = np.concatenate(got) <span class="k">if</span> got <span class="k">else</span> np.zeros(<span class="mi">1000</span>); best = []
+        <span class="k">for</span> q <span class="ow">in</span> np.arange(<span class="mi">40</span>) / <span class="mi">40</span>:
+            t = np.arange(int((len(y) - <span class="mi">1</span>) / step) - <span class="mi">2</span>) * step + q * step
+            v = np.interp(t, np.arange(len(y)), y) * scale
+            v = v[np.abs(v - np.median(v)) &gt; <span class="mf">.5</span>] <span class="k">if</span> np.mean(np.abs(v - np.median(v)) &gt; <span class="mf">.5</span>) &gt; <span class="mf">.01</span> <span class="k">else</span> v
+            best.append((abs(np.exp(<span class="mi">2</span>j * np.pi * v).mean()), q))
+        ph = max(best)[<span class="mi">1</span>]
+    out = []; k = <span class="mi">0</span>; last = np.zeros(<span class="mi">0</span>); start = <span class="mi">0</span>
+    <span class="k">for</span> pos, y <span class="ow">in</span> lowpassed(path, channel, rate / <span class="mi">2</span>, t0, dur):
+        y = np.r_[last, y]; start = pos - len(last); end = start + len(y) - <span class="mi">1</span>
+        k1 = int(np.floor(end / step - ph))
+        <span class="k">if</span> k1 &gt;= k:
+            t = (np.arange(k, k1 + <span class="mi">1</span>) + ph) * step
+            out.append((np.interp(t - start, np.arange(len(y)), y) * scale + offset).astype(<span class="s2">&quot;f4&quot;</span>)); k = k1 + <span class="mi">1</span>
+        last = y[-<span class="mi">4</span>:]
+    <span class="k">return</span> np.concatenate(out), ph
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

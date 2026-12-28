@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="hidden.py"><meta property="og:description" content="Low byte first, high byte first or 8-bit?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/quot-text/hidden.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>hidden.py · Unfavorable Semicircle</title><meta name="description" content="Low byte first, high byte first or 8-bit?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/quot-text/">analysis/quot-text/</a></p><h1>hidden.py</h1><p>Low byte first, high byte first or 8-bit?</p><p class="dim">48 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/quot-text/hidden.py">Open the plain file</a> · <button type="button" class="site-save" data-save="hidden.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Low byte first, high byte first or 8-bit? And the unseen characters.   PYTHON -B hidden.py VIDEO EMPTYFOLDER&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys, os; sys.dont_write_bytecode = <span class="kc">True</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> layouts <span class="kn">import</span> *
+rng = np.random.default_rng(<span class="mi">2</span>)
+tt = np.arange(-<span class="mi">40</span>, <span class="mi">41</span>)/<span class="mi">40</span>; PIN = np.linalg.pinv(np.c_[tt**<span class="mi">0</span>, tt, tt**<span class="mi">2</span>])[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">moments</span>(x, n): X = np.pad(x, <span class="mi">40</span>, mode=<span class="s2">&quot;edge&quot;</span>); <span class="k">return</span> np.array([PIN@X[j*T:j*T+<span class="mi">81</span>] <span class="k">for</span> j <span class="ow">in</span> range(n)])*<span class="mi">128</span>
+
+
+<span class="k">def</span> <span class="nf">setup</span>(s, known, v):
+    n = len(v); a = np.array([ord(c) <span class="k">for</span> c <span class="ow">in</span> s], float); see = a[<span class="mi">3</span>::<span class="mi">4</span>]; be = a[<span class="mi">2</span>::<span class="mi">4</span>]/<span class="mi">256</span>; af = np.r_[a[<span class="mi">4</span>::<span class="mi">4</span>], <span class="mi">100</span>][:n]/<span class="mi">256</span>
+    D = np.cos(np.pi*np.outer((np.arange(n)+<span class="mf">.5</span>)/n, np.arange(<span class="mi">0</span>, <span class="mi">40</span>))); kind = {}; k = np.array([kind.setdefault((s[max(<span class="mi">0</span>, <span class="mi">4</span>*j-<span class="mi">9</span>):<span class="mi">4</span>*j+<span class="mi">16</span>:<span class="mi">4</span>], j % <span class="mi">2</span>), len(kind)) <span class="k">for</span> j <span class="ow">in</span> range(n)])
+    <span class="k">return</span> see, be, af, D, k
+
+
+<span class="k">def</span> <span class="nf">robust</span>(A, y, w0, rounds=<span class="mi">8</span>):
+    w = w0.astype(float)
+    <span class="k">for</span> _ <span class="ow">in</span> range(rounds): b = np.linalg.solve((A*w[:, <span class="kc">None</span>]).T@A+np.eye(A.shape[<span class="mi">1</span>])*<span class="mf">1e-6</span>, A.T@(w*y)); r = y-A@b; sd = <span class="mf">1.48</span>*np.median(np.abs(r[w0 &gt; <span class="mi">0</span>])); w = w0/(<span class="mi">1</span>+(r/<span class="mi">2</span>/sd)**<span class="mi">2</span>)
+    <span class="k">return</span> b, r, sd
+
+
+<span class="k">def</span> <span class="nf">pq</span>(s, known, v):
+    see, be, af, D, k = setup(s, known, v); A = np.c_[be, af, see/<span class="mi">100</span>, D]; y = v-see; w = known.astype(float); b, r, sd = robust(A, y, w); d = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>): m = np.bincount(rng.integers(<span class="mi">0</span>, k.max()+<span class="mi">1</span>, k.max()+<span class="mi">1</span>), minlength=k.max()+<span class="mi">1</span>)[k]; d.append(robust(A, y, w*m, <span class="mi">4</span>)[<span class="mi">0</span>][:<span class="mi">2</span>])
+    <span class="k">return</span> b, np.std(d, <span class="mi">0</span>), sd, k[known].max()+<span class="mi">1</span>
+
+
+<span class="k">def</span> <span class="nf">by_place</span>(s, known, v):
+    <span class="sd">&quot;&quot;&quot;Fractions by seen character and the character before it. Gain and level cannot be separated from them, so the mean is set to that of low byte first.&quot;&quot;&quot;</span>
+    see, be, af, D, k = setup(s, known, v); keys = {}; g = np.array([keys.setdefault((s[<span class="mi">4</span>*j+<span class="mi">3</span>], s[<span class="mi">4</span>*j+<span class="mi">2</span>]) <span class="k">if</span> known[j] <span class="k">else</span> <span class="kc">None</span>, len(keys)) <span class="k">for</span> j <span class="ow">in</span> range(len(v))])
+    names = [q_ <span class="k">for</span> q_ <span class="ow">in</span> keys <span class="k">if</span> q_ <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> np.sum(g == keys[q_]) &gt;= <span class="mi">4</span>]; G = np.array([g == keys[q_] <span class="k">for</span> q_ <span class="ow">in</span> names]).T*<span class="mf">1.</span>; use = known &amp; (G.sum(<span class="mi">1</span>) &gt; <span class="mi">0</span>); A = np.c_[G, D[:, <span class="mi">1</span>:]]; y = v-see
+    b, r, sd = robust(A, y, use*<span class="mf">1.</span>); L = len(names); dr = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">300</span>): m = np.bincount(rng.integers(<span class="mi">0</span>, k.max()+<span class="mi">1</span>, k.max()+<span class="mi">1</span>), minlength=k.max()+<span class="mi">1</span>)[k]; dr.append(robust(A, y, use*m*<span class="mf">1.</span>, <span class="mi">4</span>)[<span class="mi">0</span>][:L])
+    dr = np.array(dr); f = b[:L]; e = <span class="mf">1.48</span>*np.median(np.abs(dr-np.median(dr, <span class="mi">0</span>)), <span class="mi">0</span>); <span class="k">return</span> names, f, e, G[use &gt; <span class="mi">0</span>].sum(<span class="mi">0</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    d = np.load(S+<span class="s2">&quot;/study.npz&quot;</span>); s = str(d[<span class="s2">&quot;s&quot;</span>]).replace(<span class="s2">&quot;?&quot;</span>, <span class="s2">&quot;x&quot;</span>); known = d[<span class="s2">&quot;known&quot;</span>]; n = len(known)
+    sets = [(<span class="s2">&quot;QUOT&quot;</span>, moments(d[<span class="s2">&quot;x&quot;</span>], n))]
+    <span class="k">for</span> lay <span class="ow">in</span> (<span class="s2">&quot;LE&quot;</span>, <span class="s2">&quot;BE&quot;</span>, <span class="s2">&quot;8&quot;</span>): sets.append((<span class="sa">f</span><span class="s2">&quot;OURS </span>{lay}<span class="s2">&quot;</span>, moments(q.hold_tops(q.undo_filter(played(np.nan_to_num(predict(s, lay), nan=<span class="mi">60</span>), <span class="s2">&quot;h&quot;</span>+lay)), <span class="mf">.96</span>)[<span class="mi">0</span>], n)))
+    keep = {}
+    <span class="k">for</span> nm, v <span class="ow">in</span> sets:
+        b, e, sd, nk = pq(s, known, v); print(<span class="sa">f</span><span class="s2">&quot;</span>{nm}<span class="s2">: before p = </span>{b[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2"> +- </span>{e[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">, after q = </span>{b[<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2"> +- </span>{e[<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2">, gain </span>{<span class="mi">1</span>+b[<span class="mi">2</span>]/<span class="mi">100</span>:<span class="s2">.4f</span>}<span class="s2">, typical miss </span>{sd:<span class="s2">.2f</span>}<span class="s2">, </span>{nk}<span class="s2"> kinds of place&quot;</span>)
+    <span class="k">for</span> nm, v <span class="ow">in</span> sets[:<span class="mi">2</span>]:
+        names, f, e, cnt = by_place(s, known, v); w = np.array([ord(a[<span class="mi">1</span>])/<span class="mi">256</span> <span class="k">for</span> a <span class="ow">in</span> names]); f = f-np.median(f-w); print(nm, <span class="s2">&quot;fraction by seen character and the one before it: found, error, predicted by low byte first&quot;</span>)
+        <span class="k">for</span> a, ff, ee, ww, c <span class="ow">in</span> sorted(zip(names, f, e, w, cnt), key=<span class="k">lambda</span> z: -z[<span class="mi">4</span>]): print(<span class="sa">f</span><span class="s2">&quot;   </span>{a[<span class="mi">1</span>]!r}{a[<span class="mi">0</span>]!r}<span class="s2"> </span>{int(c):<span class="s2">4d</span>}<span class="s2"> times  </span>{ff:<span class="s2">.2f</span>}<span class="s2"> +- </span>{ee:<span class="s2">.2f</span>}<span class="s2">  </span>{ww:<span class="s2">.2f</span>}<span class="s2">   allowed codes </span>{max(<span class="mi">0</span>, (ff-<span class="mi">2</span>*ee)*<span class="mi">256</span>):<span class="s2">.0f</span>}<span class="s2"> to </span>{(ff+<span class="mi">2</span>*ee)*<span class="mi">256</span>:<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

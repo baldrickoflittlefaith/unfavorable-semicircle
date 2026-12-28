@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="frame_rhythm.py"><meta property="og:description" content="Shows at which frames of a video the picture changes."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/true-sizes/frame_rhythm.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>frame_rhythm.py · Unfavorable Semicircle</title><meta name="description" content="Shows at which frames of a video the picture changes.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/true-sizes/">checks/true-sizes/</a></p><h1>frame_rhythm.py</h1><p>Shows at which frames of a video the picture changes.</p><p class="dim">84 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/true-sizes/frame_rhythm.py">Open the plain file</a> · <button type="button" class="site-save" data-save="frame_rhythm.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows at which frames of a video the picture changes. Written to be read.</span>
+
+<span class="sd">    python3 frame_rhythm.py HULL.webm 4           a new picture every 4 frames</span>
+<span class="sd">    python3 frame_rhythm.py LANYARD.mp4 3         every third frame repeats the one before</span>
+<span class="sd">    python3 frame_rhythm.py RECOVER.webm 20       a new picture every 20 frames</span>
+
+<span class="sd">WHAT IT SHOWS. If a film was made at fewer pictures a second than it was saved with, the picture</span>
+<span class="sd">changes only at certain frames, and these stand in a fixed rhythm.</span>
+
+<span class="sd">HOW. Each frame is compared with the one before: how much the brightness of a point changes on</span>
+<span class="sd">average, of 255 levels. The frames are then sorted by what is left when their number, counted from</span>
+<span class="sd">0, is divided by the second number of the command. A change is large from 4 levels on. For RECOVER,</span>
+<span class="sd">whose lines tremble, a likeness of the two frames under 0.6 counts instead.</span>
+
+<span class="sd">GIVEN. That second number, the length of the rhythm.</span>
+
+<span class="sd">CONTROL. The same steps in random order, 10,000 times: how often do the large changes then gather</span>
+<span class="sd">as closely at one place of the rhythm?</span>
+
+<span class="sd">EXPECTED. HULL: 30 of 33 changes where 1 is left over, by luck about 8. LANYARD: hardly any change</span>
+<span class="sd">where 1 is left over (0.7), large ones elsewhere (16). RECOVER: the changes at frames 40, 60, 80,</span>
+<span class="sd">100, 120 and 140, and two others at 17 and 154.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg. The videos are fetched with get_files.py and files.tsv.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+
+<span class="k">def</span> <span class="nf">read_frames</span>(video):
+    <span class="sd">&quot;&quot;&quot;All frames in shades of gray, 50 x 50 points each.&quot;&quot;&quot;</span>
+    result = subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>,
+         <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=50:50:flags=area&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+        stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the pictures of </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(result.stdout, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">2500</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, rhythm):
+    frames = read_frames(video)
+    change = np.abs(np.diff(frames, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)            <span class="c1"># change[0] is at frame 1</span>
+    number = np.arange(<span class="mi">1</span>, len(frames))
+    <span class="k">if</span> rhythm &gt; <span class="mi">10</span>:
+        <span class="c1"># Lines that tremble change the brightness at every frame. A new picture is then one that</span>
+        <span class="c1"># is unlike the last: the likeness (correlation) of the two falls below 0.6</span>
+        large = np.array([np.corrcoef(a, b)[<span class="mi">0</span>, <span class="mi">1</span>] &lt; <span class="mf">0.6</span> <span class="k">for</span> a, b <span class="ow">in</span> zip(frames, frames[<span class="mi">1</span>:])])
+    <span class="k">else</span>:
+        large = change &gt;= <span class="mi">4</span>
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">: </span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames; </span>{large.sum()}<span class="s2"> changes are large&quot;</span>)
+    <span class="k">if</span> rhythm &gt; <span class="mi">10</span>:
+        print(<span class="s2">&quot;   at frames &quot;</span> + <span class="s2">&quot; &quot;</span>.join(str(k) <span class="k">for</span> k <span class="ow">in</span> number[large][:<span class="mi">60</span>]))
+    print(<span class="s2">&quot;   left over   average change   large changes&quot;</span>)
+    <span class="k">for</span> rest <span class="ow">in</span> range(rhythm):
+        here = number % rhythm == rest
+        <span class="k">if</span> rhythm &lt;= <span class="mi">10</span> <span class="ow">or</span> large[here].any():
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{rest:<span class="s2">6d</span>}<span class="s2"> </span>{change[here].mean():<span class="s2">15.1f</span>}<span class="s2"> </span>{large[here].sum():<span class="s2">11d</span>}<span class="s2"> of &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{here.sum()}<span class="s2">&quot;</span>)
+    most = max(large[number % rhythm == rest].sum() <span class="k">for</span> rest <span class="ow">in</span> range(rhythm))
+    random = np.random.default_rng(<span class="mi">1</span>)
+    as_many, usual = <span class="mi">0</span>, []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>):
+        mixed = random.permutation(large)
+        counts = np.bincount(number % rhythm, weights=mixed, minlength=rhythm)
+        as_many += counts.max() &gt;= most
+        usual.append(counts.max())
+    print(<span class="sa">f</span><span class="s2">&quot;   most at one place: </span>{most}<span class="s2">. CONTROL, in random order </span>{np.median(usual):<span class="s2">.0f</span>}<span class="s2"> in the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;middle case, and </span>{most}<span class="s2"> or more in </span>{as_many:<span class="s2">,</span>}<span class="s2"> of 10,000 orders&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> re.fullmatch(<span class="sa">r</span><span class="s2">&quot;[1-9]\d*&quot;</span>, sys.argv[<span class="mi">2</span>]):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> in this folder.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], int(sys.argv[<span class="mi">2</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

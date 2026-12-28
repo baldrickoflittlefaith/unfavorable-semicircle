@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="same_sound.py"><meta property="og:description" content="Shows that two videos play the same recording."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/same_sound.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>same_sound.py · Unfavorable Semicircle</title><meta name="description" content="Shows that two videos play the same recording.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>same_sound.py</h1><p>Shows that two videos play the same recording.</p><p class="dim">136 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/same_sound.py">Open the plain file</a> · <button type="button" class="site-save" data-save="same_sound.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that two videos play the same recording. Written to be read.</span>
+
+<span class="sd">    python3 same_sound.py holdout &quot;HOLDOUT.webm&quot; &quot;RESET_STRANGE_YD-234123114.mp4&quot;</span>
+<span class="sd">    python3 same_sound.py                 lists the pairs that it knows, with the names of their videos</span>
+
+<span class="sd">WHAT IT SHOWS. Pieces of the first sound are found again in the second, in the same order and at</span>
+<span class="sd">the same distances. A person who plays or says something twice makes two waves that differ in</span>
+<span class="sd">detail, so a wave that agrees closely was copied and not made again.</span>
+
+<span class="sd">HOW. 1. From the first sound several pieces are taken, spread evenly over the part named in PAIRS.</span>
+<span class="sd">2. If one sound is slower than the other, the pieces are slowed by the number named there; 1.0</span>
+<span class="sd">means the same speed. 3. Each is laid on every place of the second sound. The measure is the</span>
+<span class="sd">likeness (correlation): 1 is the same wave, 0 unrelated. 4. If the recording is the same, the</span>
+<span class="sd">places lie on one line: the time in the second sound is the time in the first, times the slowing,</span>
+<span class="sd">plus one constant. The program finds the constant that suits all pieces best, and shows how well</span>
+<span class="sd">each piece fits there.</span>
+
+<span class="sd">GIVEN. Which parts are compared, which side of the sound, the pitches compared, and the slowing.</span>
+<span class="sd">The places are not given.</span>
+
+<span class="sd">CONTROL. The same pieces played backward. They have the same pitches and loudness, so what they</span>
+<span class="sd">score is luck.</span>
+
+<span class="sd">EXPECTED. Every piece has a likeness far above that of the control.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. The videos are fetched with get_files.py and files.tsv.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="c1"># name: (what is compared, names of the two videos in the archives,</span>
+<span class="c1">#        side and part of the first in seconds, side and part of the second,</span>
+<span class="c1">#        slowing, seconds in a piece, number of pieces, lowest and highest pitch in hertz)</span>
+LEFT, RIGHT, BOTH = <span class="s2">&quot;c0=c0&quot;</span>, <span class="s2">&quot;c0=c1&quot;</span>, <span class="s2">&quot;c0=.5*c0+.5*c1&quot;</span>
+PAIRS = {
+    <span class="s2">&quot;holdout&quot;</span>: (<span class="s2">&quot;HOLDOUT and RESET STRANGE YD&quot;</span>,
+                <span class="s2">&quot;HOLDOUT.webm&quot;</span>, <span class="s2">&quot;RESET_STRANGE_YD-234123114.mp4&quot;</span>,
+                LEFT, (<span class="mi">500</span>, <span class="mi">2850</span>), LEFT, (<span class="mi">400</span>, <span class="mi">2950</span>), <span class="mf">1.0</span>, <span class="mi">20</span>, <span class="mi">7</span>, (<span class="mi">100</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;slim&quot;</span>: (<span class="s2">&quot;SLIM 3 and HARVEST, left sides&quot;</span>,
+             <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 3-DezMGw0g5W0.webm&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">HARVEST-Zi0Xvn2AeFc.webm&quot;</span>,
+             LEFT, (<span class="mi">378</span>, <span class="mi">592</span>), LEFT, (<span class="mi">24000</span>, <span class="mi">24800</span>), <span class="mf">1.0</span>, <span class="mi">8</span>, <span class="mi">8</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;slim-1&quot;</span>: (<span class="s2">&quot;SLIM 1 and HARVEST, left sides&quot;</span>,
+               <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 1-7aTUD2s0lDA.webm&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">HARVEST-Zi0Xvn2AeFc.webm&quot;</span>,
+               LEFT, (<span class="mi">378</span>, <span class="mi">592</span>), LEFT, (<span class="mi">24000</span>, <span class="mi">24800</span>), <span class="mf">1.0</span>, <span class="mi">8</span>, <span class="mi">8</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;strand&quot;</span>: (<span class="s2">&quot;The end of STRAND 0 and the beginning of STRAND 1&quot;</span>,
+               <span class="s2">&quot;STRAND 0.mp4&quot;</span>, <span class="s2">&quot;STRAND 1.mp4&quot;</span>,
+               LEFT, (<span class="mf">37.1</span>, <span class="mf">39.0</span>), LEFT, (<span class="mi">0</span>, <span class="mi">12</span>), <span class="mf">1.0</span>, <span class="mf">0.25</span>, <span class="mi">6</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;belt-15-2&quot;</span>: (<span class="s2">&quot;The end of BELT 15 and the beginning of BELT 2&quot;</span>,
+                  <span class="s2">&quot;</span>\u2295<span class="s2">BELT 15.mp4&quot;</span>, <span class="s2">&quot;</span>\u2295<span class="s2">BELT 2.mp4&quot;</span>,
+                  LEFT, (<span class="mi">333</span>, <span class="mi">370</span>), LEFT, (<span class="mi">0</span>, <span class="mi">200</span>), <span class="mf">1.0</span>, <span class="mi">3</span>, <span class="mi">8</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;belt-2-9&quot;</span>: (<span class="s2">&quot;The end of BELT 2 and the beginning of BELT 9&quot;</span>,
+                 <span class="s2">&quot;</span>\u2295<span class="s2">BELT 2.mp4&quot;</span>, <span class="s2">&quot;</span>\u2295<span class="s2">BELT 9.mp4&quot;</span>,
+                 LEFT, (<span class="mi">38</span>, <span class="mi">200</span>), LEFT, (<span class="mi">0</span>, <span class="mi">370</span>), <span class="mf">1.0</span>, <span class="mi">3</span>, <span class="mi">8</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+    <span class="s2">&quot;handshake-dual&quot;</span>: (<span class="s2">&quot;The handshake of ZUFCHO in DUAL 0&quot;</span>,
+                       <span class="s2">&quot;ZUFCHO-VVUJIxHRHUU.webm&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">DUAL 0-cmcweRQdj1w.webm&quot;</span>,
+                       RIGHT, (<span class="mf">3.43</span>, <span class="mf">3.85</span>), LEFT, (<span class="mi">0</span>, <span class="mi">600</span>), <span class="mf">1.0</span>, <span class="mf">0.25</span>, <span class="mi">3</span>, (<span class="mi">50</span>, <span class="mi">1900</span>)),
+}
+RATE = <span class="mi">4000</span>                          <span class="c1"># heights a second</span>
+
+
+<span class="k">def</span> <span class="nf">read_sound</span>(video, side, part, pitches, slowing=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;A part of the sound, with RATE heights a second. Slowed sounds get more heights, which</span>
+<span class="sd">    is the same as playing them longer. Only the pitches named are kept.&quot;&quot;&quot;</span>
+    start, end = part
+    result = subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(start), <span class="s2">&quot;-t&quot;</span>, str(end - start),
+         <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>, <span class="sa">f</span><span class="s2">&quot;pan=mono|</span>{side}<span class="s2">&quot;</span>,
+         <span class="s2">&quot;-ar&quot;</span>, str(round(RATE * slowing)), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    sound = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    spectrum = np.fft.rfft(sound)
+    hertz = np.fft.rfftfreq(len(sound), <span class="mi">1</span> / RATE)
+    spectrum[(hertz &lt; pitches[<span class="mi">0</span>]) | (hertz &gt; pitches[<span class="mi">1</span>])] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(spectrum, len(sound))
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, sound):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with every place of a sound.&quot;&quot;&quot;</span>
+    count = len(piece)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(sound) + count)))
+    piece = piece - piece.mean()
+    products = np.fft.irfft(np.fft.rfft(sound, size) * np.conj(np.fft.rfft(piece, size)), size)
+    products = products[:len(sound) - count + <span class="mi">1</span>]
+    sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(sound)], np.r_[<span class="mi">0</span>, np.cumsum(sound ** <span class="mi">2</span>)]
+    power = squares[count:] - squares[:-count] - (sums[count:] - sums[:-count]) ** <span class="mi">2</span> / count
+    quiet = power &lt; power.max() * <span class="mf">1e-7</span>                   <span class="c1"># silence resembles nothing</span>
+    <span class="k">return</span> np.where(quiet, <span class="mi">0</span>, products / np.sqrt(np.maximum(power, <span class="mf">1e-12</span>) * (piece @ piece)))
+
+
+<span class="k">def</span> <span class="nf">main</span>(pair, first_video, second_video):
+    (title, _, _, first_side, first_part, second_side, second_part, slowing, seconds, pieces,
+     pitches) = PAIRS[pair]
+    first = read_sound(first_video, first_side, first_part, pitches, slowing)
+    second = read_sound(second_video, second_side, second_part, pitches)
+    count = int(seconds * slowing * RATE)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">. </span>{pieces}<span class="s2"> pieces of </span>{seconds}<span class="s2"> s, slowed </span>{slowing}<span class="s2"> times, laid on every place &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;from </span>{second_part[<span class="mi">0</span>]:<span class="s2">,</span>}<span class="s2"> to </span>{second_part[<span class="mi">1</span>]:<span class="s2">,</span>}<span class="s2"> s&quot;</span>)
+    print(<span class="s2">&quot;   first video      second video    likeness   backward&quot;</span>)
+    times = np.linspace(<span class="mi">0</span>, len(first) - count, pieces).astype(int)     <span class="c1"># where each piece begins</span>
+    longest = len(second) - times[-<span class="mi">1</span>] - count
+    <span class="k">if</span> longest &lt; <span class="mi">1</span>:
+        sys.exit(<span class="s2">&quot;The second sound is too short for this comparison.&quot;</span>)
+    <span class="c1"># On a line, all pieces are displaced by the same constant. For every constant the likenesses</span>
+    <span class="c1"># of all pieces are therefore put in one column, and the column with the highest average is</span>
+    <span class="c1"># taken. A sound that repeats itself has several good columns; any one of them is an answer.</span>
+    lines = [-times[<span class="mi">0</span>], len(second) - times[-<span class="mi">1</span>] - count]
+    forward, backward = [np.array([
+        slide(first[start:start + count][::way], second)[start + lines[<span class="mi">0</span>]:start + lines[<span class="mi">1</span>]]
+        <span class="k">for</span> start <span class="ow">in</span> times]) <span class="k">for</span> way <span class="ow">in</span> (<span class="mi">1</span>, -<span class="mi">1</span>)]
+    best, chance = int(forward.mean(axis=<span class="mi">0</span>).argmax()), int(backward.mean(axis=<span class="mi">0</span>).argmax())
+    constant = second_part[<span class="mi">0</span>] + (best + lines[<span class="mi">0</span>]) / RATE - first_part[<span class="mi">0</span>] * slowing
+    <span class="k">for</span> start, right, wrong <span class="ow">in</span> zip(times, forward[:, best], backward[:, chance]):
+        time = first_part[<span class="mi">0</span>] + start / RATE / slowing
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{time:<span class="s2">10.3f</span>}<span class="s2"> s   </span>{time * slowing + constant:<span class="s2">10.3f</span>}<span class="s2"> s     </span>{right:<span class="s2">.3f</span>}<span class="s2">       &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{wrong:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;all pieces lie on one line: second = first x </span>{slowing}<span class="s2"> </span>{constant:<span class="s2">+.4f</span>}<span class="s2"> s&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;lowest likeness </span>{forward[:, best].min():<span class="s2">.3f</span>}<span class="s2">. CONTROL, the best line of the pieces &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;played backward: highest </span>{backward[:, chance].max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> PAIRS:
+        sys.exit(__doc__ + <span class="s2">&quot;</span>\n<span class="s2">Pairs:</span>\n<span class="s2">&quot;</span> + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(
+            <span class="sa">f</span><span class="s2">&quot;  </span>{name}<span class="s2">: </span>{pair[<span class="mi">0</span>]}\n<span class="s2">      </span>{pair[<span class="mi">1</span>]}<span class="s2">   </span>{pair[<span class="mi">2</span>]}<span class="s2">&quot;</span> <span class="k">for</span> name, pair <span class="ow">in</span> PAIRS.items()))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">2</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

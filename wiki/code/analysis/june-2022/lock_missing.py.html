@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_missing.py"><meta property="og:description" content="Did whoever posted LOCK in June 2022 have the original?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/june-2022/lock_missing.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_missing.py · Unfavorable Semicircle</title><meta name="description" content="Did whoever posted LOCK in June 2022 have the original?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/june-2022/">analysis/june-2022/</a></p><h1>lock_missing.py</h1><p>Did whoever posted LOCK in June 2022 have the original?</p><p class="dim">49 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/june-2022/lock_missing.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_missing.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-single-videos.html">Test log: LOCK and other single videos</a></li><li><a href="../../../../wiki/lock.html">LOCK</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-single-videos.html#the-june-2022-lock-holds-unseen-pixels">The June 2022 LOCK holds unseen pixels</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Did whoever posted LOCK in June 2022 have the original?  LOCK&#39;s video keeps only about 30 of every 38 pixels.</span>
+<span class="sd">Match each video frame to a pixel of the posted 250x250 picture, then look at the pixels no video frame shows.&quot;&quot;&quot;</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+P = np.asarray(Image.open(<span class="s2">&quot;sources/community-wiki/docs/june_22_LOCK_version.png&quot;</span>).convert(<span class="s2">&quot;RGB&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+V = np.fromfile(<span class="s2">&quot;viewer/composites/one-offs/lock.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+n = len(V); print(<span class="s2">&quot;posted pixels&quot;</span>, len(P), <span class="s2">&quot;video frames&quot;</span>, n)
+cor = <span class="k">lambda</span> a, b: np.corrcoef(a.ravel(), b.ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+best = []
+<span class="k">for</span> r <span class="ow">in</span> (<span class="s2">&quot;floor&quot;</span>, <span class="s2">&quot;round&quot;</span>, <span class="s2">&quot;ceil&quot;</span>):
+    <span class="k">for</span> off <span class="ow">in</span> np.arange(-<span class="mi">3</span>, <span class="mf">3.01</span>, <span class="mf">.05</span>):
+        i = getattr(np, r)(np.arange(n) * <span class="mi">38</span> / <span class="mi">30</span> + off).astype(int); ok = (i &gt;= <span class="mi">0</span>) &amp; (i &lt; len(P))
+        best.append((cor(V[ok], P[i[ok]]), r, off))
+print(<span class="s2">&quot;best alignments&quot;</span>, [(round(c, <span class="mi">4</span>), r, o) <span class="k">for</span> c, r, o <span class="ow">in</span> sorted(best, reverse=<span class="kc">True</span>)[:<span class="mi">4</span>]])
+c, r, off = max(best)
+i = getattr(np, r)(np.arange(n) * <span class="mi">38</span> / <span class="mi">30</span> + off).astype(int); i = i[(i &gt;= <span class="mi">0</span>) &amp; (i &lt; len(P))]
+shown = np.zeros(len(P), bool); shown[i] = <span class="kc">True</span>; gone = ~shown
+print(<span class="s2">&quot;pixels no frame shows&quot;</span>, gone.sum(), <span class="sa">f</span><span class="s2">&quot;</span>{gone.mean():<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+g = P.sum(<span class="mi">1</span>) / <span class="mi">3</span>; I = g.reshape(<span class="mi">250</span>, <span class="mi">250</span>); G = gone.reshape(<span class="mi">250</span>, <span class="mi">250</span>)
+print(<span class="s2">&quot;mean brightness shown / missing&quot;</span>, g[shown].mean().round(<span class="mi">2</span>), g[gone].mean().round(<span class="mi">2</span>), <span class="s2">&quot; share lit&quot;</span>, (g[shown] &gt; <span class="mi">40</span>).mean().round(<span class="mi">3</span>), (g[gone] &gt; <span class="mi">40</span>).mean().round(<span class="mi">3</span>))
+<span class="c1"># If the gaps had been filled from the video, a missing pixel would copy the pixel before or after it in the row.</span>
+j = np.flatnonzero(gone); j = j[(j &gt; <span class="mi">0</span>) &amp; (j &lt; len(P) - <span class="mi">1</span>)]; k = np.flatnonzero(shown); k = k[(k &gt; <span class="mi">0</span>) &amp; (k &lt; len(P) - <span class="mi">1</span>)]
+near = <span class="k">lambda</span> q: np.minimum(abs(P[q] - P[q - <span class="mi">1</span>]).max(<span class="mi">1</span>), abs(P[q] - P[q + <span class="mi">1</span>]).max(<span class="mi">1</span>))
+mid = <span class="k">lambda</span> q: abs(P[q] - (P[q - <span class="mi">1</span>] + P[q + <span class="mi">1</span>]) / <span class="mi">2</span>).max(<span class="mi">1</span>)
+<span class="k">for</span> name, q <span class="ow">in</span> ((<span class="s2">&quot;missing&quot;</span>, j), (<span class="s2">&quot;shown&quot;</span>, k)):
+    L = q[g[q] &gt; <span class="mi">40</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: lit pixels </span>{len(L)}<span class="s2">; equal (within 8) to a neighbour </span>{(near(L) &lt;= <span class="mi">8</span>).mean():<span class="s2">.3f</span>}<span class="s2">; equal to the average of both </span>{(mid(L) &lt;= <span class="mi">8</span>).mean():<span class="s2">.3f</span>}<span class="s2">; median difference </span>{np.median(near(L)):<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+
+print(<span class="s2">&quot;</span>\n<span class="s2">Other explanations&quot;</span>)
+R = np.fromfile(<span class="s2">&quot;viewer/composites/one-offs/relock.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+print(<span class="s2">&quot;RELOCK frames&quot;</span>, len(R), <span class="s2">&quot;correlation with LOCK, frame by frame&quot;</span>, round(cor(R, V), <span class="mi">4</span>))
+m = np.zeros((<span class="mi">250</span>, <span class="mi">250</span>), bool); c = []
+<span class="k">for</span> off <span class="ow">in</span> np.arange(-<span class="mi">1</span>, <span class="mf">1.01</span>, <span class="mf">.05</span>):   <span class="c1"># does any alignment of RELOCK cover the missing pixels?</span>
+    q = np.floor(np.arange(len(R)) * <span class="mi">38</span> / <span class="mi">30</span> + off).astype(int); ok = (q &gt;= <span class="mi">0</span>) &amp; (q &lt; len(P)); c.append((round(cor(R[ok], P[q[ok]]), <span class="mi">4</span>), off, int(np.isin(np.flatnonzero(gone), q[ok]).sum())))
+print(<span class="s2">&quot;RELOCK best fit (correlation, offset, missing pixels covered)&quot;</span>, max(c))
+<span class="c1"># Does the unseen detail belong to the picture?  Compare each pixel with a blur of the VIDEO&#39;s pixels around it (never the posted ones).</span>
+Y = np.zeros(len(P)); Y[i] = V[:len(i)].sum(<span class="mi">1</span>) / <span class="mi">3</span>; W = shown.astype(float)
+<span class="k">def</span> <span class="nf">around</span>(a, r=<span class="mi">2</span>):
+    A = a.reshape(<span class="mi">250</span>, <span class="mi">250</span>); s = np.zeros((<span class="mi">250</span>, <span class="mi">250</span>))
+    <span class="k">for</span> dy <span class="ow">in</span> range(-r, r + <span class="mi">1</span>):
+        <span class="k">for</span> dx <span class="ow">in</span> range(-r, r + <span class="mi">1</span>):
+            <span class="k">if</span> dx <span class="ow">or</span> dy: s += np.roll(A, (dy, dx), (<span class="mi">0</span>, <span class="mi">1</span>))
+    <span class="k">return</span> s.ravel()
+E_ = around(Y * W) / np.maximum(around(W), <span class="mi">1</span>)
+print(<span class="s2">&quot;fit to the video&#39;s surroundings: shown&quot;</span>, round(cor(g[shown], E_[shown]), <span class="mi">3</span>), <span class="s2">&quot; missing&quot;</span>, round(cor(g[gone], E_[gone]), <span class="mi">3</span>))
+rng = np.random.default_rng(<span class="mi">1</span>); s = [cor(rng.permutation(g[gone]), E_[gone]) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>)]
+print(<span class="s2">&quot;same, missing pixels shuffled: highest of 1000&quot;</span>, round(max(s), <span class="mi">3</span>))
+w = <span class="k">lambda</span> q: (P[q].max(<span class="mi">1</span>) - P[q].min(<span class="mi">1</span>))
+print(<span class="s2">&quot;colourfulness of lit pixels: shown&quot;</span>, w(k[g[k] &gt; <span class="mi">40</span>]).mean().round(<span class="mi">1</span>), <span class="s2">&quot;missing&quot;</span>, w(j[g[j] &gt; <span class="mi">40</span>]).mean().round(<span class="mi">1</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

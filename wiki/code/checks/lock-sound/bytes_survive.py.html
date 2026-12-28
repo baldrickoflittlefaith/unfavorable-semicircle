@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="bytes_survive.py"><meta property="og:description" content="Shows how much of a computer file is left after it was played as sound and compressed."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/bytes_survive.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bytes_survive.py · Unfavorable Semicircle</title><meta name="description" content="Shows how much of a computer file is left after it was played as sound and compressed.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>bytes_survive.py</h1><p>Shows how much of a computer file is left after it was played as sound and compressed.</p><p class="dim">99 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/bytes_survive.py">Open the plain file</a> · <button type="button" class="site-save" data-save="bytes_survive.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows how much of a computer file is left after it was played as sound and compressed. Written to</span>
+<span class="sd">be read.</span>
+
+<span class="sd">    python3 bytes_survive.py jfxwebkit.dll        or any other file of 200,000 bytes or more</span>
+
+<span class="sd">This is an experiment and not a measurement of a video. The file is read as numbers, never run.</span>
+
+<span class="sd">HOW. 1. 90,000 bytes from the middle of the file become the heights of a wave, one byte each, at</span>
+<span class="sd">several speeds. 2. ffmpeg brings the wave to 48,000 heights a second with the method that Audacity</span>
+<span class="sd">uses, and compresses it with Opus, the format of LOCK&#39;s soundtrack, at the same rate of data (189</span>
+<span class="sd">kbit/s) and at half of it. 3. The wave is read again at the moments of the bytes, and each height is</span>
+<span class="sd">turned back into the nearest whole number from 0 to 255.</span>
+
+<span class="sd">LIKENESS is 1 if the heights rise and fall as the bytes do, and 0 if they are unrelated. EXACT is</span>
+<span class="sd">the share of the bytes that come back as they were. ERROR is the middle error, of 255.</span>
+
+<span class="sd">CONTROLS. The same without compression, and random bytes in place of the file.</span>
+
+<span class="sd">EXPECTED. With jfxwebkit.dll at 1,500 bytes a second, the speed in LOCK: likeness 0.97, and 22% of</span>
+<span class="sd">the bytes exact, at both rates of data. Without compression it is 0.98 and 37%, so that much of the</span>
+<span class="sd">loss comes from the slowing. How many bytes are exact depends on the file: random bytes 3%, and</span>
+<span class="sd">libpython3.14.so, with which the experiment was first made, 7%.</span>
+
+<span class="sd">NOT SHOWN. What YouTube&#39;s own encoder does, which is not the same program.</span>
+
+<span class="sd">Needs Python 3, numpy and an ffmpeg with libsoxr and libopus.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> tempfile
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+RATE = <span class="mi">48000</span>
+COUNT = <span class="mi">90000</span>
+SLOWER = (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">8</span>, <span class="mi">32</span>)                             <span class="c1"># samples for each byte; LOCK has 32</span>
+
+
+<span class="k">def</span> <span class="nf">ffmpeg</span>(*options, given=<span class="kc">None</span>):
+    result = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, *options], input=given,
+                            stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode:
+        sys.exit(<span class="s2">&quot;This ffmpeg cannot do the experiment. It needs libsoxr and libopus.&quot;</span>)
+    <span class="k">return</span> result.stdout
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(numbers):
+    <span class="k">return</span> numbers - np.convolve(numbers, np.ones(<span class="mi">9</span>) / <span class="mi">9</span>, <span class="s2">&quot;same&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">play_and_read</span>(data, slower, rate_of_data, folder):
+    <span class="sd">&quot;&quot;&quot;The bytes as sound, compressed unless rate_of_data is None, and read again.&quot;&quot;&quot;</span>
+    wave = ((data.astype(float) - <span class="mi">128</span>) / <span class="mi">128</span> * <span class="mf">0.35</span>).astype(<span class="s2">&quot;&lt;f4&quot;</span>)
+    both = np.stack([wave, np.zeros_like(wave)], axis=<span class="mi">1</span>)       <span class="c1"># the left side; the right is silent</span>
+    plain, coded = os.path.join(folder, <span class="s2">&quot;plain.wav&quot;</span>), os.path.join(folder, <span class="s2">&quot;coded.opus&quot;</span>)
+    ffmpeg(<span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE // slower), <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+           <span class="sa">f</span><span class="s2">&quot;aresample=</span>{RATE}<span class="s2">:resampler=soxr:precision=28&quot;</span>, <span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;pcm_f32le&quot;</span>, plain,
+           given=both.tobytes())
+    <span class="k">if</span> rate_of_data:
+        ffmpeg(<span class="s2">&quot;-i&quot;</span>, plain, <span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;libopus&quot;</span>, <span class="s2">&quot;-b:a&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{rate_of_data}<span class="s2">k&quot;</span>, coded)
+    heard = ffmpeg(<span class="s2">&quot;-i&quot;</span>, coded <span class="k">if</span> rate_of_data <span class="k">else</span> plain, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>)
+    heard = np.frombuffer(heard, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)[:, <span class="mi">0</span>].astype(float)
+
+    original, best = without_slow_changes(data.astype(float)), (-<span class="mi">1</span>, <span class="kc">None</span>)
+    <span class="k">for</span> shift <span class="ow">in</span> np.linspace(-slower, slower, max(<span class="mi">33</span>, <span class="mi">2</span> * slower + <span class="mi">1</span>)):
+        heights = np.interp(np.arange(len(data)) * slower + shift, np.arange(len(heard)), heard)
+        alike = np.corrcoef(without_slow_changes(heights)[<span class="mi">50</span>:-<span class="mi">50</span>], original[<span class="mi">50</span>:-<span class="mi">50</span>])[<span class="mi">0</span>, <span class="mi">1</span>]
+        <span class="k">if</span> alike &gt; best[<span class="mi">0</span>]:
+            best = alike, heights
+    alike, heights = best
+    read = np.round(np.polyval(np.polyfit(heights, data, <span class="mi">1</span>), heights)).clip(<span class="mi">0</span>, <span class="mi">255</span>)
+    error = np.abs(read - data)
+    <span class="k">return</span> alike, (error == <span class="mi">0</span>).mean(), np.median(error)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    data = np.fromfile(name, np.uint8)
+    <span class="k">if</span> len(data) &lt; <span class="mi">2</span> * COUNT:
+        sys.exit(<span class="s2">&quot;The file is too short.&quot;</span>)
+    middle = data[len(data) // <span class="mi">2</span>:][:COUNT]
+    random = np.random.default_rng(<span class="mi">1</span>).integers(<span class="mi">0</span>, <span class="mi">256</span>, COUNT).astype(np.uint8)
+    <span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> folder:
+        <span class="k">for</span> title, piece <span class="ow">in</span> ((<span class="s2">&quot;the file&quot;</span>, middle), (<span class="s2">&quot;CONTROL, random bytes&quot;</span>, random)):
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{title}\n<span class="s2">   bytes a second   data rate        likeness   exact   error&quot;</span>)
+            <span class="k">for</span> slower <span class="ow">in</span> SLOWER:
+                <span class="k">for</span> rate_of_data <span class="ow">in</span> (<span class="kc">None</span>, <span class="mi">189</span>, <span class="mi">96</span>):
+                    alike, exact, error = play_and_read(piece, slower, rate_of_data, folder)
+                    how = <span class="sa">f</span><span class="s2">&quot;</span>{rate_of_data}<span class="s2"> kbit/s&quot;</span> <span class="k">if</span> rate_of_data <span class="k">else</span> <span class="s2">&quot;uncompressed&quot;</span>
+                    print(<span class="sa">f</span><span class="s2">&quot;   </span>{RATE // slower:<span class="s2">14,</span>}<span class="s2">   </span>{how:<span class="s2">12s</span>}<span class="s2">   </span>{alike:<span class="s2">10.2f</span>}<span class="s2">   </span>{exact:<span class="s2">5.0%</span>}<span class="s2">&quot;</span>
+                          <span class="sa">f</span><span class="s2">&quot;   </span>{error:<span class="s2">5.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

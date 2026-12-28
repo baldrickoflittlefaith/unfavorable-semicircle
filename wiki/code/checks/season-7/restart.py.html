@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="restart.py"><meta property="og:description" content="Shows that season 7 of the original series is one picture, started twice."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-7/restart.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>restart.py · Unfavorable Semicircle</title><meta name="description" content="Shows that season 7 of the original series is one picture, started twice.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-7/">checks/season-7/</a></p><h1>restart.py</h1><p>Shows that season 7 of the original series is one picture, started twice.</p><p class="dim">126 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-7/restart.py">Open the plain file</a> · <button type="button" class="site-save" data-save="restart.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/original-series.html">The original series</a></li><li><a href="../../../../wiki/season-7.html">Season 7: one sequence of colors, started twice</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that season 7 of the original series is one picture, started twice. Written to be read.</span>
+
+<span class="sd">    python3 restart.py videos.csv</span>
+
+<span class="sd">WHAT IT SHOWS. On April 17, 2015, the channel posted 270 videos (7a). Nearly 22 hours later it began</span>
+<span class="sd">a run of 7,112 (7b). The colors at the start of 7b are those of 7a in the same order, with</span>
+<span class="sd">different videos missing from each. The spoken characters are not the same, so they do not belong</span>
+<span class="sd">to the pixels.</span>
+
+<span class="sd">HOW. Common colors agree by accident, so only exact colors used at most 12 times in the whole</span>
+<span class="sd">original series are kept. The program then looks for the longest list of such colors that occurs</span>
+<span class="sd">in both runs in the same order. Colors in between that only one run has may be skipped, because</span>
+<span class="sd">videos are missing.</span>
+
+<span class="sd">CONTROLS, which should give a much shorter list:</span>
+<span class="sd">   elsewhere   7a against stretches of the same length from later in 7b</span>
+<span class="sd">   shuffled    7a against the start of 7b in random order. The openings share their colors, so</span>
+<span class="sd">               some agreement remains; what is left above it comes from the order</span>
+<span class="sd">   backward   7a against the start of 7b in reverse order</span>
+
+<span class="sd">INPUT. videos.csv, the table on this wiki with one line for each video of the first channel.</span>
+<span class="sd">Nothing is downloaded. Needs Python 3 and numpy.</span>
+
+<span class="sd">EXPECTED. 43 colors in the same order. Elsewhere at most 7, shuffled 19, backward 10. One of the</span>
+<span class="sd">43 pairs has the same character, as chance gives. Where a color occurs twice, another choice of</span>
+<span class="sd">the pair gives the same 43 colors and no such character.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+FIRST_RUN = <span class="mi">270</span>                   <span class="c1"># videos in 7a</span>
+<span class="c1"># videos of 7b that are compared: more than 7a, in case it lost more</span>
+OPENING = <span class="mi">330</span>
+<span class="c1"># a colour used more often than this in the whole series is left out</span>
+RARE = <span class="mi">12</span>
+
+
+<span class="k">def</span> <span class="nf">read_series</span>(name):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Color, season and character of every video of the original series, in the order of posting.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = [row <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file) <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>]
+    rows.sort(key=<span class="k">lambda</span> row: int(row[<span class="s2">&quot;order&quot;</span>]))
+    <span class="k">return</span> [((row[<span class="s2">&quot;r&quot;</span>], row[<span class="s2">&quot;g&quot;</span>], row[<span class="s2">&quot;b&quot;</span>]), row[<span class="s2">&quot;season&quot;</span>], row[<span class="s2">&quot;char&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> rows]
+
+
+<span class="k">def</span> <span class="nf">longest_common_list</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The longest list of colors found in both runs in the same order. Returns the pairs of places.</span>
+<span class="sd">    length[i][j] is the length of that list for the videos from i on in one run and from j on in</span>
+<span class="sd">    the other.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    length = np.zeros((len(one) + <span class="mi">1</span>, len(other) + <span class="mi">1</span>), int)
+    <span class="k">for</span> i <span class="ow">in</span> range(len(one) - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):
+        <span class="k">for</span> j <span class="ow">in</span> range(len(other) - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):
+            <span class="k">if</span> one[i] == other[j]:
+                length[i, j] = length[i + <span class="mi">1</span>, j + <span class="mi">1</span>] + <span class="mi">1</span>
+            <span class="k">else</span>:
+                length[i, j] = max(length[i + <span class="mi">1</span>, j], length[i, j + <span class="mi">1</span>])
+    pairs, i, j = [], <span class="mi">0</span>, <span class="mi">0</span>
+    <span class="k">while</span> i &lt; len(one) <span class="ow">and</span> j &lt; len(other):
+        <span class="k">if</span> one[i] == other[j]:
+            pairs.append((i, j))
+            i, j = i + <span class="mi">1</span>, j + <span class="mi">1</span>
+        <span class="k">elif</span> length[i + <span class="mi">1</span>, j] &gt;= length[i, j + <span class="mi">1</span>]:
+            i += <span class="mi">1</span>
+        <span class="k">else</span>:
+            j += <span class="mi">1</span>
+    <span class="k">return</span> pairs
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) != <span class="mi">1</span> <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    series = read_series(arguments[<span class="mi">0</span>])
+    uses = Counter(colour <span class="k">for</span> colour, _, _ <span class="ow">in</span> series)
+
+    <span class="k">def</span> <span class="nf">rare</span>(videos):
+        <span class="k">return</span> [(colour, character) <span class="k">for</span> colour, _, character <span class="ow">in</span> videos <span class="k">if</span> uses[colour] &lt;= RARE]
+
+    <span class="k">def</span> <span class="nf">agreement</span>(videos):
+        <span class="k">return</span> len(longest_common_list(first_colours, [colour <span class="k">for</span> colour, _ <span class="ow">in</span> rare(videos)]))
+
+    season = [video <span class="k">for</span> video <span class="ow">in</span> series <span class="k">if</span> video[<span class="mi">1</span>] == <span class="s2">&quot;7&quot;</span>]
+    first, second = season[:FIRST_RUN], season[FIRST_RUN:]
+    opening = second[:OPENING]
+    first_rare, opening_rare = rare(first), rare(opening)
+    first_colours = [colour <span class="k">for</span> colour, _ <span class="ow">in</span> first_rare]
+    print(<span class="sa">f</span><span class="s2">&quot;7a: </span>{len(first)}<span class="s2"> videos, </span>{len(first_rare)}<span class="s2"> with an uncommon color&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;7b: </span>{len(second):<span class="s2">,</span>}<span class="s2"> videos. Of the first </span>{OPENING}<span class="s2">, </span>{len(opening_rare)}<span class="s2"> have an &quot;</span>
+          <span class="s2">&quot;uncommon color&quot;</span>)
+
+    pairs = longest_common_list(first_colours, [colour <span class="k">for</span> colour, _ <span class="ow">in</span> opening_rare])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">in the same order in both: </span>{len(pairs)}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   the first ten:&quot;</span>, <span class="s2">&quot;  &quot;</span>.join(<span class="s2">&quot;</span>%s<span class="s2">,</span>%s<span class="s2">,</span>%s<span class="s2">&quot;</span> % first_colours[i] <span class="k">for</span> i, _ <span class="ow">in</span> pairs[:<span class="mi">10</span>]))
+
+    <span class="c1"># Every start would take long and neighbouring ones overlap, so one start in 50 is tried</span>
+    later = [agreement(second[start:start + OPENING])
+             <span class="k">for</span> start <span class="ow">in</span> range(OPENING, len(second) - OPENING, <span class="mi">50</span>)]
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    shuffled = [agreement([opening[i] <span class="k">for</span> i <span class="ow">in</span> chance.permutation(OPENING)]) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{len(later)}<span class="s2"> later places in 7b: </span>{max(later)}<span class="s2"> at most, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(later):<span class="s2">.0f</span>}<span class="s2"> typical&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the opening shuffled: </span>{max(shuffled)}<span class="s2"> at most in 20 orders, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(shuffled):<span class="s2">.0f</span>}<span class="s2"> typical&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the opening backward: </span>{agreement(opening[::-<span class="mi">1</span>])}<span class="s2">&quot;</span>)
+
+    same = sum(first_rare[i][<span class="mi">1</span>] == opening_rare[j][<span class="mi">1</span>] <span class="k">for</span> i, j <span class="ow">in</span> pairs)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">the voice says in 7a: </span>{<span class="s1">&#39;, &#39;</span>.join(sorted({video[<span class="mi">2</span>] <span class="k">for</span> video <span class="ow">in</span> first}))}<span class="s2">. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;In 7b it says </span>{len({video[<span class="mi">2</span>] <span class="k">for</span> video <span class="ow">in</span> second})}<span class="s2"> different things&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;pairs of the same color with the same character: </span>{same}<span class="s2"> of </span>{len(pairs)}<span class="s2">. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;Chance gives about </span>{len(pairs) / <span class="mi">37</span>:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">If the first figure is far above all controls, 7b begins with the picture of 7a. &quot;</span>
+          <span class="s2">&quot;That the&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">characters differ shows that they were not worked out from the colors.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

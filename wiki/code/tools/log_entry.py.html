@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="log_entry.py"><meta property="og:description" content="Adds one entry to the test log: to its log page, to the list of all tests (test-log.md) at the same place, to analysis/reconcile/entries.tsv (as &quot;unaffected&quot;) and to analysis/reconcile/count.txt."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/log_entry.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>log_entry.py · Unfavorable Semicircle</title><meta name="description" content="Adds one entry to the test log: to its log page, to the list of all tests (test-log.md) at the same place, to analysis/reconcile/entries.tsv (as &quot;unaffected&quot;) and to analysis/reconcile/count.txt.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>log_entry.py</h1><p>Adds one entry to the test log: to its log page, to the list of all tests (test-log.md) at the same place, to analysis/reconcile/entries.tsv (as &quot;unaffected&quot;) and to analysis/reconcile/count.txt.</p><p class="dim">120 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/log_entry.py">Open the plain file</a> · <button type="button" class="site-save" data-save="log_entry.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Adds one entry to the test log: to its log page, to the list of all tests (test-log.md) at the same place, to</span>
+<span class="sd">analysis/reconcile/entries.tsv (as &quot;unaffected&quot;) and to analysis/reconcile/count.txt.</span>
+
+<span class="sd">The numbers of tests on the ledger and on &quot;Older tests affected by newer results&quot; follow by themselves: those pages say</span>
+<span class="sd">{count:log}, and the builder fills it in. Only the date in the summary of the second is set here.</span>
+
+<span class="sd">Example, from the project folder. entry.txt holds the entry WITHOUT its heading. Its first paragraph is the answer:</span>
+
+<span class="sd">    None was found among 452 repositories.</span>
+
+<span class="sd">    **Question:** does a public project hold a box number that [[belt|BELT]] plays?</span>
+
+<span class="sd">    - **Date:** December 25, 2026. **Status:** run once.</span>
+<span class="sd">    - **Inputs:** ...</span>
+
+<span class="sd">  python3 tools/log_entry.py files &quot;Is a public project the source of BELT&#39;s Blueprint?&quot; \\</span>
+<span class="sd">      --before &quot;Which version of Unreal saved the Blueprint in HULL?&quot; \\</span>
+<span class="sd">      --text entry.txt --answer &quot;None among 452 repositories&quot;</span>
+
+<span class="sd">It prints the link for other pages, [[test-log-files#is-a-public-project-...|...]]. Build the wiki afterward. Everything is</span>
+<span class="sd">checked before anything is written, so after an error nothing has changed. It does not touch analysis/coverage/coverage.tsv,</span>
+<span class="sd">findings*.md or the questions in ledger.md: these need a person&#39;s words.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse, datetime, os, re, subprocess, sys
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+<span class="kn">import</span> markdown
+
+PAGES = <span class="s2">&quot;original letters colours pictures sizes dots single-videos sound soundtracks files&quot;</span>.split()
+
+
+<span class="k">def</span> <span class="nf">ids</span>(line):
+    <span class="sd">&quot;&quot;&quot;The addresses of a heading: the one the builder makes, and those written into it as &lt;span id&gt;.&quot;&quot;&quot;</span>
+    m = markdown.Markdown(extensions=[<span class="s2">&quot;toc&quot;</span>, <span class="s2">&quot;md_in_html&quot;</span>])
+    m.convert(line)
+    <span class="k">return</span> [m.toc_tokens[<span class="mi">0</span>][<span class="s2">&quot;id&quot;</span>]] + re.findall(<span class="sa">r</span><span class="s1">&#39;\bid=&quot;([^&quot;]+)&quot;&#39;</span>, line)
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument(<span class="s2">&quot;page&quot;</span>, choices=PAGES, help=<span class="s2">&quot;the log page, without test-log-&quot;</span>)
+    a.add_argument(<span class="s2">&quot;heading&quot;</span>, help=<span class="s2">&quot;the question, without ###&quot;</span>)
+    where = a.add_mutually_exclusive_group(required=<span class="kc">True</span>)
+    where.add_argument(<span class="s2">&quot;--before&quot;</span>, metavar=<span class="s2">&quot;HEADING&quot;</span>, help=<span class="s2">&quot;the entry on the same page that the new one goes in front of&quot;</span>)
+    where.add_argument(<span class="s2">&quot;--last-in&quot;</span>, metavar=<span class="s2">&quot;SUBJECT&quot;</span>, help=<span class="s2">&quot;instead: put it at the end of this subject (a ## heading of the page)&quot;</span>)
+    a.add_argument(<span class="s2">&quot;--text&quot;</span>, required=<span class="kc">True</span>, type=Path, help=<span class="s2">&quot;file with the entry, without the heading&quot;</span>)
+    a.add_argument(<span class="s2">&quot;--answer&quot;</span>, required=<span class="kc">True</span>, help=<span class="s2">&quot;the short answer in the list of all tests&quot;</span>)
+    a.add_argument(<span class="s2">&quot;--reason&quot;</span>, help=<span class="s1">&#39;why no later result touches it (default: &quot;New on &lt;today&gt;; nothing later touches it&quot;)&#39;</span>)
+    a.add_argument(<span class="s2">&quot;--root&quot;</span>, type=Path, default=Path(__file__).resolve().parent.parent, help=<span class="s2">&quot;another project folder, to try it on a copy&quot;</span>)
+    o = a.parse_args()
+    today = <span class="sa">f</span><span class="s2">&quot;</span>{datetime.date.today():<span class="s2">%B %-d, %Y</span>}<span class="s2">&quot;</span>
+    page, head, answer = <span class="sa">f</span><span class="s2">&quot;test-log-</span>{o.page}<span class="s2">&quot;</span>, o.heading.strip().removeprefix(<span class="s2">&quot;### &quot;</span>), o.answer.strip()
+    log, index, table, reconcile = (o.root / p <span class="k">for</span> p <span class="ow">in</span> (<span class="sa">f</span><span class="s2">&quot;wiki/pages/research/</span>{page}<span class="s2">.md&quot;</span>, <span class="s2">&quot;wiki/pages/research/test-log.md&quot;</span>, <span class="s2">&quot;analysis/reconcile/entries.tsv&quot;</span>, <span class="s2">&quot;wiki/pages/research/reconcile.md&quot;</span>))
+    old = {f: f.read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">for</span> f <span class="ow">in</span> (log, index, table, reconcile)}
+    bare = <span class="k">lambda</span> s: re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;[^&gt;]+&gt;&quot;</span>, <span class="s2">&quot;&quot;</span>, s).strip()
+
+    text = o.text.read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>).strip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    <span class="k">if</span> text.startswith(<span class="s2">&quot;### &quot;</span>):
+        first, _, text = text.partition(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+        <span class="k">if</span> first[<span class="mi">4</span>:].strip() != head:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The text begins with another heading: </span>{first}<span class="s2">&quot;</span>)
+        text = text.strip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    <span class="k">for</span> wrong, why <span class="ow">in</span> ((re.search(<span class="sa">r</span><span class="s2">&quot;[|\n\t]|\[\[&quot;</span>, head), <span class="s2">&quot;The heading may not hold | or [[ or a tab&quot;</span>), (re.search(<span class="sa">r</span><span class="s2">&quot;\n|\t|(?&lt;!</span>\\<span class="s2">)\|(?![^\[]*\]\])&quot;</span>, answer), <span class="s2">&quot;The answer may not hold | outside a link, a tab or a new line&quot;</span>),
+                       (<span class="ow">not</span> answer, <span class="s2">&quot;The answer is empty&quot;</span>), (re.search(<span class="sa">r</span><span class="s2">&quot;[\t\n]&quot;</span>, o.reason <span class="ow">or</span> <span class="s2">&quot;&quot;</span>), <span class="s2">&quot;The reason may not hold a tab or a new line&quot;</span>),
+                       (re.search(<span class="sa">r</span><span class="s2">&quot;^#{1,3} &quot;</span>, text, re.M), <span class="s2">&quot;The text holds a second heading&quot;</span>), (<span class="s2">&quot;**Inputs&quot;</span> <span class="ow">not</span> <span class="ow">in</span> text, <span class="s2">&quot;The text has no **Inputs:** line, without which the builder does not take it for a test&quot;</span>),
+                       (re.match(<span class="sa">r</span><span class="s2">&quot;\s*(\*\*(Question|Date|Inputs)|- |\||::|$)&quot;</span>, text), <span class="s2">&quot;The text has to begin with a paragraph that gives the answer&quot;</span>)):
+        <span class="k">if</span> wrong:
+            sys.exit(why)
+
+    lines = old[log].split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    entries = [n <span class="k">for</span> n, l <span class="ow">in</span> enumerate(lines) <span class="k">if</span> l.startswith(<span class="s2">&quot;### &quot;</span>)]
+    <span class="k">if</span> any(bare(lines[n][<span class="mi">4</span>:]) == bare(head) <span class="k">for</span> n <span class="ow">in</span> entries) <span class="ow">or</span> set(ids(<span class="s2">&quot;### &quot;</span> + head)) &amp; {i <span class="k">for</span> n <span class="ow">in</span> entries <span class="k">for</span> i <span class="ow">in</span> ids(lines[n])}:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{page}<span class="s2"> has an entry with this heading, or with the same address, already&quot;</span>)
+    rows = old[index].split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    row_of = <span class="k">lambda</span> n: [r <span class="k">for</span> r, l <span class="ow">in</span> enumerate(rows) <span class="k">if</span> l.startswith(<span class="s2">&quot;| &quot;</span>) <span class="ow">and</span> any(<span class="sa">f</span><span class="s2">&quot;[[</span>{page}<span class="s2">#</span>{i}<span class="s2">|&quot;</span> <span class="ow">in</span> l.split(<span class="s2">&quot; | &quot;</span>)[<span class="mi">0</span>] <span class="k">for</span> i <span class="ow">in</span> ids(lines[n]))]
+    <span class="k">if</span> o.before:
+        want, kind, beside = bare(o.before.removeprefix(<span class="s2">&quot;### &quot;</span>)), <span class="s2">&quot;entry&quot;</span>, <span class="mi">0</span>
+        found = [n <span class="k">for</span> n <span class="ow">in</span> entries <span class="k">if</span> bare(lines[n][<span class="mi">4</span>:]) == want]
+        at = found[<span class="mi">0</span>] <span class="k">if</span> len(found) == <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+        near = at
+    <span class="k">else</span>:
+        want, kind, beside = bare(o.last_in.removeprefix(<span class="s2">&quot;## &quot;</span>)), <span class="s2">&quot;subject&quot;</span>, <span class="mi">1</span>
+        found = [n <span class="k">for</span> n, l <span class="ow">in</span> enumerate(lines) <span class="k">if</span> l.startswith(<span class="s2">&quot;## &quot;</span>) <span class="ow">and</span> bare(l[<span class="mi">3</span>:]) == want]
+        at = near = <span class="kc">None</span>
+        <span class="k">if</span> len(found) == <span class="mi">1</span>:
+            at = next((n <span class="k">for</span> n <span class="ow">in</span> range(found[<span class="mi">0</span>] + <span class="mi">1</span>, len(lines)) <span class="k">if</span> lines[n].startswith(<span class="s2">&quot;## &quot;</span>)), len(lines))
+            near = max((n <span class="k">for</span> n <span class="ow">in</span> entries <span class="k">if</span> found[<span class="mi">0</span>] &lt; n &lt; at), default=<span class="kc">None</span>)
+            <span class="k">if</span> near <span class="ow">is</span> <span class="kc">None</span>:
+                sys.exit(<span class="sa">f</span><span class="s1">&#39;&quot;</span>{want}<span class="s1">&quot; has no entry yet. Put the first one there, and its table in test-log.md, by hand&#39;</span>)
+    <span class="k">if</span> len(found) != <span class="mi">1</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{page}<span class="s2"> has </span>{len(found) <span class="ow">or</span> <span class="s1">&#39;no&#39;</span>}<span class="s2"> </span>{kind}<span class="s2"> called: </span>{want}<span class="s2">&quot;</span>)
+    row = row_of(near)
+    <span class="k">if</span> len(row) != <span class="mi">1</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{index.name}<span class="s2"> has </span>{len(row) <span class="ow">or</span> <span class="s1">&#39;no&#39;</span>}<span class="s2"> rows for the entry beside the new one: </span>{lines[near][<span class="mi">4</span>:]}<span class="s2">&quot;</span>)
+
+    link = <span class="sa">f</span><span class="s2">&quot;[[</span>{page}<span class="s2">#</span>{ids(<span class="s1">&#39;### &#39;</span> + head)[<span class="mi">0</span>]}<span class="s2">|</span>{head}<span class="s2">]]&quot;</span>
+    before, after = <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(lines[:at]).rstrip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>), <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(lines[at:])
+    new = {log: <span class="sa">f</span><span class="s2">&quot;</span>{before}\n\n<span class="s2">### </span>{head}\n{text}\n<span class="s2">&quot;</span> + (<span class="sa">f</span><span class="s2">&quot;</span>\n{after}<span class="s2">&quot;</span> <span class="k">if</span> after <span class="k">else</span> <span class="s2">&quot;&quot;</span>)}
+    rows.insert(row[<span class="mi">0</span>] + beside, <span class="sa">f</span><span class="s2">&quot;| </span>{link}<span class="s2"> | </span>{answer}<span class="s2"> |&quot;</span>)
+    new[index] = <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(rows)
+    columns = old[table].split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>].count(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>) + <span class="mi">1</span>
+    cells = [page, head, <span class="s2">&quot;unaffected&quot;</span>, <span class="s2">&quot;&quot;</span>, o.reason <span class="ow">or</span> <span class="sa">f</span><span class="s2">&quot;New on </span>{today}<span class="s2">; nothing later touches it&quot;</span>]
+    new[table] = old[table].rstrip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>) + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span> + <span class="s2">&quot;</span>\t<span class="s2">&quot;</span>.join(cells + [<span class="s2">&quot;&quot;</span>] * (columns - len(cells))) + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+    new[reconcile], n = re.subn(<span class="sa">r</span><span class="s2">&quot;(tests in the log up to )(?:\d+ \w+|\w+ \d+,) \d</span>{4}<span class="s2">&quot;</span>, <span class="sa">rf</span><span class="s2">&quot;\g&lt;1&gt;</span>{today}<span class="s2">&quot;</span>, old[reconcile], count=<span class="mi">1</span>)
+    <span class="k">if</span> n != <span class="mi">1</span>:
+        sys.exit(<span class="sa">f</span><span class="s1">&#39;</span>{reconcile.name}<span class="s1">: the summary has no &quot;tests in the log up to &lt;date&gt;&quot;&#39;</span>)
+
+    <span class="k">for</span> f, t <span class="ow">in</span> new.items():
+        part = f.with_name(f.name + <span class="s2">&quot;.new&quot;</span>)
+        part.write_text(t, encoding=<span class="s2">&quot;utf-8&quot;</span>)
+        os.replace(part, f)
+    count = subprocess.run([sys.executable, <span class="s2">&quot;-B&quot;</span>, <span class="s2">&quot;analysis/reconcile/count.py&quot;</span>], cwd=o.root, capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+    (o.root / <span class="s2">&quot;analysis/reconcile/count.txt&quot;</span>).write_text(count, encoding=<span class="s2">&quot;utf-8&quot;</span>)
+    print(count.split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)[<span class="mi">0</span>])
+    print(<span class="s2">&quot;link:&quot;</span>, link)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

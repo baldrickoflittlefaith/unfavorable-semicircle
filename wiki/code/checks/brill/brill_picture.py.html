@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brill_picture.py"><meta property="og:description" content="Shows that the videos of BRILL are the pixels of one picture, 1,000 to a row."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brill/brill_picture.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brill_picture.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the videos of BRILL are the pixels of one picture, 1,000 to a row.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brill/">checks/brill/</a></p><h1>brill_picture.py</h1><p>Shows that the videos of BRILL are the pixels of one picture, 1,000 to a row.</p><p class="dim">133 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brill/brill_picture.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brill_picture.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the videos of BRILL are the pixels of one picture, 1,000 to a row.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 brill_picture.py brill_colours.csv</span>
+<span class="sd">    python3 brill_picture.py brill_colours.csv june_22_brill_composite.jpg</span>
+
+<span class="sd">WHAT IT SHOWS. BRILL is a series of about 40,000 videos with numbers for names. Each shows one</span>
+<span class="sd">color. In the order of the numbers, 1,000 to a row, they form the upper edge of a picture. The</span>
+<span class="sd">width follows from the videos alone. A Twitter account posted a whole picture of 1,000 x 1,000</span>
+<span class="sd">pixels in 2022. The videos of 2016 agree with its upper edge pixel by pixel.</span>
+
+<span class="sd">HOW. 1. A pixel usually resembles the one above it. The brightness of each video is compared with</span>
+<span class="sd">that of the video 2, 3, 4 ... 5,000 numbers later. The likeness (correlation) is 1 if two lists are</span>
+<span class="sd">identical and about 0 if they are unrelated. It should be highest at the length of a row. 2. The</span>
+<span class="sd">video with number N is compared with pixel N of the picture of 2022, counted from 0 along the rows.</span>
+
+<span class="sd">CONTROLS. The same with the videos in random order, and with the picture moved by some places.</span>
+
+<span class="sd">INPUT. brill_colours.csv, from this wiki: the number and the color of the 29,159 videos held, read</span>
+<span class="sd">from the videos with clips_to_colours.py, which also checks the table against any videos of the</span>
+<span class="sd">reader. One of them, number 37067, stands alone after a large gap and is not used. The picture of 2022 belongs to its maker and is not supplied here. It is in the community&#39;s</span>
+<span class="sd">wiki, under the name june_22_brill_composite.jpg:</span>
+<span class="sd">    https://github.com/ufscwiki/Unfavorable-Semicircle-Wiki/tree/main/docs</span>
+<span class="sd">Without it the program makes only the first test. Needs Python 3, numpy and Pillow. It writes</span>
+<span class="sd">brill-from-videos.png, in which missing videos are pink.</span>
+
+<span class="sd">EXPECTED. 1. Best at 1,000, with 0.85; more than 50 away at most 0.10; in random order 0.03 at</span>
+<span class="sd">most.</span>
+<span class="sd">2. 0.98 in place, 0.87 one place off, 0.03 at 500 places off.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+LAST = <span class="mi">29273</span>                      <span class="c1"># the last number before the large gap in the saved videos</span>
+WIDTH = <span class="mi">1000</span>                      <span class="c1"># used for the drawing only. The test tries every width</span>
+PICTURE_2022 = <span class="s2">&quot;e0b8d4f3b9cb00f1e1adb2c98bf4b6938e786b4e89a45ac971de414081bfa349&quot;</span>       <span class="c1"># SHA-256</span>
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(name):
+    <span class="sd">&quot;&quot;&quot;The color of every number from 0 to 29273. A number without a video stays empty (nan).&quot;&quot;&quot;</span>
+    colours = np.full((LAST + <span class="mi">1</span>, <span class="mi">3</span>), np.nan)
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file):
+            <span class="k">if</span> int(row[<span class="s2">&quot;number&quot;</span>]) &lt;= LAST:
+                colours[int(row[<span class="s2">&quot;number&quot;</span>])] = int(row[<span class="s2">&quot;r&quot;</span>]), int(row[<span class="s2">&quot;g&quot;</span>]), int(row[<span class="s2">&quot;b&quot;</span>])
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    known = ~np.isnan(one) &amp; ~np.isnan(other)
+    <span class="k">return</span> np.corrcoef(one[known], other[known])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">test_width</span>(brightness):
+    distances = np.arange(<span class="mi">2</span>, <span class="mi">5001</span>)
+    alike = np.array([likeness(brightness[:-distance], brightness[distance:])
+                      <span class="k">for</span> distance <span class="ow">in</span> distances])
+    print(<span class="s2">&quot;1. THE LENGTH OF A ROW, from the videos alone&quot;</span>)
+    rows = (distances &gt;= <span class="mi">100</span>) &amp; (distances &lt;= <span class="mi">1900</span>)
+    best = distances[rows][np.argmax(alike[rows])]
+    print(<span class="sa">f</span><span class="s2">&quot;   of all distances from 100 to 1,900 the best is </span>{best:<span class="s2">,</span>}<span class="s2">, at </span>{alike[best - <span class="mi">2</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   around it:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{d:<span class="s2">,</span>}<span class="s2">: </span>{alike[d - <span class="mi">2</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>
+                                     <span class="k">for</span> d <span class="ow">in</span> range(best - <span class="mi">2</span>, best + <span class="mi">3</span>)))
+    far = rows &amp; (np.abs(distances - best) &gt; <span class="mi">50</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   more than 50 away from it: </span>{alike[far].max():<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="s2">&quot;   two, three and four rows apart:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{alike[k * best - <span class="mi">2</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>
+                                                          <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">4</span>)))
+    mixed = np.random.default_rng(<span class="mi">1</span>).permutation(brightness)
+    control = [likeness(mixed[:-distance], mixed[distance:]) <span class="k">for</span> distance <span class="ow">in</span> distances[rows]]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the videos in random order: </span>{max(control):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_picture</span>(colours, name):
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha256(file.read()).hexdigest() != PICTURE_2022:
+            print(<span class="s2">&quot;   (this copy of the picture is not the one used on the wiki; figures may &quot;</span>
+                  <span class="s2">&quot;differ)&quot;</span>)
+    pixels = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)
+    <span class="k">if</span> pixels.shape != (<span class="mi">1000</span>, <span class="mi">1000</span>, <span class="mi">3</span>):
+        sys.exit(<span class="s2">&quot;The picture of 2022 should have 1,000 x 1,000 pixels.&quot;</span>)
+    pixels = pixels.reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. THE PICTURE OF 2022, pixel N against the video with number N&quot;</span>)
+    held = np.flatnonzero(~np.isnan(colours[:, <span class="mi">0</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(held):<span class="s2">,</span>}<span class="s2"> videos. Red, green, blue in place:&quot;</span>,
+          <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{likeness(colours[held, c], pixels[held, c]):<span class="s2">.3f</span>}<span class="s2">&quot;</span> <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">3</span>)))
+    brightness, light = colours.mean(axis=<span class="mi">1</span>), pixels.mean(axis=<span class="mi">1</span>)
+    <span class="k">for</span> title, places <span class="ow">in</span> ((<span class="s2">&quot;in place&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;CONTROL, one place off&quot;</span>, <span class="mi">1</span>),
+                          (<span class="s2">&quot;CONTROL, 5 places off&quot;</span>, <span class="mi">5</span>),
+                          (<span class="s2">&quot;CONTROL, 500 places off&quot;</span>, <span class="mi">500</span>)):
+        print(<span class="sa">f</span><span class="s2">&quot;   brightness, </span>{title}<span class="s2">: </span>{likeness(brightness[held], light[held + places]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    upside_down = pixels.reshape(<span class="mi">1000</span>, <span class="mi">1000</span>, <span class="mi">3</span>)[::-<span class="mi">1</span>].mean(axis=<span class="mi">2</span>).reshape(-<span class="mi">1</span>)
+    print(<span class="s2">&quot;   CONTROL, the picture upside down: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{likeness(brightness[held], upside_down[held]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">draw</span>(colours):
+    height = -(-len(colours) // WIDTH)
+    page = np.zeros((height * WIDTH, <span class="mi">3</span>), np.uint8)
+    page[:len(colours)] = np.where(np.isnan(colours), (<span class="mi">255</span>, <span class="mi">0</span>, <span class="mi">255</span>), np.nan_to_num(colours))
+    picture = Image.fromarray(page.reshape(height, WIDTH, <span class="mi">3</span>))
+    picture.resize((WIDTH, height * <span class="mi">4</span>), Image.NEAREST).save(<span class="s2">&quot;brill-from-videos.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">wrote brill-from-videos.png: </span>{height}<span class="s2"> rows of </span>{WIDTH:<span class="s2">,</span>}<span class="s2">, each drawn four times as &quot;</span>
+          <span class="s2">&quot;high as wide&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>) <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> arguments:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    colours = read_colours(arguments[<span class="mi">0</span>])
+    missing = int(np.isnan(colours[:, <span class="mi">0</span>]).sum())
+    print(<span class="sa">f</span><span class="s2">&quot;BRILL 0 to </span>{LAST}<span class="s2">: </span>{len(colours) - missing:<span class="s2">,</span>}<span class="s2"> videos held, </span>{missing}<span class="s2"> numbers without &quot;</span>
+          <span class="s2">&quot;one</span>\n<span class="s2">&quot;</span>)
+    test_width(colours.mean(axis=<span class="mi">1</span>))
+    <span class="k">if</span> len(arguments) == <span class="mi">2</span>:
+        test_picture(colours, arguments[<span class="mi">1</span>])
+    draw(colours)
+    print(<span class="s2">&quot;</span>\n<span class="s2">One sharp best distance that random order does not have, and agreement that is lost &quot;</span>
+          <span class="s2">&quot;when the&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">picture is moved, show that the number of a video is its place in the picture. What &quot;</span>
+          <span class="s2">&quot;the picture&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">shows is not known.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="versions.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/breadth-steps/versions.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>versions.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/breadth-steps/">analysis/breadth-steps/</a></p><h1>versions.txt</h1><p class="dim">410 lines. <a href="../../../../wiki/raw/analysis/breadth-steps/versions.txt?v=f1f6a413bb0f239d">Open the plain file</a> · <a href="../../../../wiki/raw/analysis/breadth-steps/versions.txt?v=f1f6a413bb0f239d" download="versions.txt">Download</a> (22 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/programs.html">Programs that made the videos</a></li><li><a href="../../../../wiki/breadth.html">BREADTH</a></li><li><a href="../../../../wiki/locus.html">LOCUS</a></li><li><a href="../../../../wiki/stem.html">STEM</a></li><li><a href="../../../../wiki/cullet.html">CULLET</a></li><li><a href="../../../../wiki/test-log-colours.html">Test log: text and shapes in the colors</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-colours.html#which-versions-of-blender-can-stand-for-one-another">Which versions of Blender can stand for one another?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>== Screw modifier: source/blender/modifiers/intern/MOD_screw.c
+   2.77a against 2.76b: 6 lines differ of 773
+   2.77a against 2.77: 0 lines differ of 773
+   2.77a against 2.78c: 2 lines differ of 773
+   2.77a against 2.79b: 78 lines differ of 773
+       -#define SV_IS_VALID(v) (v &lt; SV_INVALID)
+       +#define SV_IS_VALID(v) ((v) &lt; SV_INVALID)
+       +}
+       +static DerivedMesh *dm_remove_doubles_on_axis(
+       +DerivedMesh *result, MVert *mvert_new, const uint totvert, const uint step_tot,
+       +const float axis_vec[3], const float axis_offset[3], const float merge_threshold)
+       +{
+       +const float merge_threshold_sq = SQUARE(merge_threshold);
+       +const bool use_offset = axis_offset != NULL;
+       +uint tot_doubles = 0;
+       +for (uint i = 0; i &lt; totvert; i += 1) {
+       +float axis_co[3];
+       +if (use_offset) {
+       +float offset_co[3];
+       +sub_v3_v3v3(offset_co, mvert_new[i].co, axis_offset);
+       +project_v3_v3v3_normalized(axis_co, offset_co, axis_vec);
+       +add_v3_v3(axis_co, axis_offset);
+       +}
+       +else {
+       +project_v3_v3v3_normalized(axis_co, mvert_new[i].co, axis_vec);
+       +}
+       +const float dist_sq = len_squared_v3v3(axis_co, mvert_new[i].co);
+       +if (dist_sq &lt;= merge_threshold_sq) {
+       +mvert_new[i].flag |= ME_VERT_TMP_TAG;
+       +tot_doubles += 1;
+       +copy_v3_v3(mvert_new[i].co, axis_co);
+       +}
+       +}
+       +if (tot_doubles != 0) {
+       +uint tot = totvert * step_tot;
+       +int *full_doubles_map = MEM_malloc_arrayN(tot, sizeof(int), __func__);
+       +copy_vn_i(full_doubles_map, (int)tot, -1);
+       +uint tot_doubles_left = tot_doubles;
+       +for (uint i = 0; i &lt; totvert; i += 1) {
+       +if (mvert_new[i].flag &amp; ME_VERT_TMP_TAG) {
+       +int *doubles_map = &amp;full_doubles_map[totvert + i] ;
+       +for (uint step = 1; step &lt; step_tot; step += 1) {
+       +*doubles_map = (int)i;
+       +doubles_map += totvert;
+       +}
+       +tot_doubles_left -= 1;
+       +if (tot_doubles_left == 0) {
+       +break;
+       +}
+       +}
+       +}
+       +result = CDDM_merge_verts(result, full_doubles_map, (int)(tot_doubles * (step_tot - 1)), CDDM_MERGE_VERTS_DUMP_IF_MAPPED);
+       +MEM_freeN(full_doubles_map);
+       +}
+       +return result;
+       +ltmd-&gt;merge_dist = 0.01f;
+       -edge_poly_map = MEM_mallocN(sizeof(*edge_poly_map) * totedge, __func__);
+       +edge_poly_map = MEM_malloc_arrayN(totedge, sizeof(*edge_poly_map), __func__);
+       -vert_loop_map = MEM_mallocN(sizeof(*vert_loop_map) * totvert, __func__);
+       +vert_loop_map = MEM_malloc_arrayN(totvert, sizeof(*vert_loop_map), __func__);
+       -vert_connect = MEM_mallocN(sizeof(ScrewVertConnect) * totvert, &quot;ScrewVertConnect&quot;);
+       +vert_connect = MEM_malloc_arrayN(totvert, sizeof(ScrewVertConnect), &quot;ScrewVertConnect&quot;);
+       +}
+       +else {
+       +axis_angle_to_mat3_single(mat3, axis_char, step_angle);
+
+== Solidify modifier: source/blender/modifiers/intern/MOD_solidify.c
+   2.77a against 2.76b: 14 lines differ of 703
+   2.77a against 2.77: 0 lines differ of 703
+   2.77a against 2.78c: 22 lines differ of 703
+   2.77a against 2.79b: 48 lines differ of 703
+       -EdgeFaceRef *edge_ref_array = MEM_callocN(sizeof(EdgeFaceRef) * (size_t)numEdges, &quot;Edge Connectivity&quot;);
+       +EdgeFaceRef *edge_ref_array = MEM_calloc_arrayN((size_t)numEdges, sizeof(EdgeFaceRef), &quot;Edge Connectivity&quot;);
+       -normalize_v3(edge_normal);
+       -mul_v3_fl(edge_normal, angle_normalized_v3v3(face_nors[edge_ref-&gt;f1], face_nors[edge_ref-&gt;f2]));
+       +normalize_v3_length(
+       +edge_normal,
+       +angle_normalized_v3v3(face_nors[edge_ref-&gt;f1], face_nors[edge_ref-&gt;f2]));
+       -unsigned int *old_vert_arr = MEM_callocN(sizeof(*old_vert_arr) * (size_t)numVerts, &quot;old_vert_arr in solidify&quot;);
+       +unsigned int *old_vert_arr = MEM_calloc_arrayN(numVerts, sizeof(*old_vert_arr), &quot;old_vert_arr in solidify&quot;);
+       -face_nors = MEM_mallocN(sizeof(*face_nors) * (size_t)numFaces, __func__);
+       +face_nors = MEM_malloc_arrayN(numFaces, sizeof(*face_nors), __func__);
+       -new_vert_arr = MEM_mallocN(sizeof(*new_vert_arr) * (size_t)(numVerts * 2), __func__);
+       -new_edge_arr = MEM_mallocN(sizeof(*new_edge_arr) * (size_t)((numEdges * 2) + numVerts), __func__);
+       -edge_users = MEM_mallocN(sizeof(*edge_users) * (size_t)numEdges, &quot;solid_mod edges&quot;);
+       -edge_order = MEM_mallocN(sizeof(*edge_order) * (size_t)numEdges, &quot;solid_mod eorder&quot;);
+       +new_vert_arr = MEM_malloc_arrayN(numVerts, 2 * sizeof(*new_vert_arr), __func__);
+       +new_edge_arr = MEM_malloc_arrayN(((numEdges * 2) + numVerts), sizeof(*new_edge_arr), __func__);
+       +edge_users = MEM_malloc_arrayN(numEdges, sizeof(*edge_users), &quot;solid_mod edges&quot;);
+       +edge_order = MEM_malloc_arrayN(numEdges, sizeof(*edge_order), &quot;solid_mod eorder&quot;);
+       -vert_nors = MEM_callocN(sizeof(float) * (size_t)numVerts * 3, &quot;mod_solid_vno_hq&quot;);
+       +vert_nors = MEM_calloc_arrayN(numVerts, 3 * sizeof(float), &quot;mod_solid_vno_hq&quot;);
+       +const int loop_end = mp-&gt;totloop - 1;
+       +#if 0
+       -mp-&gt;loopstart + (mp-&gt;totloop - j - 1) + dm-&gt;numLoopData, 1);
+       -}
+       +mp-&gt;loopstart + (loop_end - j) + dm-&gt;numLoopData, 1);
+       +}
+       +#else
+       +j = 0;
+       +for (int j_prev = loop_end; j &lt; mp-&gt;totloop; j_prev = j++) {
+       +CustomData_copy_data(&amp;dm-&gt;loopData, &amp;result-&gt;loopData, mp-&gt;loopstart + j,
+       +mp-&gt;loopstart + (loop_end - j_prev) + dm-&gt;numLoopData, 1);
+       +}
+       +#endif
+       -for (j = 0; j &lt; mp-&gt;totloop - 1; j++) {
+       +for (j = 0; j &lt; loop_end; j++) {
+       -ml2[mp-&gt;totloop - 1].e = e;
+       +ml2[loop_end].e = e;
+       -vert_lens = MEM_mallocN(sizeof(float) * numVerts, &quot;vert_lens&quot;);
+       +vert_lens = MEM_malloc_arrayN(numVerts, sizeof(float), &quot;vert_lens&quot;);
+       -float *vert_angles = MEM_callocN(sizeof(float) * numVerts * 2, &quot;mod_solid_pair&quot;);
+       +float *vert_angles = MEM_calloc_arrayN(numVerts, 2 * sizeof(float), &quot;mod_solid_pair&quot;);
+       -vert_nors = MEM_mallocN(sizeof(float) * numVerts * 3, &quot;mod_solid_vno&quot;);
+       +vert_nors = MEM_malloc_arrayN(numVerts, 3 * sizeof(float), &quot;mod_solid_vno&quot;);
+       -float *vert_lens_sq = MEM_mallocN(sizeof(float) * numVerts, &quot;vert_lens&quot;);
+       +float *vert_lens_sq = MEM_malloc_arrayN(numVerts, sizeof(float), &quot;vert_lens&quot;);
+       -float (*edge_vert_nos)[3] = do_side_normals ? MEM_callocN(sizeof(float) * numVerts * 3, __func__) : NULL;
+       +float (*edge_vert_nos)[3] = do_side_normals ? MEM_calloc_arrayN(numVerts, 3 * sizeof(float), __func__) : NULL;
+
+== Subdivision Surface modifier: source/blender/modifiers/intern/MOD_subsurf.c
+   2.77a against 2.76b: 0 lines differ of 149
+   2.77a against 2.77: 0 lines differ of 149
+   2.77a against 2.78c: 3 lines differ of 149
+   2.77a against 2.79b: 3 lines differ of 149
+       +}
+       +else if ((ob-&gt;mode &amp; (OB_MODE_VERTEX_PAINT | OB_MODE_WEIGHT_PAINT | OB_MODE_TEXTURE_PAINT)) != 0) {
+       +modifier_setError(md, &quot;OpenSubdiv is not supported in paint modes&quot;);
+
+== Subdivision, list of corners: source/blender/blenkernel/intern/subsurf_ccg.c
+   2.77a against 2.76b: 238 lines differ of 4080
+   2.77a against 2.77: 0 lines differ of 4080
+   2.77a against 2.78c: 224 lines differ of 4080
+   2.77a against 2.79b: 286 lines differ of 4080
+       +#include &quot;atomic_ops.h&quot;
+       -static ThreadRWMutex loops_cache_rwlock = BLI_RWLOCK_INITIALIZER;
+       -static ThreadRWMutex origindex_cache_rwlock = BLI_RWLOCK_INITIALIZER;
+       -int use_flat_subdiv)
+       -{
+       +int use_flat_subdiv,
+       +bool use_subdiv_uvs)
+       +{
+       +#ifndef WITH_OPENSUBDIV
+       +UNUSED_VARS(use_subdiv_uvs);
+       +#endif
+       +ccgSubSurf__sync_subdivUvs(ss, use_subdiv_uvs);
+       -BLI_rw_mutex_lock(&amp;loops_cache_rwlock, THREAD_LOCK_WRITE);
+       +BLI_rw_mutex_lock(&amp;ccgdm-&gt;loops_cache_rwlock, THREAD_LOCK_WRITE);
+       -ccgdm-&gt;ehash = BLI_edgehash_new_ex(__func__, ccgdm-&gt;dm.numEdgeData);
+       +EdgeHash *ehash;
+       +ehash = BLI_edgehash_new_ex(__func__, ccgdm-&gt;dm.numEdgeData);
+       -BLI_edgehash_insert(ccgdm-&gt;ehash, medge[i].v1, medge[i].v2, SET_INT_IN_POINTER(i));
+       -}
+       -}
+       -BLI_rw_mutex_unlock(&amp;loops_cache_rwlock);
+       -}
+       -BLI_rw_mutex_lock(&amp;loops_cache_rwlock, THREAD_LOCK_READ);
+       +BLI_edgehash_insert(ehash, medge[i].v1, medge[i].v2, SET_INT_IN_POINTER(i));
+       +}
+       +atomic_cas_ptr((void**)&amp;ccgdm-&gt;ehash, ccgdm-&gt;ehash, ehash);
+       +}
+       +BLI_rw_mutex_unlock(&amp;ccgdm-&gt;loops_cache_rwlock);
+       +}
+       +BLI_rw_mutex_lock(&amp;ccgdm-&gt;loops_cache_rwlock, THREAD_LOCK_READ);
+       -mv++, i++;
+       +mv++; i++;
+       -mv++, i++;
+       +mv++; i++;
+       -mv++, i++;
+       +mv++; i++;
+       -mv++, i++;
+       -}
+       -}
+       -}
+       -}
+       -BLI_rw_mutex_unlock(&amp;loops_cache_rwlock);
+       +mv++; i++;
+       +}
+       +}
+       +}
+       +}
+       +BLI_rw_mutex_unlock(&amp;ccgdm-&gt;loops_cache_rwlock);
+       -if (ccgSubSurf_prepareGLMesh(ccgdm-&gt;ss, true)) {
+       +if (ccgSubSurf_prepareGLMesh(ccgdm-&gt;ss, true, -1)) {
+       -glShadeModel(GL_FLAT);
+       -if (UNLIKELY(ccgSubSurf_prepareGLMesh(ss, setMaterial != NULL) == false)) {
+       +if (UNLIKELY(ccgSubSurf_prepareGLMesh(ss, setMaterial != NULL, -1) == false)) {
+       +glShadeModel(GL_SMOOTH);
+       -glShadeModel(GL_SMOOTH);
+       -if (UNLIKELY(ccgSubSurf_prepareGLMesh(ss, false) == false)) {
+       +if (UNLIKELY(ccgSubSurf_prepareGLMesh(ss, false, -1) == false)) {
+       +glShadeModel(GL_SMOOTH);
+       -glShadeModel(GL_SMOOTH);
+       +DM_draw_attrib_vertex_uniforms(&amp;attribs); \
+
+== Subdivision, method: source/blender/blenkernel/intern/CCGSubSurf.c
+   2.77a against 2.76b: 4 lines differ of 1316
+   2.77a against 2.77: 0 lines differ of 1316
+   2.77a against 2.78c: 4 lines differ of 1316
+   2.77a against 2.79b: 4 lines differ of 1316
+       -ss-&gt;osd_uvs_invalid = true;
+       -ss-&gt;osd_subsurf_uv = 0;
+       -ss-&gt;osd_uv_index = -1;
+       +ss-&gt;osd_subdiv_uvs = false;
+
+== Random numbers: source/blender/blenlib/intern/rand.c
+   2.77a against 2.76b: 0 lines differ of 200
+   2.77a against 2.77: 0 lines differ of 200
+   2.77a against 2.78c: 35 lines differ of 200
+   2.77a against 2.79b: 35 lines differ of 200
+       +#define MASK_BYTES 2
+       +}
+       +void BLI_rng_get_char_n(RNG *rng, char *bytes, size_t bytes_len)
+       +{
+       +size_t last_len = 0;
+       +size_t trim_len = bytes_len;
+       +#define RAND_STRIDE (sizeof(rng-&gt;X) - MASK_BYTES)
+       +if (trim_len &gt; RAND_STRIDE) {
+       +last_len = trim_len % RAND_STRIDE;
+       +trim_len = trim_len - last_len;
+       +}
+       +else {
+       +trim_len = 0;
+       +last_len = bytes_len;
+       +}
+       +const char *data_src = (void *)&amp;(rng-&gt;X);
+       +size_t i = 0;
+       +while (i != trim_len) {
+       +BLI_assert(i &lt; trim_len);
+       +#ifdef __BIG_ENDIAN__
+       +for (size_t j = (RAND_STRIDE + MASK_BYTES) - 1; j != MASK_BYTES - 1; j--)
+       +#else
+       +for (size_t j = 0; j != RAND_STRIDE; j++)
+       +#endif
+       +{
+       +bytes[i++] = data_src[j];
+       +}
+       +rng_step(rng);
+       +}
+       +if (last_len) {
+       +for (size_t j = 0; j != last_len; j++) {
+       +bytes[i++] = data_src[j];
+       +}
+       +}
+       +#undef RAND_STRIDE
+
+== Random numbers, table: source/blender/blenlib/intern/noise.c
+   2.77a against 2.76b: 6 lines differ of 1695
+   2.77a against 2.77: 0 lines differ of 1695
+   2.77a against 2.78c: 4 lines differ of 1695
+   2.77a against 2.79b: 10 lines differ of 1695
+       -#define VALUE_AT(rx, ry, rz) (rx * q[0] + ry * q[1] + rz * q[2])
+       -#define SURVE(t) (t * t * (3.0f - 2.0f * t))
+       +#define VALUE_AT(rx, ry, rz) ((rx) * q[0] + (ry) * q[1] + (rz) * q[2])
+       +#define SURVE(t) ((t) * (t) * (3.0f - 2.0f * (t)))
+       +x = (x + 0.000001f)*1.00001f;
+       +y = (y + 0.000001f)*1.00001f;
+       +z = (z + 0.000001f)*1.00001f;
+       +x = (x + 0.000001f)*1.00001f;
+       +y = (y + 0.000001f)*1.00001f;
+       +z = (z + 0.000001f)*1.00001f;
+
+== Select Random and Delete: source/blender/editors/mesh/editmesh_select.c
+   2.77a against 2.76b: 218 lines differ of 2978
+   2.77a against 2.77: 2 lines differ of 2978
+   2.77a against 2.78c: 40 lines differ of 2978
+   2.77a against 2.79b: 46 lines differ of 2978
+       +#include &quot;BLI_bitmap_draw_2d.h&quot;
+       -fill_poly_v2i_n(
+       +BLI_bitmap_draw_2d_poly_v2i_n(
+       +ED_view3d_backbuf_validate(vc);
+       -static void select_linked_delimit_begin(BMesh *bm, short selectmode, int delimit)
+       +static void select_linked_delimit_begin(BMesh *bm, int delimit)
+       -BMIter iter;
+       -BMEdge *e;
+       -if (selectmode == SCE_SELECT_FACE) {
+       +{
+       +BMIter iter;
+       +BMEdge *e;
+       -BMO_elem_flag_set(bm, e, BMO_ELE_TAG, is_walk_ok);
+       -}
+       -}
+       -else {
+       -BM_ITER_MESH (e, &amp;iter, bm, BM_EDGES_OF_MESH) {
+       -const bool is_walk_ok = (
+       -BM_elem_flag_test(e, BM_ELEM_SELECT) ||
+       -(select_linked_delimit_test(e, delimit, &amp;delimit_data) == false));
+       -BMO_elem_flag_set(bm, e, BMO_ELE_TAG, is_walk_ok);
+       +BMO_edge_flag_set(bm, e, BMO_ELE_TAG, is_walk_ok);
+       -select_linked_delimit_begin(em-&gt;bm, em-&gt;selectmode, delimit);
+       +select_linked_delimit_begin(em-&gt;bm, delimit);
+       +}
+       +if (delimit) {
+       +BMEdge *e;
+       +BM_ITER_MESH (e, &amp;iter, em-&gt;bm, BM_EDGES_OF_MESH) {
+       +if (!BMO_edge_flag_test(bm, e, BMO_ELE_TAG)) {
+       +BM_elem_flag_disable(e-&gt;v1, BM_ELEM_TAG);
+       +BM_elem_flag_disable(e-&gt;v2, BM_ELEM_TAG);
+       +}
+       +}
+       +if (delimit) {
+       +BM_ITER_MESH (e, &amp;iter, em-&gt;bm, BM_EDGES_OF_MESH) {
+       +BM_elem_flag_set(
+       +e, BM_ELEM_TAG,
+       +(BM_elem_flag_test(e, BM_ELEM_SELECT) &amp;&amp; BMO_edge_flag_test(bm, e, BMO_ELE_TAG)));
+       +}
+       +}
+       +else {
+       +}
+       -ot-&gt;description = &quot;Select all vertices linked to the active mesh&quot;;
+       +ot-&gt;description = &quot;Select all vertices connected to the current selection&quot;;
+       -select_linked_delimit_begin(bm, em-&gt;selectmode, delimit);
+       +select_linked_delimit_begin(bm, delimit);
+Seed that rises v2.76b not read: HTTP Error 404: Not Found
+
+== Seed that rises: source/blender/windowmanager/intern/wm_operator_props.c
+   2.77a against 2.77: 12 lines differ of 211
+   2.77a against 2.78c: 2 lines differ of 211
+   2.77a against 2.79b: 2 lines differ of 211
+       +prop = RNA_def_boolean(ot-&gt;srna, &quot;filter_alembic&quot;, (filter &amp; FILE_TYPE_ALEMBIC) != 0, &quot;Filter Alembic files&quot;, &quot;&quot;);
+       +RNA_def_property_flag(prop, PROP_HIDDEN | PROP_SKIP_SAVE);
+
+== New cube: source/blender/bmesh/operators/bmo_primitive.c
+   2.77a against 2.76b: 331 lines differ of 857
+   2.77a against 2.77: 0 lines differ of 857
+   2.77a against 2.78c: 118 lines differ of 857
+   2.77a against 2.79b: 840 lines differ of 857
+       +};
+       +static const float icouvs[60][2] =
+       +{
+       +{0.818181f, 0.000000f}, {0.727272f, 0.157461f}, {0.909090f, 0.157461f},
+       +{0.727272f, 0.157461f}, {0.636363f, 0.000000f}, {0.545454f, 0.157461f},
+       +{0.090909f, 0.000000f}, {0.000000f, 0.157461f}, {0.181818f, 0.157461f},
+       +{0.272727f, 0.000000f}, {0.181818f, 0.157461f}, {0.363636f, 0.157461f},
+       +{0.454545f, 0.000000f}, {0.363636f, 0.157461f}, {0.545454f, 0.157461f},
+       +{0.727272f, 0.157461f}, {0.545454f, 0.157461f}, {0.636363f, 0.314921f},
+       +{0.909090f, 0.157461f}, {0.727272f, 0.157461f}, {0.818181f, 0.314921f},
+       +{0.181818f, 0.157461f}, {0.000000f, 0.157461f}, {0.090909f, 0.314921f},
+       +{0.363636f, 0.157461f}, {0.181818f, 0.157461f}, {0.272727f, 0.314921f},
+       +{0.545454f, 0.157461f}, {0.363636f, 0.157461f}, {0.454545f, 0.314921f},
+       +{0.727272f, 0.157461f}, {0.636363f, 0.314921f}, {0.818181f, 0.314921f},
+       +{0.909090f, 0.157461f}, {0.818181f, 0.314921f}, {1.000000f, 0.314921f},
+       +{0.181818f, 0.157461f}, {0.090909f, 0.314921f}, {0.272727f, 0.314921f},
+       +{0.363636f, 0.157461f}, {0.272727f, 0.314921f}, {0.454545f, 0.314921f},
+       +{0.545454f, 0.157461f}, {0.454545f, 0.314921f}, {0.636363f, 0.314921f},
+       +{0.818181f, 0.314921f}, {0.636363f, 0.314921f}, {0.727272f, 0.472382f},
+       +{1.000000f, 0.314921f}, {0.818181f, 0.314921f}, {0.909090f, 0.472382f},
+       +{0.272727f, 0.314921f}, {0.090909f, 0.314921f}, {0.181818f, 0.472382f},
+       +{0.454545f, 0.314921f}, {0.272727f, 0.314921f}, {0.363636f, 0.472382f},
+       +{0.636363f, 0.314921f}, {0.454545f, 0.314921f}, {0.545454f, 0.472382f}
+       +static const float monkeyuvs[] =
+       +{
+       +0.890955f, 0.590063f, 0.870622f, 0.589649f, 0.860081f, 0.560115f, 0.904571f, 0.559404f,
+       +0.856226f, 0.850547f, 0.868067f, 0.821510f, 0.888398f, 0.821999f, 0.900640f, 0.853232f,
+       +0.904571f, 0.559404f, 0.860081f, 0.560115f, 0.853018f, 0.521562f, 0.920166f, 0.524546f,
+       +0.847458f, 0.888748f, 0.856226f, 0.850547f, 0.900640f, 0.853232f, 0.914672f, 0.888748f,
+       +0.860081f, 0.560115f, 0.828900f, 0.590771f, 0.798481f, 0.569535f, 0.853018f, 0.521562f,
+       +0.795104f, 0.838402f, 0.826436f, 0.818537f, 0.856226f, 0.850547f, 0.847458f, 0.888748f,
+       +0.870622f, 0.589649f, 0.854402f, 0.604754f, 0.828900f, 0.590771f, 0.860081f, 0.560115f,
+       +0.826436f, 0.818537f, 0.852534f, 0.805700f, 0.868067f, 0.821510f, 0.856226f, 0.850547f,
+       +0.854402f, 0.604754f, 0.854107f, 0.625459f, 0.828171f, 0.633354f, 0.828900f, 0.590771f,
+       +0.827598f, 0.775964f, 0.853157f, 0.785002f, 0.852534f, 0.805700f, 0.826436f, 0.818537f,
+       +0.828900f, 0.590771f, 0.828171f, 0.633354f, 0.791018f, 0.645443f, 0.798481f, 0.569535f,
+       +0.791018f, 0.762238f, 0.827598f, 0.775964f, 0.826436f, 0.818537f, 0.795104f, 0.838402f,
+       +0.828171f, 0.633354f, 0.855181f, 0.668527f, 0.842358f, 0.702491f, 0.791018f, 0.645443f,
+       +0.844839f, 0.707525f, 0.856142f, 0.742025f, 0.827598f, 0.775964f, 0.791018f, 0.762238f,
+       +0.854107f, 0.625459f, 0.867508f, 0.642291f, 0.855181f, 0.668527f, 0.828171f, 0.633354f,
+       +0.856142f, 0.742025f, 0.867293f, 0.768782f, 0.853157f, 0.785002f, 0.827598f, 0.775964f,
+       +0.867508f, 0.642291f, 0.890474f, 0.641909f, 0.900375f, 0.666964f, 0.855181f, 0.668527f,
+       +0.901223f, 0.745592f, 0.890219f, 0.770183f, 0.867293f, 0.768782f, 0.856142f, 0.742025f,
+       +0.855181f, 0.668527f, 0.900375f, 0.666964f, 0.918898f, 0.699697f, 0.842358f, 0.702491f,
+       +0.921180f, 0.713713f, 0.901223f, 0.745592f, 0.856142f, 0.742025f, 0.844839f, 0.707525f,
+       +0.900375f, 0.666964f, 0.931889f, 0.636832f, 0.968392f, 0.645333f, 0.918898f, 0.699697f,
+       +0.968213f, 0.770220f, 0.931368f, 0.777093f, 0.901223f, 0.745592f, 0.921180f, 0.713713f,
+       +0.890474f, 0.641909f, 0.905882f, 0.627902f, 0.931889f, 0.636832f, 0.900375f, 0.666964f,
+       +0.931368f, 0.777093f, 0.904990f, 0.784860f, 0.890219f, 0.770183f, 0.901223f, 0.745592f,
+       +0.905882f, 0.627902f, 0.906232f, 0.605742f, 0.933717f, 0.593037f, 0.931889f, 0.636832f,
+       +0.931250f, 0.820926f, 0.904357f, 0.807013f, 0.904990f, 0.784860f, 0.931368f, 0.777093f,
+       +0.931889f, 0.636832f, 0.933717f, 0.593037f, 0.968392f, 0.573812f, 0.968392f, 0.645333f,
+       +0.965038f, 0.841671f, 0.931250f, 0.820926f, 0.931368f, 0.777093f, 0.968213f, 0.770220f,
+       +0.933717f, 0.593037f, 0.904571f, 0.559404f, 0.920166f, 0.524546f, 0.968392f, 0.573812f,
+       +0.914672f, 0.888748f, 0.900640f, 0.853232f, 0.931250f, 0.820926f, 0.965038f, 0.841671f,
+       +0.906232f, 0.605742f, 0.890955f, 0.590063f, 0.904571f, 0.559404f, 0.933717f, 0.593037f,
+       +0.900640f, 0.853232f, 0.888398f, 0.821999f, 0.904357f, 0.807013f, 0.931250f, 0.820926f,
+       +0.890955f, 0.590063f, 0.906232f, 0.605742f, 0.902359f, 0.607909f, 0.889591f, 0.593275f,
+       +0.900583f, 0.804677f, 0.904357f, 0.807013f, 0.888398f, 0.821999f, 0.887178f, 0.818729f,
+       +0.906232f, 0.605742f, 0.905882f, 0.627902f, 0.899781f, 0.626257f, 0.902359f, 0.607909f,
+
+function edbm_select_random_exec: 2.76b differs, 2.77 differs, 2.77a same, 2.78c same, 2.79b same
+function MESH_OT_select_random: 2.76b differs, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function WM_operator_properties_select_random: 2.76b absent, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function WM_operator_properties_select_random_seed_increment_get: 2.76b absent, 2.77 absent, 2.77a same, 2.78c same, 2.79b same
+function BLI_rng_srandom: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function BLI_rng_seed: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function BLI_rng_get_float: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function BLI_rng_get_int: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function rng_step: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function bmo_create_cube_exec: 2.76b differs, 2.77 same, 2.77a same, 2.78c differs, 2.79b differs
+function ccgDM_copyFinalVertArray: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function ccgDM_copyFinalEdgeArray: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function ccgDM_copyFinalLoopArray: 2.76b same, 2.77 same, 2.77a same, 2.78c differs, 2.79b differs
+function ccgDM_copyFinalPolyArray: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function ss_sync_from_derivedmesh: 2.76b same, 2.77 same, 2.77a same, 2.78c differs, 2.79b differs
+function ss_sync_ccg_from_derivedmesh: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+function applyModifier: 2.76b differs, 2.77 same, 2.77a same, 2.78c differs, 2.79b differs
+function dm_calc_normal: 2.76b same, 2.77 same, 2.77a same, 2.78c differs, 2.79b differs
+function applyModifier: 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b differs
+
+table of random numbers (noise.c, hash): 2.76b same, 2.77 same, 2.77a same, 2.78c same, 2.79b same
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

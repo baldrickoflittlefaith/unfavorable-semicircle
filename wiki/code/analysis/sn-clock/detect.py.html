@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="detect.py"><meta property="og:description" content="The clock of one sound: candidates from the lines of the fourth power, each then tried as values joined by straight lines."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/sn-clock/detect.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>detect.py · Unfavorable Semicircle</title><meta name="description" content="The clock of one sound: candidates from the lines of the fourth power, each then tried as values joined by straight lines.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/sn-clock/">analysis/sn-clock/</a></p><h1>detect.py</h1><p>The clock of one sound: candidates from the lines of the fourth power, each then tried as values joined by straight lines.</p><p class="dim">55 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/sn-clock/detect.py">Open the plain file</a> · <button type="button" class="site-save" data-save="detect.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;The clock of one sound: candidates from the lines of the fourth power, each then tried as values joined by straight lines.&quot;&quot;&quot;</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> lib <span class="kn">import</span> *
+<span class="kn">from</span> scipy.ndimage <span class="kn">import</span> uniform_filter1d
+<span class="k">def</span> <span class="nf">lines</span>(x, lo, hi, B, bws=(<span class="mi">1500</span>, <span class="mi">60</span>), sr=SR):
+    <span class="sd">&quot;&quot;&quot;rates; for each whitening width (Hz) the line strength of x^2 and x^4 over its surroundings. Pitches above B are left out, with a soft edge.&quot;&quot;&quot;</span>
+    x = np.asarray(x, float); n = len(x); x = (x-x.mean())*np.hanning(n)**<span class="mf">.25</span>; F0 = rfft(x); fr = np.arange(len(F0))*sr/n; edge = np.clip((B*<span class="mf">1.08</span>-fr)/(B*<span class="mf">.16</span>), <span class="mi">0</span>, <span class="mi">1</span>); o = {}
+    <span class="k">for</span> bw <span class="ow">in</span> bws:
+        p = np.sqrt(np.maximum(uniform_filter1d(np.abs(F0)**<span class="mi">2</span>, max(<span class="mi">3</span>, int(bw*n/sr))), <span class="mi">0</span>)); F = F0/(p+<span class="mf">1e-4</span>*p.max()+<span class="mf">1e-12</span>)*edge; F[fr &lt; <span class="mi">30</span>] = <span class="mi">0</span>; m = n*UP; y = irfft(np.r_[F, np.zeros(m//<span class="mi">2</span>+<span class="mi">1</span>-len(F))], m)*UP <span class="k">if</span> m//<span class="mi">2</span>+<span class="mi">1</span> &gt;= len(F) <span class="k">else</span> irfft(F[:m//<span class="mi">2</span>+<span class="mi">1</span>], m)
+        w = np.hanning(m); w /= w.sum(); y -= (w*y).sum(); N = next_fast_len(<span class="mi">2</span>*m); f = np.arange(N//<span class="mi">2</span>+<span class="mi">1</span>)*sr*UP/N; i = (f &gt;= lo) &amp; (f &lt;= hi)
+        <span class="k">for</span> e <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">4</span>): s = np.abs(rfft(w*y**e, N))[i]; o[bw, e] = s/(median_filter(s, <span class="mi">201</span>, mode=<span class="s2">&quot;nearest&quot;</span>)+<span class="mf">1e-30</span>)
+    <span class="k">return</span> f[i], o
+<span class="k">def</span> <span class="nf">upsample</span>(x, U=<span class="mi">8</span>):
+    n = len(x); F = rfft(x-x.mean()); <span class="k">return</span> irfft(np.r_[F, np.zeros(n*U//<span class="mi">2</span>+<span class="mi">1</span>-len(F))], n*U)*U
+<span class="k">def</span> <span class="nf">at</span>(y, t, U=<span class="mi">8</span>):
+    t = np.asarray(t)*SR*U; i = np.clip(t.astype(int), <span class="mi">0</span>, len(y)-<span class="mi">2</span>); f = t-i; <span class="k">return</span> y[i]*(<span class="mi">1</span>-f)+y[i+<span class="mi">1</span>]*f
+<span class="k">class</span> <span class="nc">Join</span>:
+    <span class="sd">&quot;&quot;&quot;share(r): for 12 starts the share of the wave explained when values read r times a second are joined by straight lines (both below B).&quot;&quot;&quot;</span>
+    <span class="k">def</span> __init__(s, x, B): s.n = len(x); s.x = x; s.y = upsample(x); s.t = np.arange(s.n)/SR; s.k = int(B*s.n/SR); s.F = rfft((x-x.mean())*np.hanning(s.n))[:s.k]; s.w = np.hanning(s.n); s.e = (np.abs(s.F)**<span class="mi">2</span>).sum()
+    <span class="k">def</span> <span class="nf">share</span>(s, r, m=<span class="mi">12</span>):
+        o = np.empty(m)
+        <span class="k">for</span> j <span class="ow">in</span> range(m): k = np.arange(j/m/r, s.n/SR+<span class="mi">1</span>/r, <span class="mi">1</span>/r); v = np.interp(s.t, k, at(s.y, k)); o[j] = <span class="mi">1</span>-(np.abs(rfft((v-v.mean())*s.w)[:s.k]-s.F)**<span class="mi">2</span>).sum()/s.e
+        <span class="k">return</span> o
+    <span class="k">def</span> <span class="nf">swing</span>(s, r, m=<span class="mi">12</span>):
+        <span class="sd">&quot;&quot;&quot;size of the one-turn wave of share over the start: a clock turns once a step&quot;&quot;&quot;</span>
+        o = s.share(r, m); <span class="k">return</span> <span class="mi">2</span>*abs((o*np.exp(-<span class="mi">2</span>j*np.pi*np.arange(m)/m)).mean()), o.max()
+WRONG = [<span class="mi">1</span>-<span class="mf">.0523</span>, <span class="mi">1</span>-<span class="mf">.0337</span>, <span class="mi">1</span>-<span class="mf">.0211</span>, <span class="mi">1</span>-<span class="mf">.0131</span>, <span class="mi">1</span>+<span class="mf">.0117</span>, <span class="mi">1</span>+<span class="mf">.0193</span>, <span class="mi">1</span>+<span class="mf">.0311</span>, <span class="mi">1</span>+<span class="mf">.0479</span>]
+<span class="k">def</span> <span class="nf">judge</span>(x, B, lo, hi, top=<span class="mi">3</span>):
+    <span class="sd">&quot;&quot;&quot;best candidate: rate, swing at it, swing over the highest of 8 wrong rates, line strength (60 Hz whitening), best share&quot;&quot;&quot;</span>
+    f, o = lines(x, lo, hi, B); c = {}
+    <span class="k">for</span> z <span class="ow">in</span> o.values():
+        <span class="k">for</span> r, s <span class="ow">in</span> peaks(f, z, top): c[r] = max(c.get(r, <span class="mi">0</span>), s)
+    J = Join(np.asarray(x, float), B); best = <span class="kc">None</span>
+    <span class="k">for</span> r <span class="ow">in</span> c:
+        a, m = J.swing(r)
+        <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> a &gt; best[<span class="mi">1</span>]: best = (r, a, m)
+    r, a, m = best; q = max(J.swing(r*u)[<span class="mi">0</span>] <span class="k">for</span> u <span class="ow">in</span> WRONG); i = np.abs(f-r) &lt; <span class="mi">2</span>*SR/len(x); <span class="k">return</span> r, a, a/(q+<span class="mf">1e-9</span>), float(max(o[<span class="mi">60</span>, <span class="mi">4</span>][i])), m
+<span class="k">def</span> <span class="nf">unline</span>(x):
+    <span class="s2">&quot;the sound without its sharp pitch lines&quot;</span>
+    n = len(x); w = np.hanning(n)**<span class="mf">.25</span>; F = rfft((x-x.mean())*w); p = np.abs(F)**<span class="mi">2</span>; bg = median_filter(p, <span class="mi">61</span>, mode=<span class="s2">&quot;nearest&quot;</span>)/np.log(<span class="mi">2</span>); b = p &gt; <span class="mi">10</span>*bg; b = np.convolve(b, np.ones(<span class="mi">5</span>), <span class="s2">&quot;same&quot;</span>) &gt; <span class="mi">0</span>; F[b] = <span class="mi">0</span>; <span class="k">return</span> irfft(F, n)
+<span class="k">def</span> <span class="nf">rest</span>(x, r, B):
+    <span class="s2">&quot;swing and ratio at r without the lines&quot;</span>
+    J = Join(unline(np.asarray(x, float)), B); a = J.swing(r)[<span class="mi">0</span>]; <span class="k">return</span> a, a/(max(J.swing(r*u)[<span class="mi">0</span>] <span class="k">for</span> u <span class="ow">in</span> WRONG)+<span class="mf">1e-9</span>)
+<span class="k">def</span> <span class="nf">judge2</span>(x, B=<span class="mi">15000</span>, lo=<span class="mi">5000</span>, hi=<span class="mi">21000</span>, top=<span class="mi">4</span>):
+    <span class="sd">&quot;&quot;&quot;the final form: rate, swing, ratio, swing and ratio without lines, passed or not&quot;&quot;&quot;</span>
+    x = np.asarray(x, float); f, o = lines(x, lo, hi, B); c = sorted({r <span class="k">for</span> z <span class="ow">in</span> o.values() <span class="k">for</span> r, _ <span class="ow">in</span> peaks(f, z, top)}); J = Join(x, B); K = Join(unline(x), B); best = <span class="kc">None</span>
+    <span class="k">for</span> r <span class="ow">in</span> c:
+        a = J.swing(r)[<span class="mi">0</span>]
+        <span class="k">if</span> a &lt; <span class="mf">.03</span>: <span class="k">continue</span>
+        b = K.swing(r)[<span class="mi">0</span>]
+        <span class="k">if</span> b &lt; <span class="mf">.03</span>: <span class="k">continue</span>
+        qb = b/(max(K.swing(r*u)[<span class="mi">0</span>] <span class="k">for</span> u <span class="ow">in</span> WRONG)+<span class="mf">1e-9</span>)
+        <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> qb &gt; best[<span class="mi">4</span>]: best = (r, a, a/(max(J.swing(r*u)[<span class="mi">0</span>] <span class="k">for</span> u <span class="ow">in</span> WRONG)+<span class="mf">1e-9</span>), b, qb)
+    <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span>: <span class="k">return</span> (<span class="mf">0.</span>, <span class="mf">0.</span>, <span class="mf">0.</span>, <span class="mf">0.</span>, <span class="mf">0.</span>, <span class="kc">False</span>)
+    <span class="k">return</span> (*best, bool(best[<span class="mi">2</span>] &gt;= <span class="mi">5</span> <span class="ow">and</span> best[<span class="mi">4</span>] &gt;= <span class="mi">5</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

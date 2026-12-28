@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="locus_dither.py"><meta property="og:description" content="Shows that the WAV file heard in LOCUS was saved by the sound editor Audacity: the faint noise that the program adds can be calculated in advance."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/locus/locus_dither.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>locus_dither.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the WAV file heard in LOCUS was saved by the sound editor Audacity: the faint noise that the program adds can be calculated in advance.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/locus/">checks/locus/</a></p><h1>locus_dither.py</h1><p>Shows that the WAV file heard in LOCUS was saved by the sound editor Audacity: the faint noise that the program adds can be calculated in advance.</p><p class="dim">161 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/locus/locus_dither.py">Open the plain file</a> · <button type="button" class="site-save" data-save="locus_dither.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the WAV file heard in LOCUS was saved by the sound editor Audacity: the faint noise</span>
+<span class="sd">that the program adds can be calculated in advance. Written to be read.</span>
+
+<span class="sd">    python3 locus_dither.py libcef.dll &quot;♐LOCUS 3-sQApUD4U2Hc.webm&quot;</span>
+
+<span class="sd">WHAT IS HEARD. The maker opened the file libcef.dll as sound, saved it as a WAV file, and opened</span>
+<span class="sd">this again, one height for each byte (locus_library.py explains it and says where the file is</span>
+<span class="sd">lawfully found). In a WAV file each height takes two bytes. The high byte is the byte of</span>
+<span class="sd">libcef.dll. The low byte would always be 0, if the program had not added a faint noise, called</span>
+<span class="sd">dither. Every second height of LOCUS is therefore noise alone, and this program calculates it.</span>
+
+<span class="sd">HOW, by Audacity&#39;s published code. For each value two random numbers are drawn, added, and 1 is</span>
+<span class="sd">subtracted. The last five rounding errors are added, times five fixed numbers, and the sum is</span>
+<span class="sd">rounded. The new rounding error is kept. At every 220,500th value the program begins a new block</span>
+<span class="sd">and forgets the errors, while the random numbers run on. They follow the rule of Microsoft&#39;s C</span>
+<span class="sd">library: last number x 214,013 + 2,531,011, of which 32 bits are kept. One starting number thus</span>
+<span class="sd">fixes every random number in all twelve soundtracks of LOCUS. The program calculates the first</span>
+<span class="sd">1,500 values of every block in the video, and compares them with the sound.</span>
+
+<span class="sd">GIVEN. The starting number, 1479098033, and the byte of the file with which each video begins.</span>
+<span class="sd">Both were found by long searches.</span>
+
+<span class="sd">CONTROLS. The random numbers shifted by one, the noise of the next value, no noise, and 20 other</span>
+<span class="sd">starting numbers.</span>
+
+<span class="sd">THE READING MOMENT. The exact beginning of a height is not known, and the noise can be read only near</span>
+<span class="sd">the right moment. The rule for choosing it was changed twice while this program was written, each</span>
+<span class="sd">time after a weaker result. The rule that stands here takes the moment at which the second heights</span>
+<span class="sd">look most like those of a file without noise. The calculated noise plays no part in it, and the</span>
+<span class="sd">controls are read at the same moment.</span>
+
+<span class="sd">EXPECTED. For LOCUS 3 all 21 blocks agree with the calculation, in the middle case at 0.957.</span>
+<span class="sd">Shifted by one 0.212, next value -0.144, no noise 0.324, other starting numbers 0.221 at most.</span>
+<span class="sd">LOCUS 0, 1, 4, 8, 9, 12, 13 and 15 can be named in its place: 0.938 to 0.957, other starting</span>
+<span class="sd">numbers 0.409 at most. SoX and FFmpeg calculate their noise by other rules. A program built from</span>
+<span class="sd">Audacity&#39;s code would leave the same trace.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py and locus_library.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> locus_library <span class="kn">import</span> a_law, recognise
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, sound
+
+START_NUMBER = <span class="mi">1479098033</span>
+LIBRARY_BEGINS = <span class="mi">18_296_400</span>          <span class="c1"># place of libcef.dll in the WAV file, in values</span>
+<span class="c1"># For each LOCUS: the byte of libcef.dll with which it begins, and which height of the sound,</span>
+<span class="c1"># counted from 0, plays that byte</span>
+BEGINS = {<span class="s2">&quot;3&quot;</span>: (<span class="mi">1_810_548</span>, <span class="mi">14</span>), <span class="s2">&quot;1&quot;</span>: (<span class="mi">6_527_445</span>, <span class="mi">15</span>), <span class="s2">&quot;15&quot;</span>: (<span class="mi">11_244_341</span>, <span class="mi">15</span>),
+          <span class="s2">&quot;12&quot;</span>: (<span class="mi">15_961_237</span>, <span class="mi">14</span>), <span class="s2">&quot;8&quot;</span>: (<span class="mi">20_678_133</span>, <span class="mi">14</span>), <span class="s2">&quot;0&quot;</span>: (<span class="mi">28_143_578</span>, <span class="mi">14</span>),
+          <span class="s2">&quot;13&quot;</span>: (<span class="mi">42_294_341</span>, <span class="mi">15</span>), <span class="s2">&quot;4&quot;</span>: (<span class="mi">47_011_237</span>, <span class="mi">14</span>), <span class="s2">&quot;9&quot;</span>: (<span class="mi">56_445_030</span>, <span class="mi">15</span>)}
+BLOCK = <span class="mi">220_500</span>                      <span class="c1"># values that Audacity saves at a time</span>
+COUNT = <span class="mi">1500</span>                         <span class="c1"># values compared in each block</span>
+RATE, A_SECOND = <span class="mi">8640</span>, <span class="mi">360</span>           <span class="c1"># heights read, and heights of the WAV file&#39;s bytes a second</span>
+FEEDBACK = [np.float32(number) <span class="k">for</span> number <span class="ow">in</span> (<span class="mf">2.033</span>, -<span class="mf">2.165</span>, <span class="mf">1.959</span>, -<span class="mf">1.590</span>, <span class="mf">0.6149</span>)]
+LAW = np.array([a_law(byte) <span class="k">for</span> byte <span class="ow">in</span> range(<span class="mi">256</span>)], float)
+
+
+<span class="k">def</span> <span class="nf">random_after</span>(number, draws):
+    <span class="sd">&quot;&quot;&quot;The state of the random numbers after so many draws, without making them one by one.&quot;&quot;&quot;</span>
+    times, plus, step_times, step_plus = <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">214013</span>, <span class="mi">2531011</span>
+    <span class="k">while</span> draws:
+        <span class="k">if</span> draws &amp; <span class="mi">1</span>:
+            times, plus = times * step_times % <span class="mi">2</span>**<span class="mi">32</span>, (plus * step_times + step_plus) % <span class="mi">2</span>**<span class="mi">32</span>
+        step_plus = (step_times + <span class="mi">1</span>) * step_plus % <span class="mi">2</span>**<span class="mi">32</span>
+        step_times = step_times * step_times % <span class="mi">2</span>**<span class="mi">32</span>
+        draws &gt;&gt;= <span class="mi">1</span>
+    <span class="k">return</span> (times * number + plus) % <span class="mi">2</span>**<span class="mi">32</span>
+
+
+<span class="k">def</span> <span class="nf">saved</span>(data, first, start_number=START_NUMBER, draws_late=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;The WAV file&#39;s values for these bytes, the first of which begins a block.&quot;&quot;&quot;</span>
+    state = random_after(start_number, <span class="mi">2</span> * first + draws_late)
+    errors, result = [np.float32(<span class="mi">0</span>)] * <span class="mi">5</span>, []
+    one, half = np.float32(<span class="mi">32767</span>), np.float32(<span class="mf">0.5</span>)
+    <span class="k">for</span> byte <span class="ow">in</span> data.tolist():
+        noise = np.float32(<span class="mi">0</span>)
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):
+            state = (state * <span class="mi">214013</span> + <span class="mi">2531011</span>) % <span class="mi">2</span>**<span class="mi">32</span>
+            noise += np.float32(state &gt;&gt; <span class="mi">16</span> &amp; <span class="mi">32767</span>) / one - half
+        wanted = np.float32((byte - <span class="mi">128</span>) * <span class="mi">256</span>)
+        <span class="k">for</span> number, error <span class="ow">in</span> zip(FEEDBACK, errors):
+            wanted = wanted + error * number
+        value = int(np.rint(wanted + noise))
+        errors = [wanted - np.float32(value)] + errors[:<span class="mi">4</span>]
+        result.append(max(value, -<span class="mi">32768</span>))
+    <span class="k">return</span> np.array(result)
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(heights):
+    <span class="sd">&quot;&quot;&quot;A video does not keep very low tones: each height less the average of the 9 around it.&quot;&quot;&quot;</span>
+    average = np.convolve(heights, np.ones(<span class="mi">9</span>) / <span class="mi">9</span>, <span class="s2">&quot;same&quot;</span>)
+    <span class="k">return</span> (heights - average)[<span class="mi">8</span>:-<span class="mi">8</span>]
+
+
+<span class="k">def</span> <span class="nf">heard_as</span>(values):
+    <span class="sd">&quot;&quot;&quot;Low byte and high byte of each value, one after the other, as heights by A-law.&quot;&quot;&quot;</span>
+    pairs = np.stack([LAW[values &amp; <span class="mi">255</span>], LAW[values &gt;&gt; <span class="mi">8</span> &amp; <span class="mi">255</span>]], axis=<span class="mi">1</span>)
+    <span class="k">return</span> without_slow_changes(pairs.ravel())
+
+
+<span class="k">def</span> <span class="nf">main</span>(library, video):
+    data = np.frombuffer(recognise(library)[<span class="mi">0</span>], np.uint8)
+    name = re.search(<span class="sa">r</span><span class="s2">&quot;LOCUS (\d+)&quot;</span>, video)
+    <span class="k">if</span> <span class="ow">not</span> name <span class="ow">or</span> name[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> BEGINS:
+        sys.exit(<span class="s2">&quot;The video must be LOCUS &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(sorted(BEGINS, key=int)) + <span class="s2">&quot;.&quot;</span>)
+    first_byte, first_height = BEGINS[name[<span class="mi">1</span>]]
+    begins = LIBRARY_BEGINS + first_byte           <span class="c1"># the video&#39;s first byte, in the WAV file</span>
+    blocks = range(BLOCK * (begins // BLOCK + <span class="mi">1</span>), begins + <span class="mi">4_700_000</span>, BLOCK)
+    print(<span class="s2">&quot;   time in the video   the noise, as calculated   shifted by a draw   of the next value&quot;</span>
+          <span class="s2">&quot;   without it&quot;</span>)
+    results, others = [], []
+    <span class="k">for</span> block <span class="ow">in</span> blocks:
+        height = first_height + <span class="mi">2</span> * (block - begins) - <span class="mi">1</span>        <span class="c1"># its low byte</span>
+        second = height / A_SECOND
+        place = block - LIBRARY_BEGINS
+        part = data[place:place + COUNT]
+        wave = sound(video, RATE, <span class="mi">0</span>, second - <span class="mf">0.1</span>, COUNT * <span class="mi">2</span> / A_SECOND + <span class="mf">0.3</span>)
+        step = RATE // A_SECOND
+        <span class="c1"># The exact beginning of a height is known to within two heights. Between two heights the</span>
+        <span class="c1"># sound is a mixture, in which the loud high bytes drown the noise. So the moment is</span>
+        <span class="c1"># taken at which the second heights look most like those of a file without noise. The</span>
+        <span class="c1"># calculated noise plays no part in this choice</span>
+        plain = heard_as(np.array([(int(byte) - <span class="mi">128</span>) * <span class="mi">256</span> <span class="k">for</span> byte <span class="ow">in</span> part]))
+        starts = range(round(<span class="mf">0.1</span> * RATE) - <span class="mi">2</span> * step, round(<span class="mf">0.1</span> * RATE) + <span class="mi">2</span> * step + <span class="mi">1</span>)
+        readings = [without_slow_changes(wave[start::step][:<span class="mi">2</span> * COUNT]) <span class="k">for</span> start <span class="ow">in</span> starts]
+        first_low = slice(<span class="mi">0</span>, <span class="kc">None</span>, <span class="mi">2</span>)              <span class="c1"># the noise stands at every second height</span>
+        readings = [heights <span class="k">for</span> heights <span class="ow">in</span> readings <span class="k">if</span> likeness(heights, plain) &gt; <span class="mf">0.5</span>]
+        <span class="k">if</span> <span class="ow">not</span> readings:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{second:<span class="s2">12.2f</span>}<span class="s2"> s   the file was not recognized here&quot;</span>)
+            <span class="k">continue</span>
+        reading = max(readings, key=<span class="k">lambda</span> heights: likeness(heights[first_low],
+                                                             plain[first_low]))
+
+        <span class="k">def</span> <span class="nf">score</span>(values):
+            <span class="k">return</span> likeness(heard_as(values)[first_low], reading[first_low])
+
+        row = [score(saved(part, block)), score(saved(part, block, draws_late=<span class="mi">1</span>)),
+               score(saved(part, block + <span class="mi">1</span>)), likeness(plain[first_low], reading[first_low])]
+        results.append(row)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{second:<span class="s2">12.2f</span>}<span class="s2"> s   </span>{row[<span class="mi">0</span>]:<span class="s2">15.3f</span>}<span class="s2"> </span>{row[<span class="mi">1</span>]:<span class="s2">23.3f</span>}<span class="s2"> </span>{row[<span class="mi">2</span>]:<span class="s2">19.3f</span>}<span class="s2"> </span>{row[<span class="mi">3</span>]:<span class="s2">14.3f</span>}<span class="s2">&quot;</span>,
+              flush=<span class="kc">True</span>)
+        <span class="k">if</span> len(others) &lt; <span class="mi">60</span>:
+            chance = np.random.default_rng(len(results))
+            others += [score(saved(part, block, int(number)))
+                       <span class="k">for</span> number <span class="ow">in</span> chance.integers(<span class="mi">1</span>, <span class="mi">2</span>**<span class="mi">31</span>, <span class="mi">20</span>)]
+    <span class="k">if</span> <span class="ow">not</span> results:
+        sys.exit(<span class="s2">&quot;The file was not recognized in this video.&quot;</span>)
+    results = np.array(results)
+    middle = np.median(results, axis=<span class="mi">0</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;in the middle case </span>{middle[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2">; shifted </span>{middle[<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">, next value </span>{middle[<span class="mi">2</span>]:<span class="s2">.3f</span>}<span class="s2">,&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot; no noise </span>{middle[<span class="mi">3</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, 20 other starting numbers in three blocks: </span>{max(others):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

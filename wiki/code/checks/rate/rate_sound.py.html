@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="rate_sound.py"><meta property="og:description" content="Takes the sound of RATE apart: its first part is the sound of BROTHER 16, played slower, and its two later parts share a phrase of 39 beats."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/rate/rate_sound.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rate_sound.py · Unfavorable Semicircle</title><meta name="description" content="Takes the sound of RATE apart: its first part is the sound of BROTHER 16, played slower, and its two later parts share a phrase of 39 beats.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/rate/">checks/rate/</a></p><h1>rate_sound.py</h1><p>Takes the sound of RATE apart: its first part is the sound of BROTHER 16, played slower, and its two later parts share a phrase of 39 beats.</p><p class="dim">249 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/rate/rate_sound.py">Open the plain file</a> · <button type="button" class="site-save" data-save="rate_sound.py" hidden>Download</button> (12 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Takes the sound of RATE apart: its first part is the sound of BROTHER 16, played slower, and its</span>
+<span class="sd">two later parts share a phrase of 39 beats.</span>
+
+<span class="sd">    python3 rate_sound.py RATE.webm &quot;BROTHER 16.webm&quot; &quot;BROTHER 1.webm&quot;</span>
+
+<span class="sd">BROTHER 1 only serves as a control. The names of the files may differ. The program needs Python 3,</span>
+<span class="sd">numpy and ffmpeg. It downloads nothing.</span>
+
+<span class="sd">PART 1 takes 40 pieces of half a second from the first 195 seconds of RATE, plays them 1.132 times</span>
+<span class="sd">faster and lays each, as a wave, on every place of BROTHER 16. The LIKENESS is 1 for identical</span>
+<span class="sd">waves and about 0 for unrelated ones. A piece is found if it exceeds 0.5.</span>
+<span class="sd">   CONTROLS: other speeds, the pieces backward, and BROTHER 1.</span>
+
+<span class="sd">PART 2 is about the sound after 3:24. It consists of short recordings, played again at other</span>
+<span class="sd">speeds and therefore at other pitches. One of them, heard alone at 3:40.5, carries both later</span>
+<span class="sd">parts. The program lays it on every beat, at 12 semitones up and down, and writes down a note</span>
+<span class="sd">where it fits at least 1.25 times as well as the same recording backward fits anywhere. The two</span>
+<span class="sd">rows of notes, one for each part, are then laid on each other at every shift. Each note that both</span>
+<span class="sd">have counts +1, each that only one has counts -1, and the best stretch is kept.</span>
+<span class="sd">   GIVEN: the length of a beat, 1.00267 seconds in the second part and 0.8102 in the third, and</span>
+<span class="sd">   the moment of one beat in each.</span>
+<span class="sd">   CONTROL: in both parts the notes fall on beats 4, 4, 4 and 5 apart. This rhythm alone makes</span>
+<span class="sd">   them alike. So notes are exchanged at random only between beats at the same place of the</span>
+<span class="sd">   rhythm, 2,000 times in either part.</span>
+
+<span class="sd">EXPECTED. Part 1: 36 of 40 pieces at 1.132, none in the controls. Part 2: a common phrase that</span>
+<span class="sd">begins near 4:48 and 8:23 and lasts about 39 beats, with a sum above all 4,000 controls. That the</span>
+<span class="sd">whole parts are one melody is not shown.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SLOWER = <span class="mf">1.132</span>
+SEMITONES = range(-<span class="mi">12</span>, <span class="mi">13</span>)
+RHYTHM = <span class="mi">17</span>                                    <span class="c1"># beats after which 4 + 4 + 4 + 5 begins again</span>
+<span class="c1"># name: seconds in RATE from and to, seconds of one beat, the moment of a beat</span>
+PARTS = {<span class="s2">&quot;second part&quot;</span>: (<span class="mi">206</span>, <span class="mi">396</span>, <span class="mf">1.00267</span>, <span class="mf">220.49</span>), <span class="s2">&quot;third part&quot;</span>: (<span class="mi">420</span>, <span class="mi">545</span>, <span class="mf">0.8102</span>, <span class="mf">475.04</span>)}
+SAMPLE_AT, SAMPLE_LENGTH = <span class="mf">220.49</span>, <span class="mf">0.90</span>        <span class="c1"># where the recording is heard alone</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ Sound</span>
+
+<span class="k">def</span> <span class="nf">load_sound</span>(video, rate):
+    <span class="sd">&quot;&quot;&quot;The heights of the wave: one row for the left and one for the right side.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(rate), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE,
+                         check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>).T.astype(float)
+
+
+<span class="k">def</span> <span class="nf">keep_pitches</span>(wave, rate, lowest, highest):
+    pitches = np.fft.rfft(wave)
+    height = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / rate)
+    pitches[(height &lt; lowest) | (height &gt; highest)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave))
+
+
+<span class="k">def</span> <span class="nf">lay_on_every_place</span>(piece, sound):
+    <span class="sd">&quot;&quot;&quot;The likeness of the piece with the sound, for every place at which it can begin.&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(sound) + len(piece))))
+    products = np.fft.irfft(np.fft.rfft(sound, size) * np.conj(np.fft.rfft(piece, size)), size)
+    places = len(sound) - len(piece) + <span class="mi">1</span>
+    energy = np.concatenate([[<span class="mi">0</span>], np.cumsum(sound ** <span class="mi">2</span>)])
+    loudness = energy[len(piece):] - energy[:places]
+    floor = <span class="mf">1e-3</span> * loudness.max() + <span class="mf">1e-12</span>      <span class="c1"># near silence nothing is alike</span>
+    <span class="k">return</span> products[:places] / np.sqrt(np.maximum(loudness, floor) * (piece @ piece + <span class="mf">1e-12</span>))
+
+
+<span class="c1"># ------------------------------------------------------------------ Part 1: BROTHER 16</span>
+
+<span class="k">def</span> <span class="nf">left_side</span>(video, faster=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;The left side at 8,000 heights a second. Reading fewer heights a second and playing them at</span>
+<span class="sd">    the old rate makes the sound faster and higher.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> keep_pitches(load_sound(video, round(<span class="mi">8000</span> / faster))[<span class="mi">0</span>], <span class="mi">8000</span>, <span class="mi">300</span>, <span class="mi">3000</span>)
+
+
+<span class="k">def</span> <span class="nf">count_pieces</span>(wave, faster, brother, backwards):
+    <span class="sd">&quot;&quot;&quot;How many of 40 pieces of RATE are found, and their middle likeness.&quot;&quot;&quot;</span>
+    values = []
+    <span class="k">for</span> second <span class="ow">in</span> np.linspace(<span class="mi">5</span>, <span class="mi">195</span>, <span class="mi">40</span>):
+        first = round(second / faster * <span class="mi">8000</span>)
+        piece = wave[first:first + <span class="mi">4000</span>]
+        values.append(lay_on_every_place(piece[::-<span class="mi">1</span>] <span class="k">if</span> backwards <span class="k">else</span> piece, brother).max())
+    <span class="k">return</span> sum(value &gt; <span class="mf">0.5</span> <span class="k">for</span> value <span class="ow">in</span> values), np.median(values)
+
+
+<span class="k">def</span> <span class="nf">compare_with_brother</span>(rate_video, brother_16, other):
+    print(<span class="s2">&quot;1. HALF SECONDS OF RATE, 0:05 TO 3:15, IN BROTHER 16. Pieces found, middle likeness&quot;</span>)
+    right, wrong = left_side(brother_16), left_side(other)
+    tests = [(<span class="sa">f</span><span class="s2">&quot;RATE </span>{SLOWER}<span class="s2"> times faster&quot;</span>, right, SLOWER, <span class="kc">False</span>)]
+    tests += [(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{speed}<span class="s2"> times faster&quot;</span>, right, speed, <span class="kc">False</span>)
+              <span class="k">for</span> speed <span class="ow">in</span> (<span class="mf">1.0</span>, <span class="mf">1.128</span>, <span class="mf">1.136</span>)]
+    tests += [(<span class="s2">&quot;CONTROL, backward&quot;</span>, right, SLOWER, <span class="kc">True</span>),
+              (<span class="s2">&quot;CONTROL, in the other video&quot;</span>, wrong, SLOWER, <span class="kc">False</span>)]
+    <span class="k">for</span> name, brother, faster, backwards <span class="ow">in</span> tests:
+        found, middle = count_pieces(left_side(rate_video, faster), faster, brother, backwards)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{found}<span class="s2"> of 40, </span>{middle:<span class="s2">.2f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Part 2: the notes</span>
+
+RATE = <span class="mi">4000</span>
+
+
+<span class="k">def</span> <span class="nf">even_out</span>(wave):
+    <span class="sd">&quot;&quot;&quot;Makes all pitches from 60 to 1,500 Hz about equally loud, in blocks of 8 seconds that overlap</span>
+<span class="sd">    by half. A steady buzz would otherwise drown the rest.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size, step, wide = <span class="mi">8</span> * RATE, <span class="mi">4</span> * RATE, <span class="mi">320</span>                 <span class="c1"># 320 places are 40 Hz</span>
+    padded, result = np.pad(wave, size), np.zeros(len(wave) + <span class="mi">2</span> * size)
+    window = np.sin(np.pi * (np.arange(size) + <span class="mf">0.5</span>) / size)
+    height = np.fft.rfftfreq(size, <span class="mi">1</span> / RATE)
+    <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">0</span>, len(padded) - size + <span class="mi">1</span>, step):
+        pitches = np.fft.rfft(padded[first:first + size] * window)
+        around = np.convolve(np.abs(pitches) ** <span class="mi">2</span>, np.ones(wide) / wide, <span class="s2">&quot;same&quot;</span>)
+        pitches /= np.sqrt(around + <span class="mf">1e-4</span> * around.max() + <span class="mf">1e-12</span>)
+        pitches[(height &lt; <span class="mi">60</span>) | (height &gt; <span class="mi">1500</span>)] = <span class="mi">0</span>
+        result[first:first + size] += np.fft.irfft(pitches, size) * window
+    <span class="k">return</span> result[size:-size]
+
+
+<span class="k">def</span> <span class="nf">play_faster</span>(wave, factor):
+    <span class="sd">&quot;&quot;&quot;The wave with its pitch and speed changed together.&quot;&quot;&quot;</span>
+    length = round(len(wave) / factor)
+    pitches = np.fft.rfft(wave)
+    changed = np.zeros(length // <span class="mi">2</span> + <span class="mi">1</span>, complex)
+    shared = min(len(pitches), len(changed))
+    changed[:shared] = pitches[:shared]
+    <span class="k">return</span> np.fft.irfft(changed, length)
+
+
+<span class="k">def</span> <span class="nf">fit_on_beats</span>(sample, sides, part):
+    <span class="sd">&quot;&quot;&quot;For each beat of the part and each semitone the best likeness on either side.&quot;&quot;&quot;</span>
+    begin, end, beat, moment = part
+    beats = np.arange(int(np.ceil((begin - moment) / beat)), int((end - moment) / beat))
+    table = np.zeros((len(beats), len(SEMITONES)))
+    <span class="k">for</span> column, semitone <span class="ow">in</span> enumerate(SEMITONES):
+        <span class="k">for</span> tuning <span class="ow">in</span> (-<span class="mf">0.012</span>, <span class="mi">0</span>, <span class="mf">0.012</span>):                      <span class="c1"># the pitches are not quite exact</span>
+            note = play_faster(sample, <span class="mi">2</span> ** ((semitone + tuning) / <span class="mi">12</span>))
+            <span class="k">for</span> side <span class="ow">in</span> sides:
+                likeness = np.abs(lay_on_every_place(note, side))
+                <span class="k">for</span> line, k <span class="ow">in</span> enumerate(beats):
+                    first = int((moment + (k - <span class="mf">0.06</span>) * beat) * RATE)
+                    near = likeness[first:first + int(<span class="mf">0.12</span> * beat * RATE)]
+                    table[line, column] = max(table[line, column], near.max(initial=<span class="mi">0</span>))
+    <span class="k">return</span> beats, table
+
+
+<span class="k">def</span> <span class="nf">best_stretch</span>(one, others):
+    <span class="sd">&quot;&quot;&quot;`one` is a table of beats by semitones with True for a note, `others` is a list of such</span>
+<span class="sd">    tables. Returns the highest sum for each, and for the last the stretch that has it:</span>
+<span class="sd">    (difference of pitch, first beat, last beat, shift).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    others = np.array(others)
+    versions, length, tones = others.shape
+    best, where = np.zeros(versions), <span class="kc">None</span>
+    <span class="k">for</span> pitch <span class="ow">in</span> range(-<span class="mi">6</span>, <span class="mi">7</span>):
+        moved = np.zeros_like(others)
+        moved[:, :, max(<span class="mi">0</span>, pitch):tones + min(<span class="mi">0</span>, pitch)] = (
+            others[:, :, max(<span class="mi">0</span>, -pitch):tones + min(<span class="mi">0</span>, -pitch)])
+        <span class="k">for</span> shift <span class="ow">in</span> range(<span class="mi">10</span> - length, len(one) - <span class="mi">10</span>):
+            begin, end = max(<span class="mi">0</span>, shift), min(len(one), length + shift)
+            mine, theirs = one[<span class="kc">None</span>, begin:end], moved[:, begin - shift:end - shift]
+            points = (mine &amp; theirs).sum(axis=<span class="mi">2</span>) - (mine ^ theirs).sum(axis=<span class="mi">2</span>)
+            total = np.zeros((versions, end - begin + <span class="mi">1</span>), int)
+            np.cumsum(points, axis=<span class="mi">1</span>, out=total[:, <span class="mi">1</span>:])
+            gain = total - np.minimum.accumulate(total, axis=<span class="mi">1</span>)
+            values = gain.max(axis=<span class="mi">1</span>)
+            <span class="k">if</span> values[-<span class="mi">1</span>] &gt; best[-<span class="mi">1</span>]:
+                stop = int(gain[-<span class="mi">1</span>].argmax())
+                start = stop - int(np.argmin(total[-<span class="mi">1</span>, stop::-<span class="mi">1</span>]))
+                where = (pitch, begin + start, begin + stop - <span class="mi">1</span>, shift)
+            best = np.maximum(best, values)
+    <span class="k">return</span> best, where
+
+
+<span class="k">def</span> <span class="nf">mixed_inside_rhythm</span>(notes, random):
+    <span class="sd">&quot;&quot;&quot;Exchanges beats only with beats a whole number of rhythms away.&quot;&quot;&quot;</span>
+    result = notes.copy()
+    <span class="k">for</span> place <span class="ow">in</span> range(RHYTHM):
+        result[place::RHYTHM] = random.permutation(notes[place::RHYTHM])
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">as_text</span>(notes):
+    <span class="sd">&quot;&quot;&quot;A beat without a note is a point; two notes on one beat are joined by a stroke.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="s2">&quot; &quot;</span>.join(<span class="s2">&quot;/&quot;</span>.join(str(SEMITONES[k]) <span class="k">for</span> k <span class="ow">in</span> np.flatnonzero(beat)) <span class="ow">or</span> <span class="s2">&quot;.&quot;</span>
+                    <span class="k">for</span> beat <span class="ow">in</span> notes)
+
+
+<span class="k">def</span> <span class="nf">clock</span>(second):
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{int(second // <span class="mi">60</span>)}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">04.1f</span>}<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">find_notes</span>(rate_video):
+    <span class="sd">&quot;&quot;&quot;{name of the part: (numbers of its beats, table of its notes)}&quot;&quot;&quot;</span>
+    sides = [even_out(side) <span class="k">for</span> side <span class="ow">in</span> load_sound(rate_video, RATE)]
+    first = round(SAMPLE_AT * RATE)
+    pieces = [side[first:first + round(SAMPLE_LENGTH * RATE)] <span class="k">for</span> side <span class="ow">in</span> sides]
+    sample = max(pieces, key=<span class="k">lambda</span> piece: piece @ piece)
+    rows = {}
+    <span class="k">for</span> name, part <span class="ow">in</span> PARTS.items():
+        beats, table = fit_on_beats(sample, sides, part)
+        backwards = fit_on_beats(sample[::-<span class="mi">1</span>], sides, part)[<span class="mi">1</span>].max()
+        notes = table &gt;= <span class="mf">1.25</span> * backwards
+        rows[name] = beats, notes
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{notes.any(axis=<span class="mi">1</span>).sum()}<span class="s2"> of </span>{len(beats)}<span class="s2"> beats have a note, likeness &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{table[notes].min():<span class="s2">.2f</span>}<span class="s2"> to </span>{table[notes].max():<span class="s2">.2f</span>}<span class="s2">. CONTROL, backward: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{backwards:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">return</span> rows
+
+
+<span class="k">def</span> <span class="nf">compare_the_parts</span>(rate_video):
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. ONE RECORDING ON THE BEATS OF THE LATER PARTS&quot;</span>)
+    rows = find_notes(rate_video)
+    (beats_2, second), (beats_3, third) = rows[<span class="s2">&quot;second part&quot;</span>], rows[<span class="s2">&quot;third part&quot;</span>]
+    sums, (pitch, start, stop, shift) = best_stretch(second, [third])
+    best = int(sums[<span class="mi">0</span>])
+    from_2 = PARTS[<span class="s2">&quot;second part&quot;</span>][<span class="mi">3</span>] + beats_2[start] * PARTS[<span class="s2">&quot;second part&quot;</span>][<span class="mi">2</span>]
+    from_3 = PARTS[<span class="s2">&quot;third part&quot;</span>][<span class="mi">3</span>] + beats_3[start - shift] * PARTS[<span class="s2">&quot;third part&quot;</span>][<span class="mi">2</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   best common stretch: </span>{stop - start + <span class="mi">1</span>}<span class="s2"> beats, sum </span>{best}<span class="s2">, </span>{pitch}<span class="s2"> semitones apart, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;from </span>{clock(from_2)}<span class="s2"> and from </span>{clock(from_3)}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;      semitones from the recording at 3:40.5; a point is a beat without a note&quot;</span>)
+    print(<span class="s2">&quot;      second part:&quot;</span>, as_text(second[start:stop + <span class="mi">1</span>]))
+    print(<span class="s2">&quot;      third part: &quot;</span>, as_text(third[start - shift:stop - shift + <span class="mi">1</span>]))
+    random = np.random.default_rng(<span class="mi">1</span>)
+    <span class="k">for</span> name, one, other <span class="ow">in</span> ((<span class="s2">&quot;third&quot;</span>, second, third), (<span class="s2">&quot;second&quot;</span>, third, second)):
+        sums, _ = best_stretch(one, [mixed_inside_rhythm(other, random) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>)])
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, notes of the </span>{name}<span class="s2"> part exchanged inside the rhythm, 2,000 times: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.median(sums):<span class="s2">.0f</span>}<span class="s2"> typically, </span>{sums.max():<span class="s2">.0f</span>}<span class="s2"> at most, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{(sums &gt;= best).sum()}<span class="s2"> reach </span>{best}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(rate_video, brother_16, other):
+    compare_with_brother(rate_video, brother_16, other)
+    compare_the_parts(rate_video)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

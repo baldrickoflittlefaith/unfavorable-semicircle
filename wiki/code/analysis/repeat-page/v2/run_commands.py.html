@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="run_commands.py"><meta property="og:description" content="Runs the commands of &quot;Repeating the work&quot; in new folders without a network, with the programs as they stand in the repository, and writes down the time and the largest memory of each, with its output."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/v2/run_commands.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>run_commands.py · Unfavorable Semicircle</title><meta name="description" content="Runs the commands of &quot;Repeating the work&quot; in new folders without a network, with the programs as they stand in the repository, and writes down the time and the largest memory of each, with its output.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/repeat-page/v2/">analysis/repeat-page/v2/</a></p><h1>run_commands.py</h1><p>Runs the commands of &quot;Repeating the work&quot; in new folders without a network, with the programs as they stand in the repository, and writes down the time and the largest memory of each, with its output.</p><p class="dim">159 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/v2/run_commands.py">Open the plain file</a> · <button type="button" class="site-save" data-save="run_commands.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/proofs.html">Proofs of the findings</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Runs the commands of &quot;Repeating the work&quot; in new folders without a network, with the programs as they stand in the</span>
+<span class="sd">repository, and writes down the time and the largest memory of each, with its output.</span>
+
+<span class="sd">    python3 -I analysis/repeat-page/v2/run_commands.py WORKFOLDER MOREVIDEOS [WORD in the command]</span>
+
+<span class="sd">MOREVIDEOS is a folder with &quot;BRILL 49999.mp4&quot;, taken from the packed file of the archive of 2023, because only YouTube&#39;s</span>
+<span class="sd">WebM of that video lies unpacked in the project.</span>
+<span class="sd">It is started in the project folder. The programs are taken from the last commit (git show), not from the open files, so</span>
+<span class="sd">that a program missing from the repository is noticed. The videos are links to the copies held by this project, under the</span>
+<span class="sd">names that the public archives give them. The network is cut off (unshare -rn), so a missing input stops a program.</span>
+<span class="sd">get_files.py then only compares size and checksum with the archives&#39; lists. Memory is that of the largest single process.&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> fnmatch
+<span class="kn">import</span> os
+<span class="kn">import</span> shlex
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> time
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+root = Path.cwd()
+work = Path(sys.argv[<span class="mi">1</span>])
+more = Path(sys.argv[<span class="mi">2</span>])
+word = sys.argv[<span class="mi">3</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">3</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+results = root / <span class="s2">&quot;analysis/repeat-page/v2/runs&quot;</span>
+results.mkdir(exist_ok=<span class="kc">True</span>)
+ARCHIVE = {<span class="s2">&quot;2019&quot;</span>: root / <span class="s2">&quot;archive-org/unfavorablesemicircle_201912&quot;</span>,
+           <span class="s2">&quot;2023&quot;</span>: root / <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive&quot;</span>}
+<span class="k">with</span> open(ARCHIVE[<span class="s2">&quot;2019&quot;</span>] / <span class="s2">&quot;ALREADY-IN-PROJECT.tsv&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:      <span class="c1"># path in the archive, path here</span>
+    ELSEWHERE = dict(line.rstrip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>).split(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)[:<span class="mi">2</span>] <span class="k">for</span> line <span class="ow">in</span> file <span class="k">if</span> <span class="s2">&quot;</span>\t<span class="s2">&quot;</span> <span class="ow">in</span> line)
+<span class="c1"># A small process between this one and the command: Linux counts the memory of the process that starts a program as its own</span>
+MEASURE = (<span class="s2">&quot;import resource,subprocess,sys; c=subprocess.run([</span>\&quot;<span class="s2">sh</span>\&quot;<span class="s2">,</span>\&quot;<span class="s2">-c</span>\&quot;<span class="s2">,sys.argv[1]]).returncode; &quot;</span>
+           <span class="s2">&quot;print(</span>\&quot;<span class="s2">PEAK</span>\&quot;<span class="s2">,resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss); sys.exit(c)&quot;</span>)
+R = <span class="s2">&quot;analysis/repeat-page/&quot;</span>
+<span class="c1"># The files that step 4 of the page copies into one folder</span>
+MAIN = [R + n <span class="k">for</span> n <span class="ow">in</span> <span class="s2">&quot;composite.py read_text.py letters.py letters.txt fire.py voice.py lock_icon.py breadth_check.py &quot;</span>
+        <span class="s2">&quot;breadth_mesh.txt shape.py stem_discs.py get_files.py&quot;</span>.split()] + [
+        <span class="s2">&quot;analysis/repeat/files.tsv&quot;</span>, <span class="s2">&quot;analysis/repeat/clips.tsv&quot;</span>, <span class="s2">&quot;analysis/poem-page/read_poem.py&quot;</span>,
+        <span class="s2">&quot;analysis/holdout-page/read_holdout.py&quot;</span>, <span class="s2">&quot;analysis/season-15-page/jpeg_labels.py&quot;</span>]
+GET = [R + <span class="s2">&quot;get_files.py&quot;</span>, <span class="s2">&quot;analysis/repeat/files.tsv&quot;</span>]
+<span class="c1"># folder: (programs, videos as (title, archive), commands)</span>
+SETS = {
+    <span class="s2">&quot;main&quot;</span>: (MAIN, [], [
+        <span class="s2">&quot;python3 composite.py LOCK&quot;</span>, <span class="s2">&quot;python3 lock_icon.py&quot;</span>, <span class="s1">&#39;python3 composite.py PORT &quot;BRILL 49999&quot;&#39;</span>,
+        <span class="s2">&quot;python3 letters.py&quot;</span>, <span class="s2">&quot;python3 fire.py&quot;</span>, <span class="s2">&quot;python3 jpeg_labels.py&quot;</span>, <span class="s2">&quot;python3 read_text.py DIFF&quot;</span>,
+        <span class="s2">&quot;python3 read_text.py PORT&quot;</span>, <span class="s2">&quot;python3 voice.py&quot;</span>, <span class="s2">&quot;python3 voice.py season8&quot;</span>, <span class="s2">&quot;python3 read_poem.py&quot;</span>,
+        <span class="s2">&quot;python3 read_holdout.py&quot;</span>, <span class="s2">&quot;python3 breadth_check.py&quot;</span>, <span class="s2">&quot;python3 shape.py&quot;</span>, <span class="s2">&quot;python3 stem_discs.py&quot;</span>,
+        <span class="s2">&quot;python3 shape.py CULLET&quot;</span>, <span class="s2">&quot;python3 get_files.py files.tsv LOCK --list&quot;</span>]),
+    <span class="s2">&quot;season8&quot;</span>: ([R + <span class="s2">&quot;get_files.py&quot;</span>, <span class="s2">&quot;analysis/repeat/clips.tsv&quot;</span>], <span class="s2">&quot;season8&quot;</span>,
+                [<span class="s2">&quot;python3 get_files.py clips.tsv original-series --season 8&quot;</span>]),
+    <span class="s2">&quot;fend&quot;</span>: (GET + [<span class="s2">&quot;analysis/fend-page/v2/fend_read.py&quot;</span>], [(<span class="s2">&quot;FEND *&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+             [<span class="s1">&#39;python3 get_files.py files.tsv &quot;FEND *&quot; --archive 2019&#39;</span>, <span class="s2">&quot;python3 fend_read.py .&quot;</span>]),
+    <span class="s2">&quot;fond&quot;</span>: (GET + [<span class="s2">&quot;analysis/fond-page/walk/fond_read.py&quot;</span>], [(<span class="s2">&quot;FOND *&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+             [<span class="s1">&#39;python3 get_files.py files.tsv &quot;FOND *&quot; --archive 2019&#39;</span>, <span class="s2">&quot;python3 fond_read.py .&quot;</span>]),
+    <span class="s2">&quot;breadth&quot;</span>: (GET + [<span class="s2">&quot;analysis/breadth-page/walk/breadth_shape.py&quot;</span>], [(<span class="s2">&quot;BREADTH *&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+                [<span class="s1">&#39;python3 get_files.py files.tsv &quot;BREADTH *&quot; --archive 2019&#39;</span>,
+                 <span class="s2">&quot;python3 breadth_shape.py *BREADTH*0*.webm *BREADTH*1-*.webm&quot;</span>]),
+    <span class="s2">&quot;dual&quot;</span>: (GET + [<span class="s2">&quot;analysis/dual-page/dual_shape.py&quot;</span>], [(<span class="s2">&quot;DUAL *&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+             [<span class="s1">&#39;python3 get_files.py files.tsv &quot;DUAL *&quot; --archive 2019&#39;</span>, <span class="s2">&quot;python3 dual_shape.py *DUAL*.webm&quot;</span>]),
+    <span class="s2">&quot;cullet&quot;</span>: (GET + [<span class="s2">&quot;analysis/cullet-page/walk/cullet_shape.py&quot;</span>, <span class="s2">&quot;analysis/programs-page/walk/cullet_order.py&quot;</span>],
+               [(<span class="s2">&quot;CULLET&quot;</span>, <span class="s2">&quot;2019&quot;</span>)], [<span class="s2">&quot;python3 get_files.py files.tsv CULLET&quot;</span>, <span class="s2">&quot;python3 cullet_shape.py *CULLET.mp4&quot;</span>,
+                                      <span class="s2">&quot;python3 cullet_order.py *CULLET.mp4&quot;</span>]),
+    <span class="s2">&quot;third&quot;</span>: (GET + [R + <span class="s2">&quot;read_text.py&quot;</span>, <span class="s2">&quot;analysis/node-page/walk/node_read.py&quot;</span>, <span class="s2">&quot;analysis/run-page/walk/run_read.py&quot;</span>,
+                     <span class="s2">&quot;analysis/third-channel-page/walk/dots_short.py&quot;</span>],
+              [(<span class="s2">&quot;NODE&quot;</span>, <span class="s2">&quot;2023&quot;</span>), (<span class="s2">&quot;RUN&quot;</span>, <span class="s2">&quot;2023&quot;</span>), (<span class="s2">&quot;574016&quot;</span>, <span class="s2">&quot;2023&quot;</span>), (<span class="s2">&quot;COEF&quot;</span>, <span class="s2">&quot;2023&quot;</span>), (<span class="s2">&quot;NEO&quot;</span>, <span class="s2">&quot;2023&quot;</span>), (<span class="s2">&quot;AZO 0&quot;</span>, <span class="s2">&quot;2023&quot;</span>)],
+              [<span class="s2">&quot;python3 get_files.py files.tsv NODE&quot;</span>, <span class="s2">&quot;python3 node_read.py *NODE.mp4&quot;</span>,
+               <span class="s2">&quot;python3 get_files.py files.tsv RUN&quot;</span>, <span class="s2">&quot;python3 run_read.py *RUN.mp4&quot;</span>,
+               <span class="s2">&quot;python3 read_text.py marks *RUN.mp4&quot;</span>, <span class="s2">&quot;python3 read_text.py marks *NODE.mp4&quot;</span>,
+               <span class="s2">&quot;python3 get_files.py files.tsv 574016&quot;</span>, <span class="s2">&quot;python3 get_files.py files.tsv COEF&quot;</span>,
+               <span class="s2">&quot;python3 dots_short.py *574016.mp4 *COEF.mp4&quot;</span>, <span class="s2">&quot;python3 get_files.py files.tsv NEO&quot;</span>,
+               <span class="s2">&quot;python3 read_text.py letters *NEO.mp4&quot;</span>, <span class="s1">&#39;python3 get_files.py files.tsv &quot;AZO 0&quot;&#39;</span>,
+               <span class="s1">&#39;python3 read_text.py letters *&quot;AZO 0&quot;*.mp4&#39;</span>]),
+    <span class="s2">&quot;newing&quot;</span>: (GET + [<span class="s2">&quot;analysis/newing-page/bar3.py&quot;</span>], [(<span class="s2">&quot;RATE&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+               [<span class="s2">&quot;python3 get_files.py files.tsv RATE --archive 2019&quot;</span>, <span class="s2">&quot;python3 bar3.py 128 1 RATE.webm&quot;</span>]),
+    <span class="s2">&quot;crimp&quot;</span>: (GET + [<span class="s2">&quot;analysis/crimp-page/read_crimp.py&quot;</span>], [(<span class="s2">&quot;CRIMP&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+              [<span class="s2">&quot;python3 get_files.py files.tsv CRIMP --archive 2019&quot;</span>, <span class="s2">&quot;python3 read_crimp.py *CRIMP*.webm&quot;</span>]),
+    <span class="s2">&quot;moth&quot;</span>: (GET + [<span class="s2">&quot;analysis/moth-page/walk/chart.py&quot;</span>], [(<span class="s2">&quot;MOTH 0&quot;</span>, <span class="s2">&quot;2019&quot;</span>), (<span class="s2">&quot;MOTH 55&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+             [<span class="s1">&#39;python3 get_files.py files.tsv &quot;MOTH 0&quot; --archive 2019&#39;</span>, <span class="s1">&#39;python3 get_files.py files.tsv &quot;MOTH 55&quot; --archive 2019&#39;</span>,
+              <span class="s1">&#39;python3 chart.py *&quot;MOTH 0&quot;*.webm *&quot;MOTH 55&quot;*.webm&#39;</span>]),
+    <span class="s2">&quot;locksound&quot;</span>: (GET + [<span class="s2">&quot;analysis/lock-sound-page/walk/lock_icon_short.py&quot;</span>], [(<span class="s2">&quot;LOCK&quot;</span>, <span class="s2">&quot;2023&quot;</span>)],
+                  [<span class="s2">&quot;python3 get_files.py files.tsv LOCK&quot;</span>, <span class="s2">&quot;python3 lock_icon_short.py *LOCK.mkv&quot;</span>]),
+    <span class="s2">&quot;harvest&quot;</span>: (GET + [<span class="s2">&quot;analysis/harvest-sound-page/walk/harvest_slow_short.py&quot;</span>, <span class="s2">&quot;analysis/harvest-sound-page/harvest_layers.py&quot;</span>,
+                       <span class="s2">&quot;analysis/harvest-shapes/harvest_vox.py&quot;</span>], [(<span class="s2">&quot;HARVEST&quot;</span>, <span class="s2">&quot;2019&quot;</span>), (<span class="s2">&quot;REDLOC&quot;</span>, <span class="s2">&quot;2019&quot;</span>)],
+                [<span class="s2">&quot;python3 get_files.py files.tsv HARVEST --archive 2019&quot;</span>, <span class="s2">&quot;python3 get_files.py files.tsv REDLOC --archive 2019&quot;</span>,
+                 <span class="s2">&quot;python3 harvest_slow_short.py *HARVEST*.webm&quot;</span>, <span class="s2">&quot;python3 harvest_layers.py *HARVEST*.webm REDLOC*.webm&quot;</span>,
+                 <span class="s2">&quot;python3 harvest_vox.py *HARVEST*.webm&quot;</span>]),
+    <span class="s2">&quot;twitter&quot;</span>: ([<span class="s2">&quot;analysis/twitter-page/walk/count_tweets.py&quot;</span>, <span class="s2">&quot;sources/web-finds/twitter-wayback/20160328060001_unfavorablesemi.html&quot;</span>,
+                 <span class="s2">&quot;sources/web-finds/twitter-wayback/20160411083711_unfavorablesemi.html&quot;</span>, <span class="s2">&quot;transcripts/twitter/mul-values.csv&quot;</span>,
+                 <span class="s2">&quot;transcripts/nil.txt&quot;</span>], [],
+                [<span class="s2">&quot;python3 count_tweets.py 20160328060001_unfavorablesemi.html 20160411083711_unfavorablesemi.html mul-values.csv nil.txt&quot;</span>]),
+}
+
+
+<span class="k">def</span> <span class="nf">rows</span>(table):
+    <span class="k">with</span> open(root / <span class="s2">&quot;analysis/repeat&quot;</span> / table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+
+
+<span class="k">def</span> <span class="nf">link</span>(folder, row, name=<span class="kc">None</span>):
+    source = ARCHIVE[row[<span class="s2">&quot;archive&quot;</span>]] / row[<span class="s2">&quot;path&quot;</span>]
+    <span class="k">if</span> <span class="ow">not</span> source.exists() <span class="ow">and</span> row[<span class="s2">&quot;archive&quot;</span>] == <span class="s2">&quot;2019&quot;</span> <span class="ow">and</span> row[<span class="s2">&quot;path&quot;</span>] <span class="ow">in</span> ELSEWHERE:
+        source = root / ELSEWHERE[row[<span class="s2">&quot;path&quot;</span>]]
+    <span class="k">if</span> <span class="ow">not</span> source.exists() <span class="ow">and</span> row[<span class="s2">&quot;path&quot;</span>].endswith(<span class="s2">&quot;</span>\u2650<span class="s2">LOCK.mkv&quot;</span>):
+        source = next((root / <span class="s2">&quot;one-offs/first-channel&quot;</span>).glob(<span class="s2">&quot;</span>\u2650<span class="s2">LOCK-*.mkv&quot;</span>))
+    <span class="k">if</span> <span class="ow">not</span> source.exists() <span class="ow">and</span> row.get(<span class="s2">&quot;series&quot;</span>) == <span class="s2">&quot;original-series&quot;</span>:
+        source = root / <span class="s2">&quot;archive-org/first-channel-clips/original&quot;</span> / Path(row[<span class="s2">&quot;path&quot;</span>]).name
+    target = folder / (name <span class="ow">or</span> Path(row[<span class="s2">&quot;path&quot;</span>]).name)
+    <span class="k">if</span> <span class="ow">not</span> source.exists():
+        print(<span class="s2">&quot;not held:&quot;</span>, target.name, flush=<span class="kc">True</span>)
+    <span class="k">elif</span> <span class="ow">not</span> target.exists():
+        target.symlink_to(source)
+
+
+<span class="k">for</span> key, (programs, videos, commands) <span class="ow">in</span> SETS.items():
+    <span class="k">if</span> word <span class="ow">and</span> <span class="ow">not</span> any(word <span class="ow">in</span> c <span class="k">for</span> c <span class="ow">in</span> commands):
+        <span class="k">continue</span>
+    folder = work / key
+    <span class="k">if</span> <span class="ow">not</span> folder.exists():
+        folder.mkdir(parents=<span class="kc">True</span>)
+        <span class="k">for</span> path <span class="ow">in</span> programs:
+            data = subprocess.run([<span class="s2">&quot;git&quot;</span>, <span class="s2">&quot;show&quot;</span>, <span class="s2">&quot;HEAD:&quot;</span> + path], capture_output=<span class="kc">True</span>)
+            <span class="k">if</span> data.returncode:
+                print(<span class="s2">&quot;NOT IN THE REPOSITORY:&quot;</span>, path, flush=<span class="kc">True</span>)
+            (folder / Path(path).name).write_bytes(data.stdout)
+        <span class="k">if</span> key == <span class="s2">&quot;main&quot;</span>:                    <span class="c1"># names as each program saves them; gather.py makes the links</span>
+            subprocess.run([sys.executable, <span class="s2">&quot;-I&quot;</span>, R + <span class="s2">&quot;gather.py&quot;</span>, work / <span class="s2">&quot;videos&quot;</span>], check=<span class="kc">True</span>)
+            <span class="k">for</span> file <span class="ow">in</span> (work / <span class="s2">&quot;videos&quot;</span>).iterdir():
+                (folder / file.name).symlink_to(file)
+            <span class="k">for</span> name, title <span class="ow">in</span> ((<span class="s2">&quot;HOLDOUT.webm&quot;</span>, <span class="s2">&quot;HOLDOUT&quot;</span>),):
+                link(folder, next(r <span class="k">for</span> r <span class="ow">in</span> rows(<span class="s2">&quot;files.tsv&quot;</span>) <span class="k">if</span> r[<span class="s2">&quot;title&quot;</span>] == title <span class="ow">and</span> r[<span class="s2">&quot;archive&quot;</span>] == <span class="s2">&quot;2019&quot;</span>), name)
+            (folder / <span class="s2">&quot;BRILL 49999.mp4&quot;</span>).symlink_to(more / <span class="s2">&quot;BRILL 49999.mp4&quot;</span>)
+            link(folder, next(r <span class="k">for</span> r <span class="ow">in</span> rows(<span class="s2">&quot;clips.tsv&quot;</span>) <span class="k">if</span> <span class="s2">&quot;</span>\u2650<span class="s2">970558-&quot;</span> <span class="ow">in</span> r[<span class="s2">&quot;path&quot;</span>]), <span class="s2">&quot;970558.mp4&quot;</span>)
+        <span class="k">elif</span> videos == <span class="s2">&quot;season8&quot;</span>:
+            <span class="k">for</span> row <span class="ow">in</span> rows(<span class="s2">&quot;clips.tsv&quot;</span>):
+                <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;original-series&quot;</span> <span class="ow">and</span> row[<span class="s2">&quot;season&quot;</span>] == <span class="s2">&quot;8&quot;</span>:
+                    link(folder, row)
+        <span class="k">else</span>:
+            <span class="k">for</span> title, archive <span class="ow">in</span> videos:
+                <span class="k">for</span> row <span class="ow">in</span> rows(<span class="s2">&quot;files.tsv&quot;</span>):
+                    <span class="k">if</span> row[<span class="s2">&quot;archive&quot;</span>] == archive <span class="ow">and</span> fnmatch.fnmatchcase(row[<span class="s2">&quot;title&quot;</span>], title):
+                        link(folder, row)
+    <span class="k">for</span> command <span class="ow">in</span> commands:
+        <span class="k">if</span> word <span class="ow">not</span> <span class="ow">in</span> command:
+            <span class="k">continue</span>
+        begin = time.time()
+        child = subprocess.Popen([<span class="s2">&quot;nice&quot;</span>, <span class="s2">&quot;unshare&quot;</span>, <span class="s2">&quot;-rn&quot;</span>, <span class="s2">&quot;sh&quot;</span>, <span class="s2">&quot;-c&quot;</span>, <span class="sa">f</span><span class="s2">&quot;ulimit -v 5000000; </span>{sys.executable}<span class="s2"> -I -c &#39;</span>{MEASURE}<span class="s2">&#39; &quot;</span>
+                                  + shlex.quote(command)], cwd=folder,
+                                 env={**os.environ, <span class="s2">&quot;OMP_NUM_THREADS&quot;</span>: <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;OPENBLAS_NUM_THREADS&quot;</span>: <span class="s2">&quot;1&quot;</span>},
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = child.stdout.read().decode(errors=<span class="s2">&quot;replace&quot;</span>)
+        code = child.wait()
+        out, peak = out.rsplit(<span class="s2">&quot;PEAK &quot;</span>, <span class="mi">1</span>)
+        line = (<span class="sa">f</span><span class="s2">&quot;</span>{time.time() - begin:<span class="s2">6.1f</span>}<span class="s2"> s </span>{int(peak) / <span class="mi">1024</span>:<span class="s2">6.0f</span>}<span class="s2"> MB  code </span>{code}<span class="s2">  &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;[</span>{key}<span class="s2">] </span>{command}<span class="s2">&quot;</span>)
+        print(line, flush=<span class="kc">True</span>)
+        name = <span class="s2">&quot;&quot;</span>.join(c <span class="k">if</span> c.isalnum() <span class="ow">and</span> c.isascii() <span class="k">else</span> <span class="s2">&quot;-&quot;</span> <span class="k">for</span> c <span class="ow">in</span> command[<span class="mi">8</span>:]).strip(<span class="s2">&quot;-&quot;</span>)[:<span class="mi">70</span>]
+        (results / <span class="sa">f</span><span class="s2">&quot;</span>{key}<span class="s2">--</span>{name}<span class="s2">.txt&quot;</span>).write_text(<span class="sa">f</span><span class="s2">&quot;$ </span>{command}\n{out}<span class="s2">&quot;</span>)
+        <span class="k">with</span> open(results / <span class="s2">&quot;times.txt&quot;</span>, <span class="s2">&quot;a&quot;</span>) <span class="k">as</span> file:
+            file.write(line + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

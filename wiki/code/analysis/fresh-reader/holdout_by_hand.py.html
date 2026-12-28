@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="holdout_by_hand.py"><meta property="og:description" content="Reads two words of HOLDOUT with the steps printed on the wiki page, not with the project&#x27;s programs."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fresh-reader/holdout_by_hand.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>holdout_by_hand.py · Unfavorable Semicircle</title><meta name="description" content="Reads two words of HOLDOUT with the steps printed on the wiki page, not with the project&#x27;s programs.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fresh-reader/">analysis/fresh-reader/</a></p><h1>holdout_by_hand.py</h1><p>Reads two words of HOLDOUT with the steps printed on the wiki page, not with the project&#x27;s programs.</p><p class="dim">50 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fresh-reader/holdout_by_hand.py">Open the plain file</a> · <button type="button" class="site-save" data-save="holdout_by_hand.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/holdout.html">HOLDOUT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads two words of HOLDOUT with the steps printed on the wiki page, not with</span>
+<span class="sd">the project&#39;s programs. Usage, from the project folder:</span>
+<span class="sd">python3 analysis/fresh-reader/holdout_by_hand.py [WORD ...]&quot;&quot;&quot;</span>
+<span class="kn">import</span> re, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+SR = <span class="mi">44100</span>
+PIECE = <span class="mf">44106.129</span>              <span class="c1"># page: samples in a piece</span>
+raw = subprocess.run([<span class="s1">&#39;ffmpeg&#39;</span>, <span class="s1">&#39;-nostdin&#39;</span>, <span class="s1">&#39;-v&#39;</span>, <span class="s1">&#39;error&#39;</span>, <span class="s1">&#39;-i&#39;</span>,
+    <span class="s1">&#39;one-offs/second-channel/HOLDOUT.webm&#39;</span>, <span class="s1">&#39;-vn&#39;</span>, <span class="s1">&#39;-t&#39;</span>, <span class="s1">&#39;1200&#39;</span>, <span class="s1">&#39;-ar&#39;</span>, str(SR),
+    <span class="s1">&#39;-f&#39;</span>, <span class="s1">&#39;f32le&#39;</span>, <span class="s1">&#39;-&#39;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+x = np.frombuffer(raw, np.float32)
+start = int(np.argmax(np.abs(x) &gt; <span class="mf">0.2</span>))
+print(<span class="s1">&#39;first sample above 0.2:&#39;</span>, start, <span class="s1">&#39;of&#39;</span>, len(x), <span class="s1">&#39;peak&#39;</span>, np.abs(x).max())
+page = open(<span class="s1">&#39;wiki/pages/second-channel/holdout.md&#39;</span>).read()
+marked = page.split(<span class="s1">&#39;```</span>\n<span class="s1">0:00  &#39;</span>)[<span class="mi">1</span>].split(<span class="s1">&#39;</span>\n<span class="s1">```&#39;</span>)[<span class="mi">0</span>]
+KEY = <span class="s1">&#39;By the swing of the square manthe tide of the seawaterseeps beneath the hidden rockIn the murkiness &#39;</span>
+<span class="k">assert</span> len(KEY) == <span class="mi">100</span>
+heard = re.sub(<span class="sa">r</span><span class="s1">&#39;\n\n[\d:]+  &#39;</span>, <span class="s1">&#39;&#39;</span>, marked)
+heard = re.sub(<span class="sa">r</span><span class="s1">&#39;\[.\]&#39;</span>, <span class="s1">&#39;&#39;</span>, heard).replace(<span class="s1">&#39; &gt;&gt; &#39;</span>, <span class="s1">&#39;&#39;</span>).replace(<span class="s1">&#39;</span>\n<span class="s1">&#39;</span>, <span class="s1">&#39;&#39;</span>)
+<span class="k">def</span> <span class="nf">piece</span>(n, lo=<span class="mf">.05</span>, hi=<span class="mf">.95</span>):
+    s = start + (n - <span class="mi">1</span>) * PIECE
+    <span class="k">return</span> x[int(round(s + lo * SR)):int(round(s + hi * SR))]
+<span class="k">def</span> <span class="nf">like</span>(a, b, move=<span class="mi">80</span>):
+    <span class="sd">&quot;&quot;&quot;best correlation, one wave moved by up to `move` samples&quot;&quot;&quot;</span>
+    m = a[move:-move] - a[move:-move].mean(); best = -<span class="mi">1</span>
+    n = len(m) + <span class="mi">2</span> * move
+    size = <span class="mi">1</span> &lt;&lt; (n + len(m)).bit_length()
+    c = np.fft.irfft(np.fft.rfft(b[:n], size) * np.conj(np.fft.rfft(m, size)), size)[:<span class="mi">2</span> * move + <span class="mi">1</span>]
+    k = np.cumsum(np.r_[<span class="mi">0</span>, b.astype(float)]); q = np.cumsum(np.r_[<span class="mi">0</span>, b.astype(float) ** <span class="mi">2</span>])
+    L = len(m); i = np.arange(<span class="mi">2</span> * move + <span class="mi">1</span>)
+    sd = np.sqrt(q[i + L] - q[i] - (k[i + L] - k[i]) ** <span class="mi">2</span> / L)
+    <span class="k">return</span> float((c / (sd * np.linalg.norm(m))).max())
+examples = {}
+<span class="k">for</span> i, c <span class="ow">in</span> enumerate(KEY):
+    examples.setdefault(c, i + <span class="mi">1</span>)
+print(len(examples), <span class="s1">&#39;characters in the key&#39;</span>)
+print(<span class="s1">&#39;pieces 6/19, 6/26, 19/26:&#39;</span>, *(round(like(piece(a), piece(b)), <span class="mi">3</span>) <span class="k">for</span> a, b <span class="ow">in</span> ((<span class="mi">6</span>, <span class="mi">19</span>), (<span class="mi">6</span>, <span class="mi">26</span>), (<span class="mi">19</span>, <span class="mi">26</span>))))
+print(<span class="s1">&#39;piece 6 to the other 27 of the first 30, highest:&#39;</span>, round(max(like(piece(<span class="mi">6</span>), piece(n)) <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">31</span>) <span class="k">if</span> n <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">6</span>, <span class="mi">19</span>, <span class="mi">26</span>)), <span class="mi">3</span>))
+<span class="k">def</span> <span class="nf">read</span>(first, last):
+    out = <span class="s1">&#39;&#39;</span>
+    <span class="k">for</span> n <span class="ow">in</span> range(first, last + <span class="mi">1</span>):
+        r = sorted(((like(piece(n), piece(p)), c, p) <span class="k">for</span> c, p <span class="ow">in</span> examples.items()), reverse=<span class="kc">True</span>)
+        t = start / SR + (n - <span class="mi">1</span>) * PIECE / SR
+        print(<span class="sa">f</span><span class="s1">&#39;  piece </span>{n}<span class="s1"> at </span>{int(t)//<span class="mi">60</span>}<span class="s1">:</span>{t%<span class="mi">60</span>:<span class="s1">05.2f</span>}<span class="s1">  </span>{r[<span class="mi">0</span>][<span class="mi">1</span>]!r}<span class="s1"> </span>{r[<span class="mi">0</span>][<span class="mi">0</span>]:<span class="s1">.3f</span>}<span class="s1"> (piece </span>{r[<span class="mi">0</span>][<span class="mi">2</span>]}<span class="s1">)   next </span>{r[<span class="mi">1</span>][<span class="mi">1</span>]!r}<span class="s1"> </span>{r[<span class="mi">1</span>][<span class="mi">0</span>]:<span class="s1">.3f</span>}<span class="s1">&#39;</span>)
+        out += r[<span class="mi">0</span>][<span class="mi">1</span>] <span class="k">if</span> r[<span class="mi">0</span>][<span class="mi">0</span>] &gt; <span class="mf">.8</span> <span class="k">else</span> <span class="s1">&#39;?&#39;</span>
+    print(<span class="s1">&#39; &#39;</span>, repr(out))
+<span class="k">for</span> word <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> [<span class="s1">&#39;orange&#39;</span>, <span class="s1">&#39;wishes&#39;</span>, <span class="s1">&#39;bureaucracy&#39;</span>]:
+    n = heard.index(word) + <span class="mi">1</span>
+    print(word, <span class="s1">&#39;by counting: piece&#39;</span>, n)
+    read(n, n + len(word) - <span class="mi">1</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="same_picture.py"><meta property="og:description" content="Shows that the noises 456844 and 657683 of season 15 hold one file, played in two ways."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/same_picture.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>same_picture.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the noises 456844 and 657683 of season 15 hold one file, played in two ways.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>same_picture.py</h1><p>Shows that the noises 456844 and 657683 of season 15 hold one file, played in two ways.</p><p class="dim">65 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/same_picture.py">Open the plain file</a> · <button type="button" class="site-save" data-save="same_picture.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the noises 456844 and 657683 of season 15 hold one file, played in two ways. Written to</span>
+<span class="sd">be read.</span>
+
+<span class="sd">    python3 same_picture.py ♐657683-f4tlvF7YOxQ.mp4</span>
+<span class="sd">                            ♐456844-eDTtdNc0Fks.mp4 ♐183263-ZL8VYTFRaFE.mp4</span>
+
+<span class="sd">THE TWO WAYS. In 657683 every byte of the file gives one height of the wave, by the telephone table</span>
+<span class="sd">mu-law. There the highest bit of the byte says whether the height is above or below the middle. In</span>
+<span class="sd">456844 every byte gives two heights, by a rule called VOX: each half of the byte is one STEP up or</span>
+<span class="sd">down, and the highest bit of the byte says which way the first of the two goes.</span>
+<span class="sd">HOW. So the sign of each height in 657683 must agree or disagree throughout with the direction of</span>
+<span class="sd">every second step in 456844, if the file is the same. Ten pieces of 19,000 bytes are taken from</span>
+<span class="sd">657683, and each is laid on every place of 456844 by itself.</span>
+<span class="sd">CONTROL. The same with another long noise of season 15 in the place of 657683, the third video.</span>
+
+<span class="sd">EXPECTED. All ten pieces lie at one displacement, 224 bytes, with a likeness of -0.06 to -0.11, 8.7</span>
+<span class="sd">to 15.9 times the usual size at other places. It is low because the noise is distorted, and</span>
+<span class="sd">negative because the two rules give the bit the opposite sense. The control lies at ten different</span>
+<span class="sd">places, at 4.5 to 5.1 times.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE, PIECES = <span class="mi">44100</span>, <span class="mi">10</span>
+
+
+<span class="k">def</span> <span class="nf">noise_of</span>(video):
+    wave = sound(video, RATE)
+    <span class="c1"># The first 1,600 heights hold the pause that the coding of the video puts in front</span>
+    <span class="k">return</span> wave[<span class="mi">1600</span>:np.flatnonzero(np.abs(wave) &gt; <span class="mf">0.02</span>)[-<span class="mi">1</span>] + <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(piece, steps):
+    <span class="sd">&quot;&quot;&quot;Where the piece agrees or disagrees most with the steps, how strongly, and how far this</span>
+<span class="sd">    stands above the usual size at all places.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(piece) + len(steps))))
+    fits = np.fft.irfft(np.fft.rfft(steps, size) * np.conj(np.fft.rfft(piece - piece.mean(), size)),
+                        size)[:len(steps) - len(piece) + <span class="mi">1</span>]
+    fits /= len(piece) * steps.std() * piece.std()
+    place = int(np.abs(fits).argmax())
+    <span class="k">return</span> place, fits[place], abs(fits[place]) / fits.std()
+
+
+<span class="k">def</span> <span class="nf">main</span>(first, second, control=<span class="kc">None</span>):
+    steps = np.diff(noise_of(second), prepend=<span class="mi">0</span>)
+    steps = steps - steps.mean()
+    <span class="k">for</span> name, video <span class="ow">in</span> ((<span class="s2">&quot;the same file?&quot;</span>, first), (<span class="s2">&quot;CONTROL, another noise&quot;</span>, control)):
+        <span class="k">if</span> <span class="ow">not</span> video:
+            <span class="k">continue</span>
+        signs = np.sign(noise_of(video))
+        long = min(<span class="mi">19000</span>, len(signs) // PIECES)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> </span>{video.split(<span class="s1">&#39;-&#39;</span>)[<span class="mi">0</span>]}<span class="s2">: place of each piece less its own place, likeness, times &quot;</span>
+              <span class="s2">&quot;the usual size&quot;</span>)
+        <span class="k">for</span> k <span class="ow">in</span> range(PIECES):
+            place, fit, times = best_place(signs[k * long:(k + <span class="mi">1</span>) * long], steps[::<span class="mi">2</span>])
+            print(<span class="sa">f</span><span class="s2">&quot;   piece </span>{k + <span class="mi">1</span>:<span class="s2">2</span>}<span class="s2">: </span>{place - k * long:<span class="s2">+8,</span>}<span class="s2"> bytes, </span>{fit:<span class="s2">+.3f</span>}<span class="s2">, </span>{times:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">4</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

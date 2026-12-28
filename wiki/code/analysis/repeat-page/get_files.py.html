@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="get_files.py"><meta property="og:description" content="Downloads videos of Unfavorable Semicircle from the Internet Archive and checks each one."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/get_files.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>get_files.py · Unfavorable Semicircle</title><meta name="description" content="Downloads videos of Unfavorable Semicircle from the Internet Archive and checks each one.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>get_files.py</h1><p>Downloads videos of Unfavorable Semicircle from the Internet Archive and checks each one.</p><p class="dim">150 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/get_files.py">Open the plain file</a> · <button type="button" class="site-save" data-save="get_files.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/downloading.html">Downloading the videos</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Downloads videos of Unfavorable Semicircle from the Internet Archive and checks each one.</span>
+<span class="sd">Needs Python 3 only.</span>
+
+<span class="sd">    python3 get_files.py files.tsv LOCK                          one long video, by its title</span>
+<span class="sd">    python3 get_files.py files.tsv &quot;FEND 12&quot; --archive 2019      one copy, where both archives have it:</span>
+<span class="sd">                                                                 2019 as YouTube&#39;s WebM, 2023 as MP4</span>
+<span class="sd">    python3 get_files.py files.tsv &quot;BRINE *&quot;                     all videos whose title fits</span>
+<span class="sd">    python3 get_files.py clips.tsv original-series --season 25   short clips: a series, and if wanted a</span>
+<span class="sd">                                                                 season or --number</span>
+<span class="sd">    ... --list                                                   only says what would be downloaded</span>
+
+<span class="sd">files.tsv and clips.tsv are the two lists beside this program on the wiki&#39;s page &quot;Repeating the work&quot;. They</span>
+<span class="sd">were made from the archives&#39; own file lists. The files are saved in the current folder. A file that is there</span>
+<span class="sd">already is only checked, and a download that was broken off is continued.</span>
+
+<span class="sd">tools/get_videos.py, which fills a whole copy of the project, uses the functions of this program.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse
+<span class="kn">import</span> csv
+<span class="kn">import</span> fnmatch
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">import</span> time
+<span class="kn">import</span> urllib.error
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+PROGRAM = <span class="s2">&quot;get_files.py (Python)&quot;</span>  <span class="c1"># what the servers are told. No person and no address</span>
+SILENCE = <span class="mi">60</span>                       <span class="c1"># a download that is silent for this many seconds is broken off</span>
+PAUSE = <span class="s2">&quot;the server asks for a pause&quot;</span>
+WAITS = (<span class="mi">5</span>, <span class="mi">20</span>, <span class="mi">60</span>)                <span class="c1"># seconds before the second, third and fourth try</span>
+
+ITEM_2019 = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/&quot;</span>
+<span class="c1"># The second archive is one packed file of 12.8 GB. archive.org hands out single files from inside it here.</span>
+ITEM_2023 = <span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">address</span>(archive, path):
+    <span class="k">if</span> archive == <span class="s2">&quot;2019&quot;</span>:
+        <span class="k">return</span> ITEM_2019 + urllib.parse.quote(path)
+    <span class="k">return</span> ITEM_2023 + urllib.parse.quote(<span class="s2">&quot;Unfavorable Semicircle Archive/&quot;</span> + path, safe=<span class="s2">&quot;&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">is_good</span>(name, size, checksum):
+    kind, wanted = checksum.split(<span class="s2">&quot;:&quot;</span>)
+    <span class="k">if</span> os.path.getsize(name) != size:
+        <span class="k">return</span> <span class="kc">False</span>
+    sha1, crc32 = hashlib.sha1(), <span class="mi">0</span>
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">while</span> block := file.read(<span class="mi">1</span> &lt;&lt; <span class="mi">20</span>):
+            sha1.update(block)
+            crc32 = zlib.crc32(block, crc32)
+    <span class="k">return</span> wanted == (sha1.hexdigest() <span class="k">if</span> kind == <span class="s2">&quot;sha1&quot;</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{crc32:<span class="s2">08x</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>(url, name, size, first=<span class="mi">0</span>, progress=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;Saves SIZE bytes of the file at URL, from byte FIRST on. What has arrived stays in NAME.part, and the next try</span>
+<span class="sd">    goes on from there. Returns &quot;&quot; if everything arrived, otherwise the reason why not.&quot;&quot;&quot;</span>
+    part, waits = name + <span class="s2">&quot;.part&quot;</span>, list(WAITS)
+    <span class="k">while</span> <span class="kc">True</span>:
+        have = os.path.getsize(part) <span class="k">if</span> os.path.exists(part) <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">if</span> have &gt; size:
+            os.remove(part)
+            <span class="k">continue</span>
+        <span class="k">if</span> have == size <span class="ow">and</span> os.path.exists(part):
+            os.replace(part, name)
+            <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+        request = urllib.request.Request(url, headers={<span class="s2">&quot;User-Agent&quot;</span>: PROGRAM})
+        <span class="k">if</span> have <span class="ow">or</span> first:
+            request.add_header(<span class="s2">&quot;Range&quot;</span>, <span class="sa">f</span><span class="s2">&quot;bytes=</span>{first + have}<span class="s2">-</span>{first + size - <span class="mi">1</span>}<span class="s2">&quot;</span>)
+        pause = <span class="mi">0</span>
+        <span class="k">try</span>:
+            <span class="k">with</span> urllib.request.urlopen(request, timeout=SILENCE) <span class="k">as</span> answer, open(part, <span class="s2">&quot;ab&quot;</span>) <span class="k">as</span> out:
+                <span class="k">if</span> request.has_header(<span class="s2">&quot;Range&quot;</span>) <span class="ow">and</span> answer.status != <span class="mi">206</span>:
+                    <span class="k">if</span> first:
+                        <span class="k">return</span> <span class="s2">&quot;the server does not give out parts of this file&quot;</span>
+                    out.truncate(<span class="mi">0</span>)                        <span class="c1"># it sends the file from the beginning again</span>
+                <span class="k">while</span> block := answer.read(<span class="mi">1</span> &lt;&lt; <span class="mi">18</span>):
+                    out.write(block)
+                    <span class="k">if</span> progress:
+                        progress(len(block))
+            reason = <span class="s2">&quot;the connection ended early&quot;</span>
+        <span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> error:
+            reason = str(error)
+            <span class="k">if</span> error.code <span class="ow">in</span> (<span class="mi">401</span>, <span class="mi">403</span>, <span class="mi">404</span>, <span class="mi">410</span>):
+                <span class="k">return</span> reason
+            asked = error.headers.get(<span class="s2">&quot;Retry-After&quot;</span>, <span class="s2">&quot;&quot;</span>)   <span class="c1"># the server says when to come back, and is obeyed</span>
+            pause = int(asked) <span class="k">if</span> asked.isdigit() <span class="k">else</span> <span class="mi">0</span>
+            <span class="k">if</span> pause &gt; <span class="mi">900</span>:
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{PAUSE}<span class="s2"> of </span>{pause // <span class="mi">60</span>}<span class="s2"> minutes. Start again after that&quot;</span>
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            reason = str(error)
+        arrived = os.path.getsize(part) <span class="k">if</span> os.path.exists(part) <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">if</span> arrived == size:
+            <span class="k">continue</span>
+        <span class="k">if</span> arrived - have &gt; <span class="mi">1</span> &lt;&lt; <span class="mi">24</span>:                       <span class="c1"># it went well for a while: count the tries afresh</span>
+            waits = list(WAITS)
+        <span class="k">if</span> <span class="ow">not</span> waits:
+            <span class="k">return</span> reason
+        time.sleep(max(pause, waits.pop(<span class="mi">0</span>)))
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(row, name):
+    <span class="sd">&quot;&quot;&quot;One file of the lists. True if it arrived.&quot;&quot;&quot;</span>
+    reason = download(address(row[<span class="s2">&quot;archive&quot;</span>], row[<span class="s2">&quot;path&quot;</span>]), name, int(row[<span class="s2">&quot;bytes&quot;</span>]))
+    <span class="k">if</span> reason:
+        print(<span class="s2">&quot;       &quot;</span>, name, <span class="s2">&quot;not received:&quot;</span>, reason, flush=<span class="kc">True</span>)
+    time.sleep(<span class="mf">0.5</span>)                                        <span class="c1"># one at a time, and not in a hurry</span>
+    <span class="k">return</span> <span class="ow">not</span> reason
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(<span class="s2">&quot;table&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;name&quot;</span>)
+    <span class="k">for</span> option <span class="ow">in</span> (<span class="s2">&quot;--season&quot;</span>, <span class="s2">&quot;--number&quot;</span>, <span class="s2">&quot;--archive&quot;</span>, <span class="s2">&quot;--channel&quot;</span>):
+        parser.add_argument(option)
+    parser.add_argument(<span class="s2">&quot;--list&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>)
+    wanted = parser.parse_args()
+
+    <span class="k">with</span> open(wanted.table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+    rows = [row <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> fnmatch.fnmatchcase(row.get(<span class="s2">&quot;title&quot;</span>) <span class="ow">or</span> row.get(<span class="s2">&quot;series&quot;</span>), wanted.name)]
+    <span class="k">for</span> column <span class="ow">in</span> (<span class="s2">&quot;season&quot;</span>, <span class="s2">&quot;number&quot;</span>, <span class="s2">&quot;archive&quot;</span>, <span class="s2">&quot;channel&quot;</span>):
+        value = getattr(wanted, column)
+        <span class="k">if</span> value <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            rows = [row <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row.get(column) == value]
+    print(len(rows), <span class="s2">&quot;files,&quot;</span>, round(sum(int(row[<span class="s2">&quot;bytes&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> rows) / <span class="mf">1e6</span>, <span class="mi">1</span>), <span class="s2">&quot;MB&quot;</span>)
+
+    bad = <span class="mi">0</span>
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        name = os.path.basename(row[<span class="s2">&quot;path&quot;</span>])
+        <span class="k">if</span> wanted.list:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{int(row[<span class="s1">&#39;bytes&#39;</span>]):<span class="s2">&gt;12</span>}<span class="s2">  </span>{row[<span class="s1">&#39;checksum&#39;</span>]}<span class="s2">  </span>{address(row[<span class="s1">&#39;archive&#39;</span>], row[<span class="s1">&#39;path&#39;</span>])}<span class="s2">&quot;</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="ow">not</span> os.path.exists(name) <span class="ow">and</span> <span class="ow">not</span> fetch(row, name):
+            bad += <span class="mi">1</span>
+            <span class="k">continue</span>
+        good = is_good(name, int(row[<span class="s2">&quot;bytes&quot;</span>]), row[<span class="s2">&quot;checksum&quot;</span>])
+        bad += <span class="ow">not</span> good
+        print(<span class="s2">&quot;ok     &quot;</span> <span class="k">if</span> good <span class="k">else</span> <span class="s2">&quot;WRONG  &quot;</span>, name, flush=<span class="kc">True</span>)
+    <span class="k">if</span> bad:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{bad}<span class="s2"> files were not received, or are not what the archive&#39;s list says. &quot;</span>
+                 <span class="s2">&quot;Delete the wrong ones and start again.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

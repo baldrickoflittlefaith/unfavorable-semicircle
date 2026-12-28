@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clips_to_colours.py"><meta property="og:description" content="Confirms with real videos that the table of colors used by other programs is right."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/original-series/clips_to_colours.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clips_to_colours.py · Unfavorable Semicircle</title><meta name="description" content="Confirms with real videos that the table of colors used by other programs is right.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/original-series/">checks/original-series/</a></p><h1>clips_to_colours.py</h1><p>Confirms with real videos that the table of colors used by other programs is right.</p><p class="dim">203 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/original-series/clips_to_colours.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clips_to_colours.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Confirms with real videos that the table of colors used by other programs is right.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 clips_to_colours.py videos.csv           downloads the nine videos of season 25 (1 MB)</span>
+<span class="sd">    python3 clips_to_colours.py TABLE FOLDER         the same for every video in a folder</span>
+<span class="sd">    python3 clips_to_colours.py write FOLDER NEW.csv     makes such a table from a folder of videos</span>
+
+<span class="sd">WHAT IT SHOWS. Each video of the original series and of BRILL shows one flat color, which does not</span>
+<span class="sd">change, with one dark dot (ten dots in BRILL). Two tables on this wiki hold these colors:</span>
+<span class="sd">videos.csv for 48,250 videos of the original series, and brill_colours.csv for 29,159 of BRILL.</span>
+<span class="sd">Other programs, such as season_rows.py and brill_picture.py, start from the tables, because the</span>
+<span class="sd">videos are so many. This is the slower path: from the videos to their lines in the table.</span>
+
+<span class="sd">HOW. Every frame of a video is read. Its color is the median of its pixels, which a few dots</span>
+<span class="sd">cannot move. The line in the table is found by the YouTube address in the file name, the last 11</span>
+<span class="sd">characters.</span>
+
+<span class="sd">CONTROL. The colors of the videos are also compared with the lines of other videos in the same</span>
+<span class="sd">folder.</span>
+
+<span class="sd">INPUT. One of the tables, from this wiki. Other videos can be fetched with get_files.py and</span>
+<span class="sd">clips.tsv, for example:</span>
+<span class="sd">    python3 get_files.py clips.tsv original-series --season 24</span>
+<span class="sd">The table videos.csv was made from the colors of the community&#39;s list, made by Dom in May 2021</span>
+<span class="sd">(og_manifest.csv in the community&#39;s wiki),</span>
+<span class="sd">and brill_colours.csv with this program, from all videos of BRILL held (an hour). Needs Python 3,</span>
+<span class="sd">numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. Differences of 0 to 3 levels of 255 to the right line, and typically 50 or more to</span>
+<span class="sd">others.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+INSIDE = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/original unnamed series/&quot;</span>
+<span class="c1"># the path inside the archive: its checksum (CRC-32)</span>
+SEASON_25 = {
+    <span class="s2">&quot;500000/</span>\u2650<span class="s2">581423-umLDW77h3i4.mp4&quot;</span>: <span class="s2">&quot;afdcdefc&quot;</span>,
+    <span class="s2">&quot;700000/</span>\u2650<span class="s2">747731-P-qkAf383ts.mp4&quot;</span>: <span class="s2">&quot;e2a36fa3&quot;</span>,
+    <span class="s2">&quot;500000/</span>\u2650<span class="s2">545936-UiCdTZYaoTo.mp4&quot;</span>: <span class="s2">&quot;cf6ca76b&quot;</span>,
+    <span class="s2">&quot;800000/</span>\u2650<span class="s2">844722-Ia1f-iTSaEo.mp4&quot;</span>: <span class="s2">&quot;ddc88e62&quot;</span>,
+    <span class="s2">&quot;100000/</span>\u2650<span class="s2">179311-UDHBtftiuEA.mp4&quot;</span>: <span class="s2">&quot;03689113&quot;</span>,
+    <span class="s2">&quot;100000/</span>\u2650<span class="s2">144804-svlAqjiUzrc.mp4&quot;</span>: <span class="s2">&quot;e16eeb5a&quot;</span>,
+    <span class="s2">&quot;200000/</span>\u2650<span class="s2">263552-uFH-sf2gRF4.mp4&quot;</span>: <span class="s2">&quot;893949c6&quot;</span>,
+    <span class="s2">&quot;500000/</span>\u2650<span class="s2">565612-GDfuArnoDqg.mp4&quot;</span>: <span class="s2">&quot;940dca20&quot;</span>,
+    <span class="s2">&quot;500000/</span>\u2650<span class="s2">570992-ySoCtBw0WEI.mp4&quot;</span>: <span class="s2">&quot;14eab5a6&quot;</span>,
+}
+
+
+<span class="c1"># ------------------------------------------------------------ Files</span>
+
+<span class="k">def</span> <span class="nf">fetch</span>(path, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    name = os.path.basename(path)
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(INSIDE + path, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">read_table</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> {row[<span class="s2">&quot;youtube_id&quot;</span>]: row <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)}
+
+
+<span class="c1"># ------------------------------------------------------------ From a video to its colour</span>
+
+<span class="k">def</span> <span class="nf">read_frames</span>(video):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    All frames as numbers: frame, row, column, and red, green or blue. ffmpeg writes each frame as</span>
+<span class="sd">    a small file of the kind PPM: three lines of text, with the width and height in the second,</span>
+<span class="sd">    then the pixels.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-f&quot;</span>,
+                          <span class="s2">&quot;image2pipe&quot;</span>, <span class="s2">&quot;-c:v&quot;</span>, <span class="s2">&quot;ppm&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+    <span class="k">if</span> <span class="ow">not</span> raw:
+        <span class="c1"># nine videos of the series are saved as sound only</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    text = <span class="sa">b</span><span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(raw[:<span class="mi">40</span>].split(<span class="sa">b</span><span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)[:<span class="mi">3</span>]) + <span class="sa">b</span><span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> text.split()[<span class="mi">1</span>:<span class="mi">3</span>])
+    frames = np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, len(text) + width * height * <span class="mi">3</span>)
+    <span class="k">return</span> frames[:, len(text):].reshape(-<span class="mi">1</span>, height, width, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">measure</span>(video):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns the color, how much it moves from frame to frame, the number of frames, and the dots.</span>
+<span class="sd">    A dot is a pixel whose brightness, averaged over all frames, is far from that of the background</span>
+<span class="sd">    and farther than that of the pixels next to it. Compression draws faint rings, which are left</span>
+<span class="sd">    out.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    frames = read_frames(video)
+    <span class="k">if</span> frames <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> len(frames):
+        <span class="k">return</span> <span class="kc">None</span>
+    colours = np.median(frames.reshape(len(frames), -<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">1</span>)
+    contrast = np.abs(frames.mean(axis=(<span class="mi">0</span>, <span class="mi">3</span>)) - np.median(colours, axis=<span class="mi">0</span>).mean())
+    <span class="c1"># a border of zeros, for the edges</span>
+    wide = np.pad(contrast, <span class="mi">1</span>)
+    around = np.max([np.roll(wide, (down, right), (<span class="mi">0</span>, <span class="mi">1</span>))[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>]
+                     <span class="k">for</span> down <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">1</span>) <span class="k">for</span> right <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">0</span>,
+                                                          <span class="mi">1</span>) <span class="k">if</span> (down, right) != (<span class="mi">0</span>, <span class="mi">0</span>)], axis=<span class="mi">0</span>)
+    dots = np.argwhere((contrast &gt; max(<span class="mi">8</span>, contrast.max() / <span class="mi">2</span>)) &amp; (contrast &gt; around))
+    <span class="k">return</span> np.median(colours, axis=<span class="mi">0</span>), np.ptp(colours, axis=<span class="mi">0</span>).max(), len(frames), dots
+
+
+<span class="c1"># ------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">videos_in</span>(folder):
+    <span class="k">if</span> <span class="ow">not</span> os.path.isdir(folder):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{folder!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">return</span> [os.path.join(folder, name) <span class="k">for</span> name <span class="ow">in</span> sorted(os.listdir(folder))
+            <span class="k">if</span> name.endswith((<span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>))]
+
+
+<span class="k">def</span> <span class="nf">write_table</span>(folder, name):
+    <span class="sd">&quot;&quot;&quot;One line for each video: the number at the end of its title, its address and its color.&quot;&quot;&quot;</span>
+    lines = []
+    <span class="k">for</span> video <span class="ow">in</span> videos_in(folder):
+        stem = os.path.splitext(os.path.basename(video))[<span class="mi">0</span>]
+        result = measure(video)
+        <span class="k">if</span> result <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            number = <span class="s2">&quot;&quot;</span>.join(c <span class="k">for</span> c <span class="ow">in</span> stem[:-<span class="mi">12</span>] <span class="k">if</span> c.isdigit())
+            lines.append((int(number <span class="ow">or</span> -<span class="mi">1</span>), stem[-<span class="mi">11</span>:], *(int(value) <span class="k">for</span> value <span class="ow">in</span> result[<span class="mi">0</span>])))
+    <span class="k">with</span> open(name, <span class="s2">&quot;w&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        writer = csv.writer(file, lineterminator=<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+        writer.writerow([<span class="s2">&quot;number&quot;</span>, <span class="s2">&quot;youtube_id&quot;</span>, <span class="s2">&quot;r&quot;</span>, <span class="s2">&quot;g&quot;</span>, <span class="s2">&quot;b&quot;</span>])
+        writer.writerows(sorted(lines))
+    print(<span class="sa">f</span><span class="s2">&quot;wrote </span>{name}<span class="s2">: </span>{len(lines)}<span class="s2"> videos&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) == <span class="mi">3</span> <span class="ow">and</span> arguments[<span class="mi">0</span>] == <span class="s2">&quot;write&quot;</span>:
+        <span class="k">return</span> write_table(*arguments[<span class="mi">1</span>:])
+    <span class="k">if</span> <span class="ow">not</span> arguments <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>) <span class="ow">or</span> len(arguments) &gt; <span class="mi">2</span>:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    table = read_table(arguments[<span class="mi">0</span>])
+    <span class="k">if</span> len(arguments) == <span class="mi">2</span>:
+        videos = videos_in(arguments[<span class="mi">1</span>])
+    <span class="k">else</span>:
+        videos = [fetch(path, checksum) <span class="k">for</span> path, checksum <span class="ow">in</span> SEASON_25.items()]
+
+    read, listed = [], []
+    print(<span class="s2">&quot;video                       frames  moves  color read     in the table    dots found&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        name = os.path.splitext(os.path.basename(video))[<span class="mi">0</span>]
+        row = table.get(name[-<span class="mi">11</span>:])
+        result = measure(video)
+        <span class="k">if</span> row <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> row[<span class="s2">&quot;r&quot;</span>] <span class="ow">or</span> result <span class="ow">is</span> <span class="kc">None</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">26</span>}<span class="s2"> left out: &quot;</span> + (<span class="s2">&quot;no picture&quot;</span> <span class="k">if</span> result <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span>
+                                             <span class="s2">&quot;its color is not in this table&quot;</span>))
+            <span class="k">continue</span>
+        colour, movement, frames, dots = result
+        in_table = np.array([int(row[<span class="s2">&quot;r&quot;</span>]), int(row[<span class="s2">&quot;g&quot;</span>]), int(row[<span class="s2">&quot;b&quot;</span>])])
+        read.append(colour)
+        listed.append(in_table)
+        <span class="k">if</span> len(videos) &lt;= <span class="mi">40</span>:
+            places = <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;(</span>{across}<span class="s2">, </span>{down}<span class="s2">)&quot;</span> <span class="k">for</span> down, across <span class="ow">in</span> dots[:<span class="mi">3</span>])
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">26</span>}<span class="s2"> </span>{frames:<span class="s2">6</span>}<span class="s2">  </span>{movement:<span class="s2">5.1f</span>}<span class="s2">  </span>{<span class="s1">&#39;</span>%3d<span class="s1"> </span>%3d<span class="s1"> </span>%3d<span class="s1">&#39;</span> % tuple(colour):<span class="s2">15</span>}<span class="s2"> &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;</span>%3d<span class="s1"> </span>%3d<span class="s1"> </span>%3d<span class="s1">&#39;</span> % tuple(in_table):<span class="s2">15</span>}<span class="s2"> </span>{len(dots)}<span class="s2">  </span>{places}<span class="s2">&quot;</span>)
+    <span class="k">if</span> len(read) &lt; <span class="mi">2</span>:
+        sys.exit(<span class="s2">&quot;At least two videos of the table are needed.&quot;</span>)
+    read, listed = np.array(read), np.array(listed)
+    apart = np.abs(read[:, <span class="kc">None</span>] - listed[<span class="kc">None</span>]).max(axis=<span class="mi">2</span>)      <span class="c1"># each video against each line</span>
+    right = np.diag(apart)
+    wrong = apart[~np.eye(len(read), dtype=bool)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{len(read)}<span class="s2"> videos against their own lines: </span>{right.mean():<span class="s2">.1f</span>}<span class="s2"> levels of 255 apart &quot;</span>
+          <span class="s2">&quot;on average, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{right.max():<span class="s2">.0f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, against the lines of the others: </span>{np.median(wrong):<span class="s2">.0f</span>}<span class="s2"> in the middle, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.mean(wrong &lt;= right.max()):<span class="s2">.1%</span>}<span class="s2"> as close as that&quot;</span>)
+    print(<span class="s2">&quot;A difference is the largest of the three for red, green and blue. &#39;moves&#39; is the &quot;</span>
+          <span class="s2">&quot;largest change of&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">the color between any two frames. The table is right for these videos if the first &quot;</span>
+          <span class="s2">&quot;figure is&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">small and the control is not. A dot on a color nearly as dark as itself is not &quot;</span>
+          <span class="s2">&quot;found.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

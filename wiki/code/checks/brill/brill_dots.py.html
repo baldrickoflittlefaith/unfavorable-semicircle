@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brill_dots.py"><meta property="og:description" content="Compares the dots of BRILL&#x27;s short videos with the frames of two long videos, BRILL 49999 and BRINE 2."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brill/brill_dots.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brill_dots.py · Unfavorable Semicircle</title><meta name="description" content="Compares the dots of BRILL&#x27;s short videos with the frames of two long videos, BRILL 49999 and BRINE 2.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brill/">checks/brill/</a></p><h1>brill_dots.py</h1><p>Compares the dots of BRILL&#x27;s short videos with the frames of two long videos, BRILL 49999 and BRINE 2.</p><p class="dim">204 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brill/brill_dots.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brill_dots.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Compares the dots of BRILL&#39;s short videos with the frames of two long videos, BRILL 49999 and</span>
+<span class="sd">BRINE 2. Written to be read.</span>
+
+<span class="sd">    python3 brill_dots.py &quot;♐BRILL 49999-D9X9r2QYFlc.webm&quot; &quot;BRINE 2-8IFXh_87c4o.webm&quot; brill_colours.csv</span>
+<span class="sd">            june_22_brill_composite.jpg N2AraFz.png Rlmh9gG.png BcV2zCW.png   (one line)</span>
+
+<span class="sd">BACKGROUND. Each of the videos BRILL 0 to 40220 shows one flat color with about ten small dots of</span>
+<span class="sd">other brightness. Those after 29273 are lost, except one. The long video BRILL 49999 shows another</span>
+<span class="sd">color in every frame, and its frames have dots too.</span>
+
+<span class="sd">WHAT IT SHOWS.</span>
+<span class="sd">1. The long video was put together from the finished frames of the series: the dots of a short</span>
+<span class="sd">   video stand in the frame that has its number.</span>
+<span class="sd">2. This holds for lost videos too. Two screenshots of February 25, 2016, the day on which the</span>
+<span class="sd">   channel was closed, show the small pictures of five lost videos. Four of the five numbers occur</span>
+<span class="sd">   in the long video, and their dots fit there. Their brightness fits as well, and that of the fifth</span>
+<span class="sd">   fits the picture that was posted in 2022. On February 24, 2016, MWire laid the dots of about 276</span>
+<span class="sd">   videos over each other, and this picture too agrees with the frames of those numbers.</span>
+<span class="sd">3. BRINE 2 has the colors of the series, but not its dots.</span>
+
+<span class="sd">HOW. From each frame its middle brightness is taken away, so that only the dots remain. Two frames</span>
+<span class="sd">are compared by the likeness (correlation) of all 2,500 points: 1 if the dots are the same, 0 if</span>
+<span class="sd">unrelated. Each short video is compared with ALL frames of the long one, and the program prints</span>
+<span class="sd">which of them is most like it.</span>
+
+<span class="sd">GIVEN. Which frame has which number. The long video was made with 38 pixels a second and saved with</span>
+<span class="sd">30 frames, so frame k shows number k x 38 / 30 + 0.35, without the fraction, and one number in five</span>
+<span class="sd">is dropped. BRINE 2 starts at number 20000, and its frame k shows number 20000 + 1.85 k - 2.9. Both</span>
+<span class="sd">rules are tested here. Also where the small pictures lie in the screenshots (PICTURES), and which</span>
+<span class="sd">numbers MWire&#39;s picture holds (MWIRE); MWire named a longer block, 31089 to 32084.</span>
+
+<span class="sd">CONTROLS. 1: the best of all 39,000 other frames. 2: the same, and for MWire&#39;s picture all other</span>
+<span class="sd">blocks of 276 numbers. 3: the colors one, two and ten</span>
+<span class="sd">numbers further on, and the dots of the long video at the same numbers.</span>
+
+<span class="sd">EXPECTED. 1: each of the 36 clips whose number is not dropped fits its own frame best, at about</span>
+<span class="sd">0.7. 2: 40181, 40182, 40208 and 40210 fit their own numbers best, at 0.50 to 0.68; MWire&#39;s</span>
+<span class="sd">picture has 0.68 with its own block and less than 0.1 with any other. 3: the</span>
+<span class="sd">brightness agrees within 3 levels in 99% of the frames, and the likeness of the dots is 0.00.</span>
+
+<span class="sd">INPUTS. The 36 short videos are fetched by the program (3 MB; the list stands in one_recording.py).</span>
+<span class="sd">The screenshots are on this wiki and at https://i.imgur.com/N2AraFz.jpg and .../Rlmh9gG.jpg,</span>
+<span class="sd">MWire&#39;s picture is .../BcV2zCW.png.</span>
+<span class="sd">brill_colours.csv lists the videos held. june_22_brill_composite.jpg is the picture of 2022, from</span>
+<span class="sd">the community&#39;s wiki. Needs Python 3, numpy, Pillow, ffmpeg, and one_recording.py and</span>
+<span class="sd">video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">from</span> one_recording <span class="kn">import</span> CLIPS, fetch
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, pictures
+
+SIDE = <span class="mi">50</span>                                                 <span class="c1"># the videos have 50 x 50 points</span>
+<span class="c1"># number: (screenshot, row of its middle). All begin at column 128, 7.68 points to a point</span>
+PICTURES = {<span class="mi">40181</span>: (<span class="s2">&quot;Rlmh9gG.png&quot;</span>, <span class="mi">537</span>), <span class="mi">40182</span>: (<span class="s2">&quot;N2AraFz.png&quot;</span>, <span class="mi">527</span>),
+            <span class="mi">40183</span>: (<span class="s2">&quot;Rlmh9gG.png&quot;</span>, <span class="mi">189</span>), <span class="mi">40208</span>: (<span class="s2">&quot;N2AraFz.png&quot;</span>, <span class="mi">875</span>),
+            <span class="mi">40210</span>: (<span class="s2">&quot;N2AraFz.png&quot;</span>, <span class="mi">179</span>)}
+
+
+MWIRE = <span class="mi">31810</span>, <span class="mi">32085</span>                                      <span class="c1"># the numbers in MWire&#39;s picture</span>
+
+
+<span class="k">def</span> <span class="nf">number_in_long_video</span>(frame):
+    <span class="k">return</span> (frame * <span class="mi">38</span> / <span class="mi">30</span> + <span class="mf">0.35</span>).astype(int)
+
+
+<span class="k">def</span> <span class="nf">number_in_brine_2</span>(frame):
+    <span class="k">return</span> <span class="mi">20000</span> + np.floor(<span class="mf">1.85</span> * frame - <span class="mf">2.9</span>).astype(int)
+
+
+<span class="k">def</span> <span class="nf">all_frames</span>(video):
+    <span class="k">return</span> np.array(list(pictures(video, SIDE, grey=<span class="kc">True</span>)))
+
+
+<span class="k">def</span> <span class="nf">only_dots</span>(frames):
+    <span class="sd">&quot;&quot;&quot;Each frame less its middle brightness. Strong dots are cut at 60, so that no single one</span>
+<span class="sd">    decides.&quot;&quot;&quot;</span>
+    frames = frames.astype(np.float32).reshape(len(frames), -<span class="mi">1</span>)
+    <span class="k">return</span> np.clip(frames - np.median(frames, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>), -<span class="mi">60</span>, <span class="mi">60</span>)
+
+
+<span class="k">def</span> <span class="nf">ready</span>(dots):
+    <span class="sd">&quot;&quot;&quot;Each picture less its mean and divided by its strength. The sum of the products of two such</span>
+<span class="sd">    pictures is their likeness.&quot;&quot;&quot;</span>
+    dots = dots - dots.mean(axis=-<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> dots / np.maximum(np.linalg.norm(dots, axis=-<span class="mi">1</span>, keepdims=<span class="kc">True</span>), <span class="mf">1e-6</span>)
+
+
+<span class="k">def</span> <span class="nf">report</span>(title, scores, numbers, own):
+    order = np.argsort(-scores)
+    <span class="k">if</span> own <span class="ow">not</span> <span class="ow">in</span> numbers:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: not shown by the long video. Best frame </span>{scores[order[<span class="mi">0</span>]]:<span class="s2">.2f</span>}<span class="s2">, at &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;number </span>{numbers[order[<span class="mi">0</span>]]}<span class="s2">&quot;</span>)
+        <span class="k">return</span> <span class="kc">None</span>
+    place = int(np.flatnonzero(numbers == own)[<span class="mi">0</span>])
+    other = order[<span class="mi">0</span>] <span class="k">if</span> order[<span class="mi">0</span>] != place <span class="k">else</span> order[<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: own number </span>{scores[place]:<span class="s2">.2f</span>}<span class="s2">, best of the others </span>{scores[other]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">return</span> scores[place], scores[other]
+
+
+<span class="k">def</span> <span class="nf">small_picture</span>(name, middle):
+    <span class="sd">&quot;&quot;&quot;A picture of 50 x 50 points from a screenshot. The upper and the lower part were cut off,</span>
+<span class="sd">    and at the lower right the length of the video is written over it.&quot;&quot;&quot;</span>
+    screen = np.asarray(Image.open(name).convert(<span class="s2">&quot;L&quot;</span>)).astype(np.float32)
+    size, left, height = <span class="mf">7.68</span>, <span class="mi">128</span>, <span class="mi">284</span>
+    dots, seen = np.zeros((SIDE, SIDE), np.float32), np.zeros((SIDE, SIDE), bool)
+    <span class="k">for</span> row <span class="ow">in</span> range(SIDE):
+        y = middle + (row - <span class="mf">24.5</span>) * size
+        <span class="k">if</span> abs(y - middle) &gt; (height - size) / <span class="mi">2</span>:
+            <span class="k">continue</span>
+        <span class="k">for</span> column <span class="ow">in</span> range(<span class="mi">47</span>):
+            <span class="k">if</span> row &gt;= <span class="mi">25</span> <span class="ow">and</span> column &gt;= <span class="mi">37</span>:
+                <span class="k">continue</span>
+            x = left + (column + <span class="mf">0.5</span>) * size
+            <span class="c1"># the middle of the point, away from its blurred edges</span>
+            part = screen[round(y - size / <span class="mi">4</span>):round(y + size / <span class="mi">4</span>) + <span class="mi">1</span>,
+                          round(x - size / <span class="mi">4</span>):round(x + size / <span class="mi">4</span>) + <span class="mi">1</span>]
+            dots[row, column], seen[row, column] = part.mean(), <span class="kc">True</span>
+    bright = np.median(dots[seen])
+    <span class="k">return</span> np.clip(dots - bright, -<span class="mi">60</span>, <span class="mi">60</span>).ravel(), seen.ravel(), bright
+
+
+<span class="k">def</span> <span class="nf">overlaid_dots</span>(name):
+    <span class="sd">&quot;&quot;&quot;The picture that MWire made by laying the dots of many videos over each other: for each of</span>
+<span class="sd">    the 50 x 50 points, whether a dot is there. The points lie 5.845 apart in the picture.&quot;&quot;&quot;</span>
+    light = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(int).max(axis=<span class="mi">2</span>)
+    there = np.zeros((SIDE, SIDE), bool)
+    <span class="k">for</span> row <span class="ow">in</span> range(SIDE):
+        <span class="k">for</span> column <span class="ow">in</span> range(SIDE):
+            y, x = round(<span class="mf">4.35</span> + <span class="mf">5.845</span> * row), round(<span class="mf">8.35</span> + <span class="mf">5.845</span> * column)
+            there[row, column] = light[max(<span class="mi">0</span>, y - <span class="mi">1</span>):y + <span class="mi">2</span>, max(<span class="mi">0</span>, x - <span class="mi">1</span>):x + <span class="mi">2</span>].max() &gt; <span class="mi">60</span>
+    <span class="k">return</span> there.ravel()
+
+
+<span class="k">def</span> <span class="nf">main</span>(long_video, brine, table, picture_2022, *others):
+    frames = all_frames(long_video)
+    numbers = number_in_long_video(np.arange(len(frames)))
+    bright = np.median(frames.reshape(len(frames), -<span class="mi">1</span>), axis=<span class="mi">1</span>)
+    dots = only_dots(frames)
+    print(<span class="sa">f</span><span class="s2">&quot;BRILL 49999: </span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames, numbers </span>{numbers[<span class="mi">0</span>]}<span class="s2"> to </span>{numbers[-<span class="mi">1</span>]}<span class="s2">&quot;</span>)
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        held = {int(row[<span class="s2">&quot;number&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)}
+    shown = set(numbers.tolist())
+    late, early = set(range(<span class="mi">29274</span>, <span class="mi">40221</span>)), set(range(<span class="mi">29274</span>)) - held
+    print(<span class="sa">f</span><span class="s2">&quot;   it shows </span>{len(late &amp; shown):<span class="s2">,</span>}<span class="s2"> of the </span>{len(late):<span class="s2">,</span>}<span class="s2"> numbers from 29274 to 40220, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;and </span>{len(early &amp; shown)}<span class="s2"> of the </span>{len(early)}<span class="s2"> missing before&quot;</span>)
+
+    print(<span class="s2">&quot;1. the short videos against all frames&quot;</span>)
+    results, prepared = [], ready(dots)
+    <span class="k">for</span> name, checksum, _ <span class="ow">in</span> CLIPS:
+        own = int(re.search(<span class="sa">r</span><span class="s2">&quot;\d</span>{5}<span class="s2">&quot;</span>, name)[<span class="mi">0</span>])
+        clip = next(pictures(fetch(<span class="s2">&quot;BRILL series/&quot;</span>, name, checksum), SIDE, first=<span class="mi">20</span>, grey=<span class="kc">True</span>))
+        scores = prepared @ ready(only_dots(clip[<span class="kc">None</span>])[<span class="mi">0</span>])
+        results.append(report(<span class="sa">f</span><span class="s2">&quot;BRILL </span>{own}<span class="s2">&quot;</span>, scores, numbers, own))
+    pairs = np.array([pair <span class="k">for</span> pair <span class="ow">in</span> results <span class="k">if</span> pair])
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{(pairs[:, <span class="mi">0</span>] &gt; pairs[:, <span class="mi">1</span>]).sum()}<span class="s2"> of </span>{len(pairs)}<span class="s2"> fit their own number best. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;Middle likeness </span>{np.median(pairs[:, <span class="mi">0</span>]):<span class="s2">.2f</span>}<span class="s2">, CONTROL </span>{np.median(pairs[:, <span class="mi">1</span>]):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;2. the small pictures of lost videos against all frames&quot;</span>)
+    large = np.asarray(Image.open(picture_2022).convert(<span class="s2">&quot;L&quot;</span>))
+    <span class="k">for</span> own, (name, middle) <span class="ow">in</span> PICTURES.items():
+        small, seen, level = small_picture(name, middle)
+        report(<span class="sa">f</span><span class="s2">&quot;BRILL </span>{own}<span class="s2">&quot;</span>, ready(dots[:, seen]) @ ready(small[seen]), numbers, own)
+        in_long = <span class="sa">f</span><span class="s2">&quot;</span>{bright[numbers == own][<span class="mi">0</span>]:<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">if</span> own <span class="ow">in</span> shown <span class="k">else</span> <span class="s2">&quot;dropped&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;      brightness </span>{level:<span class="s2">.0f</span>}<span class="s2">; in the long video </span>{in_long}<span class="s2">; in the picture of 2022 &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{large[own // <span class="mi">1000</span>, own % <span class="mi">1000</span>]}<span class="s2">&quot;</span>)
+
+    laid_over = overlaid_dots(others[<span class="mi">2</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;   MWire&#39;s picture: </span>{laid_over.sum():<span class="s2">,</span>}<span class="s2"> of 2,500 points have a dot&quot;</span>)
+    first, last = MWIRE
+    length = last - first + <span class="mi">1</span>
+    strong = np.abs(dots) &gt;= <span class="mi">40</span>
+    results = []
+    <span class="k">for</span> begin <span class="ow">in</span> [first] + [n <span class="k">for</span> n <span class="ow">in</span> range(first % length, <span class="mi">40221</span>, length) <span class="k">if</span> n != first]:
+        block = strong[(numbers &gt;= begin) &amp; (numbers &lt; begin + length)].sum(axis=<span class="mi">0</span>)
+        results.append(likeness(block, laid_over))
+    print(<span class="sa">f</span><span class="s2">&quot;      likeness with the dots of the frames </span>{first}<span class="s2"> to </span>{last}<span class="s2">: </span>{results[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, the best of </span>{len(results) - <span class="mi">1</span>}<span class="s2"> other blocks of </span>{length}<span class="s2"> numbers: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(results[<span class="mi">1</span>:]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;3. BRINE 2 against the long video&quot;</span>)
+    frames_2 = all_frames(brine)
+    numbers_2 = number_in_brine_2(np.arange(len(frames_2)))
+    bright_2 = np.median(frames_2.reshape(len(frames_2), -<span class="mi">1</span>), axis=<span class="mi">1</span>)
+    prepared_2 = ready(only_dots(frames_2))
+    place = {int(number): k <span class="k">for</span> k, number <span class="ow">in</span> enumerate(numbers)}
+    <span class="k">for</span> further <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">10</span>):
+        pairs = [(k, place[n + further]) <span class="k">for</span> k, n <span class="ow">in</span> enumerate(numbers_2.tolist())
+                 <span class="k">if</span> n + further <span class="ow">in</span> place]
+        near = np.mean([abs(bright_2[a] - bright[b]) &lt;= <span class="mi">3</span> <span class="k">for</span> a, b <span class="ow">in</span> pairs])
+        same = np.median([prepared_2[a] @ prepared[b] <span class="k">for</span> a, b <span class="ow">in</span> pairs])
+        label = <span class="s2">&quot;the same number    &quot;</span> <span class="k">if</span> <span class="ow">not</span> further <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{further:<span class="s2">2d</span>}<span class="s2"> further on&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{label}<span class="s2">: </span>{len(pairs):<span class="s2">,</span>}<span class="s2"> frames, brightness within 3 levels in </span>{near:<span class="s2">.1%</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;likeness of the dots </span>{same:<span class="s2">+.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">7</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

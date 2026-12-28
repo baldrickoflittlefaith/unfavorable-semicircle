@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="depth_files.py"><meta property="og:description" content="Shows that a random number generator chose the sound of every DEPTH clip, and that the numbers of the sound files follow the recording from which they were cut."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/depth/depth_files.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>depth_files.py · Unfavorable Semicircle</title><meta name="description" content="Shows that a random number generator chose the sound of every DEPTH clip, and that the numbers of the sound files follow the recording from which they were cut.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/depth/">checks/depth/</a></p><h1>depth_files.py</h1><p>Shows that a random number generator chose the sound of every DEPTH clip, and that the numbers of the sound files follow the recording from which they were cut.</p><p class="dim">213 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/depth/depth_files.py">Open the plain file</a> · <button type="button" class="site-save" data-save="depth_files.py" hidden>Download</button> (11 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that a random number generator chose the sound of every DEPTH clip, and that the numbers of</span>
+<span class="sd">the sound files follow the recording from which they were cut.</span>
+
+<span class="sd">    python3 depth_files.py JOINED.mp4 DEPTH_composite.png 574016.mp4</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and three files. Nothing is downloaded here.</span>
+<span class="sd">  JOINED.mp4            661 clips, DEPTH 662 to 0, joined backward: youtu.be/EZjXKBDxSE0 (20 MB).</span>
+<span class="sd">                        The longer video youtu.be/k77jUxAMAo0 (202 MB, 6,621 clips) works as well</span>
+<span class="sd">  DEPTH_composite.png   the picture by Tomas F, tomasf.se/projects/semi/DEPTH_composite.png. It has</span>
+<span class="sd">                        four pixels for each clip and is empty where a clip was not found, which</span>
+<span class="sd">                        tells the numbers of the clips in the joined video</span>
+<span class="sd">  574016.mp4            a Twitter video that plays the same recording without cuts</span>
+
+<span class="sd">STEP 1 finds the clips. A clip shows four pictures in turn, and each has stray dots in other places,</span>
+<span class="sd">so a change of picture is a change of the frame even where the color stays the same.</span>
+<span class="sd">STEP 2 calculates a number from 0 to 100 for each clip with Random, the generator of .NET. The</span>
+<span class="sd">starting number 27353390 is GIVEN; this project found it by trying all 2,147,483,648.</span>
+<span class="sd">STEP 3 compares the sounds as waves. LIKENESS is 1 for identical waves and about 0 for unrelated</span>
+<span class="sd">ones. If the numbers are those of the sound files, all clips with the same number sound alike.</span>
+<span class="sd">STEP 4 looks for the files 0 to 8 in 574016. They were numbered without this video. If the</span>
+<span class="sd">numbers follow the recording, they stand there one after another.</span>
+
+<span class="sd">CONTROLS. Step 3 with the numbers moved by one clip. Step 4 with nine files whose numbers are in</span>
+<span class="sd">random order, taken from the whole list.</span>
+
+<span class="sd">EXPECTED. 560 of 560 comparisons agree, and 2 in the control. Each compares a clip with the first</span>
+<span class="sd">clip of the same number. In 574016 the files 0 to 8 begin 2.3 seconds apart, with a likeness of 0.98</span>
+<span class="sd">or more; the control reaches 0.37 at most. In the longer video 6,520 of 6,520 comparisons agree,</span>
+<span class="sd">and 72 in the control; there the control of step 4 reaches 0.52.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+START, FILES = <span class="mi">27353390</span>, <span class="mi">101</span>
+SILENT_FILE = <span class="mi">11</span>
+M = <span class="mi">2147483647</span>                                     <span class="c1"># the generator counts from 0 to M</span>
+RATE = <span class="mi">4000</span>                                        <span class="c1"># heights of the wave in a second</span>
+FRAMES = <span class="mi">30</span>                                        <span class="c1"># frames in a second</span>
+FIRST, LENGTH = <span class="mf">0.31</span>, <span class="mf">1.8</span>                          <span class="c1"># the part of a clip that is compared, seconds</span>
+SHIFT = <span class="mf">0.15</span>                                       <span class="c1"># and how far it may be moved</span>
+ALIKE = <span class="mf">0.9</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 1: the clips</span>
+
+<span class="k">def</span> <span class="nf">picture_starts</span>(video):
+    <span class="sd">&quot;&quot;&quot;The frames at which the picture changes. Pictures of the video are read one by one.&quot;&quot;&quot;</span>
+    size = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                           <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                          stdout=subprocess.PIPE, check=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> size.strip().split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>])
+    process = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-vf&quot;</span>,
+                                <span class="sa">f</span><span class="s2">&quot;setpts=N/</span>{FRAMES}<span class="s2">/TB&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                                <span class="s2">&quot;gray&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    before, starts, count = <span class="kc">None</span>, [], <span class="mi">0</span>
+    <span class="k">while</span> len(raw := process.stdout.read(width * height)) == width * height:
+        frame = np.frombuffer(raw, np.uint8).astype(np.int16)
+        <span class="c1"># a dot that comes or goes changes several pixels by more than 40 levels of 255</span>
+        <span class="k">if</span> before <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> (np.abs(frame - before) &gt; <span class="mi">40</span>).sum() &gt;= <span class="mi">4</span>:
+            starts.append(count)
+        before, count = frame, count + <span class="mi">1</span>
+    <span class="k">return</span> starts + [count]
+
+
+<span class="k">def</span> <span class="nf">clip_starts</span>(changes):
+    <span class="sd">&quot;&quot;&quot;The first frame of each clip. A clip has 3 pictures of 15 frames and one of 15, 24 or 25, so</span>
+<span class="sd">    the picture changes 15, 30 and 45 frames after its beginning. The compression sometimes</span>
+<span class="sd">    divides the last picture in two, and such an additional change is passed over.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    known, starts = set(changes), []
+    <span class="k">for</span> change <span class="ow">in</span> changes:
+        <span class="k">if</span> starts <span class="ow">and</span> change - starts[-<span class="mi">1</span>] &lt; <span class="mi">58</span>:
+            <span class="k">continue</span>
+        <span class="k">if</span> all(known &amp; set(range(change + k - <span class="mi">2</span>, change + k + <span class="mi">3</span>)) <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">15</span>, <span class="mi">30</span>, <span class="mi">45</span>)):
+            starts.append(change)
+    <span class="k">return</span> starts
+
+
+<span class="k">def</span> <span class="nf">numbers_of_clips</span>(composite, count):
+    <span class="sd">&quot;&quot;&quot;The numbers of the first `count` clips that the picture holds.&quot;&quot;&quot;</span>
+    pixels = np.asarray(Image.open(composite).convert(<span class="s2">&quot;RGBA&quot;</span>))
+    present = (pixels[..., <span class="mi">3</span>] &gt; <span class="mi">0</span>).reshape(-<span class="mi">1</span>, <span class="mi">4</span>).all(axis=<span class="mi">1</span>)
+    <span class="k">return</span> np.flatnonzero(present)[:count]
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 2: the generator of .NET</span>
+
+<span class="k">def</span> <span class="nf">random_numbers</span>(start, how_many):
+    <span class="sd">&quot;&quot;&quot;The numbers from 0 to M that Random of .NET gives, one after another.&quot;&quot;&quot;</span>
+    table = [<span class="mi">0</span>] * <span class="mi">56</span>                                                  <span class="c1"># place 0 is not used</span>
+    current, following = <span class="mi">161803398</span> - start, <span class="mi">1</span>
+    table[<span class="mi">55</span>] = current
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">55</span>):
+        place = <span class="mi">21</span> * i % <span class="mi">55</span>
+        table[place] = following
+        following = (current - following) % M
+        current = table[place]
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):                                                <span class="c1"># four rounds of mixing</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">56</span>):
+            table[i] = (table[i] - table[<span class="mi">1</span> + (i + <span class="mi">30</span>) % <span class="mi">55</span>]) % M
+    row = table[<span class="mi">1</span>:]
+    <span class="k">for</span> _ <span class="ow">in</span> range(how_many):                      <span class="c1"># each is the 55th before it less the 34th</span>
+        row.append((row[-<span class="mi">55</span>] - row[-<span class="mi">34</span>]) % M)
+    <span class="k">return</span> row[<span class="mi">55</span>:]
+
+
+<span class="c1"># ------------------------------------------------------------------ Steps 3 and 4: the sounds</span>
+
+<span class="k">def</span> <span class="nf">load_sound</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE,
+                         check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">cut</span>(sound, second, length):
+    first = max(<span class="mi">0</span>, round(second * RATE))
+    piece = sound[first:first + round(length * RATE)]
+    <span class="k">return</span> np.pad(piece, (<span class="mi">0</span>, round(length * RATE) - len(piece)))
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(piece, sound):
+    <span class="sd">&quot;&quot;&quot;Lays the piece on every place of the sound: (highest likeness, its place in seconds).&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(sound) + len(piece))))
+    products = np.fft.irfft(np.fft.rfft(sound, size) * np.conj(np.fft.rfft(piece, size)), size)
+    places = len(sound) - len(piece) + <span class="mi">1</span>
+    energy = np.concatenate([[<span class="mi">0</span>], np.cumsum(sound.astype(float) ** <span class="mi">2</span>)])
+    loudness = np.sqrt(np.maximum(energy[len(piece):] - energy[:places], <span class="mf">1e-6</span>))
+    values = products[:places] / (loudness * max(np.linalg.norm(piece), <span class="mf">1e-3</span>))
+    <span class="k">return</span> float(values.max()), int(values.argmax()) / RATE
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(sound, one, other):
+    <span class="sd">&quot;&quot;&quot;Of two clips that begin at these seconds.&quot;&quot;&quot;</span>
+    piece = cut(sound, one + FIRST, LENGTH)
+    around = cut(sound, other + FIRST - SHIFT, LENGTH + <span class="mi">2</span> * SHIFT)
+    <span class="k">return</span> best_place(piece, around)[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">is_silent</span>(sound, second):
+    <span class="k">return</span> np.abs(cut(sound, second + FIRST, LENGTH - <span class="mf">0.2</span>)).max() &lt; <span class="mf">0.01</span>
+
+
+<span class="k">def</span> <span class="nf">compare_groups</span>(sound, seconds, files):
+    <span class="sd">&quot;&quot;&quot;Each clip with the first other clip of the same number. Returns (agree, compared, lowest).&quot;&quot;&quot;</span>
+    first, agree, values = {}, <span class="mi">0</span>, []
+    <span class="k">for</span> second, file <span class="ow">in</span> zip(seconds, files):
+        <span class="k">if</span> file <span class="ow">not</span> <span class="ow">in</span> first:
+            first[file] = second
+        <span class="k">elif</span> is_silent(sound, second) <span class="ow">or</span> is_silent(sound, first[file]):
+            values.append(float(is_silent(sound, second) == is_silent(sound, first[file])))
+        <span class="k">else</span>:
+            values.append(likeness(sound, first[file], second))
+    <span class="k">return</span> sum(value &gt; ALIKE <span class="k">for</span> value <span class="ow">in</span> values), len(values), min(values), first
+
+
+<span class="k">def</span> <span class="nf">highest_between</span>(sound, first):
+    <span class="sd">&quot;&quot;&quot;The highest likeness of two clips with different numbers, one clip for each number.&quot;&quot;&quot;</span>
+    clips = [second <span class="k">for</span> second <span class="ow">in</span> first.values() <span class="k">if</span> <span class="ow">not</span> is_silent(sound, second)]
+    <span class="k">return</span> max(likeness(sound, one, other) <span class="k">for</span> k, one <span class="ow">in</span> enumerate(clips) <span class="k">for</span> other <span class="ow">in</span> clips[:k])
+
+
+<span class="k">def</span> <span class="nf">find_in</span>(other_video, sound, first):
+    print(<span class="s2">&quot;</span>\n<span class="s2">4. FILES 0 TO 8 IN 574016. Place in the video and likeness&quot;</span>)
+    whole = load_sound(other_video)
+    mixed = np.random.default_rng(<span class="mi">1</span>).permutation([f <span class="k">for</span> f <span class="ow">in</span> first <span class="k">if</span> f &gt; <span class="mi">9</span> <span class="ow">and</span> f != SILENT_FILE])
+    <span class="k">for</span> title, files <span class="ow">in</span> ((<span class="s2">&quot;in the order of the numbers&quot;</span>, range(<span class="mi">9</span>)), (<span class="s2">&quot;CONTROL&quot;</span>, mixed[:<span class="mi">9</span>])):
+        found = [best_place(cut(sound, first[f] + FIRST, LENGTH), whole)
+                 <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> f <span class="ow">in</span> first]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">, files &quot;</span> + <span class="s2">&quot; &quot;</span>.join(str(f) <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> f <span class="ow">in</span> first))
+        print(<span class="s2">&quot;      seconds: &quot;</span>, <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{place - FIRST:<span class="s2">5.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> _, place <span class="ow">in</span> found))
+        print(<span class="s2">&quot;      likeness:&quot;</span>, <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">5.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value, _ <span class="ow">in</span> found))
+
+
+<span class="c1"># ------------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">main</span>(video, composite, other_video):
+    starts = clip_starts(picture_starts(video))
+    numbers = numbers_of_clips(composite, len(starts))
+    <span class="k">if</span> len(starts) &lt; <span class="mi">1000</span>:                         <span class="c1"># the short video runs backwards</span>
+        numbers = numbers[::-<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;1. </span>{len(starts):<span class="s2">,</span>}<span class="s2"> clips, DEPTH </span>{numbers[<span class="mi">0</span>]}<span class="s2"> to </span>{numbers[-<span class="mi">1</span>]}<span class="s2">&quot;</span>)
+    row = random_numbers(START, int(max(numbers)) + <span class="mi">2</span>)
+    sound, seconds = load_sound(video), np.array(starts) / FRAMES
+    silent = [int(n) <span class="k">for</span> n, second <span class="ow">in</span> zip(numbers, seconds) <span class="k">if</span> is_silent(sound, second)]
+    expected = sorted(int(n) <span class="k">for</span> n <span class="ow">in</span> numbers <span class="k">if</span> int(row[n] / M * FILES) == SILENT_FILE)
+    print(<span class="sa">f</span><span class="s2">&quot;2. The generator gives the silent file </span>{len(expected)}<span class="s2"> times. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(silent)}<span class="s2"> clips are silent, and &quot;</span>
+          + (<span class="s2">&quot;they are the same&quot;</span> <span class="k">if</span> sorted(silent) == expected <span class="k">else</span> <span class="s2">&quot;they are NOT the same&quot;</span>))
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. DO CLIPS WITH THE SAME NUMBER SOUND ALIKE? Each is compared with the first of them&quot;</span>)
+    <span class="k">for</span> title, moved <span class="ow">in</span> ((<span class="s2">&quot;as calculated&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;CONTROL, moved by one clip&quot;</span>, <span class="mi">1</span>)):
+        files = [int(row[n + moved] / M * FILES) <span class="k">for</span> n <span class="ow">in</span> numbers]
+        agree, compared, lowest, first_clips = compare_groups(sound, seconds, files)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: </span>{len(set(files))}<span class="s2"> numbers, </span>{agree:<span class="s2">,</span>}<span class="s2"> of </span>{compared:<span class="s2">,</span>}<span class="s2"> clips alike, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;lowest likeness </span>{lowest:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+        <span class="k">if</span> moved == <span class="mi">0</span>:
+            first = first_clips
+            highest = highest_between(sound, first)
+            print(<span class="sa">f</span><span class="s2">&quot;      clips with DIFFERENT numbers: likeness </span>{highest:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    find_in(other_video, sound, first)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

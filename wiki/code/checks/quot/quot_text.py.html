@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="quot_text.py"><meta property="og:description" content="Reads the text in the sound of the video QUOT and finds the shape of its frames."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/quot/quot_text.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>quot_text.py · Unfavorable Semicircle</title><meta name="description" content="Reads the text in the sound of the video QUOT and finds the shape of its frames.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/quot/">checks/quot/</a></p><h1>quot_text.py</h1><p>Reads the text in the sound of the video QUOT and finds the shape of its frames.</p><p class="dim">211 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/quot/quot_text.py">Open the plain file</a> · <button type="button" class="site-save" data-save="quot_text.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the text in the sound of the video QUOT and finds the shape of its frames.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 quot_text.py            downloads QUOT (0.2 MB)</span>
+<span class="sd">    python3 quot_text.py FILE       uses another copy of QUOT</span>
+
+<span class="sd">PART 1, THE FRAMES. The video has 121 frames, each nearly one color. If they are the pixels of a</span>
+<span class="sd">picture, a pixel usually resembles the one above it. Every width from 4 to 40 is tried.</span>
+<span class="sd">   CONTROL: the frames in random order, 2,000 times.</span>
+
+<span class="sd">PART 2, THE SOUND plays numbers, 100 a second, which are the codes of letters (A is 65, B is 66</span>
+<span class="sd">...). The text is &quot;Estab Discon&quot;, again and again. Only every fourth character is heard. This is</span>
+<span class="sd">what remains when a text file is played as 32-bit sound, or as 16-bit stereo of which one side is</span>
+<span class="sd">kept.</span>
+<span class="sd">   1. The coder of the sound (Opus) takes out the lowest pitches. Its two filters are undone, with</span>
+<span class="sd">      the constants that its makers published.</span>
+<span class="sd">   2. One height is read 100 times a second, from the first moment on.</span>
+<span class="sd">   3. From 7.45 seconds almost to the end the lines alternate: two copies, one copy, one copy. This</span>
+<span class="sd">      text is written out, reduced to every fourth character, and laid along the heights at every</span>
+<span class="sd">      possible start.</span>
+<span class="sd">   4. Each height is turned into the nearest code of the 13 characters that occur in the text. The</span>
+<span class="sd">      share that gives the character expected is counted, at the best start.</span>
+<span class="sd">   CONTROLS: every, every second, third and fifth character; the letters of &quot;Estab Discon&quot; in 200</span>
+<span class="sd">   random orders; the text backward.</span>
+<span class="sd">   The likeness (correlation) is printed as well, but proves nothing: the ends of the lines have</span>
+<span class="sd">   codes far below those of the letters, so any text with ends of lines at the same places reaches</span>
+<span class="sd">   nearly 1.</span>
+
+<span class="sd">GIVEN. The text and its order of lines, which the wiki found; the program tests them and does not</span>
+<span class="sd">find them.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. Part 1: width 11, 0.86; random orders 0.4 at most. Part 2: 98% of the characters as</span>
+<span class="sd">expected with every fourth character. Other steps 15% at most, the text backward 30%, random</span>
+<span class="sd">orders 50%.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+QUOT = (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">QUOT.mkv&quot;</span>, <span class="s2">&quot;668db5c6&quot;</span>)
+RATE = <span class="mi">48000</span>
+TEXT = <span class="s2">&quot;Estab Discon&quot;</span>
+START, END = <span class="mf">7.45</span>, <span class="mf">10.08</span>          <span class="c1"># seconds: the part in which the lines alternate without a break</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">read_frames</span>(video, size):
+    <span class="sd">&quot;&quot;&quot;All frames as numbers: frame, row, column, and red, green or blue.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+                          <span class="s2">&quot;-fps_mode&quot;</span>,
+                          <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE).stdout
+    <span class="k">return</span> np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, size, size, <span class="mi">3</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ Part 1</span>
+
+<span class="k">def</span> <span class="nf">row_likeness</span>(brightness, width):
+    <span class="sd">&quot;&quot;&quot;The likeness of each frame with the one a row earlier.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.corrcoef(brightness[width:], brightness[:-width])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">test_frames</span>(video):
+    brightness = read_frames(video, <span class="mi">50</span>).astype(float).mean(axis=(<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>))
+    widths = range(<span class="mi">4</span>, <span class="mi">41</span>)
+    alike = [row_likeness(brightness, width) <span class="k">for</span> width <span class="ow">in</span> widths]
+    order = np.argsort(alike)[::-<span class="mi">1</span>][:<span class="mi">3</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;1. THE FRAMES: </span>{len(brightness)}<span class="s2">, which is 11 x 11&quot;</span>)
+    print(<span class="s2">&quot;   likeness of neighboring rows, best widths:&quot;</span>,
+          <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{widths[i]}<span class="s2">: </span>{alike[i]:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> i <span class="ow">in</span> order))
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    random = [row_likeness(chance.permutation(brightness), <span class="mi">11</span>) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 2,000 random orders at a width of 11: </span>{max(random):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    <span class="k">if</span> len(brightness) == <span class="mi">121</span>:
+        square = brightness.reshape(<span class="mi">11</span>, <span class="mi">11</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   average brightness of the two outer rings &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{(square.sum() - square[<span class="mi">2</span>:-<span class="mi">2</span>, <span class="mi">2</span>:-<span class="mi">2</span>].sum()) / (<span class="mi">121</span> - <span class="mi">49</span>):<span class="s2">.1f</span>}<span class="s2">, of the middle nine &quot;</span>
+              <span class="s2">&quot;pixels &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{square[<span class="mi">4</span>:<span class="mi">7</span>, <span class="mi">4</span>:<span class="mi">7</span>].mean():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ Part 2</span>
+
+<span class="k">def</span> <span class="nf">undo_coder_filter</span>(sound):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Opus takes the lowest pitches out twice, each time keeping a running level. This adds it again.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    share = <span class="mi">4</span> * <span class="mi">3</span> / RATE                             <span class="c1"># the coder&#39;s constant for 3 hertz</span>
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):
+        sound = sound + share * np.r_[<span class="mi">0</span>, np.cumsum(sound)[:-<span class="mi">1</span>]]
+    <span class="k">return</span> sound
+
+
+<span class="k">def</span> <span class="nf">without_drift</span>(values, width):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The level still wanders slowly. The average of `width` neighbors is taken away. The text</span>
+<span class="sd">    repeats after 27 heights, so with that width its letters are not touched.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    padded = np.pad(values, width // <span class="mi">2</span>, mode=<span class="s2">&quot;edge&quot;</span>)
+    <span class="k">return</span> values - np.convolve(padded, np.ones(width) / width, <span class="s2">&quot;valid&quot;</span>)[:len(values)]
+
+
+<span class="k">def</span> <span class="nf">every</span>(text, step, length):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Every `step`-th character of the text repeated without end, at every start: one row for each.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    codes = np.array([ord(character) <span class="k">for</span> character <span class="ow">in</span> text], float)
+    starts = np.arange(len(codes))[:, <span class="kc">None</span>]
+    <span class="k">return</span> codes[(starts + step * np.arange(length)) % len(codes)]
+
+
+<span class="k">def</span> <span class="nf">best_fit</span>(heights, text, step):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The start at which most characters come out as expected: the share, the likeness, and what is</span>
+<span class="sd">    read.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    results = []
+    <span class="k">for</span> codes <span class="ow">in</span> every(text, step, len(heights)):
+        level = without_drift(codes, <span class="mi">27</span>)
+        <span class="k">if</span> level.std() &gt; <span class="mi">0</span>:
+            share, read = share_read(heights, codes, level)
+            results.append((share, np.corrcoef(level, heights)[<span class="mi">0</span>, <span class="mi">1</span>], read))
+    <span class="k">return</span> max(results, key=<span class="k">lambda</span> result: result[<span class="mi">0</span>])
+
+
+<span class="k">def</span> <span class="nf">lines</span>(word):
+    <span class="k">return</span> word + word + <span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span> + word + <span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span> + word + <span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">share_read</span>(heights, codes, level):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Turns heights into characters. `codes` are those expected and `level` the same without their</span>
+<span class="sd">    slow part. The scale is fitted once. The slow part, which the sound has lost, is taken from the</span>
+<span class="sd">    text expected: a help that every control gets as well.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    kinds = np.unique([ord(character) <span class="k">for</span> character <span class="ow">in</span> lines(TEXT)])
+    read = heights * (heights @ level) / (heights @ heights) + codes - level
+    nearest = kinds[np.argmin(np.abs(read[:, <span class="kc">None</span>] - kinds), axis=<span class="mi">1</span>)]
+    <span class="k">return</span> np.mean(nearest == codes), nearest
+
+
+<span class="k">def</span> <span class="nf">test_sound</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>,
+                          <span class="s2">&quot;1&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    sound = undo_coder_filter(np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float))
+    heights = sound[::RATE // <span class="mi">100</span>][int(START * <span class="mi">100</span>):int(END * <span class="mi">100</span>)]
+    heights = without_drift(heights, <span class="mi">27</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE SOUND from </span>{START}<span class="s2"> to </span>{END}<span class="s2"> s: </span>{len(heights)}<span class="s2"> heights, against </span>{TEXT!r}<span class="s2"> in &quot;</span>
+          <span class="s2">&quot;lines of &quot;</span>
+          <span class="s2">&quot;two, one and one&quot;</span>)
+    read = <span class="kc">None</span>
+    <span class="k">for</span> step <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">5</span>):
+        share, alike, characters = best_fit(heights, lines(TEXT), step)
+        read = characters <span class="k">if</span> read <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> read
+        title = <span class="s2">&quot;every 4th character&quot;</span> <span class="k">if</span> step == <span class="mi">4</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;CONTROL, step of </span>{step}<span class="s2">&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">32</span>}<span class="s2"> </span>{share:<span class="s2">4.0%</span>}<span class="s2"> of the characters as expected   (likeness </span>{alike:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+    share, alike, _ = best_fit(heights, lines(TEXT)[::-<span class="mi">1</span>], <span class="mi">4</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, the text backward&#39;</span>:<span class="s2">32</span>}<span class="s2"> </span>{share:<span class="s2">4.0%</span>}<span class="s2">   (likeness </span>{alike:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    orders = [<span class="s2">&quot;&quot;</span>.join(chance.permutation(list(TEXT))) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>)]
+    random = [best_fit(heights, lines(order), <span class="mi">4</span>)[:<span class="mi">2</span>] <span class="k">for</span> order <span class="ow">in</span> orders]
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, letters in random order&#39;</span>:<span class="s2">32</span>}<span class="s2"> </span>{max(random)[<span class="mi">0</span>]:<span class="s2">4.0%</span>}<span class="s2"> at most in 200 orders&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;   (likeness </span>{max(alike <span class="k">for</span> _, alike <span class="ow">in</span> random):<span class="s2">.2f</span>}<span class="s2"> at most)&quot;</span>)
+    shown = <span class="s2">&quot;&quot;</span>.join(chr(code) <span class="k">for</span> code <span class="ow">in</span> read[:<span class="mi">54</span>]).replace(<span class="s2">&quot;</span>\r<span class="s2">&quot;</span>, <span class="s2">&quot;&lt;CR&gt;&quot;</span>).replace(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;&lt;LF&gt;&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the first two rounds as read: </span>{shown}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   (every fourth letter of the text: Ebs, tDo, ain, s c, and the ends of lines)&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    video = arguments[<span class="mi">0</span>] <span class="k">if</span> arguments <span class="k">else</span> fetch(*QUOT)
+    test_frames(video)
+    test_sound(video)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

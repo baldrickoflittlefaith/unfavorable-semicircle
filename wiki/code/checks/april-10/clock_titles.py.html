@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clock_titles.py"><meta property="og:description" content="Shows that the numbers in the titles of April 10, 2016, came from the clock of a computer, and that the clips are the beginning of the series NIL."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/april-10/clock_titles.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clock_titles.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the numbers in the titles of April 10, 2016, came from the clock of a computer, and that the clips are the beginning of the series NIL.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/april-10/">checks/april-10/</a></p><h1>clock_titles.py</h1><p>Shows that the numbers in the titles of April 10, 2016, came from the clock of a computer, and that the clips are the beginning of the series NIL.</p><p class="dim">177 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/april-10/clock_titles.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clock_titles.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the numbers in the titles of April 10, 2016, came from the clock of a computer, and that</span>
+<span class="sd">the clips are the beginning of the series NIL.</span>
+
+<span class="sd">    python3 clock_titles.py April_10_twitter_series.md april-10.csv</span>
+
+<span class="sd">The first file is the community&#39;s list of the clips with their times of posting, the second the</span>
+<span class="sd">letter or digit spoken in each clip. Both are on the wiki&#39;s page &quot;The April 10 series&quot;. The</span>
+<span class="sd">program needs Python 3 and numpy. It downloads nothing and opens no video.</span>
+
+<span class="sd">TEST 1, THE CLOCK. A program that needs a random number usually starts its generator from the</span>
+<span class="sd">clock. In the .NET Framework, Microsoft&#39;s platform for Windows programs, that is the number of</span>
+<span class="sd">milliseconds since the computer was switched on. The same moment then always gives the same</span>
+<span class="sd">number. A title such as 531315 fits about 2,148 of the 2,147,483,647 possible moments. One thing</span>
+<span class="sd">is unknown: when the computer was switched on. The program finds it from every second title, as</span>
+<span class="sd">the moment that fits the most of them, and then tries it on the OTHER titles. A title fits if its</span>
+<span class="sd">number was drawn within the same 4 seconds before its posting.</span>
+<span class="sd">   CONTROLS: the same titles in random order, and the second number of the generator.</span>
+
+<span class="sd">TEST 2, NIL. The characters of the series NIL come from the same generator, started once. The</span>
+<span class="sd">program calculates the first 949 and looks for the longest row of characters that both lists have</span>
+<span class="sd">in the same order, with gaps allowed.</span>
+<span class="sd">   CONTROLS: the characters of April 10 shuffled, and the next 949 characters of NIL.</span>
+
+<span class="sd">EXPECTED. 332 of the 334 titles used, and 331 of the 334 others; 1 and 2 in the controls. In test</span>
+<span class="sd">2, 667 of 668 characters are in the order of NIL, and about a third in the controls.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> datetime
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+M = <span class="mi">2147483647</span>                       <span class="c1"># the generator counts from 0 to M</span>
+TITLES = <span class="mi">1000000</span>                     <span class="c1"># the titles run from 0 to 999,999</span>
+WINDOW = <span class="mi">4000</span>                        <span class="c1"># milliseconds</span>
+NIL_START = <span class="mi">205360484</span>                <span class="c1"># the starting number of NIL, found by this project</span>
+NIL_PLACES = <span class="mi">949</span>
+FILES = <span class="s2">&quot;0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ The two lists</span>
+
+<span class="k">def</span> <span class="nf">read_times</span>(name):
+    <span class="sd">&quot;&quot;&quot;[(time of posting in milliseconds, number in the title)], in the order of posting.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        text = file.read().replace(<span class="s2">&quot;04:3 0:44&quot;</span>, <span class="s2">&quot;04:30:44&quot;</span>)           <span class="c1"># a slip in the list</span>
+    clips = {}
+    <span class="k">for</span> time, title <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;\| Twitter\s+\| (\S+ \S+)\s+\| \S*?(\d+)\s+\| \d+&quot;</span>, text):
+        moment = datetime.datetime.fromisoformat(time + <span class="s2">&quot;+00:00&quot;</span>)
+        <span class="c1"># one title is listed twice; its first time counts</span>
+        clips[int(title)] = min(clips.get(int(title), <span class="mi">10</span> ** <span class="mi">15</span>), int(moment.timestamp()) * <span class="mi">1000</span>)
+    <span class="k">return</span> sorted((time, title) <span class="k">for</span> title, time <span class="ow">in</span> clips.items())
+
+
+<span class="k">def</span> <span class="nf">read_characters</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> {int(row[<span class="s2">&quot;number&quot;</span>]): row[<span class="s2">&quot;transcript&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)}
+
+
+<span class="c1"># ------------------------------------------------------------------ The generator of .NET</span>
+
+<span class="k">def</span> <span class="nf">random_numbers</span>(start, how_many):
+    <span class="sd">&quot;&quot;&quot;The numbers from 0 to M that the generator gives after a start, one after another.&quot;&quot;&quot;</span>
+    table = [<span class="mi">0</span>] * <span class="mi">56</span>                                                  <span class="c1"># place 0 is not used</span>
+    current, following = <span class="mi">161803398</span> - start, <span class="mi">1</span>
+    table[<span class="mi">55</span>] = current
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">55</span>):
+        place = <span class="mi">21</span> * i % <span class="mi">55</span>
+        table[place] = following
+        following = (current - following) % M
+        current = table[place]
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):                                                <span class="c1"># four rounds of mixing</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">56</span>):
+            table[i] = (table[i] - table[<span class="mi">1</span> + (i + <span class="mi">30</span>) % <span class="mi">55</span>]) % M
+    row = table[<span class="mi">1</span>:]
+    <span class="k">for</span> _ <span class="ow">in</span> range(how_many):                      <span class="c1"># each is the 55th before it less the 34th</span>
+        row.append((row[-<span class="mi">55</span>] - row[-<span class="mi">34</span>]) % M)
+    <span class="k">return</span> row[<span class="mi">55</span>:]
+
+
+<span class="k">def</span> <span class="nf">starts_that_give</span>(title, draw):
+    <span class="sd">&quot;&quot;&quot;Every starting number after which the generator gives this title as its first number</span>
+<span class="sd">    (draw 0) or its second (draw 1).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># The generator only subtracts, so its result is a x start + b, counted round at M.</span>
+    b = random_numbers(<span class="mi">0</span>, draw + <span class="mi">1</span>)[draw]
+    a = (random_numbers(<span class="mi">1</span>, draw + <span class="mi">1</span>)[draw] - b) % M
+    <span class="c1"># a title is the result divided by M, times 1,000,000, without the fraction</span>
+    results = np.arange(-(-title * M // TITLES), -(-(title + <span class="mi">1</span>) * M // TITLES))
+    <span class="k">return</span> (results - b) % M * pow(a, -<span class="mi">1</span>, M) % M
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 1: the clock</span>
+
+<span class="k">def</span> <span class="nf">possible_switch_ons</span>(clips, draw):
+    <span class="sd">&quot;&quot;&quot;For each clip and each fitting start: the distance from the time of posting, and the clip.&quot;&quot;&quot;</span>
+    distances, owners = [], []
+    <span class="k">for</span> index, (time, title) <span class="ow">in</span> enumerate(clips):
+        starts = starts_that_give(title, draw)
+        distances.append((starts - time) % M)
+        owners.append(np.full(len(starts), index))
+    <span class="k">return</span> np.concatenate(distances), np.concatenate(owners)
+
+
+<span class="k">def</span> <span class="nf">find_switch_on</span>(clips, draw):
+    <span class="sd">&quot;&quot;&quot;The 4 seconds into which the most clips fall: (their beginning, number of clips).&quot;&quot;&quot;</span>
+    distances, owners = possible_switch_ons(clips, draw)
+    order = np.argsort(distances)
+    distances, owners = distances[order], owners[order]
+    ends = np.searchsorted(distances, distances + WINDOW)
+    best = int(np.argmax(ends - np.arange(len(distances))))
+    <span class="k">return</span> int(distances[best]), len(set(owners[best:ends[best]].tolist()))
+
+
+<span class="k">def</span> <span class="nf">count_fits</span>(clips, beginning, draw):
+    distances, owners = possible_switch_ons(clips, draw)
+    <span class="k">return</span> len(set(owners[(distances - beginning) % M &lt; WINDOW].tolist()))
+
+
+<span class="k">def</span> <span class="nf">test_the_clock</span>(clips):
+    used, others = clips[::<span class="mi">2</span>], clips[<span class="mi">1</span>::<span class="mi">2</span>]
+    titles = np.random.default_rng(<span class="mi">0</span>).permutation([title <span class="k">for</span> _, title <span class="ow">in</span> others])
+    mixed = [(time, int(title)) <span class="k">for</span> (time, _), title <span class="ow">in</span> zip(others, titles)]
+    print(<span class="s2">&quot;1. THE CLOCK. Titles that fit one and the same moment of switching on&quot;</span>)
+    <span class="k">for</span> draw, name <span class="ow">in</span> enumerate((<span class="s2">&quot;first number of the generator&quot;</span>, <span class="s2">&quot;CONTROL, second number&quot;</span>)):
+        beginning, count = find_switch_on(used, draw)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{count}<span class="s2"> of the </span>{len(used)}<span class="s2"> titles used to find it, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{count_fits(others, beginning, draw)}<span class="s2"> of the </span>{len(others)}<span class="s2"> others&quot;</span>)
+        <span class="k">if</span> draw == <span class="mi">0</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the others in random order: </span>{count_fits(mixed, beginning, <span class="mi">0</span>)}<span class="s2"> &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;of </span>{len(others)}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 2: NIL</span>
+
+<span class="k">def</span> <span class="nf">longest_common_row</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;How many characters both texts have in the same order, if any may be left out.&quot;&quot;&quot;</span>
+    other = np.array(list(other))
+    best = np.zeros(len(other) + <span class="mi">1</span>, int)                  <span class="c1"># best[k]: with the first k of the other</span>
+    <span class="k">for</span> character <span class="ow">in</span> one:
+        extended = np.where(other == character, best[:-<span class="mi">1</span>] + <span class="mi">1</span>, <span class="mi">0</span>)
+        best[<span class="mi">1</span>:] = np.maximum.accumulate(np.maximum(best[<span class="mi">1</span>:], extended))
+    <span class="k">return</span> int(best[-<span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">test_nil</span>(clips, characters):
+    spoken = <span class="s2">&quot;&quot;</span>.join(characters[title] <span class="k">for</span> _, title <span class="ow">in</span> clips <span class="k">if</span> title <span class="ow">in</span> characters)
+    numbers = random_numbers(NIL_START, <span class="mi">2</span> * NIL_PLACES)
+    nil = <span class="s2">&quot;&quot;</span>.join(FILES[int(number / M * <span class="mi">36</span>)] <span class="k">for</span> number <span class="ow">in</span> numbers)
+    first, following = nil[:NIL_PLACES], nil[NIL_PLACES:]
+    mixed = <span class="s2">&quot;&quot;</span>.join(np.random.default_rng(<span class="mi">1</span>).permutation(list(spoken)))
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. NIL. Characters of April 10, in the order of posting, that NIL has in this order&quot;</span>)
+    print(<span class="s2">&quot;   April 10 begins:&quot;</span>, spoken[:<span class="mi">60</span>], <span class="s2">&quot;</span>\n<span class="s2">   NIL begins:     &quot;</span>, nil[:<span class="mi">60</span>])
+    <span class="k">for</span> name, one, other <span class="ow">in</span> ((<span class="sa">f</span><span class="s2">&quot;places 0 to </span>{NIL_PLACES - <span class="mi">1</span>}<span class="s2"> of NIL&quot;</span>, spoken, first),
+                             (<span class="s2">&quot;CONTROL, characters shuffled&quot;</span>, mixed, first),
+                             (<span class="sa">f</span><span class="s2">&quot;CONTROL, the next </span>{NIL_PLACES}<span class="s2"> places&quot;</span>, spoken, following)):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{longest_common_row(one, other)}<span class="s2"> of </span>{len(spoken)}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(list_of_times, list_of_characters):
+    clips = read_times(list_of_times)
+    <span class="k">if</span> len(clips) &lt; <span class="mi">100</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{list_of_times!r}<span class="s2"> does not hold the list of clips with their times.&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(clips)}<span class="s2"> clips with a known time</span>\n<span class="s2">&quot;</span>)
+    test_the_clock(clips)
+    test_nil(clips, read_characters(list_of_characters))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="read_crimp.py"><meta property="og:description" content="Prints the letters in the right channel of CRIMP."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/crimp/read_crimp.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>read_crimp.py · Unfavorable Semicircle</title><meta name="description" content="Prints the letters in the right channel of CRIMP.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/crimp/">checks/crimp/</a></p><h1>read_crimp.py</h1><p>Prints the letters in the right channel of CRIMP.</p><p class="dim">46 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/crimp/read_crimp.py">Open the plain file</a> · <button type="button" class="site-save" data-save="read_crimp.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/crimp.html">CRIMP</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Prints the letters in the right channel of CRIMP.   python3 read_crimp.py CRIMP.webm</span>
+<span class="sd">Needs ffmpeg and numpy. The program is not told the word, the number of letters or how long a letter lasts.</span>
+
+<span class="sd">A letter counts as found if the pulses of a group agree with one another at least five times better than the same</span>
+<span class="sd">pulses in random order do, which is the CONTROL. Any other video can be given as a second control: FOLD has</span>
+<span class="sd">no pulses and UPRIGHT has pulses but no groups, and for both the program says &quot;Not found&quot;.&quot;&quot;&quot;</span>
+<span class="kn">import</span> os, subprocess, sys
+<span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>): sys.exit(__doc__)
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]): sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. Run the program with -h for help.&quot;</span>)
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="c1"># 1. The right channel alone, 44,100 heights a second from -1 to 1. Height x 128 + 128 = a number from 0 to 255.</span>
+sound = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, sys.argv[<span class="mi">1</span>], <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c1&quot;</span>,
+                        <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+<span class="k">if</span> sound.returncode <span class="ow">or</span> <span class="ow">not</span> sound.stdout: sys.exit(<span class="s2">&quot;Not found: this file has no right channel of sound that ffmpeg can read.&quot;</span>)
+wave = np.frombuffer(sound.stdout, <span class="s2">&quot;&lt;f4&quot;</span>) * <span class="mf">128.0</span> + <span class="mf">128.0</span>
+
+<span class="c1"># 2. Silence is 128. Stretches that stay within 30 of it for over 10 milliseconds (441 samples) are cut out.</span>
+edges = np.flatnonzero(np.diff(np.r_[<span class="kc">False</span>, abs(wave - <span class="mi">128</span>) &lt; <span class="mi">30</span>, <span class="kc">False</span>].astype(int))).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+keep = np.ones(len(wave), bool)
+<span class="k">for</span> a, b <span class="ow">in</span> edges:
+    <span class="k">if</span> b - a &gt; <span class="mi">441</span>: keep[a:b] = <span class="kc">False</span>
+wave = wave[keep]
+
+<span class="c1"># 3. A pulse is a stretch above 45. Its height is the median of its middle half.</span>
+edges = np.flatnonzero(np.diff(np.r_[<span class="kc">False</span>, wave &gt; <span class="mi">45</span>, <span class="kc">False</span>].astype(int))).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+edges = edges[edges[:, <span class="mi">1</span>] - edges[:, <span class="mi">0</span>] &gt; <span class="mi">441</span>]
+heights = np.array([np.median(wave[a + (b - a) // <span class="mi">4</span>: b - (b - a) // <span class="mi">4</span>]) <span class="k">for</span> a, b <span class="ow">in</span> edges])
+<span class="k">if</span> len(heights) &lt; <span class="mi">200</span>: sys.exit(<span class="sa">f</span><span class="s2">&quot;Not found: </span>{len(heights)}<span class="s2"> pulses, and at least 200 are needed to look for groups of up to 100.&quot;</span>)
+steps = np.diff(edges[:, <span class="mi">0</span>]) / <span class="mf">44.1</span>
+print(<span class="sa">f</span><span class="s2">&quot;</span>{len(heights)}<span class="s2"> pulses; from one to the next </span>{steps.min():<span class="s2">.2f</span>}<span class="s2"> to </span>{steps.max():<span class="s2">.2f</span>}<span class="s2"> ms, middle </span>{np.median(steps):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+<span class="c1"># 4. Every length from 10 to 100 pulses is tried for one letter: how far do pulses lie from the median of their group?</span>
+<span class="k">def</span> <span class="nf">groups</span>(n, row=heights): <span class="k">return</span> [row[i:i + n] <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">0</span>, len(row), n)]
+<span class="k">def</span> <span class="nf">misses</span>(row): <span class="k">return</span> {n: np.mean(np.concatenate([abs(g - np.median(g)) <span class="k">for</span> g <span class="ow">in</span> groups(n, row)])) <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">10</span>, <span class="mi">101</span>)}
+miss = misses(heights)
+length = max(n <span class="k">for</span> n <span class="ow">in</span> miss <span class="k">if</span> miss[n] &lt; <span class="mf">1.15</span> * min(miss.values()))
+print(<span class="s2">&quot;pulses to a letter:&quot;</span>, length, <span class="s2">&quot;| mean distance from the middle:&quot;</span>, {n: round(float(miss[n]), <span class="mi">2</span>) <span class="k">for</span> n <span class="ow">in</span> (length - <span class="mi">1</span>, length, length + <span class="mi">1</span>) <span class="k">if</span> n <span class="ow">in</span> miss})
+mixed = min(misses(np.random.default_rng(<span class="mi">0</span>).permutation(heights)).values())
+print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the same pulses in random order: </span>{mixed:<span class="s2">.2f</span>}<span class="s2"> at the best of all lengths&quot;</span>)
+<span class="k">if</span> <span class="ow">not</span> miss[length] * <span class="mi">5</span> &lt;= mixed: sys.exit(<span class="s2">&quot;Not found: the pulses form no groups of equal height, so they spell no letters in this way.&quot;</span>)
+
+<span class="c1"># 5. The median of each group, rounded to a whole number, is looked up in ASCII, the common code for letters.</span>
+<span class="k">for</span> n, g <span class="ow">in</span> enumerate(groups(length)):
+    m = np.median(g); print(<span class="sa">f</span><span class="s2">&quot;letter </span>{n + <span class="mi">1</span>:<span class="s2">2d</span>}<span class="s2">: </span>{len(g):<span class="s2">2d</span>}<span class="s2"> pulses, height </span>{m:<span class="s2">.2f</span>}<span class="s2">, byte </span>{round(m)}<span class="s2">, </span>{chr(round(m))}<span class="s2">&quot;</span>)
+print(<span class="s2">&quot;in order:&quot;</span>, <span class="s2">&quot;&quot;</span>.join(chr(round(np.median(g))) <span class="k">for</span> g <span class="ow">in</span> groups(length)))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

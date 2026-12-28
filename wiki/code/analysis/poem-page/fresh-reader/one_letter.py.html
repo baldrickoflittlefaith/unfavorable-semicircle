@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="one_letter.py"><meta property="og:description" content="One letter of the poem read by following the eight steps of the wiki page &quot;Extracting the poem&quot;, from the text of the page alone and without read_poem.py."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/poem-page/fresh-reader/one_letter.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>one_letter.py · Unfavorable Semicircle</title><meta name="description" content="One letter of the poem read by following the eight steps of the wiki page &quot;Extracting the poem&quot;, from the text of the page alone and without read_poem.py.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/poem-page/fresh-reader/">analysis/poem-page/fresh-reader/</a></p><h1>one_letter.py</h1><p>One letter of the poem read by following the eight steps of the wiki page &quot;Extracting the poem&quot;, from the text of the page alone and without read_poem.py.</p><p class="dim">220 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/poem-page/fresh-reader/one_letter.py">Open the plain file</a> · <button type="button" class="site-save" data-save="one_letter.py" hidden>Download</button> (10 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/poem-extraction.html">Extracting the poem</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;One letter of the poem read by following the eight steps of the wiki page</span>
+<span class="sd">&quot;Extracting the poem&quot;, from the text of the page alone and without read_poem.py.</span>
+
+<span class="sd">The letter is the m of &quot;moon&quot; in line 6. Three letters of the page&#39;s own example</span>
+<span class="sd">serve as controls. Four things had to be taken from outside the page as it stood on</span>
+<span class="sd">25 December 2026: the exact end of the sound (step 2), the three places by which the</span>
+<span class="sd">rows are moved (step 5), the limit for a move to the left (step 6), and the blank from</span>
+<span class="sd">which the alphabet page is measured (step 7). With the word &quot;literal&quot; the script leaves</span>
+<span class="sd">out the first, third and fourth.</span>
+
+<span class="sd">Run from the project folder:  python3 analysis/poem-page/fresh-reader/one_letter.py [literal]</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> scipy.fft <span class="kn">import</span> rfft, irfft
+
+COPIES = {
+    <span class="s2">&quot;FEND 12&quot;</span>: (<span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube2/FEND 12-*.webm&quot;</span>, <span class="mi">1</span>, <span class="mi">0</span>),
+    <span class="s2">&quot;FOND 0&quot;</span>: (<span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube2/FOND 0-*.webm&quot;</span>, <span class="mi">2</span>, <span class="mi">1</span>),
+    <span class="s2">&quot;MAX TEND&quot;</span>: (<span class="s2">&quot;one-offs/second-channel/*MAX_TEND MALFORM-*.webm&quot;</span>, <span class="mi">1</span>, <span class="mi">0</span>),
+}
+STEP = <span class="mi">441</span>
+LITERAL = <span class="s2">&quot;literal&quot;</span> <span class="ow">in</span> sys.argv             <span class="c1"># only what the page said on 25 December 2026</span>
+
+
+<span class="k">def</span> <span class="nf">sound</span>(pattern, channels, which):
+    <span class="sd">&quot;&quot;&quot;Steps 1 and 2: levels, slow movements only, cut at the first silent second.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, glob.glob(pattern)[<span class="mi">0</span>],
+                          <span class="s2">&quot;-vn&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+    x = np.frombuffer(raw, np.float32)[which::channels].copy()
+    <span class="k">del</span> raw
+    seconds = len(x) // <span class="mi">44100</span>
+    x = x[:seconds * <span class="mi">44100</span>]
+    spectrum = rfft(x)
+    spectrum[int(<span class="mi">50</span> * seconds) + <span class="mi">1</span>:] = <span class="mi">0</span>
+    x = irfft(spectrum, len(x)).astype(np.float32)
+    quiet = np.abs(x.reshape(seconds, <span class="mi">44100</span>)).max(<span class="mi">1</span>) &lt; <span class="mi">8</span> / <span class="mi">128</span>
+    x = x[:int(np.argmax(quiet)) * <span class="mi">44100</span>]
+    <span class="k">if</span> <span class="ow">not</span> LITERAL:                         <span class="c1"># the silent rest of the last second, and two characters before it</span>
+        x = x[:np.flatnonzero(np.abs(x) &gt;= <span class="mi">8</span> / <span class="mi">128</span>)[-<span class="mi">1</span>] - <span class="mi">2</span> * STEP]
+    <span class="k">return</span> <span class="mi">128</span> + <span class="mi">128</span> * x
+
+
+<span class="k">def</span> <span class="nf">first_shape</span>():
+    k = np.arange(-<span class="mi">100</span>, <span class="mi">101</span>)
+    <span class="k">return</span> <span class="mf">0.944</span> * np.sinc(<span class="mf">0.944</span> * k) * np.kaiser(<span class="mi">201</span>, <span class="mi">4</span>)
+
+
+<span class="k">def</span> <span class="nf">unsmear</span>(y, shape, sweeps=<span class="mi">40</span>):
+    <span class="sd">&quot;&quot;&quot;Step 4: the marks and their sizes, and what is left of the wave.&quot;&quot;&quot;</span>
+    n = len(y)
+    a = np.zeros(n)
+    left = y.copy()
+    limit = np.abs(y).max() * <span class="mf">0.7</span>
+    <span class="k">while</span> limit &gt; <span class="mi">6</span> * <span class="mf">0.7</span>:
+        limit = max(limit, <span class="mi">6</span>)
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">30</span>):
+            m = np.abs(left)
+            peak = (m &gt; limit) &amp; (m &gt;= np.roll(m, <span class="mi">1</span>)) &amp; (m &gt;= np.roll(m, -<span class="mi">1</span>))
+            <span class="k">if</span> <span class="ow">not</span> peak.any():
+                <span class="k">break</span>
+            a[peak] += left[peak]
+            left = y - np.convolve(a, shape, <span class="s2">&quot;same&quot;</span>)
+        <span class="k">if</span> limit == <span class="mi">6</span>:
+            <span class="k">break</span>
+        limit *= <span class="mf">0.7</span>
+    marks = np.flatnonzero(a)
+    <span class="k">for</span> _ <span class="ow">in</span> range(sweeps):
+        a[marks] += left[marks]
+        left = y - np.convolve(a, shape, <span class="s2">&quot;same&quot;</span>)
+    <span class="k">return</span> marks, a, left
+
+
+<span class="k">def</span> <span class="nf">fit_shape</span>(y, marks, a):
+    <span class="sd">&quot;&quot;&quot;The 201 values of the shape that best rebuild the wave, by least squares.&quot;&quot;&quot;</span>
+    n = len(y)
+    ata, atb = np.zeros((<span class="mi">201</span>, <span class="mi">201</span>)), np.zeros(<span class="mi">201</span>)
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, n, <span class="mi">20000</span>):
+        t = np.arange(start, min(n, start + <span class="mi">20000</span>))
+        index = t[:, <span class="kc">None</span>] - np.arange(-<span class="mi">100</span>, <span class="mi">101</span>)[<span class="kc">None</span>, :]
+        rows = np.where((index &gt;= <span class="mi">0</span>) &amp; (index &lt; n), a[np.clip(index, <span class="mi">0</span>, n - <span class="mi">1</span>)], <span class="mi">0</span>)
+        ata += rows.T @ rows
+        atb += rows.T @ y[t]
+    <span class="k">return</span> np.linalg.solve(ata, atb)
+
+
+<span class="k">def</span> <span class="nf">sizes</span>(level, name):
+    <span class="sd">&quot;&quot;&quot;Steps 3 and 4.&quot;&quot;&quot;</span>
+    best = <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">attempt</span>(p):
+        h = level[p::STEP][-<span class="mi">5000</span>:].astype(float)
+        blank = np.median(h)
+        y = (h - blank) * <span class="mi">96</span> / (<span class="mi">128</span> - blank)
+        left = unsmear(y, first_shape(), <span class="mi">10</span>)[<span class="mi">2</span>]
+        <span class="k">return</span> float((left[<span class="mi">100</span>:-<span class="mi">100</span>] ** <span class="mi">2</span>).sum()), p
+    best = min(attempt(p) <span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">0</span>, STEP, <span class="mi">10</span>))
+    best = min(attempt(p % STEP) <span class="k">for</span> p <span class="ow">in</span> range(best[<span class="mi">1</span>] - <span class="mi">9</span>, best[<span class="mi">1</span>] + <span class="mi">10</span>))
+    p = best[<span class="mi">1</span>]
+    h = level[p::STEP].astype(float)
+    blank = np.median(h)
+    y = (h - blank) * <span class="mi">96</span> / (<span class="mi">128</span> - blank)
+    marks, a, left = unsmear(y, first_shape())
+    shape = fit_shape(y, marks, a)
+    shape_note = shape[<span class="mi">100</span>], shape[<span class="mi">101</span>]
+    marks, a, left = unsmear(y, shape)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: sampling instant </span>{p}<span class="s2"> (counted from 0), blank at level </span>{blank:<span class="s2">.2f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;shape centre </span>{shape_note[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2">, neighbour </span>{shape_note[<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;left over </span>{np.sqrt((left ** <span class="mi">2</span>).mean()):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">return</span> dict(h=h, y=y, a=a, marks=marks, shape=shape)
+
+
+<span class="k">def</span> <span class="nf">layout</span>(a, start=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;Step 5: one entry for each character: (index of its first byte, size).&quot;&quot;&quot;</span>
+    out, i = [], start
+    <span class="k">while</span> i &lt; len(a):
+        out.append(i)
+        i += <span class="mi">1</span> <span class="k">if</span> a[i] &lt; <span class="mi">118</span> <span class="k">else</span> <span class="mi">2</span> <span class="k">if</span> a[i] &lt; <span class="mi">180</span> <span class="k">else</span> <span class="mi">3</span>
+    <span class="k">return</span> np.array(out)
+
+
+<span class="k">def</span> <span class="nf">follow_path</span>(page):
+    <span class="sd">&quot;&quot;&quot;Step 6: the longest chain. page is {place on the unpadded page: index of the first byte}.&quot;&quot;&quot;</span>
+    moves = []
+    <span class="k">for</span> steps <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">11</span>):
+        <span class="k">for</span> down <span class="ow">in</span> range(steps + <span class="mi">1</span>):
+            right = steps - down
+            cost = <span class="mf">0.45</span> * (steps - <span class="mi">1</span>) + (<span class="mf">0.02</span> <span class="k">if</span> down == <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>)
+            moves.append((down * <span class="mi">236</span> + right, cost))
+            <span class="k">if</span> <span class="mi">0</span> &lt; right &lt; down <span class="ow">or</span> (LITERAL <span class="ow">and</span> down <span class="ow">and</span> right):
+                moves.append((down * <span class="mi">236</span> - right, cost + <span class="mf">0.25</span>))
+    score, before = {}, {}
+    <span class="k">for</span> here <span class="ow">in</span> sorted(page):
+        score[here], before[here] = max([(score[here - m] + <span class="mi">1</span> - c, here - m) <span class="k">for</span> m, c <span class="ow">in</span> moves
+                                         <span class="k">if</span> here - m <span class="ow">in</span> score <span class="ow">and</span> m &gt; <span class="mi">0</span>] + [(<span class="mf">1.0</span>, -<span class="mi">1</span>)])
+    chain, here = [], max(score, key=score.get)
+    <span class="k">while</span> here != -<span class="mi">1</span>:
+        chain.append(here)
+        here = before[here]
+    <span class="k">return</span> chain[::-<span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">report</span>(title, c, i, place, line, ref, weight):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{title}<span class="s2">: byte </span>{i}<span class="s2"> (from 0), </span>{(<span class="mi">434</span> + <span class="mi">441</span> * i) / <span class="mi">44100</span>:<span class="s2">.2f</span>}<span class="s2"> s in FEND 12, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;row </span>{(place + PAD) // <span class="mi">236</span> + <span class="mi">1</span>}<span class="s2">, place </span>{(place + PAD) % <span class="mi">236</span> + <span class="mi">1</span>}<span class="s2">&quot;</span>)
+    total = <span class="mi">0</span>
+    <span class="k">for</span> k <span class="ow">in</span> c:
+        j = i + c[k][<span class="s2">&quot;start&quot;</span>]
+        size = c[k][<span class="s2">&quot;a&quot;</span>][j]
+        refined = np.polyval(ref[k], size)
+        total += weight[k] * refined
+        print(<span class="sa">f</span><span class="s2">&quot;  </span>{k:<span class="s2">9s</span>}<span class="s2"> level </span>{c[k][<span class="s1">&#39;h&#39;</span>][j]:<span class="s2">7.2f</span>}<span class="s2">  size </span>{c[k][<span class="s1">&#39;y&#39;</span>][j]:<span class="s2">6.2f</span>}<span class="s2">  without smear </span>{size:<span class="s2">6.2f</span>}<span class="s2">  &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;first scale </span>{np.polyval(line[k], size):<span class="s2">7.2f</span>}<span class="s2">  refined </span>{refined:<span class="s2">7.2f</span>}<span class="s2">&quot;</span>)
+    mean = total / sum(weight.values())
+    print(<span class="sa">f</span><span class="s2">&quot;  average </span>{mean:<span class="s2">.2f</span>}<span class="s2">, rounded </span>{round(mean)}<span class="s2">, </span>{chr(round(mean))}<span class="s2">&quot;</span>)
+
+
+PAD = <span class="mi">3</span>     <span class="c1"># not to be had from the page as it stood: it named 234 characters before the B, step 3 gives 233</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    c = {name: sizes(sound(*where), name) <span class="k">for</span> name, where <span class="ow">in</span> COPIES.items()}
+    fend, fond = c[<span class="s2">&quot;FEND 12&quot;</span>], c[<span class="s2">&quot;FOND 0&quot;</span>]
+    fend[<span class="s2">&quot;start&quot;</span>] = <span class="mi">0</span>
+    <span class="k">for</span> name <span class="ow">in</span> (<span class="s2">&quot;FOND 0&quot;</span>, <span class="s2">&quot;MAX TEND&quot;</span>):                                             <span class="c1"># end of step 3</span>
+        match = irfft(rfft(c[name][<span class="s2">&quot;y&quot;</span>], <span class="mi">1</span> &lt;&lt; <span class="mi">18</span>) * np.conj(rfft(fend[<span class="s2">&quot;y&quot;</span>], <span class="mi">1</span> &lt;&lt; <span class="mi">18</span>)), <span class="mi">1</span> &lt;&lt; <span class="mi">18</span>)
+        c[name][<span class="s2">&quot;start&quot;</span>] = int(np.argmax(match[:len(c[name][<span class="s2">&quot;y&quot;</span>])]))
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: the poem starts at character </span>{c[name][<span class="s1">&#39;start&#39;</span>]}<span class="s2">&quot;</span>)
+    chars = layout(fend[<span class="s2">&quot;a&quot;</span>])                                                       <span class="c1"># step 5</span>
+    page = {place: i <span class="k">for</span> place, i <span class="ow">in</span> enumerate(chars) <span class="k">if</span> fend[<span class="s2">&quot;a&quot;</span>][i] != <span class="mi">0</span>}
+    path = follow_path(page)                                                        <span class="c1"># step 6</span>
+    on = np.array([page[q] <span class="k">for</span> q <span class="ow">in</span> path])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(chars)}<span class="s2"> characters, </span>{len(page)}<span class="s2"> marks, </span>{len(path)}<span class="s2"> on the path&quot;</span>)
+    s = {k: c[k][<span class="s2">&quot;a&quot;</span>][on + c[k][<span class="s2">&quot;start&quot;</span>]] <span class="k">for</span> k <span class="ow">in</span> c}
+
+    <span class="c1"># step 7, first line. As the page read, sizes of b to z count from the blank of the whole recording</span>
+    part = fond[<span class="s2">&quot;y&quot;</span>][:fond[<span class="s2">&quot;start&quot;</span>] - <span class="mi">100</span>]
+    numbers = np.arange(<span class="mi">98</span>, <span class="mi">123</span>)
+    <span class="k">for</span> title, y <span class="ow">in</span> ((<span class="s2">&quot;blank of the whole recording&quot;</span>, part),
+                     (<span class="s2">&quot;blank of the alphabet page itself&quot;</span>, part - np.median(part)))[:<span class="mi">1</span> <span class="k">if</span> LITERAL <span class="k">else</span> <span class="mi">2</span>]:
+        marks, a, _ = unsmear(y, fond[<span class="s2">&quot;shape&quot;</span>])
+        marks = marks[a[marks] &gt; <span class="mi">10</span>]
+        slope, offset = np.polyfit(a[marks[:<span class="mi">25</span>]], numbers, <span class="mi">1</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;first line, sizes from the </span>{title}<span class="s2">: </span>{slope:<span class="s2">.4f</span>}<span class="s2"> x size + </span>{offset:<span class="s2">.2f</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;digits </span>{np.round(slope * a[marks[<span class="mi">25</span>:<span class="mi">35</span>]] + offset, <span class="mi">1</span>).tolist()}<span class="s2">&quot;</span>)
+    line = {k: np.polyfit(s[k], slope * s[<span class="s2">&quot;FOND 0&quot;</span>] + offset, <span class="mi">1</span>) <span class="k">for</span> k <span class="ow">in</span> c}
+
+    values = {k: np.polyval(line[k], s[k]) <span class="k">for</span> k <span class="ow">in</span> c}                              <span class="c1"># refined line, step 8</span>
+    weight = {k: <span class="mf">1.0</span> <span class="k">for</span> k <span class="ow">in</span> c}
+    mean = sum(values.values()) / <span class="mi">3</span>
+    ordinary = (mean &gt; <span class="mi">32</span>) &amp; (mean &lt; <span class="mi">127</span>)
+    old, rounds = <span class="kc">None</span>, <span class="mi">0</span>
+    <span class="k">while</span> <span class="kc">True</span>:
+        mean = sum(weight[k] * values[k] <span class="k">for</span> k <span class="ow">in</span> c)[ordinary] / sum(weight.values())
+        <span class="k">if</span> old <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> (np.round(mean) == old).all():
+            <span class="k">break</span>
+        old, rounds = np.round(mean), rounds + <span class="mi">1</span>
+        ref = {k: np.polyfit(s[k][ordinary], old, <span class="mi">1</span>) <span class="k">for</span> k <span class="ow">in</span> c}
+        values = {k: np.polyval(ref[k], s[k]) <span class="k">for</span> k <span class="ow">in</span> c}
+        weight = {k: <span class="mi">1</span> / np.std(values[k][ordinary] - old) ** <span class="mi">2</span> <span class="k">for</span> k <span class="ow">in</span> c}
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{ordinary.sum()}<span class="s2"> ordinary characters, </span>{rounds}<span class="s2"> lines fitted, distance </span>{np.std(mean - old):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> k <span class="ow">in</span> c:
+        print(<span class="sa">f</span><span class="s2">&quot;refined line, </span>{k}<span class="s2">: </span>{ref[k][<span class="mi">0</span>]:<span class="s2">.4f</span>}<span class="s2"> x size + </span>{ref[k][<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;weight </span>{<span class="mi">100</span> * weight[k] / sum(weight.values()):<span class="s2">.0f</span>}<span class="s2">%&quot;</span>)
+    everything = sum(weight[k] * values[k] <span class="k">for</span> k <span class="ow">in</span> c) / sum(weight.values())
+    text = <span class="s2">&quot;&quot;</span>.join(chr(round(v)) <span class="k">if</span> <span class="mi">32</span> &lt; v &lt; <span class="mf">126.5</span> <span class="k">else</span> <span class="s2">&quot;|&quot;</span> <span class="k">if</span> v &lt; <span class="mi">32</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> v <span class="ow">in</span> everything)
+    print(text)
+    <span class="k">for</span> title, words, step <span class="ow">in</span> ((<span class="s2">&quot;Control, s of square&quot;</span>, <span class="s2">&quot;square&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;Control, r of rock&quot;</span>, <span class="s2">&quot;rock&quot;</span>, <span class="mi">0</span>),
+                               (<span class="s2">&quot;Control, i of Hidden&quot;</span>, <span class="s2">&quot;Hidden&quot;</span>, <span class="mi">1</span>), (<span class="s2">&quot;THE LETTER, m of moon&quot;</span>, <span class="s2">&quot;moonof&quot;</span>, <span class="mi">0</span>)):
+        <span class="k">if</span> words <span class="ow">not</span> <span class="ow">in</span> text:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>\n{title}<span class="s2">: not found in the text&quot;</span>)
+            <span class="k">continue</span>
+        n = text.index(words) + step
+        report(title, c, on[n], path[n], line, ref, weight)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

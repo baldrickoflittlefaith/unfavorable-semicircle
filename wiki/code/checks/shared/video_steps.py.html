@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="video_steps.py"><meta property="og:description" content="Steps that several check programs share: reading the pictures and the sound of a video."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/shared/video_steps.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>video_steps.py · Unfavorable Semicircle</title><meta name="description" content="Steps that several check programs share: reading the pictures and the sound of a video.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/shared/">checks/shared/</a></p><h1>video_steps.py</h1><p>Steps that several check programs share: reading the pictures and the sound of a video.</p><p class="dim">145 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/shared/video_steps.py">Open the plain file</a> · <button type="button" class="site-save" data-save="video_steps.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Steps that several check programs share: reading the pictures and the sound of a video.</span>
+<span class="sd">This file does nothing by itself. It must lie in the same folder as the program that names it.</span>
+
+<span class="sd">    check_files(names, help_text)   ends with a clear message if a file or ffmpeg is missing</span>
+<span class="sd">    colours(video, count)           one color for each frame: the mean of all its points</span>
+<span class="sd">    pictures(video, side)           the frames one after the other, each made side x side points</span>
+<span class="sd">    stored_colours(video, count)    the same as three stored numbers, without any conversion</span>
+<span class="sd">    sound(video, rate, side)        the wave of the sound, from -1 to 1</span>
+<span class="sd">    as_stored(picture)              a picture in the stored numbers; as_seen() is the way back</span>
+<span class="sd">    likeness(one, other)            1 if two rows of numbers rise and fall together, 0 if unrelated</span>
+<span class="sd">    laid_out(pixels, columns)       a row of pixels as a picture, without an unfinished last row</span>
+<span class="sd">    beneath(bright, distance)       the likeness of each pixel with the one so many pixels later</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">A web page may put an invisible sign, U+FE0E, behind the sign \u2650 of a file name, so that it is</span>
+<span class="sd">drawn as a letter. No file has it in its name, so it is taken out of what was typed.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+sys.argv[<span class="mi">1</span>:] = [word.replace(<span class="s2">&quot;</span>\ufe0e<span class="s2">&quot;</span>, <span class="s2">&quot;&quot;</span>) <span class="k">for</span> word <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]]
+
+
+<span class="k">def</span> <span class="nf">check_files</span>(names, help_text=<span class="s2">&quot;&quot;</span>, least=<span class="mi">1</span>):
+    <span class="sd">&quot;&quot;&quot;Ends the program if there are too few file names, or if a file or ffmpeg is missing.&quot;&quot;&quot;</span>
+    <span class="k">if</span> len(names) &lt; least:
+        sys.exit(help_text)
+    <span class="k">for</span> name <span class="ow">in</span> names:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> in this folder. The videos are fetched with &quot;</span>
+                     <span class="s2">&quot;get_files.py; their names must stay as they are.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">decode</span>(video, *options, start=<span class="mf">0.0</span>):
+    <span class="sd">&quot;&quot;&quot;Everything that ffmpeg gives for these options, from `start` seconds on, as bytes.&quot;&quot;&quot;</span>
+    begin = [<span class="s2">&quot;-ss&quot;</span>, str(start)] <span class="k">if</span> start <span class="k">else</span> []
+    result = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, *begin, <span class="s2">&quot;-i&quot;</span>, video, *options,
+                             <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> result.stdout
+
+
+<span class="k">def</span> <span class="nf">colours</span>(video, count=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;One color for each frame, in the order of the video: red, green and blue, 0 to 255.</span>
+<span class="sd">    With count, only so many frames from the beginning.&quot;&quot;&quot;</span>
+    first = [<span class="s2">&quot;-frames:v&quot;</span>, str(count)] <span class="k">if</span> count <span class="k">else</span> []
+    data = decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>,
+                  <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=1:1:flags=area&quot;</span>, *first, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+    <span class="k">return</span> np.frombuffer(data, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">pictures</span>(video, width, height=<span class="kc">None</span>, first=<span class="mi">0</span>, count=<span class="kc">None</span>, filters=<span class="s2">&quot;&quot;</span>, grey=<span class="kc">False</span>):
+    <span class="sd">&quot;&quot;&quot;The frames one by one, so that a long video does not fill the memory. Each is an array of</span>
+<span class="sd">    height x width points, with red, green and blue or, if gray, with the brightness alone.</span>
+<span class="sd">    `first` frames are passed over. `filters` are applied by ffmpeg before the change of size.&quot;&quot;&quot;</span>
+    height = height <span class="ow">or</span> width
+    colours_a_point = <span class="mi">1</span> <span class="k">if</span> grey <span class="k">else</span> <span class="mi">3</span>
+    chain = [<span class="sa">f</span><span class="s2">&quot;trim=start_frame=</span>{first}<span class="s2">&quot;</span>] <span class="k">if</span> first <span class="k">else</span> []
+    chain += [filters] <span class="k">if</span> filters <span class="k">else</span> []
+    chain.append(<span class="sa">f</span><span class="s2">&quot;scale=</span>{width}<span class="s2">:</span>{height}<span class="s2">:flags=area&quot;</span>)
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+               <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;,&quot;</span>.join(chain)]
+    command += [<span class="s2">&quot;-frames:v&quot;</span>, str(count)] <span class="k">if</span> count <span class="k">else</span> []
+    command += [<span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span> <span class="k">if</span> grey <span class="k">else</span> <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    size = width * height * colours_a_point
+    shape = (height, width) <span class="k">if</span> grey <span class="k">else</span> (height, width, <span class="mi">3</span>)
+    seen = <span class="mi">0</span>
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> len(data := process.stdout.read(size)) == size:
+            seen += <span class="mi">1</span>
+            <span class="k">yield</span> np.frombuffer(data, np.uint8).reshape(shape)
+    <span class="k">if</span> <span class="ow">not</span> seen:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the pictures of </span>{video!r}<span class="s2">.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">stored_colours</span>(video, count=<span class="kc">None</span>, side=<span class="mi">50</span>):
+    <span class="sd">&quot;&quot;&quot;One color for each frame as the video stores it: brightness (Y) and two numbers for the</span>
+<span class="sd">    color (U and V). Each is the middle value (median) of the frame, which a few dots cannot</span>
+<span class="sd">    move. `side` is the size of the video in points.&quot;&quot;&quot;</span>
+    whole, half = side * side, ((side + <span class="mi">1</span>) // <span class="mi">2</span>) ** <span class="mi">2</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+               <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>]
+    command += [<span class="s2">&quot;-frames:v&quot;</span>, str(count)] <span class="k">if</span> count <span class="k">else</span> []
+    command += [<span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    size, at_once, found = whole + <span class="mi">2</span> * half, <span class="mi">2000</span>, []
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> data := process.stdout.read(size * at_once):
+            frames = np.frombuffer(data[:len(data) // size * size], np.uint8).reshape(-<span class="mi">1</span>, size)
+            parts = (frames[:, :whole], frames[:, whole:whole + half], frames[:, whole + half:])
+            found.append(np.stack([np.partition(part, part.shape[<span class="mi">1</span>] // <span class="mi">2</span>, axis=<span class="mi">1</span>)
+                                   [:, part.shape[<span class="mi">1</span>] // <span class="mi">2</span>] <span class="k">for</span> part <span class="ow">in</span> parts], axis=<span class="mi">1</span>))
+    <span class="k">if</span> <span class="ow">not</span> found:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the pictures of </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.concatenate(found).astype(float)
+
+
+<span class="k">def</span> <span class="nf">as_stored</span>(picture):
+    <span class="sd">&quot;&quot;&quot;Red, green and blue of a picture in the same three numbers, with their fractions.&quot;&quot;&quot;</span>
+    red, green, blue = (picture[..., k].astype(float) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>))
+    bright = <span class="mf">0.299</span> * red + <span class="mf">0.587</span> * green + <span class="mf">0.114</span> * blue
+    <span class="k">return</span> np.stack([<span class="mi">16</span> + bright * <span class="mi">219</span> / <span class="mi">255</span>, <span class="mi">128</span> + (blue - bright) / <span class="mf">1.772</span> * <span class="mi">224</span> / <span class="mi">255</span>,
+                     <span class="mi">128</span> + (red - bright) / <span class="mf">1.402</span> * <span class="mi">224</span> / <span class="mi">255</span>], axis=-<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">as_seen</span>(stored):
+    <span class="sd">&quot;&quot;&quot;The way back: the whole red, green and blue that a screen shows for stored numbers.&quot;&quot;&quot;</span>
+    bright, u, v = ((stored[..., k] - low) * <span class="mi">255</span> / span
+                    <span class="k">for</span> k, low, span <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">16</span>, <span class="mi">219</span>), (<span class="mi">1</span>, <span class="mi">128</span>, <span class="mi">224</span>), (<span class="mi">2</span>, <span class="mi">128</span>, <span class="mi">224</span>)))
+    red, blue = bright + <span class="mf">1.402</span> * v, bright + <span class="mf">1.772</span> * u
+    green = (bright - <span class="mf">0.299</span> * red - <span class="mf">0.114</span> * blue) / <span class="mf">0.587</span>
+    <span class="k">return</span> np.clip(np.round(np.stack([red, green, blue], axis=-<span class="mi">1</span>)), <span class="mi">0</span>, <span class="mi">255</span>)
+
+
+<span class="k">def</span> <span class="nf">sound</span>(video, rate=<span class="mi">48000</span>, side=<span class="kc">None</span>, start=<span class="mf">0.0</span>, seconds=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;The wave, `rate` heights a second. side: 0 left, 1 right, None both added and halved.&quot;&quot;&quot;</span>
+    options = [] <span class="k">if</span> side <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> [<span class="s2">&quot;-af&quot;</span>, <span class="sa">f</span><span class="s2">&quot;pan=mono|c0=c</span>{side}<span class="s2">&quot;</span>]
+    options += [<span class="s2">&quot;-t&quot;</span>, str(seconds)] <span class="k">if</span> seconds <span class="k">else</span> []
+    data = decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, *options, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(rate), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>,
+                  start=start)
+    <span class="k">return</span> np.frombuffer(data, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The correlation of two rows of numbers of the same length.&quot;&quot;&quot;</span>
+    <span class="k">return</span> float(np.corrcoef(np.ravel(one), np.ravel(other))[<span class="mi">0</span>, <span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">beneath</span>(bright, distance):
+    <span class="sd">&quot;&quot;&quot;The likeness of each pixel with the one that comes so many pixels later.&quot;&quot;&quot;</span>
+    <span class="k">return</span> likeness(bright[:-distance], bright[distance:])
+
+
+<span class="k">def</span> <span class="nf">laid_out</span>(pixels, columns):
+    <span class="sd">&quot;&quot;&quot;A row of pixels as a picture with so many columns.&quot;&quot;&quot;</span>
+    rows = len(pixels) // columns
+    <span class="k">return</span> pixels[:rows * columns].reshape(rows, columns, *pixels.shape[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="delock_grid.py"><meta property="og:description" content="Shows that one still picture lies under the moving grid of the video DELOCK."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/delock/delock_grid.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>delock_grid.py · Unfavorable Semicircle</title><meta name="description" content="Shows that one still picture lies under the moving grid of the video DELOCK.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/delock/">checks/delock/</a></p><h1>delock_grid.py</h1><p>Shows that one still picture lies under the moving grid of the video DELOCK.</p><p class="dim">155 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/delock/delock_grid.py">Open the plain file</a> · <button type="button" class="site-save" data-save="delock_grid.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that one still picture lies under the moving grid of the video DELOCK. Written to be read.</span>
+
+<span class="sd">    python3 delock_grid.py            downloads DELOCK (3 MB)</span>
+<span class="sd">    python3 delock_grid.py FILE       uses another copy of DELOCK</span>
+
+<span class="sd">WHAT IT SHOWS. White lines lie over a colored, dark picture that changes 86 times. Part of that</span>
+<span class="sd">picture does not change.</span>
+
+<span class="sd">HOW. 1. The frames at which the picture changes are counted. 2. The frames are divided into the</span>
+<span class="sd">first and the second half, and each half is averaged. If nothing stood still under the grid, the</span>
+<span class="sd">two averages would have little in common. They are compared only at pixels that lie at least 4</span>
+<span class="sd">pixels from any that is ever white, because light spilled from the lines would agree as well.</span>
+
+<span class="sd">CONTROL. One of the two averages is slid out of place, by 6 to 24 pixels in every direction. A</span>
+<span class="sd">picture of soft blotches resembles its own copies a little, so this is not zero.</span>
+
+<span class="sd">NOT SHOWN HERE. That the moving layer is a second copy of the same picture, which is multiplied by</span>
+<span class="sd">the still one. The wiki&#39;s test log describes that test.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg. It writes delock-still.png: the average of all frames, white</span>
+<span class="sd">lines in gray.</span>
+
+<span class="sd">EXPECTED. 86 changes. The likeness (correlation) of the two halves is 0.94 for brightness in place,</span>
+<span class="sd">and under 0.5 out of place.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+DELOCK = (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">DELOCK.mp4&quot;</span>, <span class="s2">&quot;6b5d8634&quot;</span>)
+<span class="c1"># a change of the picture: at least this difference on average, of 255</span>
+CHANGE = <span class="mi">8</span>
+WHITE = <span class="mi">90</span>                        <span class="c1"># a pixel is white if red, green and blue are all above this</span>
+FAR = <span class="mi">4</span>                           <span class="c1"># pixels: the least distance from anything that is ever white</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">read_frames</span>(video, size):
+    <span class="sd">&quot;&quot;&quot;All frames as numbers: frame, row, column, and red, green or blue.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+                          <span class="s2">&quot;-fps_mode&quot;</span>,
+                          <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE).stdout
+    <span class="k">return</span> np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, size, size, <span class="mi">3</span>)
+
+
+<span class="k">def</span> <span class="nf">find_changes</span>(frames):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The numbers of the frames that differ clearly from the one before, and the sizes of the</span>
+<span class="sd">    differences. The file stores a whole new picture every 30 frames, which makes smaller jumps of</span>
+<span class="sd">    its own.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    difference = np.array([np.abs(one.astype(int) - other).mean() <span class="k">for</span> one,
+                           other <span class="ow">in</span> zip(frames[<span class="mi">1</span>:], frames)])
+    <span class="k">return</span> np.flatnonzero(difference &gt;= CHANGE) + <span class="mi">1</span>, difference
+
+
+<span class="k">def</span> <span class="nf">far_from_white</span>(frames):
+    ever_white = np.zeros(frames.shape[<span class="mi">1</span>:<span class="mi">3</span>], bool)
+    <span class="k">for</span> frame <span class="ow">in</span> frames:
+        ever_white |= frame.min(axis=<span class="mi">2</span>) &gt; WHITE
+    near = np.zeros_like(ever_white)
+    <span class="k">for</span> down <span class="ow">in</span> range(-FAR + <span class="mi">1</span>, FAR):
+        <span class="k">for</span> right <span class="ow">in</span> range(-FAR + <span class="mi">1</span>, FAR):
+            <span class="k">if</span> down ** <span class="mi">2</span> + right ** <span class="mi">2</span> &lt; FAR ** <span class="mi">2</span>:
+                near |= np.roll(ever_white, (down, right), (<span class="mi">0</span>, <span class="mi">1</span>))
+    <span class="k">return</span> ever_white, ~near
+
+
+<span class="k">def</span> <span class="nf">likeness_when_moved</span>(one, other, usable, down, right):
+    <span class="sd">&quot;&quot;&quot;The second picture is moved. Only places that are usable in both are compared.&quot;&quot;&quot;</span>
+    size = one.shape[<span class="mi">0</span>]
+    y, x = np.nonzero(usable)
+    inside = (y + down &gt;= <span class="mi">0</span>) &amp; (y + down &lt; size) &amp; (x + right &gt;= <span class="mi">0</span>) &amp; (x + right &lt; size)
+    y, x = y[inside], x[inside]
+    both = usable[y + down, x + right]
+    y, x = y[both], x[both]
+    <span class="k">if</span> len(y) &lt; <span class="mi">200</span>:
+        <span class="k">return</span> np.nan
+    <span class="k">return</span> np.corrcoef(one[y, x], other[y + down, x + right])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    frames = read_frames(arguments[<span class="mi">0</span>] <span class="k">if</span> arguments <span class="k">else</span> fetch(*DELOCK), <span class="mi">100</span>)
+    changes, difference = find_changes(frames)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames. The picture changes </span>{len(changes)}<span class="s2"> times, first at frame &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{changes[<span class="mi">0</span>]}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the smallest of these changes is </span>{difference[changes - <span class="mi">1</span>].min():<span class="s2">.1f</span>}<span class="s2"> of 255 on &quot;</span>
+          <span class="s2">&quot;average, and the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;largest other step </span>{difference[difference &lt; CHANGE].max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+    ever_white, usable = far_from_white(frames)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{usable.sum():<span class="s2">,</span>}<span class="s2"> of 10,000 pixels lie at least </span>{FAR}<span class="s2"> pixels from any that is ever &quot;</span>
+          <span class="s2">&quot;white&quot;</span>)
+    half = len(frames) // <span class="mi">2</span>
+    first, second = frames[:half].mean(axis=<span class="mi">0</span>), frames[half:].mean(axis=<span class="mi">0</span>)
+    kinds = {<span class="s2">&quot;brightness&quot;</span>: (<span class="mi">1</span> / <span class="mi">3</span>, <span class="mi">1</span> / <span class="mi">3</span>, <span class="mi">1</span> / <span class="mi">3</span>), <span class="s2">&quot;blue against yellow&quot;</span>: (-<span class="mf">0.5</span>, -<span class="mf">0.5</span>, <span class="mi">1</span>),
+             <span class="s2">&quot;red against green&quot;</span>: (<span class="mi">1</span>, -<span class="mi">1</span>, <span class="mi">0</span>)}
+    moves = [(down, right) <span class="k">for</span> down <span class="ow">in</span> range(-<span class="mi">24</span>, <span class="mi">25</span>) <span class="k">for</span> right <span class="ow">in</span> range(-<span class="mi">24</span>, <span class="mi">25</span>)
+             <span class="k">if</span> max(abs(down), abs(right)) &gt;= <span class="mi">6</span>]
+    print(<span class="s2">&quot;</span>\n<span class="s2">the average of the first half against that of the second:&quot;</span>)
+    <span class="k">for</span> title, mix <span class="ow">in</span> kinds.items():
+        one, other = first @ np.array(mix), second @ np.array(mix)
+        moved = [likeness_when_moved(one, other, usable, down, right) <span class="k">for</span> down, right <span class="ow">in</span> moves]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">20</span>}<span class="s2"> likeness </span>{likeness_when_moved(one, other, usable, <span class="mi">0</span>, <span class="mi">0</span>):<span class="s2">.2f</span>}<span class="s2">. &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, slid out of place: </span>{np.nanmax(moved):<span class="s2">.2f</span>}<span class="s2"> at most in &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.isfinite(moved).sum():<span class="s2">,</span>}<span class="s2"> places&quot;</span>)
+
+    still = frames.mean(axis=<span class="mi">0</span>)
+    low, high = np.percentile(still[~ever_white], (<span class="mi">1</span>, <span class="mi">99</span>))
+    picture = (np.clip((still - low) / (high - low), <span class="mi">0</span>, <span class="mi">1</span>) * <span class="mi">255</span>).astype(np.uint8)
+    picture[ever_white] = <span class="mi">128</span>
+    subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                    <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-s&quot;</span>,
+                    <span class="s2">&quot;100x100&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=600:600:flags=neighbor&quot;</span>, <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+                    <span class="s2">&quot;delock-still.png&quot;</span>], input=picture.tobytes(), check=<span class="kc">True</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">wrote delock-still.png. If the two halves agree much better in place than out of &quot;</span>
+          <span class="s2">&quot;place, a&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">still picture lies under the grid. What it shows is unknown.&quot;</span>)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="april_colors.py"><meta property="og:description" content="Shows that the clips of April 10, 2016, have the colors of the beginning of the series NIL, in its order."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/april-10/april_colors.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>april_colors.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the clips of April 10, 2016, have the colors of the beginning of the series NIL, in its order.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/april-10/">checks/april-10/</a></p><h1>april_colors.py</h1><p>Shows that the clips of April 10, 2016, have the colors of the beginning of the series NIL, in its order.</p><p class="dim">89 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/april-10/april_colors.py">Open the plain file</a> · <button type="button" class="site-save" data-save="april_colors.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the clips of April 10, 2016, have the colors of the beginning of the series NIL, in its</span>
+<span class="sd">order. Written to be read.</span>
+
+<span class="sd">    python3 april_colors.py APRIL NIL BRILL_composite.full.png</span>
+
+<span class="sd">APRIL is a folder with the clips of April 10, NIL one with clips of NIL (all, or those with numbers</span>
+<span class="sd">under 949). The picture is the community&#39;s composite of BRILL, the YouTube series with the picture of</span>
+<span class="sd">NIL: one pixel for each video. The files April_10_twitter_series.md, april-10.csv and clock_titles.py</span>
+<span class="sd">must lie beside this program.</span>
+
+<span class="sd">HOW. 1. Each clip of April 10 whose time of posting is known gets a place in NIL by its spoken</span>
+<span class="sd">character alone: the longest row of characters that both series have in the same order. clock_titles.py</span>
+<span class="sd">calculates the characters of NIL. The colors are not looked at. 2. The color of each clip is compared</span>
+<span class="sd">with that of the NIL clip of this number, if one is saved, and with the pixel of BRILL at this place.</span>
+<span class="sd">Two colors count as equal if red, green and blue each differ by 12 of 255 at most.</span>
+
+<span class="sd">CONTROLS. The same with all places moved by 20 and by 100. Neighboring places often have similar</span>
+<span class="sd">colors, so moving by one would tell little.</span>
+
+<span class="sd">EXPECTED. 667 of the 668 clips get a place. 113 clips of NIL with numbers under 949 are saved; of</span>
+<span class="sd">the 100 pairs that can be compared 99.0% have the same color, and of the 667 pairs with BRILL</span>
+<span class="sd">99.4%. With the places moved it is 21 to 44% and 21 to 32%.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> clock_titles <span class="kn">import</span> (FILES, M, NIL_PLACES, NIL_START, random_numbers, read_characters,
+                          read_times)
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, decode
+
+
+<span class="k">def</span> <span class="nf">common_row</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The places in `other` that the characters of `one` take in the longest common row.&quot;&quot;&quot;</span>
+    best = np.zeros((len(one) + <span class="mi">1</span>, len(other) + <span class="mi">1</span>), int)
+    <span class="k">for</span> i, character <span class="ow">in</span> enumerate(one):
+        <span class="k">for</span> k, wanted <span class="ow">in</span> enumerate(other):
+            best[i + <span class="mi">1</span>, k + <span class="mi">1</span>] = (best[i, k] + <span class="mi">1</span> <span class="k">if</span> character == wanted
+                                  <span class="k">else</span> max(best[i, k + <span class="mi">1</span>], best[i + <span class="mi">1</span>, k]))
+    places, i, k = {}, len(one), len(other)
+    <span class="k">while</span> i <span class="ow">and</span> k:
+        <span class="k">if</span> one[i - <span class="mi">1</span>] == other[k - <span class="mi">1</span>]:
+            i, k = i - <span class="mi">1</span>, k - <span class="mi">1</span>
+            places[i] = k
+        <span class="k">elif</span> best[i - <span class="mi">1</span>, k] &gt;= best[i, k - <span class="mi">1</span>]:
+            i -= <span class="mi">1</span>
+        <span class="k">else</span>:
+            k -= <span class="mi">1</span>
+    <span class="k">return</span> places
+
+
+<span class="k">def</span> <span class="nf">colors_in</span>(folder, wanted):
+    <span class="sd">&quot;&quot;&quot;The color of each clip whose number is wanted: the middle one of its frames.&quot;&quot;&quot;</span>
+    found = {}
+    <span class="k">for</span> name <span class="ow">in</span> sorted(os.listdir(folder)):
+        number = re.search(<span class="sa">r</span><span class="s2">&quot;(\d+)\.mp4$&quot;</span>, name)
+        <span class="k">if</span> number <span class="ow">and</span> int(number[<span class="mi">1</span>]) <span class="ow">in</span> wanted:
+            found[int(number[<span class="mi">1</span>])] = np.median(colours(os.path.join(folder, name), <span class="mi">9</span>), axis=<span class="mi">0</span>)
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">main</span>(april, nil, picture):
+    clips = read_times(<span class="s2">&quot;April_10_twitter_series.md&quot;</span>)
+    characters = read_characters(<span class="s2">&quot;april-10.csv&quot;</span>)
+    titles = [title <span class="k">for</span> _, title <span class="ow">in</span> clips <span class="k">if</span> title <span class="ow">in</span> characters]
+    row = <span class="s2">&quot;&quot;</span>.join(FILES[int(n / M * <span class="mi">36</span>)] <span class="k">for</span> n <span class="ow">in</span> random_numbers(NIL_START, NIL_PLACES))
+    places = common_row([characters[title] <span class="k">for</span> title <span class="ow">in</span> titles], row)
+    place_of = {titles[i]: k <span class="k">for</span> i, k <span class="ow">in</span> places.items()}
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(place_of)}<span class="s2"> of </span>{len(titles)}<span class="s2"> clips have a place in NIL by their characters&quot;</span>)
+    ours, theirs = colors_in(april, place_of), colors_in(nil, range(NIL_PLACES))
+    pixels = np.frombuffer(decode(picture, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>), np.uint8)
+    brill = dict(enumerate(pixels.reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)))
+    <span class="k">for</span> name, other <span class="ow">in</span> ((<span class="sa">f</span><span class="s2">&quot;</span>{len(theirs)}<span class="s2"> clips of NIL&quot;</span>, theirs), (<span class="s2">&quot;BRILL&quot;</span>, brill)):
+        print(<span class="sa">f</span><span class="s2">&quot;compared with </span>{name}<span class="s2">&quot;</span>)
+        <span class="k">for</span> moved <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">20</span>, -<span class="mi">20</span>, <span class="mi">100</span>, -<span class="mi">100</span>):
+            far = [np.abs(ours[title] - other[place + moved]).max()
+                   <span class="k">for</span> title, place <span class="ow">in</span> place_of.items() <span class="k">if</span> title <span class="ow">in</span> ours <span class="ow">and</span> place + moved <span class="ow">in</span> other]
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="sa">f</span><span class="s1">&#39;CONTROL, moved by </span>{moved}<span class="s1"> places&#39;</span> <span class="k">if</span> moved <span class="k">else</span> <span class="s1">&#39;at its place&#39;</span>}<span class="s2">: &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{np.mean(np.array(far) &lt;= <span class="mi">12</span>):<span class="s2">.1%</span>}<span class="s2"> of </span>{len(far)}<span class="s2"> clips have the same color&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span> <span class="ow">or</span> <span class="ow">not</span> (os.path.isdir(sys.argv[<span class="mi">1</span>]) <span class="ow">and</span> os.path.isdir(sys.argv[<span class="mi">2</span>])):
+        sys.exit(__doc__)
+    check_files([<span class="s2">&quot;April_10_twitter_series.md&quot;</span>, <span class="s2">&quot;april-10.csv&quot;</span>, sys.argv[<span class="mi">3</span>]])
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

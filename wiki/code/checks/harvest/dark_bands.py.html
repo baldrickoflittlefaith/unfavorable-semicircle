@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dark_bands.py"><meta property="og:description" content="Tests whether the dark rows at the bottom of HARVEST are two flat sheets of small squares in 3D."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/harvest/dark_bands.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dark_bands.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the dark rows at the bottom of HARVEST are two flat sheets of small squares in 3D.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/harvest/">checks/harvest/</a></p><h1>dark_bands.py</h1><p>Tests whether the dark rows at the bottom of HARVEST are two flat sheets of small squares in 3D.</p><p class="dim">154 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/harvest/dark_bands.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dark_bands.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the dark rows at the bottom of HARVEST are two flat sheets of small squares in 3D.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 picture_size.py HARVEST &quot;HARVEST-....webm&quot;     writes HARVEST-picture.png first</span>
+<span class="sd">    python3 dark_bands.py HARVEST-picture.png</span>
+
+<span class="sd">THE IDEA. Each color is read as a place in space: red and green are the place on the ground, blue</span>
+<span class="sd">the height. The 3D program Blender has a tool, Remesh, that lists the squares of a surface box by</span>
+<span class="sd">box: the ground is divided into four quarters, each quarter into four again, and so on, and the</span>
+<span class="sd">list always finishes one box before it goes to the next.</span>
+
+<span class="sd">THE TESTS. Rows are counted from 1. Rows 630 to 674 are the first sheet, 676 to 699 the second.</span>
+<span class="sd">  1. BOX BY BOX? Each row has a middle color. The number of its box is calculated from red and</span>
+<span class="sd">     green. It must never fall from one row to the next. The position and the size of the ground</span>
+<span class="sd">     are not known, so 11,520 are tried and the best is taken. CONTROLS: the rows in random order,</span>
+<span class="sd">     500 times, with the same choice; and the boxes counted with green before red.</span>
+<span class="sd">  2. SQUARES? A square of six pixels gives six nearly equal colors. A jump of red or green can then</span>
+<span class="sd">     fall on one of the six places only. Each row is expected to begin one pixel further in its</span>
+<span class="sd">     square than the row before, so the place is (column + row) mod 6. CONTROLS: rows that begin</span>
+<span class="sd">     at random, 2,000 times; and other rules for the place.</span>
+<span class="sd">  3. TWO SHEETS? Where a square of the second sheet lies within 3 levels of one of the first in red</span>
+<span class="sd">     and green, which is higher in blue? Averages for each pair of rows with 30 or more such pairs.</span>
+
+<span class="sd">EXPECTED. The number of the box falls 2 times in 67 pairs of rows; in random order 23 times or</span>
+<span class="sd">more, and with green first 11. The jumps gather at column + 1 x row, 48% at one of six places; rows</span>
+<span class="sd">that begin at random give 30% at most, the other rules 31%. The second sheet is higher in all 40</span>
+<span class="sd">pairs of rows that meet, by 2.0 levels in the middle case.</span>
+
+<span class="sd">LIMIT. This does not show that Blender&#39;s Remesh made the list: another program with the same method</span>
+<span class="sd">would give this order. The third test uses the beginning of the squares that the second found.</span>
+<span class="sd">What the sheets show is unknown.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">from</span> collections <span class="kn">import</span> defaultdict
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+FIRST, SECOND = (<span class="mi">630</span>, <span class="mi">674</span>), (<span class="mi">676</span>, <span class="mi">699</span>)                 <span class="c1"># rows, counted from 1</span>
+HALVINGS = <span class="mi">5</span>
+STARTS = range(-<span class="mi">12</span>, <span class="mi">6</span>)                                 <span class="c1"># where the ground may begin, in levels</span>
+WIDTHS = range(<span class="mi">110</span>, <span class="mi">150</span>)                               <span class="c1"># and its width</span>
+SQUARE = <span class="mi">6</span>                                             <span class="c1"># pixels</span>
+JUMP = <span class="mi">3</span>                                               <span class="c1"># levels</span>
+NEAR = <span class="mi">3</span>                                               <span class="c1"># levels</span>
+
+
+<span class="k">def</span> <span class="nf">spread_bits</span>(number):
+    <span class="sd">&quot;&quot;&quot;The bits of the number with a free place after each one.&quot;&quot;&quot;</span>
+    <span class="k">return</span> sum((number &gt;&gt; bit &amp; <span class="mi">1</span>) &lt;&lt; <span class="mi">2</span> * bit <span class="k">for</span> bit <span class="ow">in</span> range(HALVINGS))
+
+
+BITS = np.array([spread_bits(number) <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">2</span> ** HALVINGS)])
+
+
+<span class="k">def</span> <span class="nf">box_numbers</span>(ground, first, second):
+    <span class="sd">&quot;&quot;&quot;For every position of the ground the number of each row&#39;s box, in one table.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">along</span>(values, start, width):
+        place = ((values - start) / width * <span class="mi">2</span> ** HALVINGS).astype(int)
+        <span class="k">return</span> BITS[np.clip(place, <span class="mi">0</span>, <span class="mi">2</span> ** HALVINGS - <span class="mi">1</span>)]
+    <span class="k">return</span> np.array([<span class="mi">2</span> * along(ground[:, first], one, width) + along(ground[:, second], two, width)
+                     <span class="k">for</span> width <span class="ow">in</span> WIDTHS <span class="k">for</span> one <span class="ow">in</span> STARTS <span class="k">for</span> two <span class="ow">in</span> STARTS])
+
+
+<span class="k">def</span> <span class="nf">fewest_falls</span>(tables, orders):
+    <span class="sd">&quot;&quot;&quot;How often the number falls inside the two sheets, at the best position.&quot;&quot;&quot;</span>
+    <span class="k">return</span> min(sum((np.diff(table[:, order], axis=<span class="mi">1</span>) &lt; <span class="mi">0</span>).sum(axis=<span class="mi">1</span>)
+                   <span class="k">for</span> table, order <span class="ow">in</span> zip(tables, orders)))
+
+
+<span class="k">def</span> <span class="nf">test_boxes</span>(sheets):
+    middle = [np.median(sheet, axis=<span class="mi">1</span>) <span class="k">for</span> sheet <span class="ow">in</span> sheets]
+    in_order = [np.arange(len(rows)) <span class="k">for</span> rows <span class="ow">in</span> middle]
+    pairs = sum(len(rows) - <span class="mi">1</span> <span class="k">for</span> rows <span class="ow">in</span> middle)
+    print(<span class="sa">f</span><span class="s2">&quot;1. BOX BY BOX: how often the number of the box falls, in </span>{pairs}<span class="s2"> pairs of rows&quot;</span>)
+    <span class="k">for</span> name, first, second <span class="ow">in</span> ((<span class="s2">&quot;red before green&quot;</span>, <span class="mi">0</span>, <span class="mi">1</span>), (<span class="s2">&quot;CONTROL, green before red&quot;</span>, <span class="mi">1</span>, <span class="mi">0</span>)):
+        tables = [box_numbers(rows, first, second) <span class="k">for</span> rows <span class="ow">in</span> middle]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">26s</span>}<span class="s2"> </span>{fewest_falls(tables, in_order)}<span class="s2">&quot;</span>)
+        <span class="k">if</span> first == <span class="mi">0</span>:
+            chance = np.random.default_rng(<span class="mi">1</span>)
+            falls = [fewest_falls(tables, [chance.permutation(rows) <span class="k">for</span> rows <span class="ow">in</span> in_order])
+                     <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>)]
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, random order&#39;</span>:<span class="s2">26s</span>}<span class="s2"> </span>{min(falls)}<span class="s2"> to </span>{max(falls)}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_squares</span>(rows, numbers):
+    found = []
+    <span class="k">for</span> row, line <span class="ow">in</span> zip(numbers, rows[..., :<span class="mi">2</span>]):
+        <span class="k">for</span> column <span class="ow">in</span> range(<span class="mi">4</span>, len(line) - <span class="mi">3</span>):
+            <span class="c1"># A jump must last: the four pixels before and the four from here on differ as well</span>
+            <span class="k">if</span> (np.abs(line[column] - line[column - <span class="mi">1</span>]).max() &gt;= JUMP <span class="ow">and</span> np.abs(
+                    line[column:column + <span class="mi">4</span>].mean(axis=<span class="mi">0</span>)
+                    - line[column - <span class="mi">4</span>:column].mean(axis=<span class="mi">0</span>)).max() &gt;= JUMP):
+                found.append((column, row - FIRST[<span class="mi">0</span>]))
+    columns, lines = np.array(found).T
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. SQUARES: </span>{len(columns)}<span class="s2"> jumps of </span>{JUMP}<span class="s2"> levels or more, by the six places&quot;</span>)
+    <span class="k">for</span> times <span class="ow">in</span> range(SQUARE):
+        count = np.bincount((columns + times * lines) % SQUARE, minlength=SQUARE)
+        rule = <span class="sa">f</span><span class="s2">&quot;column + </span>{times}<span class="s2"> x row&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{rule:<span class="s2">18s</span>}<span class="s2"> </span>{<span class="s1">&#39; &#39;</span>.join(<span class="sa">f</span><span class="s1">&#39;</span>{k:<span class="s1">4d</span>}<span class="s1">&#39;</span> <span class="k">for</span> k <span class="ow">in</span> count)}<span class="s2">   the fullest holds &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{count.max() / len(columns):<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+    chance, best = np.random.default_rng(<span class="mi">1</span>), []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>):
+        begin = chance.integers(<span class="mi">0</span>, SQUARE, lines.max() + <span class="mi">1</span>)
+        best.append(np.bincount((columns + begin[lines]) % SQUARE).max() / len(columns))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, rows that begin at random: </span>{max(best):<span class="s2">.0%</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">squares_of</span>(rows, numbers):
+    <span class="sd">&quot;&quot;&quot;The mean color of each whole square, with its row.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> row, line <span class="ow">in</span> zip(numbers, rows):
+        begin = -(row - FIRST[<span class="mi">0</span>]) % SQUARE
+        line = line[begin:]
+        whole = line[:len(line) // SQUARE * SQUARE].reshape(-<span class="mi">1</span>, SQUARE, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+        found += [(row, *colour) <span class="k">for</span> colour <span class="ow">in</span> whole]
+    <span class="k">return</span> np.array(found)
+
+
+<span class="k">def</span> <span class="nf">test_sheets</span>(sheets, numbers):
+    lower, upper = (squares_of(*pair) <span class="k">for</span> pair <span class="ow">in</span> zip(sheets, numbers))
+    heights = defaultdict(list)
+    <span class="k">for</span> row, *colour <span class="ow">in</span> upper:
+        away = np.hypot(lower[:, <span class="mi">1</span>] - colour[<span class="mi">0</span>], lower[:, <span class="mi">2</span>] - colour[<span class="mi">1</span>])
+        <span class="k">for</span> other <span class="ow">in</span> lower[away &lt;= NEAR]:
+            heights[other[<span class="mi">0</span>], row].append(colour[<span class="mi">2</span>] - other[<span class="mi">3</span>])
+    steps = np.array([np.mean(some) <span class="k">for</span> some <span class="ow">in</span> heights.values() <span class="k">if</span> len(some) &gt;= <span class="mi">30</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">3. TWO SHEETS: in </span>{len(steps)}<span class="s2"> pairs of rows that meet, the second sheet is higher in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(steps &gt; <span class="mi">0</span>).sum()}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   by </span>{np.median(steps):<span class="s2">.2f</span>}<span class="s2"> levels of blue in the middle case, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{steps.min():<span class="s2">.2f</span>}<span class="s2"> to </span>{steps.max():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)
+    <span class="k">if</span> picture.shape != (<span class="mi">700</span>, <span class="mi">700</span>, <span class="mi">3</span>):
+        sys.exit(<span class="s2">&quot;The picture must have 700 x 700 pixels. picture_size.py writes it.&quot;</span>)
+    numbers = [np.arange(first, last + <span class="mi">1</span>) <span class="k">for</span> first, last <span class="ow">in</span> (FIRST, SECOND)]
+    sheets = [picture[rows - <span class="mi">1</span>] <span class="k">for</span> rows <span class="ow">in</span> numbers]
+    test_boxes(sheets)
+    both = np.arange(FIRST[<span class="mi">0</span>], SECOND[<span class="mi">1</span>] + <span class="mi">1</span>)
+    test_squares(picture[both - <span class="mi">1</span>], both)
+    test_sheets(sheets, numbers)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here. picture_size.py writes it.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

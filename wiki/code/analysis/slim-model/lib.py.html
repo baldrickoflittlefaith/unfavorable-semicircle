@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lib.py"><meta property="og:description" content="Shared: read a model file as data, turn it into a solid on a grid, find the best overlap with a target."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/slim-model/lib.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lib.py · Unfavorable Semicircle</title><meta name="description" content="Shared: read a model file as data, turn it into a solid on a grid, find the best overlap with a target.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/slim-model/">analysis/slim-model/</a></p><h1>lib.py</h1><p>Shared: read a model file as data, turn it into a solid on a grid, find the best overlap with a target.</p><p class="dim">234 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/slim-model/lib.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lib.py" hidden>Download</button> (16 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared: read a model file as data, turn it into a solid on a grid, find the best overlap with a target.</span>
+<span class="sd">A solid is a dict: name, fill, bits (packed grid of N^3 points), N, n (points along the longest side), vol (points inside), c (centroid, longest side = 1, box middle = 0).&quot;&quot;&quot;</span>
+<span class="kn">import</span> os; os.environ.setdefault(<span class="s2">&quot;NUMBA_NUM_THREADS&quot;</span>,<span class="s2">&quot;4&quot;</span>); os.environ.setdefault(<span class="s2">&quot;NUMBA_CACHE_DIR&quot;</span>,os.environ.get(<span class="s2">&quot;SLIM_CACHE&quot;</span>,<span class="s2">&quot;/tmp/slim-model-numba&quot;</span>))
+<span class="kn">import</span> struct,io,json,gzip,zipfile,tarfile,itertools,numpy <span class="k">as</span> np
+<span class="kn">from</span> numba <span class="kn">import</span> njit,prange
+<span class="kn">from</span> scipy <span class="kn">import</span> ndimage <span class="k">as</span> ND
+<span class="kn">from</span> scipy.spatial.transform <span class="kn">import</span> Rotation
+RES=<span class="mi">80</span>
+<span class="c1"># ---------------------------------------------------------------- readers</span>
+<span class="k">def</span> <span class="nf">tris</span>(faces): <span class="k">return</span> np.array([(f[<span class="mi">0</span>],f[k],f[k+<span class="mi">1</span>]) <span class="k">for</span> f <span class="ow">in</span> faces <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>,len(f)-<span class="mi">1</span>)],np.int64).reshape(-<span class="mi">1</span>,<span class="mi">3</span>)
+<span class="k">def</span> <span class="nf">r_obj</span>(b):
+    V=[];F=[]
+    <span class="k">for</span> l <span class="ow">in</span> b.decode(<span class="s2">&quot;latin1&quot;</span>).replace(<span class="s2">&quot;</span>\\\n<span class="s2">&quot;</span>,<span class="s2">&quot; &quot;</span>).splitlines():
+        w=l.split()
+        <span class="k">if</span> <span class="ow">not</span> w: <span class="k">continue</span>
+        <span class="k">if</span> w[<span class="mi">0</span>]==<span class="s2">&quot;v&quot;</span>: V.append([float(x) <span class="k">for</span> x <span class="ow">in</span> w[<span class="mi">1</span>:<span class="mi">4</span>]])
+        <span class="k">elif</span> w[<span class="mi">0</span>]==<span class="s2">&quot;f&quot;</span>:
+            f=[int(x.split(<span class="s2">&quot;/&quot;</span>)[<span class="mi">0</span>]) <span class="k">for</span> x <span class="ow">in</span> w[<span class="mi">1</span>:]]; F.append([x-<span class="mi">1</span> <span class="k">if</span> x&gt;<span class="mi">0</span> <span class="k">else</span> len(V)+x <span class="k">for</span> x <span class="ow">in</span> f])
+    <span class="k">return</span> np.array(V,float),tris(F)
+<span class="k">def</span> <span class="nf">r_off</span>(b):
+    w=[l.split(<span class="s2">&quot;#&quot;</span>)[<span class="mi">0</span>].split() <span class="k">for</span> l <span class="ow">in</span> b.decode(<span class="s2">&quot;latin1&quot;</span>).splitlines()]; w=[x <span class="k">for</span> x <span class="ow">in</span> w <span class="k">if</span> x]; h=w[<span class="mi">0</span>][<span class="mi">0</span>].upper(); <span class="k">assert</span> h.endswith(<span class="s2">&quot;OFF&quot;</span>) <span class="ow">or</span> h[:<span class="mi">3</span>]==<span class="s2">&quot;OFF&quot;</span> <span class="ow">or</span> h[<span class="mi">0</span>].isdigit(),h
+    first=w[<span class="mi">0</span>][<span class="mi">1</span>:] <span class="k">if</span> len(w[<span class="mi">0</span>])&gt;<span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> h[<span class="mi">0</span>].isdigit() <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> h.startswith(<span class="s2">&quot;OFF&quot;</span>) <span class="ow">and</span> len(h)&gt;<span class="mi">3</span> <span class="ow">and</span> h[<span class="mi">3</span>:].isdigit(): first=[h[<span class="mi">3</span>:]]+w[<span class="mi">0</span>][<span class="mi">1</span>:]
+    <span class="k">if</span> h[<span class="mi">0</span>].isdigit(): head,i=w[<span class="mi">0</span>],<span class="mi">1</span>
+    <span class="k">elif</span> first: head,i=first,<span class="mi">1</span>
+    <span class="k">else</span>: head,i=w[<span class="mi">1</span>],<span class="mi">2</span>
+    nv,nf=int(head[<span class="mi">0</span>]),int(head[<span class="mi">1</span>]); V=np.array([x[:<span class="mi">3</span>] <span class="k">for</span> x <span class="ow">in</span> w[i:i+nv]],float); F=[[int(z) <span class="k">for</span> z <span class="ow">in</span> x[<span class="mi">1</span>:<span class="mi">1</span>+int(x[<span class="mi">0</span>])]] <span class="k">for</span> x <span class="ow">in</span> w[i+nv:i+nv+nf]]; <span class="k">return</span> V,tris(F)
+<span class="k">def</span> <span class="nf">r_stl</span>(b):
+    n=struct.unpack_from(<span class="s2">&quot;&lt;I&quot;</span>,b,<span class="mi">80</span>)[<span class="mi">0</span>] <span class="k">if</span> len(b)&gt;=<span class="mi">84</span> <span class="k">else</span> -<span class="mi">1</span>
+    <span class="k">if</span> len(b)==<span class="mi">84</span>+<span class="mi">50</span>*n: V=np.frombuffer(b,np.dtype([(<span class="s2">&quot;n&quot;</span>,<span class="s2">&quot;&lt;f4&quot;</span>,<span class="mi">3</span>),(<span class="s2">&quot;v&quot;</span>,<span class="s2">&quot;&lt;f4&quot;</span>,(<span class="mi">3</span>,<span class="mi">3</span>)),(<span class="s2">&quot;a&quot;</span>,<span class="s2">&quot;&lt;u2&quot;</span>)]),n,<span class="mi">84</span>)[<span class="s2">&quot;v&quot;</span>].reshape(-<span class="mi">1</span>,<span class="mi">3</span>).astype(float)
+    <span class="k">else</span>: V=np.array([l.split()[<span class="mi">1</span>:<span class="mi">4</span>] <span class="k">for</span> l <span class="ow">in</span> b.decode(<span class="s2">&quot;latin1&quot;</span>).splitlines() <span class="k">if</span> l.strip().startswith(<span class="s2">&quot;vertex&quot;</span>)],float)
+    <span class="k">return</span> V,np.arange(len(V)).reshape(-<span class="mi">1</span>,<span class="mi">3</span>)
+<span class="k">def</span> <span class="nf">r_ply</span>(b):
+    e=b.index(<span class="sa">b</span><span class="s2">&quot;end_header&quot;</span>); h=b[:e].decode(<span class="s2">&quot;latin1&quot;</span>).split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>); p=b.index(<span class="sa">b</span><span class="s2">&quot;</span>\n<span class="s2">&quot;</span>,e)+<span class="mi">1</span>; fm=[l.split()[<span class="mi">1</span>] <span class="k">for</span> l <span class="ow">in</span> h <span class="k">if</span> l.startswith(<span class="s2">&quot;format&quot;</span>)][<span class="mi">0</span>]; el=[]
+    ty={<span class="s2">&quot;char&quot;</span>:<span class="s2">&quot;i1&quot;</span>,<span class="s2">&quot;int8&quot;</span>:<span class="s2">&quot;i1&quot;</span>,<span class="s2">&quot;uchar&quot;</span>:<span class="s2">&quot;u1&quot;</span>,<span class="s2">&quot;uint8&quot;</span>:<span class="s2">&quot;u1&quot;</span>,<span class="s2">&quot;short&quot;</span>:<span class="s2">&quot;i2&quot;</span>,<span class="s2">&quot;int16&quot;</span>:<span class="s2">&quot;i2&quot;</span>,<span class="s2">&quot;ushort&quot;</span>:<span class="s2">&quot;u2&quot;</span>,<span class="s2">&quot;uint16&quot;</span>:<span class="s2">&quot;u2&quot;</span>,<span class="s2">&quot;int&quot;</span>:<span class="s2">&quot;i4&quot;</span>,<span class="s2">&quot;int32&quot;</span>:<span class="s2">&quot;i4&quot;</span>,<span class="s2">&quot;uint&quot;</span>:<span class="s2">&quot;u4&quot;</span>,<span class="s2">&quot;uint32&quot;</span>:<span class="s2">&quot;u4&quot;</span>,<span class="s2">&quot;float&quot;</span>:<span class="s2">&quot;f4&quot;</span>,<span class="s2">&quot;float32&quot;</span>:<span class="s2">&quot;f4&quot;</span>,<span class="s2">&quot;double&quot;</span>:<span class="s2">&quot;f8&quot;</span>,<span class="s2">&quot;float64&quot;</span>:<span class="s2">&quot;f8&quot;</span>}
+    <span class="k">for</span> l <span class="ow">in</span> h:
+        w=l.split()
+        <span class="k">if</span> w[:<span class="mi">1</span>]==[<span class="s2">&quot;element&quot;</span>]: el.append([w[<span class="mi">1</span>],int(w[<span class="mi">2</span>]),[]])
+        <span class="k">elif</span> w[:<span class="mi">1</span>]==[<span class="s2">&quot;property&quot;</span>]: el[-<span class="mi">1</span>][<span class="mi">2</span>].append((w[-<span class="mi">1</span>],w[<span class="mi">1</span>:-<span class="mi">1</span>]))
+    V=<span class="kc">None</span>;F=[]
+    <span class="k">if</span> fm==<span class="s2">&quot;ascii&quot;</span>:
+        L=b[p:].decode(<span class="s2">&quot;latin1&quot;</span>).split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>); i=<span class="mi">0</span>
+        <span class="k">for</span> n,c,pr <span class="ow">in</span> el:
+            R=[x.split() <span class="k">for</span> x <span class="ow">in</span> L[i:i+c]]; i+=c
+            <span class="k">if</span> n==<span class="s2">&quot;vertex&quot;</span>: k=[q[<span class="mi">0</span>] <span class="k">for</span> q <span class="ow">in</span> pr]; V=np.array([[r[k.index(a)] <span class="k">for</span> a <span class="ow">in</span> <span class="s2">&quot;xyz&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> R],float)
+            <span class="k">elif</span> n==<span class="s2">&quot;face&quot;</span>: F=[[int(z) <span class="k">for</span> z <span class="ow">in</span> r[<span class="mi">1</span>:<span class="mi">1</span>+int(r[<span class="mi">0</span>])]] <span class="k">for</span> r <span class="ow">in</span> R]
+    <span class="k">else</span>:
+        o=<span class="s2">&quot;&lt;&quot;</span> <span class="k">if</span> <span class="s2">&quot;little&quot;</span> <span class="ow">in</span> fm <span class="k">else</span> <span class="s2">&quot;&gt;&quot;</span>
+        <span class="k">for</span> n,c,pr <span class="ow">in</span> el:
+            <span class="k">if</span> all(q[<span class="mi">1</span>][<span class="mi">0</span>]!=<span class="s2">&quot;list&quot;</span> <span class="k">for</span> q <span class="ow">in</span> pr):
+                d=np.dtype([(q[<span class="mi">0</span>],o+ty[q[<span class="mi">1</span>][<span class="mi">0</span>]]) <span class="k">for</span> q <span class="ow">in</span> pr]); A=np.frombuffer(b,d,c,p); p+=c*d.itemsize
+                <span class="k">if</span> n==<span class="s2">&quot;vertex&quot;</span>: V=np.stack([A[a] <span class="k">for</span> a <span class="ow">in</span> <span class="s2">&quot;xyz&quot;</span>],<span class="mi">1</span>).astype(float)
+            <span class="k">else</span>:
+                <span class="k">try</span>:      <span class="c1"># every face with the same number of corners</span>
+                    k=int(np.frombuffer(b,o+ty[pr[<span class="mi">0</span>][<span class="mi">1</span>][<span class="mi">1</span>]],<span class="mi">1</span>,p)[<span class="mi">0</span>]); d=np.dtype([(q[<span class="mi">0</span>],o+ty[q[<span class="mi">1</span>][<span class="mi">0</span>]]) <span class="k">if</span> q[<span class="mi">1</span>][<span class="mi">0</span>]!=<span class="s2">&quot;list&quot;</span> <span class="k">else</span> (q[<span class="mi">0</span>],[(<span class="s2">&quot;k&quot;</span>,o+ty[q[<span class="mi">1</span>][<span class="mi">1</span>]]),(<span class="s2">&quot;v&quot;</span>,o+ty[q[<span class="mi">1</span>][<span class="mi">2</span>]],k)]) <span class="k">for</span> q <span class="ow">in</span> pr]); A=np.frombuffer(b,d,c,p); q=A[pr[<span class="mi">0</span>][<span class="mi">0</span>]]
+                    <span class="k">assert</span> len(pr)==<span class="mi">1</span> <span class="ow">and</span> (q[<span class="s2">&quot;k&quot;</span>]==k).all(); F=q[<span class="s2">&quot;v&quot;</span>].astype(int); p+=c*d.itemsize
+                <span class="k">except</span> Exception:
+                    G=[]
+                    <span class="k">for</span> _ <span class="ow">in</span> range(c):
+                        <span class="k">for</span> q <span class="ow">in</span> pr:
+                            <span class="k">if</span> q[<span class="mi">1</span>][<span class="mi">0</span>]==<span class="s2">&quot;list&quot;</span>:
+                                a=np.dtype(o+ty[q[<span class="mi">1</span>][<span class="mi">1</span>]]); z=np.dtype(o+ty[q[<span class="mi">1</span>][<span class="mi">2</span>]]); k=int(np.frombuffer(b,a,<span class="mi">1</span>,p)[<span class="mi">0</span>]); p+=a.itemsize; x=np.frombuffer(b,z,k,p).tolist(); p+=k*z.itemsize
+                                <span class="k">if</span> <span class="s2">&quot;ind&quot;</span> <span class="ow">in</span> q[<span class="mi">0</span>]: G.append(x)
+                            <span class="k">else</span>: p+=np.dtype(ty[q[<span class="mi">1</span>][<span class="mi">0</span>]]).itemsize
+                    <span class="k">if</span> n==<span class="s2">&quot;face&quot;</span>: F=G
+    <span class="k">return</span> V,tris(F) <span class="k">if</span> <span class="ow">not</span> isinstance(F,np.ndarray) <span class="ow">or</span> F.shape[<span class="mi">1</span>]!=<span class="mi">3</span> <span class="k">else</span> F.astype(np.int64)
+<span class="k">def</span> <span class="nf">r_glb</span>(b):
+    <span class="k">assert</span> b[:<span class="mi">4</span>]==<span class="sa">b</span><span class="s2">&quot;glTF&quot;</span>; ver=struct.unpack_from(<span class="s2">&quot;&lt;I&quot;</span>,b,<span class="mi">4</span>)[<span class="mi">0</span>]
+    <span class="k">if</span> ver==<span class="mi">1</span>:
+        n=struct.unpack_from(<span class="s2">&quot;&lt;I&quot;</span>,b,<span class="mi">12</span>)[<span class="mi">0</span>]; J=json.loads(b[<span class="mi">20</span>:<span class="mi">20</span>+n]); B=b[<span class="mi">20</span>+n:]
+    <span class="k">else</span>:
+        n=struct.unpack_from(<span class="s2">&quot;&lt;I&quot;</span>,b,<span class="mi">12</span>)[<span class="mi">0</span>]; J=json.loads(b[<span class="mi">20</span>:<span class="mi">20</span>+n]); m=struct.unpack_from(<span class="s2">&quot;&lt;I&quot;</span>,b,<span class="mi">20</span>+n)[<span class="mi">0</span>]; B=b[<span class="mi">28</span>+n:<span class="mi">28</span>+n+m]
+    g=<span class="k">lambda</span> k,i:J[k][i]; ct={<span class="mi">5120</span>:<span class="s2">&quot;i1&quot;</span>,<span class="mi">5121</span>:<span class="s2">&quot;u1&quot;</span>,<span class="mi">5122</span>:<span class="s2">&quot;&lt;i2&quot;</span>,<span class="mi">5123</span>:<span class="s2">&quot;&lt;u2&quot;</span>,<span class="mi">5125</span>:<span class="s2">&quot;&lt;u4&quot;</span>,<span class="mi">5126</span>:<span class="s2">&quot;&lt;f4&quot;</span>}; nc={<span class="s2">&quot;SCALAR&quot;</span>:<span class="mi">1</span>,<span class="s2">&quot;VEC2&quot;</span>:<span class="mi">2</span>,<span class="s2">&quot;VEC3&quot;</span>:<span class="mi">3</span>,<span class="s2">&quot;VEC4&quot;</span>:<span class="mi">4</span>,<span class="s2">&quot;MAT4&quot;</span>:<span class="mi">16</span>}
+    <span class="k">def</span> <span class="nf">acc</span>(i):
+        a=g(<span class="s2">&quot;accessors&quot;</span>,i); v=g(<span class="s2">&quot;bufferViews&quot;</span>,a[<span class="s2">&quot;bufferView&quot;</span>]); d=np.dtype(ct[a[<span class="s2">&quot;componentType&quot;</span>]]); k=nc[a[<span class="s2">&quot;type&quot;</span>]]; st=v.get(<span class="s2">&quot;byteStride&quot;</span>,<span class="mi">0</span>) <span class="ow">or</span> a.get(<span class="s2">&quot;byteStride&quot;</span>,<span class="mi">0</span>) <span class="ow">or</span> k*d.itemsize; o=v.get(<span class="s2">&quot;byteOffset&quot;</span>,<span class="mi">0</span>)+a.get(<span class="s2">&quot;byteOffset&quot;</span>,<span class="mi">0</span>)
+        x=np.stack([np.frombuffer(B[o+q*d.itemsize:],np.uint8,(a[<span class="s2">&quot;count&quot;</span>]-<span class="mi">1</span>)*st+d.itemsize) <span class="k">if</span> <span class="mi">0</span> <span class="k">else</span> np.ndarray((a[<span class="s2">&quot;count&quot;</span>],),d,B,o+q*d.itemsize,(st,)) <span class="k">for</span> q <span class="ow">in</span> range(k)],<span class="mi">1</span>).astype(float)
+        <span class="k">if</span> a.get(<span class="s2">&quot;normalized&quot;</span>): x/=np.iinfo(d).max
+        <span class="k">return</span> x
+    V=[];F=[];o=[<span class="mi">0</span>]
+    <span class="k">def</span> <span class="nf">walk</span>(i,M):
+        nd=g(<span class="s2">&quot;nodes&quot;</span>,i)
+        <span class="k">if</span> <span class="s2">&quot;matrix&quot;</span> <span class="ow">in</span> nd: L=np.array(nd[<span class="s2">&quot;matrix&quot;</span>],float).reshape(<span class="mi">4</span>,<span class="mi">4</span>).T
+        <span class="k">else</span>:
+            L=np.eye(<span class="mi">4</span>); L[:<span class="mi">3</span>,:<span class="mi">3</span>]=Rotation.from_quat(nd.get(<span class="s2">&quot;rotation&quot;</span>,[<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">1</span>])).as_matrix()@np.diag(nd.get(<span class="s2">&quot;scale&quot;</span>,[<span class="mi">1</span>,<span class="mi">1</span>,<span class="mi">1</span>])); L[:<span class="mi">3</span>,<span class="mi">3</span>]=nd.get(<span class="s2">&quot;translation&quot;</span>,[<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>])
+        M=M@L
+        <span class="k">for</span> mi <span class="ow">in</span> ([nd[<span class="s2">&quot;mesh&quot;</span>]] <span class="k">if</span> <span class="s2">&quot;mesh&quot;</span> <span class="ow">in</span> nd <span class="k">else</span> nd.get(<span class="s2">&quot;meshes&quot;</span>,[])):
+            <span class="k">for</span> p <span class="ow">in</span> g(<span class="s2">&quot;meshes&quot;</span>,mi)[<span class="s2">&quot;primitives&quot;</span>]:
+                <span class="k">if</span> p.get(<span class="s2">&quot;mode&quot;</span>,<span class="mi">4</span>)!=<span class="mi">4</span>: <span class="k">continue</span>
+                x=acc(p[<span class="s2">&quot;attributes&quot;</span>][<span class="s2">&quot;POSITION&quot;</span>]); f=acc(p[<span class="s2">&quot;indices&quot;</span>]).astype(int).reshape(-<span class="mi">1</span>,<span class="mi">3</span>) <span class="k">if</span> <span class="s2">&quot;indices&quot;</span> <span class="ow">in</span> p <span class="k">else</span> np.arange(len(x)).reshape(-<span class="mi">1</span>,<span class="mi">3</span>); V.append(x@M[:<span class="mi">3</span>,:<span class="mi">3</span>].T+M[:<span class="mi">3</span>,<span class="mi">3</span>]); F.append(f+o[<span class="mi">0</span>]); o[<span class="mi">0</span>]+=len(x)
+        <span class="k">for</span> c <span class="ow">in</span> nd.get(<span class="s2">&quot;children&quot;</span>,[]): walk(c,M)
+    s=J.get(<span class="s2">&quot;scene&quot;</span>,<span class="mi">0</span> <span class="k">if</span> isinstance(J[<span class="s2">&quot;scenes&quot;</span>],list) <span class="k">else</span> next(iter(J[<span class="s2">&quot;scenes&quot;</span>])))
+    <span class="k">for</span> i <span class="ow">in</span> g(<span class="s2">&quot;scenes&quot;</span>,s).get(<span class="s2">&quot;nodes&quot;</span>,[]): walk(i,np.eye(<span class="mi">4</span>))
+    <span class="k">return</span> np.concatenate(V),np.concatenate(F)
+READ={<span class="s2">&quot;obj&quot;</span>:r_obj,<span class="s2">&quot;off&quot;</span>:r_off,<span class="s2">&quot;stl&quot;</span>:r_stl,<span class="s2">&quot;ply&quot;</span>:r_ply,<span class="s2">&quot;glb&quot;</span>:r_glb}
+<span class="k">def</span> <span class="nf">models</span>(path):
+    <span class="s2">&quot;yields (name, V, F) or (name, None, reason) for a file or an archive read in memory&quot;</span>
+    n=os.path.basename(path); e=n.lower().rsplit(<span class="s2">&quot;.&quot;</span>,<span class="mi">1</span>)[-<span class="mi">1</span>]
+    <span class="k">def</span> <span class="nf">one</span>(nm,b,e):
+        <span class="k">try</span>: V,F=READ[e](b); <span class="k">return</span> nm,V,F
+        <span class="k">except</span> Exception <span class="k">as</span> x: <span class="k">return</span> nm,<span class="kc">None</span>,<span class="s2">&quot;unreadable: &quot;</span>+type(x).__name__+<span class="s2">&quot; &quot;</span>+str(x)[:<span class="mi">60</span>]
+    <span class="k">if</span> e <span class="ow">in</span> READ: <span class="k">yield</span> one(n,open(path,<span class="s2">&quot;rb&quot;</span>).read(),e)
+    <span class="k">elif</span> e==<span class="s2">&quot;npz&quot;</span>: z=np.load(path); <span class="k">yield</span> n,z[<span class="s2">&quot;V&quot;</span>].astype(float),z[<span class="s2">&quot;F&quot;</span>].astype(np.int64)
+    <span class="k">elif</span> e==<span class="s2">&quot;zip&quot;</span>:
+        z=zipfile.ZipFile(path)
+        <span class="k">for</span> i <span class="ow">in</span> z.infolist():
+            x=i.filename.lower().rsplit(<span class="s2">&quot;.&quot;</span>,<span class="mi">1</span>)[-<span class="mi">1</span>]
+            <span class="k">if</span> x <span class="ow">in</span> READ <span class="ow">and</span> <span class="s2">&quot;__MACOSX&quot;</span> <span class="ow">not</span> <span class="ow">in</span> i.filename <span class="ow">and</span> i.file_size&lt;<span class="mf">1.2e8</span>: <span class="k">yield</span> one(n+<span class="s2">&quot;!&quot;</span>+i.filename,z.read(i),x)
+    <span class="k">elif</span> n.endswith((<span class="s2">&quot;.tar.gz&quot;</span>,<span class="s2">&quot;.tgz&quot;</span>)):
+        <span class="k">for</span> i <span class="ow">in</span> (t:=tarfile.open(path)):
+            x=i.name.lower().rsplit(<span class="s2">&quot;.&quot;</span>,<span class="mi">1</span>)[-<span class="mi">1</span>]
+            <span class="k">if</span> i.isfile() <span class="ow">and</span> x <span class="ow">in</span> READ <span class="ow">and</span> i.size&lt;<span class="mf">1.2e8</span> <span class="ow">and</span> <span class="s2">&quot;/.&quot;</span> <span class="ow">not</span> <span class="ow">in</span> i.name: <span class="k">yield</span> one(n+<span class="s2">&quot;!&quot;</span>+i.name,t.extractfile(i).read(),x)
+    <span class="k">elif</span> e==<span class="s2">&quot;gz&quot;</span>: <span class="k">yield</span> one(n,gzip.open(path).read(),n.lower().rsplit(<span class="s2">&quot;.&quot;</span>,<span class="mi">2</span>)[-<span class="mi">2</span>])
+    <span class="k">else</span>: <span class="k">yield</span> n,<span class="kc">None</span>,<span class="s2">&quot;type not read&quot;</span>
+<span class="c1"># ---------------------------------------------------------------- solids</span>
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">rays</span>(T,N,ax):
+    <span class="s2">&quot;crossings along one axis: parity and winding of every grid point (grid points at whole numbers)&quot;</span>
+    a,b=(ax+<span class="mi">1</span>)%<span class="mi">3</span>,(ax+<span class="mi">2</span>)%<span class="mi">3</span>; X=np.zeros((N,N,N+<span class="mi">1</span>),np.int32); W=np.zeros((N,N,N+<span class="mi">1</span>),np.int32); ea,eb=<span class="mf">1.3e-5</span>,<span class="mf">2.7e-5</span>
+    <span class="k">for</span> t <span class="ow">in</span> range(len(T)):
+        p=T[t]; a0,a1,a2=p[<span class="mi">0</span>,a]-ea,p[<span class="mi">1</span>,a]-ea,p[<span class="mi">2</span>,a]-ea; b0,b1,b2=p[<span class="mi">0</span>,b]-eb,p[<span class="mi">1</span>,b]-eb,p[<span class="mi">2</span>,b]-eb; D=(a1-a0)*(b2-b0)-(a2-a0)*(b1-b0)
+        <span class="k">if</span> D==<span class="mi">0</span>: <span class="k">continue</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(max(<span class="mi">0</span>,int(np.ceil(min(a0,a1,a2)))),min(N-<span class="mi">1</span>,int(np.floor(max(a0,a1,a2))))+<span class="mi">1</span>):
+            <span class="k">for</span> j <span class="ow">in</span> range(max(<span class="mi">0</span>,int(np.ceil(min(b0,b1,b2)))),min(N-<span class="mi">1</span>,int(np.floor(max(b0,b1,b2))))+<span class="mi">1</span>):
+                w0=(a1-i)*(b2-j)-(a2-i)*(b1-j); w1=(a2-i)*(b0-j)-(a0-i)*(b2-j); w2=D-w0-w1
+                <span class="k">if</span> (D&gt;<span class="mi">0</span> <span class="ow">and</span> w0&gt;=<span class="mi">0</span> <span class="ow">and</span> w1&gt;=<span class="mi">0</span> <span class="ow">and</span> w2&gt;<span class="mi">0</span>) <span class="ow">or</span> (D&lt;<span class="mi">0</span> <span class="ow">and</span> w0&lt;=<span class="mi">0</span> <span class="ow">and</span> w1&lt;=<span class="mi">0</span> <span class="ow">and</span> w2&lt;<span class="mi">0</span>):
+                    z=(w0*p[<span class="mi">0</span>,ax]+w1*p[<span class="mi">1</span>,ax]+w2*p[<span class="mi">2</span>,ax])/D; k=min(N,max(<span class="mi">0</span>,int(np.ceil(z)))); X[i,j,k]^=<span class="mi">1</span>; W[i,j,k]+=<span class="mi">1</span> <span class="k">if</span> D&gt;<span class="mi">0</span> <span class="k">else</span> -<span class="mi">1</span>
+    P=np.zeros((N,N,N),np.uint8); Q=np.zeros((N,N,N),np.uint8)
+    <span class="k">for</span> i <span class="ow">in</span> range(N):
+        <span class="k">for</span> j <span class="ow">in</span> range(N):
+            x=<span class="mi">0</span>; w=<span class="mi">0</span>
+            <span class="k">for</span> k <span class="ow">in</span> range(N):
+                x^=X[i,j,k]; w+=W[i,j,k]; P[i,j,k]=x; Q[i,j,k]=w!=<span class="mi">0</span>
+    <span class="k">return</span> P,Q
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">touch</span>(T,N,M):
+    <span class="s2">&quot;marks the grid boxes (centred on grid points) that the triangles pass through, by samples 0.4 apart&quot;</span>
+    <span class="k">for</span> t <span class="ow">in</span> range(len(T)):
+        p=T[t]; L=max(np.sqrt(((p[<span class="mi">1</span>]-p[<span class="mi">0</span>])**<span class="mi">2</span>).sum()),np.sqrt(((p[<span class="mi">2</span>]-p[<span class="mi">0</span>])**<span class="mi">2</span>).sum()),np.sqrt(((p[<span class="mi">2</span>]-p[<span class="mi">1</span>])**<span class="mi">2</span>).sum())); m=int(L/<span class="mf">.4</span>)+<span class="mi">1</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(m+<span class="mi">1</span>):
+            <span class="k">for</span> j <span class="ow">in</span> range(m+<span class="mi">1</span>-i):
+                u=i/m; v=j/m; q=p[<span class="mi">0</span>]+u*(p[<span class="mi">1</span>]-p[<span class="mi">0</span>])+v*(p[<span class="mi">2</span>]-p[<span class="mi">0</span>]); M[int(round(q[<span class="mi">0</span>])),int(round(q[<span class="mi">1</span>])),int(round(q[<span class="mi">2</span>]))]=<span class="mi">1</span>
+<span class="k">def</span> <span class="nf">cross</span>(T,N):
+    P=np.zeros((N,)*<span class="mi">3</span>,np.uint8); Q=P.copy()
+    <span class="k">for</span> ax <span class="ow">in</span> range(<span class="mi">3</span>):
+        p,q=rays(T,N,ax); inv=np.argsort([(ax+<span class="mi">1</span>)%<span class="mi">3</span>,(ax+<span class="mi">2</span>)%<span class="mi">3</span>,ax]); P+=p.transpose(inv); Q+=q.transpose(inv)
+    <span class="k">return</span> P&gt;=<span class="mi">2</span>,Q&gt;=<span class="mi">2</span>
+<span class="k">def</span> <span class="nf">pack</span>(name,fill,G,n):
+    v=int(G.sum()); N=G.shape[<span class="mi">0</span>]
+    <span class="k">if</span> v&lt;<span class="mi">30</span>: <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> dict(name=name,fill=fill,bits=np.packbits(G),N=N,n=n,vol=v,c=((np.argwhere(G).mean(<span class="mi">0</span>))-(N-<span class="mi">1</span>)/<span class="mi">2</span>)/n)
+<span class="k">def</span> <span class="nf">grid</span>(s): <span class="k">return</span> np.unpackbits(s[<span class="s2">&quot;bits&quot;</span>],count=s[<span class="s2">&quot;N&quot;</span>]**<span class="mi">3</span>).reshape((s[<span class="s2">&quot;N&quot;</span>],)*<span class="mi">3</span>).astype(np.uint8)
+<span class="k">def</span> <span class="nf">solids</span>(name,V,F,n=RES):
+    <span class="s2">&quot;the fills: parity (as Remesh: an overlap of two parts is hollow), full (everything enclosed), and piece (the largest connected piece alone, if it differs)&quot;</span>
+    F=F[(F&gt;=<span class="mi">0</span>).all(<span class="mi">1</span>)&amp;(F&lt;len(V)).all(<span class="mi">1</span>)]; V=V.astype(float); u=np.unique(F); lo,hi=V[u].min(<span class="mi">0</span>),V[u].max(<span class="mi">0</span>); side=(hi-lo).max()
+    <span class="k">if</span> <span class="ow">not</span> np.isfinite(side) <span class="ow">or</span> side&lt;=<span class="mi">0</span>: <span class="k">return</span> []
+    N=n+<span class="mi">5</span>; T=((V-(lo+hi)/<span class="mi">2</span>)/side*n+(N-<span class="mi">1</span>)/<span class="mi">2</span>)[F]; T=T[np.isfinite(T).all((<span class="mi">1</span>,<span class="mi">2</span>))]; P,Q=cross(T,N); M=np.zeros((N,)*<span class="mi">3</span>,np.uint8); touch(T,N,M); H=ND.binary_fill_holes(M); H=ND.binary_erosion(H)|P|Q
+    m=<span class="mi">29</span>; K=largest(cross((T-(N-<span class="mi">1</span>)/<span class="mi">2</span>)*m/n+(m+<span class="mi">4</span>)/<span class="mi">2</span>,m+<span class="mi">5</span>)[<span class="mi">0</span>]); K=ND.binary_dilation(K,ND.generate_binary_structure(<span class="mi">3</span>,<span class="mi">1</span>)); i=np.rint((np.arange(N)-(N-<span class="mi">1</span>)/<span class="mi">2</span>)*m/n+(m+<span class="mi">4</span>)/<span class="mi">2</span>).astype(int); L=P&amp;K[np.ix_(i,i,i)]      <span class="c1"># what Remesh keeps at Depth 5, Scale 0.9</span>
+    <span class="k">return</span> [s <span class="k">for</span> s <span class="ow">in</span> (pack(name,<span class="s2">&quot;parity&quot;</span>,P,n),pack(name,<span class="s2">&quot;full&quot;</span>,ND.binary_fill_holes(H),n),pack(name,<span class="s2">&quot;piece&quot;</span>,L,n) <span class="k">if</span> L.sum()&lt;<span class="mf">.9</span>*P.sum() <span class="k">else</span> <span class="kc">None</span>) <span class="k">if</span> s]
+<span class="k">def</span> <span class="nf">solid_points</span>(name,P,n=<span class="mi">30</span>):
+    <span class="s2">&quot;from points on a surface only: boxes touched, closed by one step, filled&quot;</span>
+    lo,hi=P.min(<span class="mi">0</span>),P.max(<span class="mi">0</span>); side=(hi-lo).max(); N=n+<span class="mi">7</span>; g=np.rint((P-(lo+hi)/<span class="mi">2</span>)/side*n+(N-<span class="mi">1</span>)/<span class="mi">2</span>).astype(int); M=np.zeros((N,)*<span class="mi">3</span>,bool); M[tuple(g.T)]=<span class="mi">1</span>; M=ND.binary_closing(M,ND.generate_binary_structure(<span class="mi">3</span>,<span class="mi">1</span>)); s=pack(name,<span class="s2">&quot;points&quot;</span>,ND.binary_fill_holes(M),n); <span class="k">return</span> [s] <span class="k">if</span> s <span class="k">else</span> []
+<span class="c1"># ---------------------------------------------------------------- search</span>
+NR=<span class="mi">2304</span>; _g=np.arange(NR)+<span class="mf">.5</span>; _a,_b=<span class="mi">2</span>*np.pi*_g/np.sqrt(<span class="mi">2</span>),<span class="mi">2</span>*np.pi*_g/<span class="mf">1.533751168755204288118041</span>; _r,_R=np.sqrt(_g/NR),np.sqrt(<span class="mi">1</span>-_g/NR)
+FREE=Rotation.from_quat(np.c_[_r*np.sin(_a),_r*np.cos(_a),_R*np.sin(_b),_R*np.cos(_b)]).as_matrix(); FREE=np.concatenate([FREE,FREE@np.diag([-<span class="mi">1</span>,<span class="mi">1</span>,<span class="mf">1.</span>])])
+AXIS=np.array([np.eye(<span class="mi">3</span>)[list(p)]*np.array(s)[:,<span class="kc">None</span>] <span class="k">for</span> p <span class="ow">in</span> itertools.permutations(range(<span class="mi">3</span>)) <span class="k">for</span> s <span class="ow">in</span> itertools.product((<span class="mi">1</span>,-<span class="mi">1</span>),repeat=<span class="mi">3</span>)],float)
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">hits</span>(X,G,N,n,A,s,t):
+    h=<span class="mi">0</span>; c=(N-<span class="mi">1</span>)/<span class="mi">2</span>; q=n/s
+    <span class="k">for</span> i <span class="ow">in</span> range(len(X)):
+        x=X[i,<span class="mi">0</span>]-t[<span class="mi">0</span>]; y=X[i,<span class="mi">1</span>]-t[<span class="mi">1</span>]; z=X[i,<span class="mi">2</span>]-t[<span class="mi">2</span>]      <span class="c1"># grid point -&gt; model: A^T (g-t) / s</span>
+        a=int(np.floor((A[<span class="mi">0</span>,<span class="mi">0</span>]*x+A[<span class="mi">1</span>,<span class="mi">0</span>]*y+A[<span class="mi">2</span>,<span class="mi">0</span>]*z)*q+c+<span class="mf">.5</span>)); b=int(np.floor((A[<span class="mi">0</span>,<span class="mi">1</span>]*x+A[<span class="mi">1</span>,<span class="mi">1</span>]*y+A[<span class="mi">2</span>,<span class="mi">1</span>]*z)*q+c+<span class="mf">.5</span>)); d=int(np.floor((A[<span class="mi">0</span>,<span class="mi">2</span>]*x+A[<span class="mi">1</span>,<span class="mi">2</span>]*y+A[<span class="mi">2</span>,<span class="mi">2</span>]*z)*q+c+<span class="mf">.5</span>))
+        <span class="k">if</span> <span class="mi">0</span>&lt;=a&lt;N <span class="ow">and</span> <span class="mi">0</span>&lt;=b&lt;N <span class="ow">and</span> <span class="mi">0</span>&lt;=d&lt;N: h+=G[a,b,d]
+    <span class="k">return</span> h
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">iou</span>(X,G,N,n,vol,A,s,t): e=vol*(s/n)**<span class="mi">3</span>; h=min(float(hits(X,G,N,n,A,s,t)),e); <span class="k">return</span> h/(len(X)+e-h)      <span class="c1"># quick: the model&#39;s points are counted from its volume</span>
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">exact</span>(X,G,N,n,A,s,t):
+    <span class="s2">&quot;overlap with the model&#39;s own points on the target&#39;s grid counted one by one&quot;</span>
+    h=hits(X,G,N,n,A,s,t); m=<span class="mi">0</span>; c=(N-<span class="mi">1</span>)/<span class="mi">2</span>; q=n/s; r=<span class="mf">.5</span>*s+<span class="mi">1</span>; e=np.zeros(<span class="mi">3</span>)
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>): e[k]=r*(abs(A[k,<span class="mi">0</span>])+abs(A[k,<span class="mi">1</span>])+abs(A[k,<span class="mi">2</span>]))
+    <span class="k">for</span> i <span class="ow">in</span> range(int(np.ceil(t[<span class="mi">0</span>]-e[<span class="mi">0</span>])),int(np.floor(t[<span class="mi">0</span>]+e[<span class="mi">0</span>]))+<span class="mi">1</span>):
+        <span class="k">for</span> j <span class="ow">in</span> range(int(np.ceil(t[<span class="mi">1</span>]-e[<span class="mi">1</span>])),int(np.floor(t[<span class="mi">1</span>]+e[<span class="mi">1</span>]))+<span class="mi">1</span>):
+            <span class="k">for</span> k <span class="ow">in</span> range(int(np.ceil(t[<span class="mi">2</span>]-e[<span class="mi">2</span>])),int(np.floor(t[<span class="mi">2</span>]+e[<span class="mi">2</span>]))+<span class="mi">1</span>):
+                x=i-t[<span class="mi">0</span>]; y=j-t[<span class="mi">1</span>]; z=k-t[<span class="mi">2</span>]; a=int(np.floor((A[<span class="mi">0</span>,<span class="mi">0</span>]*x+A[<span class="mi">1</span>,<span class="mi">0</span>]*y+A[<span class="mi">2</span>,<span class="mi">0</span>]*z)*q+c+<span class="mf">.5</span>)); b=int(np.floor((A[<span class="mi">0</span>,<span class="mi">1</span>]*x+A[<span class="mi">1</span>,<span class="mi">1</span>]*y+A[<span class="mi">2</span>,<span class="mi">1</span>]*z)*q+c+<span class="mf">.5</span>)); d=int(np.floor((A[<span class="mi">0</span>,<span class="mi">2</span>]*x+A[<span class="mi">1</span>,<span class="mi">2</span>]*y+A[<span class="mi">2</span>,<span class="mi">2</span>]*z)*q+c+<span class="mf">.5</span>))
+                <span class="k">if</span> <span class="mi">0</span>&lt;=a&lt;N <span class="ow">and</span> <span class="mi">0</span>&lt;=b&lt;N <span class="ow">and</span> <span class="mi">0</span>&lt;=d&lt;N: m+=G[a,b,d]
+    <span class="k">return</span> h/(len(X)+m-h)
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">small</span>(k,w):
+    c,s=np.cos(w),np.sin(w); R=np.eye(<span class="mi">3</span>); a,b=(k+<span class="mi">1</span>)%<span class="mi">3</span>,(k+<span class="mi">2</span>)%<span class="mi">3</span>; R[a,a]=c; R[b,b]=c; R[a,b]=-s; R[b,a]=s; <span class="k">return</span> R
+@njit(cache=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">climb</span>(X,G,N,n,vol,A,s,t,turn):
+    best=iou(X,G,N,n,vol,A,s,t); h=<span class="mf">1.</span>
+    <span class="k">while</span> h&gt;<span class="mf">.06</span>:
+        up=<span class="kc">False</span>
+        <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">7</span> <span class="k">if</span> turn <span class="k">else</span> <span class="mi">4</span>):
+            <span class="k">for</span> sg <span class="ow">in</span> (-<span class="mf">1.</span>,<span class="mf">1.</span>):
+                A2,s2,t2=A,s,t.copy()
+                <span class="k">if</span> k&lt;<span class="mi">3</span>: t2[k]+=sg*<span class="mf">1.5</span>*h
+                <span class="k">elif</span> k==<span class="mi">3</span>: s2=s*(<span class="mi">1</span>+sg*<span class="mf">.05</span>*h)
+                <span class="k">else</span>: A2=small(k-<span class="mi">4</span>,sg*<span class="mf">.16</span>*h)@A
+                v=iou(X,G,N,n,vol,A2,s2,t2)
+                <span class="k">if</span> v&gt;best+<span class="mf">1e-9</span>: best,A,s,t,up=v,A2,s2,t2,<span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> up: h/=<span class="mi">2</span>
+    <span class="k">return</span> best,A,s,t
+@njit(cache=<span class="kc">True</span>,parallel=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">starts</span>(X,cx,G,N,n,vol,cm,turns,S,D):
+    m=len(turns)*len(S)*len(D); out=np.zeros(m)
+    <span class="k">for</span> r <span class="ow">in</span> prange(len(turns)):
+        A=turns[r]; w=A@cm
+        <span class="k">for</span> i <span class="ow">in</span> range(len(S)):
+            <span class="k">for</span> j <span class="ow">in</span> range(len(D)): out[(r*len(S)+i)*len(D)+j]=iou(X,G,N,n,vol*len(X)/cx[<span class="mi">3</span>],A,S[i],cx[:<span class="mi">3</span>]+D[j]-S[i]*w)/<span class="mf">1.</span>
+    <span class="k">return</span> out
+@njit(cache=<span class="kc">True</span>,parallel=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">climbs</span>(X,G,N,n,vol,As,Ss,Ts,turn):
+    m=len(As); v=np.zeros(m); A=As.copy(); S=Ss.copy(); T=Ts.copy()
+    <span class="k">for</span> i <span class="ow">in</span> prange(m): v[i],A[i],S[i],T[i]=climb(X,G,N,n,vol,As[i],Ss[i],Ts[i],turn)
+    <span class="k">return</span> v,A,S,T
+D27=np.array(list(itertools.product((-<span class="mf">3.</span>,<span class="mf">0.</span>,<span class="mf">3.</span>),repeat=<span class="mi">3</span>))); D1=np.zeros((<span class="mi">1</span>,<span class="mi">3</span>))
+<span class="k">class</span> <span class="nc">Target</span>:
+    <span class="k">def</span> __init__(s,I,seed=<span class="mi">0</span>):
+        s.X=np.asarray(I,float); s.c=s.X.mean(<span class="mi">0</span>); s.sub=s.X[np.random.default_rng(seed).permutation(len(s.X))[:<span class="mi">500</span>]]
+    <span class="k">def</span> <span class="nf">match</span>(s,m,free=<span class="kc">True</span>,top=<span class="mi">16</span>):
+        <span class="s2">&quot;best overlap: (right-angle score, A, scale, shift), (free score, ...). Scale = boxes along the model&#39;s longest side&quot;</span>
+        G=grid(m); N,n,vol=m[<span class="s2">&quot;N&quot;</span>],float(m[<span class="s2">&quot;n&quot;</span>]),float(m[<span class="s2">&quot;vol&quot;</span>]); sv=n*(len(s.X)/vol)**(<span class="mi">1</span>/<span class="mi">3</span>); cx=np.r_[s.c,len(s.X)]; out=[]
+        <span class="k">for</span> tn,S,D,tr <span class="ow">in</span> ((AXIS,sv*np.array([<span class="mf">.92</span>,<span class="mf">1.</span>,<span class="mf">1.09</span>]),D27,<span class="kc">False</span>),(FREE,sv*np.array([<span class="mf">1.</span>]),D1,<span class="kc">True</span>))[:<span class="mi">2</span> <span class="k">if</span> free <span class="k">else</span> <span class="mi">1</span>]:
+            v=starts(s.sub,cx,G,N,n,vol,m[<span class="s2">&quot;c&quot;</span>],tn,S,D); o=np.argsort(-v)[:top <span class="k">if</span> <span class="ow">not</span> tr <span class="k">else</span> <span class="mi">2</span>*top]; r=o//(len(S)*len(D)); As=tn[r]; Ss=S[(o//len(D))%len(S)]; Ts=s.c+D[o%len(D)]-Ss[:,<span class="kc">None</span>]*(As@m[<span class="s2">&quot;c&quot;</span>])
+            <span class="k">if</span> tr: As=np.concatenate([As,out[<span class="mi">0</span>][<span class="mi">1</span>][<span class="kc">None</span>]]); Ss=np.r_[Ss,out[<span class="mi">0</span>][<span class="mi">2</span>]]; Ts=np.concatenate([Ts,out[<span class="mi">0</span>][<span class="mi">3</span>][<span class="kc">None</span>]])
+            v,A,S2,T=climbs(s.X,G,N,n,vol,As,Ss,Ts,tr); j=np.argsort(-v)[:<span class="mi">4</span>]; v=np.full(len(v),-<span class="mf">1.</span>); v[j]=[exact(s.X,G,N,n,A[z],S2[z],T[z]) <span class="k">for</span> z <span class="ow">in</span> j]; i=int(np.argmax(v)); out.append((float(v[i]),A[i],float(S2[i]),T[i]))
+        <span class="k">return</span> out
+<span class="k">def</span> <span class="nf">largest</span>(G): l,k=ND.label(G,ND.generate_binary_structure(<span class="mi">3</span>,<span class="mi">2</span>)); <span class="k">return</span> l==<span class="mi">1</span>+np.argmax(np.bincount(l.ravel())[<span class="mi">1</span>:]) <span class="k">if</span> k <span class="k">else</span> G
+<span class="k">def</span> <span class="nf">remesh_like</span>(V,F,scale,rng,turn=<span class="kc">None</span>,L=<span class="mi">32</span>):
+    <span class="s2">&quot;inside points as Remesh takes them: parity on the grid points of a cube of 32, largest piece kept. PLANTED BY US&quot;</span>
+    V=V@turn.T <span class="k">if</span> turn <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> V; u=np.unique(F); lo,hi=V[u].min(<span class="mi">0</span>),V[u].max(<span class="mi">0</span>); side=(hi-lo).max()/scale; T=((V-(lo+hi)/<span class="mi">2</span>)/side*L+L/<span class="mi">2</span>+rng.uniform(-<span class="mf">.5</span>,<span class="mf">.5</span>,<span class="mi">3</span>))[F]; <span class="k">return</span> np.argwhere(largest(cross(T,L+<span class="mi">1</span>)[<span class="mi">0</span>]))
+<span class="k">def</span> <span class="nf">slim</span>(): <span class="k">return</span> np.loadtxt(<span class="s2">&quot;analysis/slim-mesh/inside.csv&quot;</span>,delimiter=<span class="s2">&quot;,&quot;</span>,skiprows=<span class="mi">1</span>,dtype=int)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="depth_again.py"><meta property="og:description" content="Shows that the series DEPTH posted a part of its numbers twice."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/depth/depth_again.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>depth_again.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the series DEPTH posted a part of its numbers twice.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/depth/">checks/depth/</a></p><h1>depth_again.py</h1><p>Shows that the series DEPTH posted a part of its numbers twice.</p><p class="dim">77 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/depth/depth_again.py">Open the plain file</a> · <button type="button" class="site-save" data-save="depth_again.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the series DEPTH posted a part of its numbers twice. Written to be read.</span>
+
+<span class="sd">    python3 depth_again.py july.html december.html DEPTH_composite.png</span>
+
+<span class="sd">WHAT IT SHOWS. DEPTH, a series of numbered clips on Twitter, stopped in July 2016 at number 28512</span>
+<span class="sd">and went on in November. It did not go on with 28513, but began again at about 28154, so that 359</span>
+<span class="sd">numbers were posted a second time.</span>
+
+<span class="sd">HOW. Twitter states on the front page of an account how many tweets it has posted. Two saved copies</span>
+<span class="sd">of that page, of July 27 and December 8, 2016, give two counts. Their difference is the number of</span>
+<span class="sd">clips posted between them. The picture of the community has four points for each clip that was saved</span>
+<span class="sd">and shows which numbers were posted at all.</span>
+
+<span class="sd">GIVEN. That nothing else was posted in between; the newest tweets on both pages are clips of DEPTH.</span>
+<span class="sd">Deleted tweets would lower the count.</span>
+
+<span class="sd">CONTROL. The number of clips if DEPTH had gone on with 28513.</span>
+
+<span class="sd">THE FILES. The pages are those of the Wayback Machine:</span>
+<span class="sd">    https://web.archive.org/web/20160727083425/https://twitter.com/unfavorablesemi</span>
+<span class="sd">    https://web.archive.org/web/20161208221434/https://twitter.com/unfavorablesemi</span>
+<span class="sd">DEPTH_composite.png is tomasfra&#39;s picture from tomasf.se, 30,001 clips in the order of the numbers.</span>
+
+<span class="sd">EXPECTED. The count rose by 1,845. From 28154 to 30000 the picture has 1,844 clips, and from 28513</span>
+<span class="sd">only 1,485. Which number was the first of the second part is a conclusion from this count, so it</span>
+<span class="sd">may be off by one or two.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> html
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+STOPPED, LAST = <span class="mi">28512</span>, <span class="mi">30000</span>
+
+
+<span class="k">def</span> <span class="nf">read_page</span>(name):
+    <span class="sd">&quot;&quot;&quot;The count of tweets, and the number of the newest clip of DEPTH on the page.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>) <span class="k">as</span> file:
+        page = html.unescape(file.read())
+    count = re.search(<span class="sa">r</span><span class="s1">&#39;&quot;?statuses_count&quot;?:(\d+)&#39;</span>, page)
+    <span class="k">if</span> <span class="ow">not</span> count:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name!r}<span class="s2"> is not a saved front page of a Twitter account.&quot;</span>)
+    clips = [int(number) <span class="k">for</span> number <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;DEPTH (\d+)&quot;</span>, page)]
+    <span class="k">return</span> int(count[<span class="mi">1</span>]), clips
+
+
+<span class="k">def</span> <span class="nf">main</span>(july, december, picture):
+    before, clips_before = read_page(july)
+    after, clips_after = read_page(december)
+    print(<span class="sa">f</span><span class="s2">&quot;July 27, 2016:     </span>{before:<span class="s2">,</span>}<span class="s2"> tweets; clips of DEPTH on the page up to &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(clips_before)}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;December 8, 2016:  </span>{after:<span class="s2">,</span>}<span class="s2"> tweets; clips of DEPTH on the page up to &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(clips_after)}<span class="s2">&quot;</span>)
+    rise = after - before
+    print(<span class="sa">f</span><span class="s2">&quot;posted in between: </span>{rise:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+
+    <span class="c1"># Four pixels side by side belong to one clip. A missing clip is transparent</span>
+    pixels = np.asarray(Image.open(picture).convert(<span class="s2">&quot;RGBA&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">4</span>, <span class="mi">4</span>)[:LAST + <span class="mi">1</span>]
+    there = (pixels[:, :, <span class="mi">3</span>] &gt; <span class="mi">0</span>).all(axis=<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">clips in the picture: </span>{there.sum():<span class="s2">,</span>}<span class="s2"> of the numbers 0 to </span>{LAST}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, from </span>{STOPPED + <span class="mi">1</span>}<span class="s2"> to </span>{LAST}<span class="s2">: </span>{there[STOPPED + <span class="mi">1</span>:].sum():<span class="s2">,</span>}<span class="s2"> clips, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{rise - there[STOPPED + <span class="mi">1</span>:].sum()}<span class="s2"> too few&quot;</span>)
+    from_there = there[::-<span class="mi">1</span>].cumsum()[::-<span class="mi">1</span>]               <span class="c1"># clips from each number to the last</span>
+    first = np.flatnonzero(from_there &gt;= rise)[-<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{rise:<span class="s2">,</span>}<span class="s2"> clips up to </span>{LAST}<span class="s2"> begin at number </span>{first}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;from 28154 to </span>{LAST}<span class="s2">: </span>{from_there[<span class="mi">28154</span>]:<span class="s2">,</span>}<span class="s2"> clips&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span> <span class="ow">or</span> <span class="ow">not</span> all(os.path.isfile(name) <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]):
+        sys.exit(__doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

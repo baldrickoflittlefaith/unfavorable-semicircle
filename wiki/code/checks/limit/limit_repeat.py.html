@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="limit_repeat.py"><meta property="og:description" content="Shows that the first six sounds of LIMIT come back at its end, in the same order and at the same distances."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/limit/limit_repeat.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>limit_repeat.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the first six sounds of LIMIT come back at its end, in the same order and at the same distances.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/limit/">checks/limit/</a></p><h1>limit_repeat.py</h1><p>Shows that the first six sounds of LIMIT come back at its end, in the same order and at the same distances.</p><p class="dim">75 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/limit/limit_repeat.py">Open the plain file</a> · <button type="button" class="site-save" data-save="limit_repeat.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/limit.html">LIMIT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the first six sounds of LIMIT come back at its end, in the same order and at the same</span>
+<span class="sd">distances. Written to be read.</span>
+
+<span class="sd">    python3 limit_repeat.py LIMIT-lWOQ1qEzM0c.webm</span>
+
+<span class="sd">LIMIT is silent for most of its hour, with 24 separate sounds of about 15 seconds.</span>
+
+<span class="sd">HOW. 1. The left side is turned into a picture of its pitches: one row for every 0.05 seconds, with</span>
+<span class="sd">the strength of each pitch from 23 to 4,100 hertz. 2. Each of the first six sounds is laid on every</span>
+<span class="sd">place from 50:00 to the end. The likeness is 1 for the same picture and 0 for an unrelated one.</span>
+<span class="sd">3. The distance between a sound and its best place is written down. If the whole passage returns,</span>
+<span class="sd">all six distances are the same.</span>
+
+<span class="sd">GIVEN. The times of the first six sounds, read from a drawing of the loudness. The distance is not</span>
+<span class="sd">given.</span>
+
+<span class="sd">CONTROL. The best place that is more than 2 seconds from the one found.</span>
+
+<span class="sd">EXPECTED. All six distances are 2,317.20 seconds, with a likeness of 0.51 to 0.95. The control</span>
+<span class="sd">reaches 0.27 to 0.65. The equal distances decide, not the likeness alone.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">12000</span>
+STEP = <span class="mi">600</span>                                  <span class="c1"># 0.05 seconds</span>
+WINDOW = <span class="mi">1024</span>
+SOUNDS = [(<span class="mf">774.8</span>, <span class="mf">790.2</span>), (<span class="mf">884.2</span>, <span class="mf">899.4</span>), (<span class="mf">904.2</span>, <span class="mf">922.4</span>), (<span class="mf">1051.1</span>, <span class="mf">1066.5</span>), (<span class="mf">1073.5</span>, <span class="mf">1090.6</span>),
+          (<span class="mf">1251.4</span>, <span class="mf">1266.0</span>)]                 <span class="c1"># seconds. The sixth is cut short: its copy ends the video</span>
+FROM = <span class="mi">3000</span>                                 <span class="c1"># seconds: where the search begins</span>
+
+
+<span class="k">def</span> <span class="nf">pitches</span>(heights):
+    <span class="sd">&quot;&quot;&quot;One row for every 0.05 seconds: the strength (logarithm) of the pitches, less their mean.&quot;&quot;&quot;</span>
+    count = (len(heights) - WINDOW) // STEP
+    rows = np.stack([heights[k * STEP:k * STEP + WINDOW] <span class="k">for</span> k <span class="ow">in</span> range(count)])
+    strength = np.abs(np.fft.rfft(rows * np.hanning(WINDOW), axis=<span class="mi">1</span>))[:, <span class="mi">2</span>:<span class="mi">350</span>]
+    <span class="k">return</span> np.log10(strength + <span class="mf">1e-3</span>)
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, rows):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with every place. Each pitch is taken less its own mean.&quot;&quot;&quot;</span>
+    piece = piece - piece.mean(axis=<span class="mi">0</span>)
+    result = []
+    <span class="k">for</span> start <span class="ow">in</span> range(len(rows) - len(piece) + <span class="mi">1</span>):
+        part = rows[start:start + len(piece)]
+        part = part - part.mean(axis=<span class="mi">0</span>)
+        result.append((piece * part).sum() /
+                      np.sqrt((piece ** <span class="mi">2</span>).sum() * (part ** <span class="mi">2</span>).sum() + <span class="mf">1e-9</span>))
+    <span class="k">return</span> np.array(result)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    late = pitches(sound(video, RATE, <span class="mi">0</span>, start=FROM))
+    print(<span class="s2">&quot;sound   begins at     found at     distance     likeness   best other place&quot;</span>)
+    distances = []
+    <span class="k">for</span> number, (start, end) <span class="ow">in</span> enumerate(SOUNDS, <span class="mi">1</span>):
+        piece = pitches(sound(video, RATE, <span class="mi">0</span>, start=start, seconds=end - start + <span class="mf">0.1</span>))
+        fits = slide(piece, late)
+        best = int(fits.argmax())
+        other = fits[np.abs(np.arange(len(fits)) - best) &gt; <span class="mi">40</span>].max()
+        distances.append(FROM + best * STEP / RATE - start)
+        print(<span class="sa">f</span><span class="s2">&quot;  </span>{number}<span class="s2">   </span>{start:<span class="s2">9.2f</span>}<span class="s2"> s  </span>{start + distances[-<span class="mi">1</span>]:<span class="s2">9.2f</span>}<span class="s2"> s  </span>{distances[-<span class="mi">1</span>]:<span class="s2">9.2f</span>}<span class="s2"> s&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;      </span>{fits[best]:<span class="s2">.2f</span>}<span class="s2">        </span>{other:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;the six distances lie between </span>{min(distances):<span class="s2">,.2f</span>}<span class="s2"> and </span>{max(distances):<span class="s2">,.2f</span>}<span class="s2"> s&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

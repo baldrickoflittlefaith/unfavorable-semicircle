@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clean_words.py"><meta property="og:description" content="Reads the words in the right side of the sound of CLEAN 0."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/clean/clean_words.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clean_words.py · Unfavorable Semicircle</title><meta name="description" content="Reads the words in the right side of the sound of CLEAN 0.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/clean/">checks/clean/</a></p><h1>clean_words.py</h1><p>Reads the words in the right side of the sound of CLEAN 0.</p><p class="dim">305 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/clean/clean_words.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clean_words.py" hidden>Download</button> (15 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the words in the right side of the sound of CLEAN 0. Written to be read.</span>
+
+<span class="sd">    python3 clean_words.py download   fetches CLEAN 0 (8 MB) from the Internet Archive and reads it</span>
+<span class="sd">    python3 clean_words.py FILE       the same with a copy of CLEAN 0 that is already there</span>
+
+<span class="sd">WHAT IT SHOWS. Somebody opened a text file as if it were a sound recording. In a text file every</span>
+<span class="sd">character is a number (a is 97, a period 46), and in a sound every number is the height of the</span>
+<span class="sd">wave at one moment. So the heights of the wave are the numbers of the characters.</span>
+
+<span class="sd">HOW. The text comes around again and again, so 20 rounds are averaged. Two things are not known:</span>
+<span class="sd">the exact moment at which each character stands, and how much of the highest pitches the video has</span>
+<span class="sd">lost. The program tries 5,000 combinations and keeps the one whose heights lie closest to WHOLE</span>
+<span class="sd">numbers, because characters are whole numbers. It is given no word and no letter.</span>
+
+<span class="sd">WHAT IT IS GIVEN. 300 characters a second, and that silence is the number 128 (the middle of 0 to</span>
+<span class="sd">255).</span>
+
+<span class="sd">EXPECTED. The words &quot;stabilitory&quot;, &quot;hold&quot;, &quot;testing&quot; and &quot;no_results&quot;. Rows of periods stand</span>
+<span class="sd">between them; one is printed as &quot;-&quot;, because its height falls just below the limit. The line of</span>
+<span class="sd">the interruption goes on into the next loop, so &quot;no_results&quot; is followed by one more s. The</span>
+<span class="sd">control, which is the</span>
+<span class="sd">same sound with its pitches displaced at random, gives only a jumble. Needs Python 3, numpy and</span>
+<span class="sd">ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+NAME = <span class="s2">&quot;</span>\u2650<span class="s2">CLEAN 0-RqJooF8SNL8.webm&quot;</span>
+<span class="c1"># the checksum that the Internet Archive states</span>
+SHA1 = <span class="s2">&quot;157653294c7ba5cd3a37e57c96ab2a37669442b1&quot;</span>
+
+CHARACTERS_A_SECOND = <span class="mi">300</span>
+HEIGHTS_PER_CHARACTER = <span class="mi">8</span>                               <span class="c1"># so 2,400 heights a second</span>
+RATE = CHARACTERS_A_SECOND * HEIGHTS_PER_CHARACTER
+SILENCE = <span class="mi">128</span>
+ROUNDS = <span class="mi">20</span>                                             <span class="c1"># how many rounds of the text are averaged</span>
+REACH = <span class="mi">80</span>                                              <span class="c1"># a character disturbs this many neighbours</span>
+
+
+<span class="c1"># ------------------------------------------------------------- Step 1. From the video to the wave</span>
+
+<span class="k">def</span> <span class="nf">read_right_channel</span>(video):
+    <span class="sd">&quot;&quot;&quot;The right side of the sound, as numbers from 0 to 255 with silence at 128.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+               <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    wave = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float) * <span class="mi">128</span>
+    <span class="c1"># 300 characters a second cannot make a pitch above 150 Hz. What lies above is noise of the</span>
+    <span class="c1"># video</span>
+    pitches = np.fft.rfft(wave)
+    pitches[np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE) &gt; CHARACTERS_A_SECOND / <span class="mi">2</span>] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave)) + SILENCE
+
+
+<span class="c1"># -------------------------------------------------------- Step 2. How often does the text repeat?</span>
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;1 is identical, 0 is unrelated.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.corrcoef(one, other)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">find_repeats</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Lay the sound over itself, moved by 2, 3, 4 ... characters, and see where it agrees best.&quot;&quot;&quot;</span>
+    piece = heights[:<span class="mi">45000</span>]
+    score = {move: likeness(piece, heights[move:move + len(piece)]) <span class="k">for</span> move <span class="ow">in</span> range(<span class="mi">2</span>, <span class="mi">20001</span>)}
+    short = max(range(<span class="mi">2</span>, <span class="mi">101</span>), key=score.get)
+    long = max(range(<span class="mi">101</span>, <span class="mi">20001</span>), key=score.get)
+    print(<span class="s2">&quot;2. the sound repeats itself&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   after </span>{short}<span class="s2"> characters, at a likeness of </span>{score[short]:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   after </span>{long}<span class="s2"> characters, at a likeness of </span>{score[long]:<span class="s2">.4f</span>}<span class="s2">: &quot;</span>
+          <span class="s2">&quot;this is one whole round&quot;</span>)
+    <span class="k">return</span> short, long
+
+
+<span class="c1"># --------------------------------------------------- Step 3. Where is the short loop interrupted?</span>
+
+<span class="k">def</span> <span class="nf">find_interruptions</span>(text_round, loop):
+    <span class="sd">&quot;&quot;&quot;Nearly everywhere a height equals the one 21 characters away. The places where it does not</span>
+<span class="sd">    are the interruptions. Returns the round, turned so that it begins with plain loop, and the</span>
+<span class="sd">    places.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">differs</span>(heights):
+        later = np.abs(heights - np.roll(heights, -loop))
+        earlier = np.abs(heights - np.roll(heights, loop))
+        <span class="k">return</span> np.flatnonzero(np.minimum(later, earlier) &gt; <span class="mi">2</span>)
+
+    places = differs(text_round)
+    distance_to_next = np.diff(np.append(places, places[<span class="mi">0</span>] + len(text_round)))
+    <span class="c1"># inside the longest stretch of plain loop</span>
+    start = places[np.argmax(distance_to_next)] + <span class="mi">100</span>
+    text_round = np.roll(text_round, -start)
+    places = differs(text_round)
+    groups = np.split(places, np.flatnonzero(np.diff(places) &gt; <span class="mi">100</span>) + <span class="mi">1</span>)
+    <span class="k">return</span> text_round, [(group[<span class="mi">0</span>], group[-<span class="mi">1</span>] + <span class="mi">1</span>) <span class="k">for</span> group <span class="ow">in</span> groups]
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 4. Heights to characters</span>
+
+<span class="k">def</span> <span class="nf">make_pulse</span>(moment, fading_pitch, width):
+    <span class="sd">&quot;&quot;&quot;What one character looks like in the wave: a peak with ripples that reach its neighbors.</span>
+<span class="sd">    All pitches up to about 140 Hz are whole. The highest ones fade out around `fading_pitch`, as</span>
+<span class="sd">    they do whenever a sound program changes the speed of a recording. `moment` moves the peak.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = <span class="mi">1000</span>
+    pitch = np.fft.rfftfreq(size, <span class="mi">1</span> / CHARACTERS_A_SECOND)
+    along = np.clip((pitch - fading_pitch) / width + <span class="mf">0.5</span>, <span class="mi">0</span>, <span class="mi">1</span>)   <span class="c1"># 0 before the fading, 1 after it</span>
+    strength = np.cos(along * np.pi / <span class="mi">2</span>) ** <span class="mi">2</span>
+    delay = np.exp(-<span class="mi">2</span>j * np.pi * pitch * moment / CHARACTERS_A_SECOND)
+    pulse = np.fft.irfft(strength * delay, size)
+    <span class="k">return</span> np.roll(pulse, REACH)[:<span class="mi">2</span> * REACH + <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">solve_loop</span>(loop_heights, pulse):
+    <span class="sd">&quot;&quot;&quot;The characters of the plain loop: undo the ripples. In a loop this is one division per</span>
+<span class="sd">    pitch.&quot;&quot;&quot;</span>
+    size = len(loop_heights)
+    folded = np.zeros(size)
+    np.add.at(folded, np.arange(-REACH, REACH + <span class="mi">1</span>) % size, pulse)
+    <span class="k">return</span> np.fft.irfft(np.fft.rfft(loop_heights) / np.fft.rfft(folded), size)
+
+
+<span class="k">def</span> <span class="nf">solve_interruption</span>(text_round, place, loop_characters, turn_after, pulse):
+    <span class="sd">&quot;&quot;&quot;The characters between two stretches of loop. The loop on both sides is known, so its</span>
+<span class="sd">    ripples are subtracted. What is left is made by the unknown characters: one equation for each</span>
+<span class="sd">    height.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    first, end = place
+    size = len(loop_characters)
+    heard = np.arange(first - <span class="mi">25</span>, end + <span class="mi">25</span>)                      <span class="c1"># the heights that are used</span>
+    around = np.arange(heard[<span class="mi">0</span>] - REACH, heard[-<span class="mi">1</span>] + REACH + <span class="mi">1</span>)  <span class="c1"># the characters that reach them</span>
+    before = loop_characters[around % size]
+    after = loop_characters[(around + turn_after) % size]
+    known = np.where(around &lt; first, before, after)
+    known[(around &gt;= first) &amp; (around &lt; end)] = <span class="mi">0</span>
+
+    from_known = np.convolve(known, pulse, <span class="s2">&quot;valid&quot;</span>)
+    equations = np.array([[pulse[height - character + REACH] <span class="k">for</span> character <span class="ow">in</span> range(first, end)]
+                          <span class="k">for</span> height <span class="ow">in</span> heard])
+    left = text_round[heard % len(text_round)] - from_known
+    <span class="k">return</span> np.linalg.lstsq(equations, left, rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">distance_from_whole</span>(numbers):
+    <span class="sd">&quot;&quot;&quot;0 if all are whole numbers. Numbers without meaning give 0.25 on average.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.abs(numbers - np.round(numbers)).mean()
+
+
+<span class="k">def</span> <span class="nf">read_text</span>(text_round, loop, interruptions):
+    <span class="sd">&quot;&quot;&quot;Try every moment and every fading, and sort them: the most nearly whole numbers come first.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># The longest interruption holds all the added words. Its loop goes on at another place</span>
+    <span class="c1"># afterwards</span>
+    place = max(interruptions, key=<span class="k">lambda</span> item: item[<span class="mi">1</span>] - item[<span class="mi">0</span>])
+    before = place[<span class="mi">0</span>] // loop * loop - <span class="mi">20</span> * loop
+    loop_heights = np.mean([text_round[before + turn * loop:][:loop]
+                                <span class="k">for</span> turn <span class="ow">in</span> range(<span class="mi">18</span>)], axis=<span class="mi">0</span>)
+    <span class="c1"># `turn_after` says how far the loop is turned when it goes on: the turn that fits best</span>
+    following = text_round[(np.arange(<span class="mi">3</span> * loop) + place[<span class="mi">1</span>] + loop) % len(text_round)]
+    turn_after = min(range(loop), key=<span class="k">lambda</span> turn: np.abs(
+        following - loop_heights[(np.arange(<span class="mi">3</span> * loop) + place[<span class="mi">1</span>] + loop + turn) % loop]).sum())
+
+    readings = []
+    <span class="k">for</span> moment <span class="ow">in</span> np.arange(-<span class="mf">0.5</span>, <span class="mf">0.5</span>, <span class="mf">0.004</span>):
+        <span class="k">for</span> fading_pitch <span class="ow">in</span> np.arange(<span class="mi">141</span>, <span class="mi">146</span>, <span class="mf">0.5</span>):
+            <span class="k">for</span> width <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">8</span>):
+                pulse = make_pulse(moment, fading_pitch, width)
+                in_loop = solve_loop(loop_heights, pulse)
+                added = solve_interruption(text_round, place, in_loop, turn_after, pulse)
+                miss = distance_from_whole(np.concatenate([in_loop, added]))
+                readings.append((miss, moment, in_loop, added, pulse))
+    <span class="k">return</span> sorted(readings, key=<span class="k">lambda</span> reading: reading[<span class="mi">0</span>])
+
+
+<span class="k">def</span> <span class="nf">as_text</span>(numbers):
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(chr(n) <span class="k">if</span> <span class="mi">32</span> &lt;= n &lt; <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> n <span class="ow">in</span> np.round(numbers).astype(int))
+
+
+<span class="k">def</span> <span class="nf">show_best</span>(readings):
+    <span class="sd">&quot;&quot;&quot;The best reading, and the best one that puts the characters at clearly another moment.&quot;&quot;&quot;</span>
+    best = readings[<span class="mi">0</span>]
+    second = next(r <span class="k">for</span> r <span class="ow">in</span> readings <span class="k">if</span> <span class="mf">0.05</span> &lt; abs(r[<span class="mi">1</span>] - best[<span class="mi">1</span>]) &lt; <span class="mf">0.95</span>)
+    <span class="k">for</span> name, (miss, moment, in_loop, added, _) <span class="ow">in</span> ((<span class="s2">&quot;best&quot;</span>, best), (<span class="s2">&quot;next&quot;</span>, second)):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{miss:<span class="s2">.3f</span>}<span class="s2"> from a whole number on average; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;characters moved by </span>{moment:<span class="s2">+.3f</span>}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;         the loop          </span>{as_text(in_loop)}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;         the interruption  </span>{as_text(added)}<span class="s2">&quot;</span>)
+    <span class="k">return</span> best
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 5. The control</span>
+
+<span class="k">def</span> <span class="nf">displace_pitches</span>(text_round, loop):
+    <span class="sd">&quot;&quot;&quot;The control: the same pitches with the same loudness, each begun at a random moment. It</span>
+<span class="sd">    repeats just as the original does, and has as much energy at every pitch. Only the order of</span>
+<span class="sd">    the heights is lost.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = len(text_round)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    pitches = np.fft.rfft(text_round)
+    pitches[<span class="mi">1</span>:] *= np.exp(<span class="mi">2</span>j * np.pi * chance.random(len(pitches) - <span class="mi">1</span>))
+    <span class="k">return</span> np.fft.irfft(pitches, size)
+
+
+<span class="c1"># ---------------------------------------------------------------- Step 6. The whole sound at once</span>
+
+<span class="k">def</span> <span class="nf">whole_text</span>(loop_name=<span class="s2">&quot;stabilitory...hold&quot;</span>, testing=<span class="s2">&quot;testing&quot;</span>, results=<span class="s2">&quot;no_results&quot;</span>):
+    <span class="sd">&quot;&quot;&quot;The whole text as the wiki describes it: 147 times 96 turns of the loop and a &quot;testing&quot;.&quot;&quot;&quot;</span>
+    parts = []
+    <span class="k">for</span> part <span class="ow">in</span> range(<span class="mi">147</span>):
+        starts_after_results = part % <span class="mi">7</span> == <span class="mi">1</span>
+        dots = <span class="s2">&quot;&quot;</span> <span class="k">if</span> part == <span class="mi">0</span> <span class="ow">or</span> starts_after_results <span class="k">else</span> <span class="s2">&quot;...&quot;</span>
+        parts.append(dots + loop_name + (<span class="s2">&quot;...&quot;</span> + loop_name) * <span class="mi">95</span> + <span class="s2">&quot;......&quot;</span> + testing)
+        <span class="k">if</span> part % <span class="mi">7</span> == <span class="mi">0</span>:
+            parts.append(<span class="s2">&quot;...&quot;</span> + results)
+    <span class="k">return</span> np.array([ord(character) <span class="k">for</span> character <span class="ow">in</span> <span class="s2">&quot;&quot;</span>.join(parts)], float)
+
+
+<span class="k">def</span> <span class="nf">compare_whole</span>(heights, pulse, text):
+    <span class="sd">&quot;&quot;&quot;Make the wave of a text, slide it along the start of the sound, and compare all of it.&quot;&quot;&quot;</span>
+    made = np.convolve(text, pulse, <span class="s2">&quot;same&quot;</span>)
+    start = max(range(<span class="mi">150</span>, <span class="mi">260</span>), key=<span class="k">lambda</span> s: likeness(made[<span class="mi">200</span>:<span class="mi">5000</span>], heights[s + <span class="mi">200</span>:s + <span class="mi">5000</span>]))
+    <span class="k">return</span> start, likeness(made[<span class="mi">200</span>:-<span class="mi">200</span>], heights[start + <span class="mi">200</span>:start + len(made) - <span class="mi">200</span>])
+
+
+<span class="c1"># ------------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    wave = read_right_channel(video)
+    heights = wave[::HEIGHTS_PER_CHARACTER]
+    print(<span class="sa">f</span><span class="s2">&quot;1. the right side of the sound: </span>{len(heights)}<span class="s2"> heights, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{CHARACTERS_A_SECOND}<span class="s2"> a second&quot;</span>)
+
+    from_two_seconds = heights[<span class="mi">2</span> * CHARACTERS_A_SECOND:]
+    loop, length = find_repeats(from_two_seconds)
+    text_round = from_two_seconds[:ROUNDS * length].reshape(ROUNDS, length).mean(axis=<span class="mi">0</span>)
+    text_round, interruptions = find_interruptions(text_round, loop)
+    print(<span class="sa">f</span><span class="s2">&quot;3. in one round the loop of </span>{loop}<span class="s2"> is interrupted </span>{len(interruptions)}<span class="s2"> times &quot;</span>
+          <span class="s2">&quot;(the longest one is read below), &quot;</span>
+          <span class="s2">&quot;by a passage of&quot;</span>,
+          *[end - first <span class="k">for</span> first, end <span class="ow">in</span> interruptions], <span class="s2">&quot;characters&quot;</span>)
+
+    print(<span class="s2">&quot;4. the reading in which the numbers are most nearly whole&quot;</span>)
+    best = show_best(read_text(text_round, loop, interruptions))
+    print(<span class="s2">&quot;   the numbers of the best reading:&quot;</span>)
+    <span class="k">for</span> numbers <span class="ow">in</span> (best[<span class="mi">2</span>], best[<span class="mi">3</span>]):
+        print(<span class="s2">&quot;     &quot;</span>, <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{as_text([n])}<span class="s2">=</span>{n:<span class="s2">.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> numbers))
+
+    print(<span class="s2">&quot;5. CONTROL: the same search in the same sound with its pitches displaced at random&quot;</span>)
+    show_best(read_text(displace_pitches(text_round, loop), loop, interruptions))
+
+    print(<span class="s2">&quot;6. the whole text of the wiki&#39;s page (given, not read), laid over the whole sound&quot;</span>)
+    pulse = best[<span class="mi">4</span>]
+    text = whole_text()
+    start, score = compare_whole(heights, pulse, text)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(text)}<span class="s2"> characters from </span>{start / CHARACTERS_A_SECOND:<span class="s2">.2f</span>}<span class="s2"> s on: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;likeness </span>{score:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   CONTROLS, the same text with&quot;</span>)
+    <span class="k">for</span> change, other <span class="ow">in</span> (
+            (<span class="s1">&#39;&quot;testing&quot; left out&#39;</span>, whole_text(testing=<span class="s2">&quot;&quot;</span>)),
+            (<span class="s1">&#39;&quot;gold&quot; for &quot;hold&quot;&#39;</span>, whole_text(<span class="s2">&quot;stabilitory...gold&quot;</span>)),
+            (<span class="s1">&#39;&quot;stabilitory&quot; backward&#39;</span>, whole_text(<span class="s2">&quot;yrotilibats...hold&quot;</span>))):
+        print(<span class="sa">f</span><span class="s2">&quot;      </span>{change}<span class="s2">: </span>{compare_whole(heights, pulse, other)[<span class="mi">1</span>]:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">The search is right if the best reading gives words and lies clearly nearer to whole &quot;</span>
+          <span class="s2">&quot;numbers</span>\n<span class="s2">than the next one and the control. Those two show how near a search comes &quot;</span>
+          <span class="s2">&quot;by luck alone.</span>\n<span class="s2">Part 6 shows that one text fits the whole sound. It cannot tell words &quot;</span>
+          <span class="s2">&quot;apart that differ in</span>\n<span class="s2">one letter, as </span>\&quot;<span class="s2">gold</span>\&quot;<span class="s2"> shows. Part 4 can.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(NAME):
+        address = ADDRESS + urllib.parse.quote(NAME)
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{address}<span class="s2"> (8 MB)&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, NAME + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">&quot;</span>
+                     <span class="s2">&quot;The file can be saved by hand from that address.&quot;</span>)
+        os.rename(NAME + <span class="s2">&quot;.part&quot;</span>, NAME)
+    <span class="k">return</span> NAME
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    file_name = download() <span class="k">if</span> sys.argv[<span class="mi">1</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> sys.argv[<span class="mi">1</span>]
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2">. Run the program without a file name for help.&quot;</span>)
+    <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != SHA1:
+            print(<span class="s2">&quot;NOTE: this is not the copy that the published figures come from. &quot;</span>
+                  <span class="s2">&quot;They may differ.&quot;</span>)
+    main(file_name)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

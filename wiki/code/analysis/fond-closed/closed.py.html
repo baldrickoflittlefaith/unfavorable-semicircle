@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="closed.py"><meta property="og:description" content="One closed surface for a whole list of squares: a chain that counts (every square of the list takes one place in Remesh&#x27;s order) and a minimum cut (inside or outside for each grid corner), in turn."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fond-closed/closed.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>closed.py · Unfavorable Semicircle</title><meta name="description" content="One closed surface for a whole list of squares: a chain that counts (every square of the list takes one place in Remesh&#x27;s order) and a minimum cut (inside or outside for each grid corner), in turn.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/fond-closed/">analysis/fond-closed/</a></p><h1>closed.py</h1><p>One closed surface for a whole list of squares: a chain that counts (every square of the list takes one place in Remesh&#x27;s order) and a minimum cut (inside or outside for each grid corner), in turn.</p><p class="dim">130 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fond-closed/closed.py">Open the plain file</a> · <button type="button" class="site-save" data-save="closed.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/fond.html">FOND</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;One closed surface for a whole list of squares: a chain that counts (every square of the list takes one place in Remesh&#39;s order) and a minimum cut (inside or outside for each grid corner), in turn.</span>
+<span class="sd">Method, settings and marks in CHECKS.txt. Run: python3 closed.py WORK/NAME FIRST LAST      starts FIRST to LAST; writes run-START.npz&quot;&quot;&quot;</span>
+<span class="kn">from</span> lists <span class="kn">import</span> *
+<span class="kn">import</span> numba <span class="k">as</span> nb, time
+<span class="kn">from</span> scipy.sparse <span class="kn">import</span> coo_matrix, csr_matrix
+<span class="kn">from</span> scipy.sparse.csgraph <span class="kn">import</span> maximum_flow, breadth_first_order
+H = <span class="mi">120</span>                                                   <span class="c1"># half width of the band of numbers that are tried at each place</span>
+SET = dict(known=<span class="mf">.05</span>, free=<span class="mf">.14</span>, wild=<span class="mf">1e-3</span>, cost=<span class="mf">2.0</span>, rounds=<span class="mi">5</span>)     <span class="c1"># squared errors in boxes: corner known from another square, corner not known; chance of a square that fits nothing; cost of a square without support</span>
+
+@nb.njit(cache=<span class="kc">False</span>)
+<span class="k">def</span> <span class="nf">like</span>(k, i, BOX, WIND, cor, V, N, own, O, n, sk, sf, wild, out):
+    <span class="sd">&quot;&quot;&quot;how well square i of the list fits edge k, for both directions; wild when it does not&quot;&quot;&quot;</span>
+    t0 = <span class="mf">5.</span>                                               <span class="c1"># the same for every place of square i, so that chains that are behind and chains that are ahead stay comparable</span>
+    <span class="k">for</span> q <span class="ow">in</span> range(<span class="mi">4</span>): t0 -= <span class="mf">0.</span> <span class="k">if</span> np.isnan(cor[i, q, <span class="mi">0</span>]) <span class="k">else</span> <span class="mf">1.5</span>
+    <span class="k">for</span> w <span class="ow">in</span> range(<span class="mi">2</span>):
+        t = <span class="mf">0.</span>
+        <span class="k">for</span> q <span class="ow">in</span> range(<span class="mi">4</span>):
+            <span class="k">if</span> np.isnan(cor[i, q, <span class="mi">0</span>]): <span class="k">continue</span>
+            f = BOX[k, WIND[w, q]]; p0 = f // (n * n) + <span class="mf">.5</span> - O[<span class="mi">0</span>]; p1 = f // n % n + <span class="mf">.5</span> - O[<span class="mi">1</span>]; p2 = f % n + <span class="mf">.5</span> - O[<span class="mi">2</span>]
+            c0, c1, c2 = cor[i, q, <span class="mi">0</span>], cor[i, q, <span class="mi">1</span>], cor[i, q, <span class="mi">2</span>]
+            r2 = p0 * p0 + p1 * p1 + p2 * p2; al = p0 * c0 + p1 * c1 + p2 * c2; d0 = r2 - al * al
+            <span class="k">if</span> al &lt;= <span class="mi">0</span> <span class="ow">or</span> d0 &gt; <span class="mf">4.</span>: t += np.log(<span class="mf">.01</span>)
+            <span class="k">else</span>:
+                v0, v1, v2, m = V[f, <span class="mi">0</span>], V[f, <span class="mi">1</span>], V[f, <span class="mi">2</span>], N[f]
+                <span class="k">if</span> own[i] == k: v0 -= c0; v1 -= c1; v2 -= c2; m -= <span class="mi">1</span>
+                g = np.exp(-d0 / (<span class="mi">2</span> * sf)) / sf
+                <span class="k">if</span> m &gt; <span class="mi">0</span>:
+                    a = np.sqrt(v0 * v0 + v1 * v1 + v2 * v2) + <span class="mf">1e-12</span>
+                    d1 = ((v0 / a - c0) ** <span class="mi">2</span> + (v1 / a - c1) ** <span class="mi">2</span> + (v2 / a - c2) ** <span class="mi">2</span>) * r2; s = sk * (<span class="mi">1</span> + <span class="mf">1.</span> / m) / <span class="mf">1.5</span>
+                    g = <span class="mf">.8</span> * np.exp(-d1 / (<span class="mi">2</span> * s)) / s * np.exp(-d0 / (<span class="mi">6</span> * sf)) + <span class="mf">.2</span> * g
+                t += np.log(g + <span class="mf">.01</span>)
+            <span class="k">if</span> t &lt; -<span class="mi">25</span>: <span class="k">break</span>
+        out[w] = np.log(np.exp(t) + wild) + t0
+@nb.njit(cache=<span class="kc">False</span>)
+<span class="k">def</span> <span class="nf">far</span>(e, r2, ray, dev):
+    <span class="sd">&quot;&quot;&quot;true if every corner of the square is more than two boxes from its color&#39;s ray, so that nothing has to be calculated&quot;&quot;&quot;</span>
+    al = e[<span class="mi">0</span>] * ray[<span class="mi">0</span>] + e[<span class="mi">1</span>] * ray[<span class="mi">1</span>] + e[<span class="mi">2</span>] * ray[<span class="mi">2</span>]; d = <span class="mf">2.75</span> + dev * (np.sqrt(r2) + <span class="mi">1</span>); <span class="k">return</span> dev &gt;= <span class="mi">0</span> <span class="ow">and</span> (al &lt;= <span class="mi">0</span> <span class="ow">or</span> r2 - al * al &gt; d * d)
+@nb.njit(cache=<span class="kc">False</span>)
+<span class="k">def</span> <span class="nf">count</span>(P, mid, BOX, WIND, cor, V, N, own, O, n, H, sk, sf, wild, E, r2, ray, dev, no):
+    <span class="sd">&quot;&quot;&quot;forward and backward over all edges. P: chance beforehand of (inside low, inside high) for each edge. Gives the chance afterward, the likeliest number of the list, and its share&quot;&quot;&quot;</span>
+    K = len(P); T = len(cor); B = <span class="mi">2</span> * H + <span class="mi">1</span>; F = np.zeros((K + <span class="mi">1</span>, B)); post = np.zeros((K, <span class="mi">2</span>)); num = np.full(K, -<span class="mi">1</span>, np.int32); sure = np.zeros(K, np.float32); L = np.empty(<span class="mi">2</span>)
+    lo = mid - H; F[<span class="mi">0</span>, <span class="mi">0</span> - lo[<span class="mi">0</span>]] = <span class="mf">1.</span>
+    <span class="k">for</span> k <span class="ow">in</span> range(K):
+        d = lo[k + <span class="mi">1</span>] - lo[k]; p0 = <span class="mi">1</span> - P[k, <span class="mi">0</span>] - P[k, <span class="mi">1</span>]; s = <span class="mf">0.</span>
+        <span class="k">for</span> b <span class="ow">in</span> range(B):
+            a = F[k, b]
+            <span class="k">if</span> a &lt; <span class="mf">1e-290</span>: <span class="k">continue</span>
+            i = lo[k] + b; c = b - d
+            <span class="k">if</span> <span class="mi">0</span> &lt;= c &lt; B: F[k + <span class="mi">1</span>, c] += a * p0
+            <span class="k">if</span> i &lt; T <span class="ow">and</span> <span class="mi">0</span> &lt;= c + <span class="mi">1</span> &lt; B:
+                <span class="k">if</span> far(E[k], r2[k], ray[i], dev[i]): F[k + <span class="mi">1</span>, c + <span class="mi">1</span>] += a * (P[k, <span class="mi">0</span>] + P[k, <span class="mi">1</span>]) * no[i]
+                <span class="k">else</span>: like(k, i, BOX, WIND, cor, V, N, own, O, n, sk, sf, wild, L); F[k + <span class="mi">1</span>, c + <span class="mi">1</span>] += a * (P[k, <span class="mi">0</span>] * np.exp(L[<span class="mi">0</span>]) + P[k, <span class="mi">1</span>] * np.exp(L[<span class="mi">1</span>]))
+        <span class="k">for</span> b <span class="ow">in</span> range(B): s += F[k + <span class="mi">1</span>, b]
+        <span class="k">if</span> s &lt;= <span class="mi">0</span>: <span class="k">return</span> post, num, sure, k
+        F[k + <span class="mi">1</span>] /= s
+    G = np.zeros(B); G[T - lo[K]] = <span class="mf">1.</span>; 
+    <span class="k">if</span> F[K, T - lo[K]] &lt;= <span class="mi">0</span>: <span class="k">return</span> post, num, sure, -<span class="mi">2</span>
+    <span class="k">for</span> k <span class="ow">in</span> range(K - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):
+        d = lo[k + <span class="mi">1</span>] - lo[k]; p0 = <span class="mi">1</span> - P[k, <span class="mi">0</span>] - P[k, <span class="mi">1</span>]; Q = np.zeros(B); s = <span class="mf">0.</span>; best = <span class="mf">0.</span>; tot = <span class="mf">0.</span>; o0 = o1 = <span class="mf">0.</span>
+        <span class="k">for</span> b <span class="ow">in</span> range(B):
+            i = lo[k] + b; c = b - d; a = F[k, b]
+            <span class="k">if</span> a &lt; <span class="mf">1e-290</span>: <span class="k">continue</span>
+            <span class="k">if</span> <span class="mi">0</span> &lt;= c &lt; B: Q[b] += p0 * G[c]
+            tot += a * Q[b]
+            <span class="k">if</span> i &lt; T <span class="ow">and</span> <span class="mi">0</span> &lt;= c + <span class="mi">1</span> &lt; B <span class="ow">and</span> G[c + <span class="mi">1</span>] &gt; <span class="mi">0</span>:
+                <span class="k">if</span> far(E[k], r2[k], ray[i], dev[i]): x = P[k, <span class="mi">0</span>] * no[i] * G[c + <span class="mi">1</span>]; y = P[k, <span class="mi">1</span>] * no[i] * G[c + <span class="mi">1</span>]
+                <span class="k">else</span>: like(k, i, BOX, WIND, cor, V, N, own, O, n, sk, sf, wild, L); x = P[k, <span class="mi">0</span>] * np.exp(L[<span class="mi">0</span>]) * G[c + <span class="mi">1</span>]; y = P[k, <span class="mi">1</span>] * np.exp(L[<span class="mi">1</span>]) * G[c + <span class="mi">1</span>]
+                Q[b] += x + y; o0 += a * x; o1 += a * y
+                <span class="k">if</span> a * (x + y) &gt; best: best = a * (x + y); num[k] = i
+        <span class="k">for</span> b <span class="ow">in</span> range(B): s += Q[b]
+        z = tot + o0 + o1
+        <span class="k">if</span> s &lt;= <span class="mi">0</span> <span class="ow">or</span> z &lt;= <span class="mi">0</span>: <span class="k">return</span> post, num, sure, -<span class="mi">3</span> - k
+        post[k, <span class="mi">0</span>] = o0 / z; post[k, <span class="mi">1</span>] = o1 / z; sure[k] = best / z; G = Q / s
+    <span class="k">return</span> post, num, sure, -<span class="mi">1</span>
+
+M = <span class="mi">65</span> ** <span class="mi">3</span>; wall = np.zeros((<span class="mi">65</span>, <span class="mi">65</span>, <span class="mi">65</span>), bool); wall[[<span class="mi">0</span>, <span class="mi">64</span>]] = wall[:, [<span class="mi">0</span>, <span class="mi">64</span>]] = wall[:, :, [<span class="mi">0</span>, <span class="mi">64</span>]] = <span class="kc">True</span>; wall = wall.ravel()
+<span class="k">def</span> <span class="nf">cut</span>(a, b):
+    <span class="sd">&quot;&quot;&quot;the cheapest inside: a = cost of an edge with its low end inside, b = with its high end inside; a + b &gt;= 0&quot;&quot;&quot;</span>
+    low = a + b &lt; <span class="mi">0</span>; a, b = np.where(low &amp; (a &gt; b), -b, a), np.where(low &amp; (b &gt;= a), -a, b); S = <span class="mf">100.</span>; w = np.round((a + b) * S).astype(np.int64)
+    un = np.zeros(M, np.int64); bb = np.round(b * S).astype(np.int64); np.add.at(un, LO, -bb); np.add.at(un, HI, bb)      <span class="c1"># cost of being inside</span>
+    un[wall] = <span class="mi">10</span> ** <span class="mi">6</span>; s, t = M, M + <span class="mi">1</span>; i = np.arange(M); g = un &lt; <span class="mi">0</span>; h = un &gt; <span class="mi">0</span>; e = w &gt; <span class="mi">0</span>
+    C = coo_matrix((np.concatenate([w[e], -un[g], un[h]]).astype(np.int32), (np.concatenate([LO[e], np.full(g.sum(), s), i[h]]), np.concatenate([HI[e], i[g], np.full(h.sum(), t)]))), (M + <span class="mi">2</span>, M + <span class="mi">2</span>)).tocsr()
+    f = maximum_flow(C, s, t); r = C - f.flow; r.data[r.data &lt; <span class="mi">0</span>] = <span class="mi">0</span>; r.eliminate_zeros(); o = breadth_first_order(r, s, return_predecessors=<span class="kc">False</span>); ins = np.zeros(M + <span class="mi">2</span>, bool); ins[o] = <span class="kc">True</span>; <span class="k">return</span> ins[:M]
+<span class="k">def</span> <span class="nf">near</span>(ins):
+    x = ins.reshape(<span class="mi">65</span>, <span class="mi">65</span>, <span class="mi">65</span>); d = np.zeros_like(x); 
+    <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">3</span>): e = np.diff(x.astype(np.int8), axis=a) != <span class="mi">0</span>; s = [slice(<span class="kc">None</span>)] * <span class="mi">3</span>; s[a] = slice(<span class="mi">1</span>, <span class="kc">None</span>); d[tuple(s)] |= e; s[a] = slice(<span class="mi">0</span>, -<span class="mi">1</span>); d[tuple(s)] |= e
+    <span class="k">return</span> d.ravel()
+<span class="k">def</span> <span class="nf">corners</span>(c):
+    ok = (c &gt;= <span class="mi">12</span>).all(<span class="mi">1</span>); u = np.where(ok[:, <span class="kc">None</span>], c / np.linalg.norm(c, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>).clip(<span class="mf">1e-9</span>), np.nan).reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+    <span class="k">with</span> np.errstate(all=<span class="s2">&quot;ignore&quot;</span>):
+        <span class="kn">import</span> warnings; warnings.simplefilter(<span class="s2">&quot;ignore&quot;</span>); cor = np.stack([np.nanmean(u[:, [<span class="mi">0</span>, <span class="mi">5</span>]], <span class="mi">1</span>), u[:, <span class="mi">1</span>], np.nanmean(u[:, [<span class="mi">2</span>, <span class="mi">3</span>]], <span class="mi">1</span>), u[:, <span class="mi">4</span>]], <span class="mi">1</span>)
+    <span class="k">return</span> cor / np.linalg.norm(cor, axis=<span class="mi">2</span>, keepdims=<span class="kc">True</span>)
+<span class="k">def</span> <span class="nf">known</span>(own, wd, cor):
+    w = np.where(own &gt;= <span class="mi">0</span>)[<span class="mi">0</span>]; f = BOX[own[w][:, <span class="kc">None</span>], WIND[wd[w]]]; ok = np.isfinite(cor[w, :, <span class="mi">0</span>]); V = np.zeros((n**<span class="mi">3</span>, <span class="mi">3</span>)); N = np.zeros(n**<span class="mi">3</span>); np.add.at(V, f[ok], cor[w][ok]); np.add.at(N, f[ok], <span class="mi">1</span>); <span class="k">return</span> V, N
+@nb.njit
+<span class="k">def</span> <span class="nf">slope</span>(m, T):                                          <span class="c1"># the number grows by at most one from one place to the next</span>
+    a = m.copy(); b = m.copy(); K = len(m); a[<span class="mi">0</span>] = <span class="mi">0</span>; b[-<span class="mi">1</span>] = T
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, K): a[k] = min(m[k], a[k - <span class="mi">1</span>] + <span class="mi">1</span>)
+    <span class="k">for</span> k <span class="ow">in</span> range(K - <span class="mi">2</span>, -<span class="mi">1</span>, -<span class="mi">1</span>): b[k] = max(m[k], b[k + <span class="mi">1</span>] - <span class="mi">1</span>)
+    <span class="k">return</span> (a + b) // <span class="mi">2</span>
+<span class="k">def</span> <span class="nf">middle</span>(own):
+    <span class="sd">&quot;&quot;&quot;number of the list expected at each place, from the squares that are placed&quot;&quot;&quot;</span>
+    w = np.where(own &gt;= <span class="mi">0</span>)[<span class="mi">0</span>]; m = np.round(np.interp(np.arange(NK + <span class="mi">1</span>), np.concatenate([[-<span class="mi">1</span>], own[w], [NK]]), np.concatenate([[<span class="mi">0</span>], w + <span class="mf">.5</span>, [len(own)]]))).astype(np.int64); <span class="k">return</span> slope(m, len(own))
+<span class="k">def</span> <span class="nf">solve</span>(c, face, rank, wd01, seed, st=SET, say=<span class="kc">True</span>, counting=<span class="kc">True</span>):
+    cor = corners(c); T = len(cor); rng = np.random.default_rng(seed); keep = rng.random(len(face)) &lt; <span class="mf">.6</span>; own = np.full(T, -<span class="mi">1</span>); wd = np.zeros(T, int); own[face[keep]] = rank[keep]; wd[face[keep]] = wd01[keep]; o = O + rng.uniform(-<span class="mf">.1</span>, <span class="mf">.1</span>, <span class="mi">3</span>)
+    P = np.full((NK, <span class="mi">2</span>), <span class="mf">.003</span>); w = own &gt;= <span class="mi">0</span>; P[own[w], wd[w]] = <span class="mf">.6</span>; ins = <span class="kc">None</span>; 
+    lit = np.isfinite(cor[:, :, <span class="mi">0</span>]); ray = np.where(lit[..., <span class="kc">None</span>], cor, <span class="mi">0</span>).sum(<span class="mi">1</span>); ray /= np.linalg.norm(ray, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>).clip(<span class="mf">1e-9</span>); dev = np.where(lit, np.linalg.norm(np.where(lit[..., <span class="kc">None</span>], cor, <span class="mi">0</span>) - ray[:, <span class="kc">None</span>], axis=<span class="mi">2</span>), <span class="mi">0</span>).max(<span class="mi">1</span>); dev[~lit.any(<span class="mi">1</span>)] = -<span class="mi">1</span>
+    m = lit.sum(<span class="mi">1</span>); no = (<span class="mf">.01</span> ** m + st[<span class="s2">&quot;wild&quot;</span>]) * np.exp(<span class="mi">5</span> - <span class="mf">1.5</span> * (m)); E = EDGE[:, <span class="mi">1</span>:] + <span class="mf">.5</span> * STEP[AX] - o; r2 = (E * E).sum(<span class="mi">1</span>)
+    <span class="k">for</span> t <span class="ow">in</span> range(st[<span class="s2">&quot;rounds&quot;</span>]):
+        t0 = time.time(); V, N = known(own, wd, cor); mid = middle(own)
+        post, num, sure, bad = count(P, mid, BOX, WIND, cor, V, N, own, o, n, H, st[<span class="s2">&quot;known&quot;</span>], st[<span class="s2">&quot;free&quot;</span>], st[<span class="s2">&quot;wild&quot;</span>], E, r2, ray, dev, no); t1 = time.time()
+        <span class="k">if</span> bad != -<span class="mi">1</span>: <span class="k">raise</span> SystemExit(<span class="sa">f</span><span class="s2">&quot;the chain breaks at </span>{bad}<span class="s2">&quot;</span>)
+        L = np.log(post.clip(<span class="mf">1e-9</span>, <span class="mi">1</span> - <span class="mf">1e-9</span>) / (<span class="mi">1</span> - post).clip(<span class="mf">1e-9</span>)) - np.log(P / (<span class="mi">1</span> - P))          <span class="c1"># what the count and the colors add</span>
+        a = (st[<span class="s2">&quot;cost&quot;</span>] - L).clip(-<span class="mi">12</span>, <span class="mi">12</span>); ins = cut(a[:, <span class="mi">0</span>], a[:, <span class="mi">1</span>])
+        act = np.where(ins[LO] != ins[HI])[<span class="mi">0</span>]; dr = ins[HI[act]].astype(int); q = near(ins); P = np.where((q[LO] | q[HI])[:, <span class="kc">None</span>], <span class="mf">.01</span>, <span class="mf">.001</span>) * np.ones((<span class="mi">1</span>, <span class="mi">2</span>)); P[act, dr] = <span class="mf">.8</span>; P[act, <span class="mi">1</span> - dr] = <span class="mf">1e-4</span>
+        good = (sure[act] &gt; <span class="mf">.5</span>) &amp; (post[act, dr] &gt; <span class="mf">.5</span>); own[:] = -<span class="mi">1</span>; own[num[act[good]]] = act[good]; wd[num[act[good]]] = dr[good]
+        w = np.where(own &gt;= <span class="mi">0</span>)[<span class="mi">0</span>]; bads = np.where(np.diff(own[w]) &lt;= <span class="mi">0</span>)[<span class="mi">0</span>]; own[w[bads]] = -<span class="mi">1</span>
+        <span class="k">if</span> say: print(<span class="sa">f</span><span class="s2">&quot;  start </span>{seed}<span class="s2"> round </span>{t}<span class="s2">: squares of the closed surface </span>{len(act)}<span class="s2">, placed </span>{(own &gt;= <span class="mi">0</span>).sum()}<span class="s2">, by the chain alone </span>{(post.sum(<span class="mi">1</span>) &gt; <span class="mf">.5</span>).sum()}<span class="s2">; </span>{t1 - t0:<span class="s2">.0f</span>}<span class="s2"> and </span>{time.time() - t1:<span class="s2">.0f</span>}<span class="s2"> s&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">return</span> own, wd, ins
+<span class="k">def</span> <span class="nf">start</span>(W):
+    <span class="k">if</span> <span class="ow">not</span> (W / <span class="s2">&quot;fond-fill.npz&quot;</span>).exists():                <span class="c1"># shuffled list only: fond_fill.py does not come to an end there, so the squares of fond_place.py are the start</span>
+        z = np.load(W / <span class="s2">&quot;fond-place.npz&quot;</span>); p = z[<span class="s2">&quot;lo&quot;</span>] + <span class="mi">1</span>; p[np.arange(len(p)), z[<span class="s2">&quot;ax&quot;</span>]] -= <span class="mi">1</span>; r = R[z[<span class="s2">&quot;ax&quot;</span>], p[:, <span class="mi">0</span>], p[:, <span class="mi">1</span>], p[:, <span class="mi">2</span>]]; two = np.unique(z[<span class="s2">&quot;wd&quot;</span>]); <span class="k">return</span> z[<span class="s2">&quot;face&quot;</span>][r &gt;= <span class="mi">0</span>], r[r &gt;= <span class="mi">0</span>], (z[<span class="s2">&quot;wd&quot;</span>] == two[-<span class="mi">1</span>])[r &gt;= <span class="mi">0</span>].astype(int)
+    z = np.load(W / <span class="s2">&quot;fond-fill.npz&quot;</span>); <span class="k">return</span> z[<span class="s2">&quot;face&quot;</span>], z[<span class="s2">&quot;rank&quot;</span>], (z[<span class="s2">&quot;wd&quot;</span>] == <span class="mi">7</span>).astype(int)
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    W = pathlib.Path(sys.argv[<span class="mi">1</span>]); l = np.load(W / <span class="s2">&quot;list.npz&quot;</span>); a, b = int(sys.argv[<span class="mi">2</span>]), int(sys.argv[<span class="mi">3</span>])
+    <span class="k">for</span> s <span class="ow">in</span> range(a, b + <span class="mi">1</span>):
+        <span class="k">try</span>: own, wd, ins = solve(l[<span class="s2">&quot;c&quot;</span>], *start(W), s)
+        <span class="k">except</span> SystemExit <span class="k">as</span> e: print(<span class="sa">f</span><span class="s2">&quot;  start </span>{s}<span class="s2">: </span>{e}<span class="s2">; it counts as a start in which nothing is placed&quot;</span>, flush=<span class="kc">True</span>); own, wd, ins = np.full(<span class="mi">7600</span>, -<span class="mi">1</span>), np.zeros(<span class="mi">7600</span>, int), np.zeros(M, bool)
+        np.savez_compressed(W / <span class="sa">f</span><span class="s2">&quot;run-</span>{s}<span class="s2">.npz&quot;</span>, own=own, wd=wd, inside=np.packbits(ins))
+        <span class="k">if</span> <span class="s2">&quot;truth&quot;</span> <span class="ow">in</span> l: t = l[<span class="s2">&quot;truth&quot;</span>]; I = l[<span class="s2">&quot;inside&quot;</span>]; print(<span class="sa">f</span><span class="s2">&quot;  squares right </span>{(own == t).sum()}<span class="s2">, wrong </span>{((own != t) &amp; (own &gt;= <span class="mi">0</span>)).sum()}<span class="s2">; grid corners inside: true </span>{I.sum()}<span class="s2">, found </span>{ins.sum()}<span class="s2">, both </span>{(I &amp; ins).sum()}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

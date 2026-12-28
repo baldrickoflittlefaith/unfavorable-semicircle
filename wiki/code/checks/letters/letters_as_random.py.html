@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="letters_as_random.py"><meta property="og:description" content="Asks whether the letters spoken in the videos look like a text or like random picks."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/letters/letters_as_random.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>letters_as_random.py · Unfavorable Semicircle</title><meta name="description" content="Asks whether the letters spoken in the videos look like a text or like random picks.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/letters/">checks/letters/</a></p><h1>letters_as_random.py</h1><p>Asks whether the letters spoken in the videos look like a text or like random picks.</p><p class="dim">184 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/letters/letters_as_random.py">Open the plain file</a> · <button type="button" class="site-save" data-save="letters_as_random.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/letters.html">The spoken letters and the search for a message</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Asks whether the letters spoken in the videos look like a text or like random picks.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 letters_as_random.py videos.csv            the original series and BRILL</span>
+<span class="sd">    python3 letters_as_random.py videos.csv nil.txt    the same, and BRILL against the series NIL</span>
+
+<span class="sd">THE QUESTION. Most clips say one letter or digit. In the order of posting, do they form a text?</span>
+
+<span class="sd">TEST 1, COUNTS. English uses E a hundred times as often as Z. Swapping letters for others, or</span>
+<span class="sd">putting them in another order, does not hide this. The unevenness of the counts is measured</span>
+<span class="sd">(chi-square: the squared differences from equal counts, divided by the expected count and added</span>
+<span class="sd">up).</span>
+<span class="sd">TEST 2, NEIGHBORS. In English a T is often followed by H. The unevenness of all pairs is measured</span>
+<span class="sd">in the same way, against what the counts alone would give.</span>
+<span class="sd">TEST 3, WHAT COULD HIDE. Pieces of English are planted among random characters. How long must a</span>
+<span class="sd">piece be for test 1 to notice it?</span>
+<span class="sd">TEST 4, THE SAME PICTURE TWICE. BRILL and NIL draw nearly the same picture. If the letters belonged</span>
+<span class="sd">to the pixels, videos of the same number would say the same letter.</span>
+
+<span class="sd">CONTROLS. English text of the same length, which should fail tests 1 and 2, and random characters.</span>
+
+<span class="sd">INPUT. videos.csv, the table on this wiki with the character of every video of the first channel,</span>
+<span class="sd">and for test 4 nil.txt, the transcript of NIL that tomasfra made in 2016, in which the place of a</span>
+<span class="sd">character is the number of its clip. one_recording.py shows with real clips how the characters were</span>
+<span class="sd">read. The English is taken from the manual that comes with Python. Nothing is downloaded.</span>
+<span class="sd">Needs Python 3 and numpy.</span>
+
+<span class="sd">EXPECTED. The series look like random picks and English does not. THIS DOES NOT SHOW THAT THERE IS</span>
+<span class="sd">NO MESSAGE: good encryption looks random too, and test 3 shows that a short text would not be</span>
+<span class="sd">noticed.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">from</span> pydoc_data.topics <span class="kn">import</span> topics
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="c1"># those that use all characters</span>
+TEN_SEASONS = (<span class="s2">&quot;2&quot;</span>, <span class="s2">&quot;3&quot;</span>, <span class="s2">&quot;4&quot;</span>, <span class="s2">&quot;5&quot;</span>, <span class="s2">&quot;7b&quot;</span>, <span class="s2">&quot;8&quot;</span>, <span class="s2">&quot;11&quot;</span>, <span class="s2">&quot;13&quot;</span>, <span class="s2">&quot;14&quot;</span>, <span class="s2">&quot;16&quot;</span>)
+<span class="c1"># a clip that plays the whole reading: written *</span>
+READING = <span class="s2">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&quot;</span>
+chance = np.random.default_rng(<span class="mi">1</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ The characters</span>
+
+<span class="k">def</span> <span class="nf">read_table</span>(name):
+    <span class="sd">&quot;&quot;&quot;The characters of each of the ten seasons, and those of BRILL by number.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file))
+    <span class="c1"># BRILL cuts the whole reading off after &quot;A, B, C&quot;</span>
+    sign = {READING: <span class="s2">&quot;*&quot;</span>, <span class="s2">&quot;ABC&quot;</span>: <span class="s2">&quot;*&quot;</span>}
+    seasons, brill, videos_of_7 = {}, {}, <span class="mi">0</span>
+    <span class="k">for</span> row <span class="ow">in</span> sorted(rows, key=<span class="k">lambda</span> row: int(row[<span class="s2">&quot;order&quot;</span>])):
+        character = sign.get(row[<span class="s2">&quot;char&quot;</span>], row[<span class="s2">&quot;char&quot;</span>])
+        <span class="c1"># . is not one character</span>
+        character = character <span class="k">if</span> len(character) == <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;.&quot;</span>
+        <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;brill&quot;</span>:
+            brill[int(row[<span class="s2">&quot;number&quot;</span>])] = character
+            <span class="k">continue</span>
+        season = row[<span class="s2">&quot;season&quot;</span>]
+        <span class="k">if</span> season == <span class="s2">&quot;7&quot;</span>:                            <span class="c1"># 7a, the first 270 videos, says only 0 and 1</span>
+            videos_of_7 += <span class="mi">1</span>
+            season = <span class="s2">&quot;7a&quot;</span> <span class="k">if</span> videos_of_7 &lt;= <span class="mi">270</span> <span class="k">else</span> <span class="s2">&quot;7b&quot;</span>
+        <span class="k">if</span> season <span class="ow">in</span> TEN_SEASONS:
+            seasons[season] = seasons.get(season, <span class="s2">&quot;&quot;</span>) + character
+    <span class="k">return</span> list(seasons.values()), brill
+
+
+<span class="k">def</span> <span class="nf">english</span>(length):
+    text = <span class="s2">&quot;&quot;</span>.join(c <span class="k">for</span> c <span class="ow">in</span> <span class="s2">&quot; &quot;</span>.join(topics.values()).upper() <span class="k">if</span> c.isascii() <span class="ow">and</span> c.isalnum())
+    <span class="k">if</span> length &gt; len(text):
+        sys.exit(<span class="s2">&quot;The manual of this version of Python is too short for the comparison.&quot;</span>)
+    <span class="k">return</span> text[:length]
+
+
+<span class="c1"># ------------------------------------------------------------ Tests 1 and 2</span>
+
+<span class="k">def</span> <span class="nf">unevenness</span>(counts):
+    expected = counts.sum(axis=-<span class="mi">1</span>, keepdims=<span class="kc">True</span>) / counts.shape[-<span class="mi">1</span>]
+    <span class="k">return</span> ((counts - expected) ** <span class="mi">2</span> / expected).sum(axis=-<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">pair_unevenness</span>(pieces, kinds):
+    <span class="sd">&quot;&quot;&quot;Pairs are counted inside each piece only. A clip that could not be read makes no pair.&quot;&quot;&quot;</span>
+    index = {character: i <span class="k">for</span> i, character <span class="ow">in</span> enumerate(kinds)}
+    grid = np.zeros((len(kinds), len(kinds)))
+    <span class="k">for</span> piece <span class="ow">in</span> pieces:
+        <span class="k">for</span> one, other <span class="ow">in</span> zip(piece, piece[<span class="mi">1</span>:]):
+            <span class="k">if</span> one <span class="ow">in</span> index <span class="ow">and</span> other <span class="ow">in</span> index:
+                grid[index[one], index[other]] += <span class="mi">1</span>
+    expected = grid.sum(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>) * grid.sum(axis=<span class="mi">0</span>) / grid.sum()
+    <span class="k">return</span> ((grid - expected) ** <span class="mi">2</span> / expected).sum(), int((grid == <span class="mi">0</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">shuffle</span>(pieces):
+    <span class="sd">&quot;&quot;&quot;The same characters in random order, for the pairs. The counts stay as they are.&quot;&quot;&quot;</span>
+    <span class="k">return</span> [<span class="s2">&quot;&quot;</span>.join(piece[i] <span class="k">for</span> i <span class="ow">in</span> chance.permutation(len(piece))) <span class="k">for</span> piece <span class="ow">in</span> pieces]
+
+
+<span class="k">def</span> <span class="nf">test_order</span>(name, pieces):
+    text = <span class="s2">&quot;&quot;</span>.join(pieces).replace(<span class="s2">&quot;.&quot;</span>, <span class="s2">&quot;&quot;</span>)
+    kinds = sorted(set(text))
+    counts = np.array([text.count(character) <span class="k">for</span> character <span class="ow">in</span> kinds])
+    rare, common = kinds[counts.argmin()], kinds[counts.argmax()]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{name}<span class="s2">: </span>{len(text):<span class="s2">,</span>}<span class="s2"> characters of </span>{len(kinds)}<span class="s2"> kinds&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   1. rarest </span>{rare}<span class="s2">, </span>{counts.min():<span class="s2">,</span>}<span class="s2"> times; commonest </span>{common}<span class="s2">, </span>{counts.max():<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;times&quot;</span>)
+    random = chance.multinomial(len(text), [<span class="mi">1</span> / len(kinds)] * len(kinds), <span class="mi">5000</span>)
+    low, high = np.percentile(random.min(axis=<span class="mi">1</span>), <span class="mf">2.5</span>), np.percentile(random.max(axis=<span class="mi">1</span>), <span class="mf">97.5</span>)
+    as_uneven = np.mean(unevenness(random) &gt;= unevenness(counts))
+    print(<span class="sa">f</span><span class="s2">&quot;      random picks usually stay between </span>{low:<span class="s2">.0f</span>}<span class="s2"> and </span>{high:<span class="s2">.0f</span>}<span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{as_uneven:<span class="s2">.0%</span>}<span class="s2"> of random series are as uneven or more&quot;</span>)
+    value, never = pair_unevenness(pieces, kinds)
+    copies = [pair_unevenness(shuffle(pieces), kinds)[<span class="mi">0</span>] <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   2. unevenness of the pairs </span>{value:<span class="s2">,.0f</span>}<span class="s2">; shuffled, </span>{min(copies):<span class="s2">,.0f</span>}<span class="s2"> to &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(copies):<span class="s2">,.0f</span>}<span class="s2">. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{never}<span class="s2"> of </span>{len(kinds) ** <span class="mi">2</span>:<span class="s2">,</span>}<span class="s2"> pairs never occur&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ Test 3</span>
+
+<span class="k">def</span> <span class="nf">test_planted</span>(length):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">3. ENGLISH PLANTED among </span>{length:<span class="s2">,</span>}<span class="s2"> random characters of 37 kinds. How often test &quot;</span>
+          <span class="s2">&quot;1 notices &quot;</span>
+          <span class="s2">&quot;it,</span>\n<span class="s2">   at a limit that random series pass in 1 of 100 cases:&quot;</span>)
+    limit = np.percentile(unevenness(chance.multinomial(length, [<span class="mi">1</span> / <span class="mi">37</span>] * <span class="mi">37</span>, <span class="mi">5000</span>)), <span class="mi">99</span>)
+    text = english(<span class="mi">200000</span>)
+    letters = np.array([ord(c) - ord(<span class="s2">&quot;A&quot;</span>) <span class="k">if</span> c.isalpha() <span class="k">else</span> <span class="mi">26</span> + int(c) <span class="k">for</span> c <span class="ow">in</span> text])
+    <span class="k">for</span> size <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">250</span>, <span class="mi">500</span>, <span class="mi">750</span>, <span class="mi">1000</span>, <span class="mi">1500</span>, <span class="mi">2000</span>):
+        noticed = <span class="mi">0</span>
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>):
+            start = chance.integers(<span class="mi">0</span>, len(letters) - size)
+            planted = np.bincount(letters[start:start + size], minlength=<span class="mi">37</span>)
+            counts = chance.multinomial(length - size, [<span class="mi">1</span> / <span class="mi">37</span>] * <span class="mi">37</span>) + planted
+            noticed += unevenness(counts) &gt; limit
+        print(<span class="sa">f</span><span class="s2">&quot;      </span>{size:<span class="s2">5,</span>}<span class="s2"> characters: </span>{noticed / <span class="mi">500</span>:<span class="s2">4.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ Test 4</span>
+
+<span class="k">def</span> <span class="nf">test_same_picture</span>(brill, name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        nil = {number: character <span class="k">for</span> number, character <span class="ow">in</span> enumerate(file.read().strip())
+               <span class="k">if</span> character <span class="ow">in</span> READING}
+    single = [n <span class="k">for</span> n <span class="ow">in</span> brill <span class="k">if</span> brill[n] <span class="ow">in</span> READING]
+
+    <span class="k">def</span> <span class="nf">agreement</span>(move):
+        <span class="sd">&quot;&quot;&quot;Of the numbers with one character in both, how many have the same.&quot;&quot;&quot;</span>
+        both = [n <span class="k">for</span> n <span class="ow">in</span> single <span class="k">if</span> n + move <span class="ow">in</span> nil]
+        <span class="k">return</span> sum(brill[n] == nil[n + move] <span class="k">for</span> n <span class="ow">in</span> both), len(both)
+
+    same, both = agreement(<span class="mi">0</span>)
+    moved = [agreement(move) <span class="k">for</span> move <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">21</span>)]
+    moved = [part / whole <span class="k">for</span> part, whole <span class="ow">in</span> moved]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">4. BRILL AND NIL, the same picture: </span>{both:<span class="s2">,</span>}<span class="s2"> numbers with a character in both&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the same character: </span>{same}<span class="s2">, or </span>{same / both:<span class="s2">.1%</span>}<span class="s2">. Chance gives about &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{both / <span class="mi">36</span>:<span class="s2">.0f</span>}<span class="s2">, or 2.8%&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, against the numbers 1 to 20 later: </span>{min(moved):<span class="s2">.1%</span>}<span class="s2"> to </span>{max(moved):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>) <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> arguments:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    seasons, brill = read_table(arguments[<span class="mi">0</span>])
+    length = sum(len(season.replace(<span class="s2">&quot;.&quot;</span>, <span class="s2">&quot;&quot;</span>)) <span class="k">for</span> season <span class="ow">in</span> seasons)
+    test_order(<span class="s2">&quot;ORIGINAL SERIES, ten seasons&quot;</span>, seasons)
+    in_order = <span class="s2">&quot;&quot;</span>.join(brill.get(n, <span class="s2">&quot;.&quot;</span>) <span class="k">for</span> n <span class="ow">in</span> range(max(brill) + <span class="mi">1</span>))
+    test_order(<span class="s2">&quot;BRILL&quot;</span>, [in_order])
+    test_order(<span class="s2">&quot;CONTROL, English&quot;</span>, [english(length)])
+    test_planted(length)
+    <span class="k">if</span> len(arguments) == <span class="mi">2</span>:
+        test_same_picture(brill, arguments[<span class="mi">1</span>])
+    print(<span class="s2">&quot;</span>\n<span class="s2">The series behave as random picks do, and English does not. A good cipher would &quot;</span>
+          <span class="s2">&quot;behave as they&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">do. That there is no message is therefore not shown.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

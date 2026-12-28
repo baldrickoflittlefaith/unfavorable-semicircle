@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="letters.py"><meta property="og:description" content="Asks whether the letters spoken in the first series look like a text or like random picks."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/letters.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>letters.py · Unfavorable Semicircle</title><meta name="description" content="Asks whether the letters spoken in the first series look like a text or like random picks.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>letters.py</h1><p>Asks whether the letters spoken in the first series look like a text or like random picks.</p><p class="dim">62 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/letters.py">Open the plain file</a> · <button type="button" class="site-save" data-save="letters.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Asks whether the letters spoken in the first series look like a text or like random picks.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 letters.py        reads letters.txt, which must lie in the same folder. Nothing is downloaded</span>
+
+<span class="sd">Needs Python 3 and numpy.</span>
+
+<span class="sd">letters.txt has one line for each of ten seasons of the original series: the characters spoken, in the order</span>
+<span class="sd">of posting. * is a clip that plays the whole reading, and . a clip that could not be read. voice.py shows how</span>
+<span class="sd">the characters were obtained.</span>
+
+<span class="sd">The comparison is English text of the same length. It is taken from the manual that comes with Python, so that</span>
+<span class="sd">nothing need be downloaded. ASSUMED: a text would use some characters much more often than others, and some</span>
+<span class="sd">pairs of neighbours much more often than others. Swapping every letter for another would change neither.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> pydoc_data.topics <span class="kn">import</span> topics
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+chance = np.random.default_rng(<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">report</span>(name, pieces):
+    <span class="sd">&quot;&quot;&quot;`pieces` are strings. Clips without a character (.) are not counted, and make no pairs.&quot;&quot;&quot;</span>
+    single = Counter(c <span class="k">for</span> piece <span class="ow">in</span> pieces <span class="k">for</span> c <span class="ow">in</span> piece <span class="k">if</span> c != <span class="s2">&quot;.&quot;</span>)
+    pairs = Counter(a + b <span class="k">for</span> piece <span class="ow">in</span> pieces <span class="k">for</span> a, b <span class="ow">in</span> zip(piece, piece[<span class="mi">1</span>:]) <span class="k">if</span> <span class="s2">&quot;.&quot;</span> <span class="ow">not</span> <span class="ow">in</span> (a, b))
+    kinds, total = sorted(single), sum(single.values())
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{total}<span class="s2"> characters of </span>{len(kinds)}<span class="s2"> kinds&quot;</span>)
+
+    <span class="c1"># Test 1. How often each character occurs, against 2,000 series of equally likely random picks</span>
+    random_counts = chance.multinomial(total, [<span class="mi">1</span> / len(kinds)] * len(kinds), <span class="mi">2000</span>)
+    low = np.percentile(random_counts.min(axis=<span class="mi">1</span>), <span class="mf">2.5</span>)
+    high = np.percentile(random_counts.max(axis=<span class="mi">1</span>), <span class="mf">97.5</span>)
+    (common, most), (rare, least) = single.most_common()[<span class="mi">0</span>], single.most_common()[-<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   rarest </span>{rare}<span class="s2">, </span>{least}<span class="s2"> times; random picks seldom under </span>{low:<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   commonest </span>{common}<span class="s2">, </span>{most}<span class="s2"> times; random picks seldom over </span>{high:<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+
+    <span class="c1"># Test 2. How uneven the pairs are. Expected is what the counts alone would give, if no character had any</span>
+    <span class="c1"># influence on the next. Unevenness adds up (counted - expected) squared / expected, over all pairs</span>
+    grid = np.array([[pairs[a + b] <span class="k">for</span> b <span class="ow">in</span> kinds] <span class="k">for</span> a <span class="ow">in</span> kinds], float)
+    expected = grid.sum(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>) * grid.sum(axis=<span class="mi">0</span>) / grid.sum()
+    unevenness = ((grid - expected) ** <span class="mi">2</span> / expected).sum()
+    by_luck = (len(kinds) - <span class="mi">1</span>) ** <span class="mi">2</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   unevenness of the pairs </span>{unevenness:<span class="s2">.0f</span>}<span class="s2">. Random picks: about </span>{by_luck}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;give or take </span>{(<span class="mi">2</span> * by_luck) ** <span class="mf">0.5</span>:<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   commonest pair </span>{pairs.most_common(<span class="mi">1</span>)[<span class="mi">0</span>]}<span class="s2">; </span>{(grid == <span class="mi">0</span>).sum()}<span class="s2"> of </span>{len(kinds) ** <span class="mi">2</span>}<span class="s2"> pairs never occur&quot;</span>)
+
+
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(<span class="s2">&quot;letters.txt&quot;</span>):
+    sys.exit(<span class="s2">&quot;letters.txt is not in this folder. It is on the same page as this program.&quot;</span>)
+<span class="k">with</span> open(<span class="s2">&quot;letters.txt&quot;</span>) <span class="k">as</span> file:
+    seasons = [line.split()[<span class="mi">1</span>] <span class="k">for</span> line <span class="ow">in</span> file]
+report(<span class="s2">&quot;the clips&quot;</span>, seasons)
+
+english = <span class="s2">&quot;&quot;</span>.join(c <span class="k">for</span> c <span class="ow">in</span> <span class="s2">&quot; &quot;</span>.join(topics.values()).upper() <span class="k">if</span> c.isascii() <span class="ow">and</span> c.isalnum())
+report(<span class="s2">&quot;English&quot;</span>, [english[:sum(len(season) <span class="k">for</span> season <span class="ow">in</span> seasons)]])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

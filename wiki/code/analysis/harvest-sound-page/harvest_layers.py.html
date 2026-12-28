@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="harvest_layers.py"><meta property="og:description" content="Finds two known sounds in HARVEST&#x27;s soundtrack: REDLOC, slowed 2.0503 times, and a slowed copy of one of its own recordings."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/harvest-sound-page/harvest_layers.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>harvest_layers.py · Unfavorable Semicircle</title><meta name="description" content="Finds two known sounds in HARVEST&#x27;s soundtrack: REDLOC, slowed 2.0503 times, and a slowed copy of one of its own recordings.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/harvest-sound-page/">analysis/harvest-sound-page/</a></p><h1>harvest_layers.py</h1><p>Finds two known sounds in HARVEST&#x27;s soundtrack: REDLOC, slowed 2.0503 times, and a slowed copy of one of its own recordings.</p><p class="dim">54 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/harvest-sound-page/harvest_layers.py">Open the plain file</a> · <button type="button" class="site-save" data-save="harvest_layers.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/harvest-sound.html">HARVEST&#x27;s soundtrack</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds two known sounds in HARVEST&#39;s soundtrack: REDLOC, slowed 2.0503 times, and a slowed copy of one of its own recordings.</span>
+
+<span class="sd">    python3 harvest_layers.py HARVEST.webm REDLOC.webm</span>
+
+<span class="sd">Needs Python 3, numpy (pip install numpy) and ffmpeg. The videos: python3 get_files.py files.tsv HARVEST --archive 2019, and the same with</span>
+<span class="sd">REDLOC. Needs about 300 MB of memory. Likeness: 1 = identical waves, 0 = unrelated.</span>
+<span class="sd">ASSUMED, found earlier by this project: the second at which each recording begins, the two speeds, and the times of the plays used.&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+RATE = <span class="mi">2205</span>                                       <span class="c1"># samples a second after reading; enough for the pitches compared, 40 to 950 Hz</span>
+
+
+<span class="k">def</span> <span class="nf">read</span>(video, speed=<span class="mf">1.0</span>, start=<span class="mf">0.0</span>, seconds=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;The sound of a video, played `speed` times as fast. 44,100 values a second are read as speed x 44,100, as a fast tape would.&quot;&quot;&quot;</span>
+    cut = [<span class="s2">&quot;-ss&quot;</span>, str(start)] + ([<span class="s2">&quot;-t&quot;</span>, str(seconds)] <span class="k">if</span> seconds <span class="k">else</span> [])
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *cut, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-vn&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-af&quot;</span>, <span class="sa">f</span><span class="s2">&quot;asetrate=</span>{round(<span class="mi">44100</span> * speed)}<span class="s2">,aresample=</span>{RATE}<span class="s2">&quot;</span>,
+                          <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">even</span>(x):
+    <span class="sd">&quot;&quot;&quot;Gives every pitch from 40 to 950 Hz the same strength, so that a few loud tones do not decide the result.&quot;&quot;&quot;</span>
+    n = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(x)))); X = np.fft.rfft(x, n); f = np.arange(len(X)) * RATE / n; h = max(<span class="mi">2</span>, int(<span class="mi">5</span> * n / RATE))
+    total = np.cumsum(np.r_[<span class="mi">0</span>, np.abs(X) ** <span class="mi">2</span>]); i = np.arange(len(X)); a, b = np.maximum(i - h, <span class="mi">0</span>), np.minimum(i + h, len(X))
+    X /= np.sqrt((total[b] - total[a]) / (b - a)) + <span class="mf">1e-9</span>; X[(f &lt; <span class="mi">40</span>) | (f &gt; <span class="mi">950</span>)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(X, n)[:len(x)]
+
+
+<span class="k">def</span> <span class="nf">best</span>(whole, piece):
+    <span class="sd">&quot;&quot;&quot;Slides the piece along the whole. Returns the second at which it fits best, and the likeness there (below 0: upside down).&quot;&quot;&quot;</span>
+    n = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(whole) + len(piece)))); power = np.cumsum(np.r_[<span class="mi">0</span>, whole ** <span class="mi">2</span>]); m = len(piece)
+    size = np.sqrt(np.maximum(power[m:] - power[:-m], power[-<span class="mi">1</span>] / len(whole) * m * <span class="mf">1e-3</span>)) * np.linalg.norm(piece)
+    c = np.fft.irfft(np.fft.rfft(whole, n) * np.fft.rfft(piece, n).conj(), n)[:len(size)] / size; k = np.abs(c).argmax()
+    <span class="k">return</span> k / RATE, c[k]
+
+
+<span class="k">def</span> <span class="nf">test</span>(name, whole, play, length, near):
+    <span class="sd">&quot;&quot;&quot;Cuts the play into pieces and counts those that point to one and the same beginning.&quot;&quot;&quot;</span>
+    whole = even(whole); found, back = [], <span class="mi">0</span>
+    <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">0</span>, int(len(play) / RATE) - length + <span class="mi">1</span>, length):
+        p = even(play[a * RATE:(a + length) * RATE]); at, like = best(whole, p); found.append((at - a, like)); back = max(back, abs(best(whole, p[::-<span class="mi">1</span>])[<span class="mi">1</span>]))
+    begin, like = np.array(found).T; votes = [(np.abs(begin - b) &lt; near).sum() <span class="k">for</span> b <span class="ow">in</span> begin]; b = begin[int(np.argmax(votes))]; on = np.abs(begin - b) &lt; near
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{on.sum()}<span class="s2"> of </span>{len(found)}<span class="s2"> pieces at one place, middle likeness </span>{np.median(like[on]):<span class="s2">+.2f</span>}<span class="s2">; pieces played backwards </span>{back:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span>: sys.exit(__doc__)
+harvest, redloc = sys.argv[<span class="mi">1</span>:<span class="mi">3</span>]
+print(<span class="s2">&quot;1. HARVEST from 1:59:38, 540 seconds in pieces of 20, searched for in REDLOC&quot;</span>)
+play = read(harvest, start=<span class="mf">7178.113</span>, seconds=<span class="mi">540</span>)
+<span class="k">for</span> slower <span class="ow">in</span> (<span class="mf">2.0503</span>, <span class="mf">2.00</span>, <span class="mf">2.04</span>, <span class="mf">2.06</span>): test(<span class="sa">f</span><span class="s2">&quot;REDLOC slowed </span>{slower:<span class="s2">.4f</span>}<span class="s2"> times&quot;</span>, read(redloc, <span class="mi">1</span> / slower), play, <span class="mi">20</span>, <span class="mf">.1</span>)
+print(<span class="s2">&quot;2. HARVEST from 2:52:49, 170 seconds in pieces of 10, searched for in the whole of HARVEST played faster&quot;</span>)
+play = read(harvest, start=<span class="mf">10368.906</span>, seconds=<span class="mi">170</span>)
+<span class="k">for</span> faster <span class="ow">in</span> (<span class="mf">70.56</span>, <span class="mf">70.2</span>, <span class="mf">72.0</span>): test(<span class="sa">f</span><span class="s2">&quot;HARVEST </span>{faster:<span class="s2">.2f</span>}<span class="s2"> times as fast&quot;</span>, read(harvest, faster), play, <span class="mi">10</span>, <span class="mf">.01</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

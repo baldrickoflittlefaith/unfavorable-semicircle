@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="per_squares.py"><meta property="og:description" content="Shows that the picture in the video PER is filled one square at a time."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/per/per_squares.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>per_squares.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the picture in the video PER is filled one square at a time.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/per/">checks/per/</a></p><h1>per_squares.py</h1><p>Shows that the picture in the video PER is filled one square at a time.</p><p class="dim">124 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/per/per_squares.py">Open the plain file</a> · <button type="button" class="site-save" data-save="per_squares.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/per.html">PER</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the picture in the video PER is filled one square at a time. Written to be read.</span>
+
+<span class="sd">    python3 per_squares.py            downloads PER (0.2 MB)</span>
+<span class="sd">    python3 per_squares.py FILE       uses another copy of PER</span>
+
+<span class="sd">WHAT IT SHOWS. The picture of 16 x 16 pixels starts white and is filled with colour from the top</span>
+<span class="sd">down, again and again. It consists of 4 x 4 squares, which change in reading order: left to right,</span>
+<span class="sd">then the next row.</span>
+
+<span class="sd">HOW. 1. The length of the loop is the distance in frames at which the video is most like itself. 2.</span>
+<span class="sd">The loops are averaged. For each square the frame is noted at which its colour changes most.</span>
+<span class="sd">Squares that change by less than 20 of 255 are left out. The jump back to white, in the last frames</span>
+<span class="sd">of a loop, is left out too.</span>
+<span class="sd">3. If the squares change in reading order at a steady pace, these frames lie on a straight line.</span>
+
+<span class="sd">CONTROL. The 16 squares in 10,000 random orders: how often is the line fitted as well?</span>
+
+<span class="sd">This was first published by mnat on 25 December 2026 (github.com/MaheshNat/unfavorable-semicircle).</span>
+<span class="sd">The program was written for this wiki. Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. A loop of 46 frames. The squares follow each other by 2.9 frames, with a spread of about</span>
+<span class="sd">1. None of the 10,000 random orders does as well.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+PER = (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">PER.mp4&quot;</span>, <span class="s2">&quot;6e9eb063&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">read_frames</span>(video, size):
+    <span class="sd">&quot;&quot;&quot;All frames as numbers: frame, row, column, and red, green or blue.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+                          <span class="s2">&quot;-fps_mode&quot;</span>,
+                          <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE).stdout
+    <span class="k">return</span> np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, size, size, <span class="mi">3</span>)
+
+
+<span class="k">def</span> <span class="nf">find_loop</span>(squares):
+    <span class="sd">&quot;&quot;&quot;The distance, in frames, at which the video differs least from itself.&quot;&quot;&quot;</span>
+    distances = np.arange(<span class="mi">10</span>, <span class="mi">100</span>)
+    apart = [np.abs(squares[d:] - squares[:-d]).mean() <span class="k">for</span> d <span class="ow">in</span> distances]
+    <span class="k">return</span> int(distances[np.argmin(apart)]), min(apart), float(np.median(apart))
+
+
+<span class="k">def</span> <span class="nf">spread_from_line</span>(order, moments):
+    line = np.polyfit(order, moments, <span class="mi">1</span>)
+    <span class="k">return</span> np.std(moments - np.polyval(line, order)), line[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    frames = read_frames(arguments[<span class="mi">0</span>] <span class="k">if</span> arguments <span class="k">else</span> fetch(*PER), <span class="mi">16</span>).astype(float)
+    <span class="c1"># The average colour of each of the 4 x 4 squares, numbered from 0 to 15 in reading order</span>
+    squares = frames.reshape(-<span class="mi">1</span>, <span class="mi">4</span>, <span class="mi">4</span>, <span class="mi">4</span>, <span class="mi">4</span>, <span class="mi">3</span>).mean(axis=(<span class="mi">2</span>, <span class="mi">4</span>)).reshape(-<span class="mi">1</span>, <span class="mi">16</span>, <span class="mi">3</span>)
+    loop, apart, usual = find_loop(squares)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(squares)}<span class="s2"> frames. The picture repeats after </span>{loop}<span class="s2"> frames: difference &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{apart:<span class="s2">.1f</span>}<span class="s2"> of 255 &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;there, </span>{usual:<span class="s2">.1f</span>}<span class="s2"> at the middle distance&quot;</span>)
+
+    <span class="c1"># The loops begin where the whole picture jumps back to white. The first, which starts slower,</span>
+    <span class="c1"># is left out</span>
+    brightness = squares.mean(axis=(<span class="mi">1</span>, <span class="mi">2</span>))
+    jump = loop + int(np.argmax(np.diff(brightness[loop:<span class="mi">2</span> * loop + <span class="mi">1</span>]))) + <span class="mi">1</span>
+    starts = range(jump, len(squares) - loop + <span class="mi">1</span>, loop)
+    average = np.mean([squares[start:start + loop] <span class="k">for</span> start <span class="ow">in</span> starts], axis=<span class="mi">0</span>)
+    change = np.abs(np.diff(average, axis=<span class="mi">0</span>)).max(axis=<span class="mi">2</span>)[:loop - <span class="mi">3</span>]
+    moments, size = change.argmax(axis=<span class="mi">0</span>) + <span class="mi">1</span>, change.max(axis=<span class="mi">0</span>)
+    clear = size &gt; <span class="mi">20</span>
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">the frame of the largest change of each square, in the average of </span>{len(starts)}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;loops &quot;</span>
+          <span class="s2">&quot;(- is unclear):&quot;</span>)
+    <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">4</span>):
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{moments[i]:<span class="s2">3</span>}<span class="s2">&quot;</span> <span class="k">if</span> clear[i] <span class="k">else</span> <span class="s2">&quot;  -&quot;</span>
+                               <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">4</span> * row, <span class="mi">4</span> * row + <span class="mi">4</span>)))
+
+    order = np.arange(<span class="mi">16</span>)
+    spread, pace = spread_from_line(order[clear], moments[clear])
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    as_good = sum(spread_from_line(chance.permutation(<span class="mi">16</span>)[clear], moments[clear])[<span class="mi">0</span>] &lt;= spread
+                  <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">from square to square </span>{pace:<span class="s2">.2f</span>}<span class="s2"> frames, with a spread of </span>{spread:<span class="s2">.1f</span>}<span class="s2"> frames, in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{clear.sum()}<span class="s2"> squares&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, random orders of the squares that do as well: </span>{as_good:<span class="s2">,</span>}<span class="s2"> of 10,000&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">If no random order does as well, the squares are filled in reading order, one at a &quot;</span>
+          <span class="s2">&quot;time.&quot;</span>)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

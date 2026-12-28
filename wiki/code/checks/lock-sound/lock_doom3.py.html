@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_doom3.py"><meta property="og:description" content="Shows that the left side of LOCK&#x27;s sound plays the program of the game Doom 3, backward."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/lock_doom3.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_doom3.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the left side of LOCK&#x27;s sound plays the program of the game Doom 3, backward.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>lock_doom3.py</h1><p>Shows that the left side of LOCK&#x27;s sound plays the program of the game Doom 3, backward.</p><p class="dim">242 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/lock_doom3.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_doom3.py" hidden>Download</button> (12 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the left side of LOCK&#39;s sound plays the program of the game Doom 3, backward.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 lock_doom3.py DOOM3.exe             fetches LOCK (43 MB) and compares the two</span>
+<span class="sd">    python3 lock_doom3.py DOOM3.exe LOCK.mkv    the same with a copy of LOCK already there</span>
+
+<span class="sd">LOCK comes from the Internet Archive. The program does NOT fetch DOOM3.exe, only reads the</span>
+<span class="sd">reader&#39;s own copy as a list of numbers, never runs it, and prints nothing from it.</span>
+
+<span class="sd">WHERE THE FILE IS LAWFULLY FOUND. The publisher gave out the patch 1.3.1 for Doom 3 free of</span>
+<span class="sd">charge. It is at</span>
+<span class="sd">     https://archive.org/details/Doom_3_1.3.1</span>
+<span class="sd">and holds DOOM3.exe (5,836,800 bytes). 7-Zip, a free program, unpacks the installer without running</span>
+<span class="sd">it: 7z e DOOM3-1.3.1.exe DOOM3.exe. A copy of the game with this patch has the same file.</span>
+
+<span class="sd">HOW. At several moments two short pieces of the sound are read, one a little after the other. Each</span>
+<span class="sd">is laid on every place of the file, and the place where it fits best is noted. If the sound is</span>
+<span class="sd">this file, the second piece must fit exactly as many bytes further on as were played in between.</span>
+
+<span class="sd">GIVEN. One byte lasts 32.697826 of LOCK&#39;s 48,000 samples a second. The program of another game,</span>
+<span class="sd">Hearthstone, is played at the same time and is louder in the first minutes. It is not taken out</span>
+<span class="sd">here, so early pieces may fail.</span>
+
+<span class="sd">EXPECTED. The two pieces agree at 14 of 20 times, and at none if the pieces are not reversed.</span>
+<span class="sd">Where the file holds long runs of zeros or equal rows, no single place is best, and the answer is</span>
+<span class="sd">&quot;no&quot;. Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+PACKED = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+          <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+<span class="c1"># path in the packed archive, name here, and the checksum (CRC-32) it states</span>
+VIDEOS = {
+    <span class="s2">&quot;LOCK&quot;</span>: (<span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/</span>\u2650<span class="s2">LOCK.mkv&quot;</span>,
+             <span class="s2">&quot;LOCK.mkv&quot;</span>, <span class="s2">&quot;8272544b&quot;</span>),
+}
+SECONDS = list(range(<span class="mi">300</span>, <span class="mi">1620</span>, <span class="mi">66</span>))
+<span class="c1"># SHA-256: name, the video in which it is heard, and at which seconds to look</span>
+FILES = {
+    <span class="s2">&quot;0582aa5652a3eda51d82d6afea0f7df11a35e4dcd5b764223efb545c6c2307a8&quot;</span>:
+        (<span class="s2">&quot;DOOM3.exe 1.3.1&quot;</span>, [<span class="s2">&quot;LOCK&quot;</span>], SECONDS),
+}
+VALUES_A_SECOND = <span class="mi">48000</span> / <span class="mf">32.697826</span>      <span class="c1"># bytes of the file that are played in one second: 1,468</span>
+SAMPLES_A_SECOND = <span class="mi">48000</span>         <span class="c1"># samples of the sound read for this</span>
+CHANNEL = <span class="s2">&quot;pan=mono|c0=c0&quot;</span>       <span class="c1"># the left side</span>
+HELD = <span class="mf">0.5</span>                       <span class="c1"># the share of a byte&#39;s time over which its height is averaged</span>
+DIRECTION = -<span class="mi">1</span>                   <span class="c1"># the file is played from its last byte to its first</span>
+PIECE = <span class="mi">4096</span>                     <span class="c1"># values in one piece of the sound</span>
+<span class="c1"># values from the beginning of one piece to the beginning of its partner</span>
+APART = <span class="mi">6000</span>
+NEIGHBOURS = <span class="mi">9</span>                   <span class="c1"># for removing slow changes, see remove_slow_changes()</span>
+
+
+<span class="c1"># -------------------------------------------------------------- The reader&#39;s own copy of the file</span>
+
+<span class="k">def</span> <span class="nf">recognise</span>(name):
+    <span class="sd">&quot;&quot;&quot;A SHA-256 is a number calculated from a whole file. Two different files do not have the</span>
+<span class="sd">    same one.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        data = file.read()
+    found = hashlib.sha256(data).hexdigest()
+    <span class="k">if</span> found <span class="ow">not</span> <span class="ow">in</span> FILES:
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not one of the files that were identified in the sound.&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   its SHA-256: </span>{found}<span class="s2">&quot;</span>)
+        <span class="k">for</span> expected, (public_name, _, _) <span class="ow">in</span> FILES.items():
+            print(<span class="sa">f</span><span class="s2">&quot;   expected:    </span>{expected}<span class="s2">, </span>{public_name}<span class="s2">&quot;</span>)
+        sys.exit(<span class="s2">&quot;It may be another version. Nothing was compared.&quot;</span>)
+    <span class="k">return</span> data, FILES[found]
+
+
+<span class="c1"># ------------------------------------------------------------------ From the video to numbers</span>
+
+<span class="k">def</span> <span class="nf">file_to_numbers</span>(data):
+    <span class="sd">&quot;&quot;&quot;A sound program takes each byte, a number from 0 to 255, for one height of the wave.&quot;&quot;&quot;</span>
+    <span class="k">return</span> data.astype(np.float32)
+
+
+<span class="k">def</span> <span class="nf">remove_slow_changes</span>(numbers):
+    <span class="sd">&quot;&quot;&quot;A video does not keep very low tones, so the level of the sound wanders. Each number is</span>
+<span class="sd">    therefore replaced by its difference from the average of the nine around it, in the sound and</span>
+<span class="sd">    in the file.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    places = len(numbers) - NEIGHBOURS + <span class="mi">1</span>
+    average = np.zeros(places, np.float32)
+    <span class="k">for</span> step <span class="ow">in</span> range(NEIGHBOURS):
+        average += numbers[step:step + places] / np.float32(NEIGHBOURS)
+    result = np.zeros(len(numbers), np.float32)
+    edge = NEIGHBOURS // <span class="mi">2</span>
+    result[edge:-edge] = numbers[edge:-edge] - average
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">read_piece</span>(video, second):
+    <span class="sd">&quot;&quot;&quot;The heights of the wave, one for each byte, from this second on.&quot;&quot;&quot;</span>
+    needed = int((PIECE + <span class="mi">4</span>) * SAMPLES_A_SECOND / VALUES_A_SECOND)
+    <span class="c1"># ffmpeg jumps to five seconds before the piece and plays from there, which makes the start</span>
+    <span class="c1"># exact. One second more than needed is read, because some videos have short gaps in their</span>
+    <span class="c1"># sound</span>
+    early = min(second, <span class="mi">5</span>)
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{second - early:<span class="s2">.6f</span>}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video,
+               <span class="s2">&quot;-ss&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{early:<span class="s2">.6f</span>}<span class="s2">&quot;</span>, <span class="s2">&quot;-t&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{needed / SAMPLES_A_SECOND + <span class="mi">1</span>:<span class="s2">.6f</span>}<span class="s2">&quot;</span>,
+               <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+               <span class="s2">&quot;-af&quot;</span>, CHANNEL, <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_A_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    samples = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)[:needed]
+    <span class="k">if</span> result.returncode <span class="ow">or</span> len(samples) &lt; needed:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2"> at </span>{second:<span class="s2">.0f</span>}<span class="s2"> seconds.&quot;</span>)
+    sums = np.concatenate([[<span class="mi">0</span>], np.cumsum(samples)])
+
+    <span class="k">def</span> <span class="nf">average_between</span>(begin, end):
+        <span class="sd">&quot;&quot;&quot;The average height from `begin` to `end`, both counted in bytes.&quot;&quot;&quot;</span>
+        per_byte = SAMPLES_A_SECOND / VALUES_A_SECOND
+        places = np.arange(len(sums))
+        total = np.interp(end * per_byte, places, sums) - np.interp(begin * per_byte, places, sums)
+        <span class="k">return</span> total / ((end - begin) * per_byte)
+
+    <span class="c1"># It is not known where in the piece a byte begins. At the right moment the heights are fully</span>
+    <span class="c1"># formed and differ most from each other. Between two bytes they are blurred, and differ less</span>
+    number = np.arange(PIECE)
+    readings = [average_between(number + moment, number + moment + HELD)
+                <span class="k">for</span> moment <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span> / <span class="mi">16</span>)]
+    <span class="k">return</span> remove_slow_changes(max(readings, key=np.std))
+
+
+<span class="c1"># ------------------------------------------------------------------ The search</span>
+
+<span class="k">def</span> <span class="nf">search</span>(pieces, file_numbers):
+    <span class="sd">&quot;&quot;&quot;Lays every piece on every place of the file. Returns for each piece the best place and its</span>
+<span class="sd">    likeness, where 1 is identical and 0 unrelated. To save time all places are calculated at once</span>
+<span class="sd">    by Fourier transforms, for a million bytes of the file after another.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** <span class="mi">20</span>
+    pieces = np.stack([piece / np.linalg.norm(piece) <span class="k">for</span> piece <span class="ow">in</span> pieces])
+    spectra = np.conj(np.fft.rfft(pieces, size))
+    best = [(-<span class="mf">1.0</span>, <span class="mi">0</span>)] * len(pieces)
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(file_numbers) - PIECE + <span class="mi">1</span>, size - PIECE):
+        part = file_numbers[start:start + size].astype(float)
+        energy = np.concatenate([[<span class="mi">0</span>], np.cumsum(part ** <span class="mi">2</span>)])
+        <span class="c1"># empty places count as 1</span>
+        length = np.sqrt(np.maximum(energy[PIECE:] - energy[:-PIECE], PIECE))
+        spectrum = np.fft.rfft(part, size)
+        <span class="k">for</span> number <span class="ow">in</span> range(len(pieces)):
+            products = np.fft.irfft(spectrum * spectra[number], size)[:len(length)]
+            likeness = products / length
+            place = int(np.argmax(likeness))
+            best[number] = max(best[number], (float(likeness[place]), start + place))
+    <span class="k">return</span> best
+
+
+<span class="c1"># ------------------------------------------------------------------ The test</span>
+
+<span class="k">def</span> <span class="nf">compare</span>(video, file_numbers, seconds):
+    <span class="sd">&quot;&quot;&quot;At each of the given seconds two pieces are read, the second a little later. Each is</span>
+<span class="sd">    sought in the whole file by itself. If the file is really played, the second must lie exactly</span>
+<span class="sd">    as many bytes further on as were played in between. Pieces that fit by luck would lie</span>
+<span class="sd">    anywhere.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    gap = APART / VALUES_A_SECOND
+    starts = [second + part * gap <span class="k">for</span> second <span class="ow">in</span> seconds <span class="k">for</span> part <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+    pieces = [read_piece(video, start) <span class="k">for</span> start <span class="ow">in</span> starts]
+    played = search([piece[::DIRECTION] <span class="k">for</span> piece <span class="ow">in</span> pieces], file_numbers)
+    wrong_way = search([piece[::-DIRECTION] <span class="k">for</span> piece <span class="ow">in</span> pieces], file_numbers)
+
+    print(<span class="s2">&quot;     time      best place of piece 1        and of piece 2, back by      &quot;</span>
+          <span class="s2">&quot;not reversed&quot;</span>)
+    agree = agree_wrong = <span class="mi">0</span>
+    <span class="k">for</span> i, second <span class="ow">in</span> enumerate(seconds):
+        (score, place), (next_score, next_place) = played[<span class="mi">2</span> * i:<span class="mi">2</span> * i + <span class="mi">2</span>]
+        moved = (next_place - place) * DIRECTION
+        fits = abs(moved - APART) &lt;= <span class="mi">2</span>
+        agree += fits
+        (wrong_score, wrong_place), (wrong_next, wrong_next_place) = wrong_way[<span class="mi">2</span> * i:<span class="mi">2</span> * i + <span class="mi">2</span>]
+        agree_wrong += abs((wrong_next_place - wrong_place) * -DIRECTION - APART) &lt;= <span class="mi">2</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{int(second // <span class="mi">60</span>):<span class="s2">3d</span>}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">02.0f</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;byte </span>{place:<span class="s2">11,</span>}<span class="s2"> at </span>{score:<span class="s2">.2f</span>}<span class="s2">     &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{moved:<span class="s2">+12,</span>}<span class="s2"> at </span>{next_score:<span class="s2">.2f</span>}<span class="s2">   </span>{<span class="s1">&#39;yes&#39;</span> <span class="k">if</span> fits <span class="k">else</span> <span class="s1">&#39;no &#39;</span>}<span class="s2">      &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{wrong_score:<span class="s2">.2f</span>}<span class="s2"> and </span>{wrong_next:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the two pieces lie </span>{APART:<span class="s2">,</span>}<span class="s2"> bytes apart, as they must, at </span>{agree}<span class="s2"> of &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(seconds)}<span class="s2"> times&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the pieces not reversed: at </span>{agree_wrong}<span class="s2"> of </span>{len(seconds)}<span class="s2"> times&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(file_name, video=<span class="kc">None</span>):
+    data, (public_name, videos, seconds) = recognise(file_name)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{file_name}<span class="s2"> is </span>{public_name}<span class="s2">, </span>{len(data):<span class="s2">,</span>}<span class="s2"> bytes</span>\n<span class="s2">&quot;</span>)
+    file_numbers = remove_slow_changes(file_to_numbers(np.frombuffer(data, np.uint8)))
+    <span class="k">for</span> key <span class="ow">in</span> videos:
+        name = video <span class="ow">or</span> download(key)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{key}<span class="s2">, </span>{VALUES_A_SECOND:<span class="s2">.4g</span>}<span class="s2"> bytes a second&quot;</span>)
+        compare(name, file_numbers, seconds)
+        print()
+        <span class="k">if</span> video:
+            <span class="k">break</span>
+    print(<span class="sa">f</span><span class="s2">&quot;By luck two places would lie </span>{APART:<span class="s2">,</span>}<span class="s2"> bytes apart about once in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(data) // <span class="mi">5</span>:<span class="s2">,</span>}<span class="s2"> times,</span>\n<span class="s2">so every </span>\&quot;<span class="s2">yes</span>\&quot;<span class="s2"> shows that this file is played there.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>(key):
+    <span class="sd">&quot;&quot;&quot;Fetches the video, unless it is in the folder already, and compares its checksum.&quot;&quot;&quot;</span>
+    path, name, checksum = VIDEOS[key]
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = PACKED + urllib.parse.quote(path, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{address}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">&quot;</span>
+                     <span class="s2">&quot;The video can be saved by hand from that address.&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the video expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>) <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Run the program without a file name for help. &quot;</span>
+                     <span class="s2">&quot;It says&quot;</span>
+                     <span class="s2">&quot;</span>\n<span class="s2">where the file can be found. Without it nothing can be compared.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">if</span> len(sys.argv) == <span class="mi">3</span>:
+        <span class="k">with</span> open(sys.argv[<span class="mi">2</span>], <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+            checksum = <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span>
+        <span class="k">if</span> checksum <span class="ow">not</span> <span class="ow">in</span> [entry[-<span class="mi">1</span>] <span class="k">for</span> entry <span class="ow">in</span> VIDEOS.values()]:
+            print(<span class="s2">&quot;NOTE: this is not the copy of the video that the published figures come &quot;</span>
+                  <span class="s2">&quot;from. They may differ.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

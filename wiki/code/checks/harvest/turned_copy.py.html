@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="turned_copy.py"><meta property="og:description" content="Shows that a panel of HARVEST holds a turned copy of itself."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/harvest/turned_copy.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>turned_copy.py · Unfavorable Semicircle</title><meta name="description" content="Shows that a panel of HARVEST holds a turned copy of itself.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/harvest/">checks/harvest/</a></p><h1>turned_copy.py</h1><p>Shows that a panel of HARVEST holds a turned copy of itself.</p><p class="dim">152 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/harvest/turned_copy.py">Open the plain file</a> · <button type="button" class="site-save" data-save="turned_copy.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that a panel of HARVEST holds a turned copy of itself. Written to be read.</span>
+
+<span class="sd">    python3 turned_copy.py HARVEST-picture.png</span>
+
+<span class="sd">The picture, 700 x 700 pixels, is written by picture_size.py from the video.</span>
+
+<span class="sd">WHAT IT SHOWS. The panel at the top left consists of two pictures. The second stands in every</span>
+<span class="sd">second pixel of every second row, the first in all others. The second is the first with a copy of</span>
+<span class="sd">itself laid over it, turned by about 20 degrees. Where the turned copy reaches past the edge of the</span>
+<span class="sd">panel, the second picture goes on, so the copy was made before the panel was cut out.</span>
+
+<span class="sd">HOW. The two pictures are taken apart. Where the first is black, the second can hold only the copy,</span>
+<span class="sd">and only these places are compared. The first is turned by every angle from 0 to 359 degrees and</span>
+<span class="sd">moved to every place over the second. LIKENESS is 1 for equal and 0 for unrelated pictures. Then</span>
+<span class="sd">the angle and the size are fitted finely.</span>
+
+<span class="sd">GIVEN. The place of the panel (rows 2 to 319, columns 0 to 373) and that every second pixel of</span>
+<span class="sd">every second row belongs to the second picture. This was seen in the picture.</span>
+
+<span class="sd">CONTROLS. All other angles, and the first picture mirrored.</span>
+
+<span class="sd">EXPECTED. 0.77 at 19 or 20 degrees, at most 0.63 more than 5 degrees away, and about 0.5 for the</span>
+<span class="sd">mirrored picture. With angle and size fitted, the second picture is lit at about half of the places</span>
+<span class="sd">where the turned copy is lit, and at about 3% where it is black. Where the copy comes from below the</span>
+<span class="sd">panel, the second picture is lit at 44% of the places; where it comes from left of it, at none.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow. Takes a few minutes.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+SIDE = <span class="mi">300</span>                                                <span class="c1"># of the square that holds the turned one</span>
+BLACK, LIT = <span class="mi">16</span>, <span class="mi">40</span>
+
+
+<span class="k">def</span> <span class="nf">blur</span>(picture):
+    <span class="sd">&quot;&quot;&quot;Softens a picture by about one pixel each way (Gaussian).&quot;&quot;&quot;</span>
+    weights = np.exp(-np.arange(-<span class="mi">4</span>, <span class="mi">5</span>) ** <span class="mi">2</span> / <span class="mi">2</span>)
+    weights /= weights.sum()
+    <span class="k">for</span> axis <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        edge = [(<span class="mi">4</span>, <span class="mi">4</span>) <span class="k">if</span> a == axis <span class="k">else</span> (<span class="mi">0</span>, <span class="mi">0</span>) <span class="k">for</span> a <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+        wide = np.pad(picture, edge, mode=<span class="s2">&quot;symmetric&quot;</span>)
+        picture = np.apply_along_axis(np.convolve, axis, wide, weights, <span class="s2">&quot;valid&quot;</span>)
+    <span class="k">return</span> picture
+
+
+<span class="k">def</span> <span class="nf">sources</span>(shape, angle, size):
+    <span class="sd">&quot;&quot;&quot;For each pixel of the turned picture, the place in the first picture it comes from.&quot;&quot;&quot;</span>
+    turn = np.radians(angle)
+    down, right = np.indices((SIDE, SIDE)) - (SIDE / <span class="mi">2</span> - <span class="mf">0.5</span>)
+    <span class="k">return</span> ((np.cos(turn) * down - np.sin(turn) * right) / size + shape[<span class="mi">0</span>] / <span class="mi">2</span> - <span class="mf">0.5</span>,
+            (np.sin(turn) * down + np.cos(turn) * right) / size + shape[<span class="mi">1</span>] / <span class="mi">2</span> - <span class="mf">0.5</span>)
+
+
+<span class="k">def</span> <span class="nf">turned</span>(picture, angle, size=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;The picture turned, and which of its pixels are known.&quot;&quot;&quot;</span>
+    down, right = sources(picture.shape, angle, size)
+    known = ((down &gt;= <span class="mi">0</span>) &amp; (down &lt; picture.shape[<span class="mi">0</span>] - <span class="mi">1</span>)
+             &amp; (right &gt;= <span class="mi">0</span>) &amp; (right &lt; picture.shape[<span class="mi">1</span>] - <span class="mi">1</span>))
+    down, right = np.where(known, down, <span class="mi">0</span>), np.where(known, right, <span class="mi">0</span>)
+    y, x = down.astype(int), right.astype(int)
+    v, u = down - y, right - x
+    values = ((<span class="mi">1</span> - v) * ((<span class="mi">1</span> - u) * picture[y, x] + u * picture[y, x + <span class="mi">1</span>])
+              + v * ((<span class="mi">1</span> - u) * picture[y + <span class="mi">1</span>, x] + u * picture[y + <span class="mi">1</span>, x + <span class="mi">1</span>]))
+    <span class="k">return</span> values * known, known.astype(float)
+
+
+<span class="k">class</span> <span class="nc">Target</span>:
+    <span class="sd">&quot;&quot;&quot;The second picture with its places, prepared so that all moves are tried at once.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> __init__(self, picture, used, least):
+        self.shape = (picture.shape[<span class="mi">0</span>] + SIDE, picture.shape[<span class="mi">1</span>] + SIDE)
+        self.least, picture = least, picture * used
+        self.parts = [np.fft.rfft2(part, self.shape) <span class="k">for</span> part <span class="ow">in</span> (used, picture, picture ** <span class="mi">2</span>)]
+
+    <span class="k">def</span> <span class="nf">best_move</span>(self, moved, known):
+        <span class="sd">&quot;&quot;&quot;The highest likeness over the places used in both, and the move.&quot;&quot;&quot;</span>
+        <span class="k">def</span> <span class="nf">over</span>(part, k):
+            <span class="k">return</span> np.fft.irfft2(np.conj(np.fft.rfft2(part, self.shape)) * self.parts[k],
+                                 self.shape)
+        count = np.maximum(over(known, <span class="mi">0</span>), <span class="mf">1e-6</span>)
+        one, two = over(moved, <span class="mi">0</span>), over(known, <span class="mi">1</span>)
+        both = over(moved, <span class="mi">1</span>) - one * two / count
+        spread = ((over(moved ** <span class="mi">2</span>, <span class="mi">0</span>) - one ** <span class="mi">2</span> / count)
+                  * (over(known, <span class="mi">2</span>) - two ** <span class="mi">2</span> / count))
+        likeness = np.where(count &gt;= self.least, both / np.sqrt(np.maximum(spread, <span class="mf">1e-9</span>)), -<span class="mi">1</span>)
+        place = np.unravel_index(likeness.argmax(), self.shape)
+        <span class="k">return</span> likeness[place], [k <span class="k">if</span> k &lt; self.shape[a] - SIDE <span class="k">else</span> k - self.shape[a]
+                                 <span class="k">for</span> a, k <span class="ow">in</span> enumerate(place)]
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    whole = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)
+    <span class="k">if</span> whole.shape != (<span class="mi">700</span>, <span class="mi">700</span>, <span class="mi">3</span>):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name!r}<span class="s2"> is not 700 x 700 pixels. picture_size.py writes it.&quot;</span>)
+    cells = whole[<span class="mi">2</span>:<span class="mi">320</span>, <span class="mi">0</span>:<span class="mi">374</span>].reshape(<span class="mi">159</span>, <span class="mi">2</span>, <span class="mi">187</span>, <span class="mi">2</span>, <span class="mi">3</span>)
+    first = (cells[:, <span class="mi">0</span>, :, <span class="mi">0</span>] + cells[:, <span class="mi">0</span>, :, <span class="mi">1</span>] + cells[:, <span class="mi">1</span>, :, <span class="mi">0</span>]) / <span class="mi">3</span>
+    second = cells[:, <span class="mi">1</span>, :, <span class="mi">1</span>]
+    black = first.max(axis=<span class="mi">2</span>) &lt; BLACK
+    lit = second.max(axis=<span class="mi">2</span>) &gt; LIT
+    print(<span class="sa">f</span><span class="s2">&quot;the first picture is black at </span>{black.mean():<span class="s2">.0%</span>}<span class="s2"> of its places; there the second is &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;lit at </span>{lit[black].mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+    grey = first.mean(axis=<span class="mi">2</span>)
+    share = blur(black.astype(float))
+    behind = blur(second.mean(axis=<span class="mi">2</span>) * black) / np.maximum(share, <span class="mf">1e-3</span>)
+    used = (black &amp; (share &gt; <span class="mf">0.3</span>)).astype(float)
+    target = Target(behind, used, <span class="mf">0.35</span> * used.sum())
+    <span class="k">for</span> title, picture <span class="ow">in</span> ((<span class="s2">&quot;as it is&quot;</span>, grey), (<span class="s2">&quot;CONTROL, mirrored&quot;</span>, grey[:, ::-<span class="mi">1</span>])):
+        soft = blur(picture)
+        found = np.array([target.best_move(*turned(soft, angle))[<span class="mi">0</span>] <span class="k">for</span> angle <span class="ow">in</span> range(<span class="mi">360</span>)])
+        best = found.argmax()
+        far = np.abs((np.arange(<span class="mi">360</span>) - best + <span class="mi">180</span>) % <span class="mi">360</span> - <span class="mi">180</span>) &gt; <span class="mi">5</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: best </span>{found[best]:<span class="s2">.2f</span>}<span class="s2"> at </span>{best}<span class="s2"> degrees; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;more than 5 degrees away </span>{found[far].max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+        <span class="k">if</span> title == <span class="s2">&quot;as it is&quot;</span>:
+            angle = best
+
+    soft = blur(grey)
+    _, angle, size, move = max(
+        ((likeness, a, s, tuple(at)) <span class="k">for</span> a <span class="ow">in</span> np.arange(angle - <span class="mi">2</span>, angle + <span class="mf">3.1</span>, <span class="mf">0.5</span>)
+         <span class="k">for</span> s <span class="ow">in</span> np.arange(<span class="mf">0.97</span>, <span class="mf">1.06</span>, <span class="mf">0.01</span>)
+         <span class="k">for</span> likeness, at <span class="ow">in</span> [target.best_move(*turned(soft, a, s))]), key=<span class="k">lambda</span> x: x[<span class="mi">0</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;fitted: </span>{angle:<span class="s2">.1f</span>}<span class="s2"> degrees, size </span>{size:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+    <span class="c1"># Lay the turned copy in its place, and see what stands in the second picture there</span>
+    copy, known = turned(grey, angle, size)
+    down, right = sources(grey.shape, angle, size)
+    rows, columns = np.indices(black.shape)
+    y, x = rows - move[<span class="mi">0</span>], columns - move[<span class="mi">1</span>]
+    inside = (y &gt;= <span class="mi">0</span>) &amp; (y &lt; SIDE) &amp; (x &gt;= <span class="mi">0</span>) &amp; (x &lt; SIDE)
+    y, x = np.where(inside, y, <span class="mi">0</span>), np.where(inside, x, <span class="mi">0</span>)
+    there = inside &amp; (known[y, x] &gt; <span class="mi">0</span>) &amp; black
+    bright = copy[y, x]
+    print(<span class="sa">f</span><span class="s2">&quot;where the first is black and the copy known, </span>{there.sum():<span class="s2">,</span>}<span class="s2"> places: the second is lit &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;at </span>{lit[there &amp; (bright &gt; LIT)].mean():<span class="s2">.0%</span>}<span class="s2"> where the copy is lit, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;at </span>{lit[there &amp; (bright &lt; <span class="mi">2</span>)].mean():<span class="s2">.1%</span>}<span class="s2"> where it is black&quot;</span>)
+    <span class="k">for</span> title, past <span class="ow">in</span> ((<span class="s2">&quot;below&quot;</span>, down[y, x] &gt; grey.shape[<span class="mi">0</span>]), (<span class="s2">&quot;above&quot;</span>, down[y, x] &lt; -<span class="mi">1</span>),
+                        (<span class="s2">&quot;left of&quot;</span>, right[y, x] &lt; -<span class="mi">1</span>), (<span class="s2">&quot;right of&quot;</span>, right[y, x] &gt; grey.shape[<span class="mi">1</span>])):
+        there = inside &amp; black &amp; past
+        <span class="k">if</span> there.sum() &gt; <span class="mi">200</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;where the copy comes from </span>{title}<span class="s2"> the panel: </span>{there.sum():<span class="s2">,</span>}<span class="s2"> places, &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;the second is lit at </span>{lit[there].mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

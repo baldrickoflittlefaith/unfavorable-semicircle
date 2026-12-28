@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="same_piece.py"><meta property="og:description" content="Looks for one piece of a sound everywhere in other videos, or elsewhere in its own."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/same_piece.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>same_piece.py · Unfavorable Semicircle</title><meta name="description" content="Looks for one piece of a sound everywhere in other videos, or elsewhere in its own.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>same_piece.py</h1><p>Looks for one piece of a sound everywhere in other videos, or elsewhere in its own.</p><p class="dim">119 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/same_piece.py">Open the plain file</a> · <button type="button" class="site-save" data-save="same_piece.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Looks for one piece of a sound everywhere in other videos, or elsewhere in its own.</span>
+
+<span class="sd">    python3 same_piece.py VIDEO SIDE START SECONDS OTHER [OTHER ...]</span>
+
+<span class="sd">    python3 same_piece.py ZUFCHO-VVUJIxHRHUU.webm right 3.43 0.42 LONE-k_HC_6gdnxk.webm</span>
+<span class="sd">    python3 same_piece.py GOLDEN.webm left 175 60 GOLDEN.webm       the same video twice</span>
+<span class="sd">    python3 same_piece.py --slowed 1.087 ZUFCHO.webm right 2.81 0.4 MOTH.webm</span>
+
+<span class="sd">SIDE is left or right. START and SECONDS name the piece in the first video. With --slowed the piece</span>
+<span class="sd">is first played so many times slower.</span>
+
+<span class="sd">WHAT IT SHOWS. Where a piece of recorded sound is played again. Something that is said or played</span>
+<span class="sd">twice makes two waves that differ in detail, so a wave that agrees closely was copied.</span>
+
+<span class="sd">HOW. 1. Both sounds are read with 4,000 heights a second, and only pitches from 50 to 1,900 hertz</span>
+<span class="sd">are kept. 2. The piece is laid on every place of the other video, on its left and on its right</span>
+<span class="sd">side. The measure is the likeness (correlation): 1 is the same wave, 0 unrelated. 3. The best three</span>
+<span class="sd">places are printed that lie at least one second apart. In the first video itself, the piece and</span>
+<span class="sd">the second on either side of it are left out. A slowed piece is compared in the pitches that this</span>
+<span class="sd">range becomes when it is slowed.</span>
+
+<span class="sd">GIVEN. The piece and the slowing. The places are not given.</span>
+
+<span class="sd">CONTROL. The same piece played backward. It has the same pitches and the same loudness, so its</span>
+<span class="sd">best likeness is what luck and like pitches give. A steady tone resembles itself backward, so the</span>
+<span class="sd">control is high for the handshake, which consists of steady tones.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and same_sound.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> same_sound <span class="kn">import</span> LEFT, RATE, RIGHT, read_sound, slide
+
+PITCHES = (<span class="mi">50</span>, <span class="mi">1900</span>)
+BLOCK = <span class="mi">600</span>                                            <span class="c1"># seconds that are searched at a time</span>
+
+
+<span class="k">def</span> <span class="nf">length_of</span>(video):
+    answer = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;format=duration&quot;</span>,
+                             <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video], stdout=subprocess.PIPE, text=<span class="kc">True</span>)
+    <span class="k">return</span> float(answer.stdout)
+
+
+<span class="k">def</span> <span class="nf">has_two_sides</span>(video):
+    answer = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                             <span class="s2">&quot;stream=channels&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                            stdout=subprocess.PIPE, text=<span class="kc">True</span>)
+    <span class="k">return</span> int(answer.stdout.strip().split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)[<span class="mi">0</span>].strip(<span class="s2">&quot;,&quot;</span>)) &gt; <span class="mi">1</span>
+
+
+<span class="k">def</span> <span class="nf">best_places</span>(piece, video, side, without, pitches):
+    <span class="sd">&quot;&quot;&quot;The best three places of the piece in a video, as (likeness, second).&quot;&quot;&quot;</span>
+    seconds, lasts, found = len(piece) / RATE, length_of(video), []
+    <span class="k">for</span> start <span class="ow">in</span> np.arange(<span class="mi">0</span>, max(<span class="mi">1</span>, lasts - seconds), BLOCK):
+        <span class="k">if</span> lasts - start &lt; seconds + <span class="mf">0.1</span>:
+            <span class="k">break</span>
+        sound = read_sound(video, side, (start, min(lasts, start + BLOCK + seconds)), pitches)
+        <span class="k">if</span> len(sound) &lt;= len(piece) <span class="ow">or</span> sound.std() &lt; <span class="mf">1e-6</span>:                      <span class="c1"># silence</span>
+            <span class="k">continue</span>
+        likeness = slide(piece, sound)
+        <span class="k">if</span> without <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:                        <span class="c1"># the piece itself is no other place</span>
+            times = start + np.arange(len(likeness)) / RATE
+            likeness[np.abs(times - without) &lt; seconds + <span class="mi">1</span>] = <span class="mi">0</span>
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">3</span>):
+            place = int(likeness.argmax())
+            found.append((likeness[place], start + place / RATE))
+            likeness[max(<span class="mi">0</span>, place - RATE):place + RATE] = <span class="mi">0</span>
+    best = []
+    <span class="k">for</span> value, second <span class="ow">in</span> sorted(found, reverse=<span class="kc">True</span>):
+        <span class="k">if</span> all(abs(second - other) &gt;= <span class="mi">1</span> <span class="k">for</span> _, other <span class="ow">in</span> best):
+            best.append((value, second))
+    <span class="k">return</span> best[:<span class="mi">3</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, side, start, seconds, others, slowed):
+    pitches = [pitch / slowed <span class="k">for</span> pitch <span class="ow">in</span> PITCHES]
+    chosen = {<span class="s2">&quot;left&quot;</span>: LEFT, <span class="s2">&quot;right&quot;</span>: RIGHT}[side]
+    <span class="c1"># A little more is read than is used, because the ends of a filtered piece are not exact</span>
+    before = min(<span class="mf">1.0</span>, start)
+    piece = read_sound(video, chosen, (start - before, start + seconds + <span class="mi">1</span>), pitches, slowed)
+    piece = piece[round(before * slowed * RATE):][:round(seconds * slowed * RATE)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{seconds:<span class="s2">g</span>}<span class="s2"> seconds of </span>{os.path.basename(video)}<span class="s2">, </span>{side}<span class="s2"> side, from </span>{start:<span class="s2">g</span>}<span class="s2"> s&quot;</span>
+          + (<span class="sa">f</span><span class="s2">&quot;, slowed </span>{slowed:<span class="s2">g</span>}<span class="s2"> times&quot;</span> <span class="k">if</span> slowed != <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>))
+    <span class="k">for</span> other <span class="ow">in</span> others:
+        print(os.path.basename(other))
+        <span class="k">for</span> name, code <span class="ow">in</span> ((<span class="s2">&quot;left&quot;</span>, LEFT), (<span class="s2">&quot;right&quot;</span>, RIGHT)):
+            <span class="k">if</span> name == <span class="s2">&quot;right&quot;</span> <span class="ow">and</span> <span class="ow">not</span> has_two_sides(other):
+                <span class="k">continue</span>
+            without = start <span class="k">if</span> os.path.samefile(video, other) <span class="k">else</span> <span class="kc">None</span>
+            places = best_places(piece, other, code, without, pitches)
+            wrong = best_places(piece[::-<span class="mi">1</span>], other, code, without, pitches)
+            <span class="k">if</span> <span class="ow">not</span> places:
+                print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">5</span>}<span class="s2">  silent&quot;</span>)
+                <span class="k">continue</span>
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">5</span>}<span class="s2">  &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">.3f</span>}<span class="s2"> at </span>{second:<span class="s2">,.3f</span>}<span class="s2"> s&quot;</span>
+                                               <span class="k">for</span> value, second <span class="ow">in</span> places)
+                  + <span class="sa">f</span><span class="s2">&quot;.  CONTROL, backward </span>{wrong[<span class="mi">0</span>][<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    SLOWED = <span class="mf">1.0</span>
+    <span class="k">if</span> sys.argv[<span class="mi">1</span>:<span class="mi">2</span>] == [<span class="s2">&quot;--slowed&quot;</span>]:
+        SLOWED = float(sys.argv[<span class="mi">2</span>])
+        <span class="k">del</span> sys.argv[<span class="mi">1</span>:<span class="mi">3</span>]
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">6</span> <span class="ow">or</span> sys.argv[<span class="mi">2</span>] <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;left&quot;</span>, <span class="s2">&quot;right&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> file_name <span class="ow">in</span> [sys.argv[<span class="mi">1</span>], *sys.argv[<span class="mi">5</span>:]]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>], float(sys.argv[<span class="mi">3</span>]), float(sys.argv[<span class="mi">4</span>]), sys.argv[<span class="mi">5</span>:],
+         SLOWED)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

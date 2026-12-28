@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="belt_factor.py"><meta property="og:description" content="Shows that the repeats in ⊕BELT were laid out in whole samples and then stretched by 1/0.92."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/belt/belt_factor.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>belt_factor.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the repeats in ⊕BELT were laid out in whole samples and then stretched by 1/0.92.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/belt/">checks/belt/</a></p><h1>belt_factor.py</h1><p>Shows that the repeats in ⊕BELT were laid out in whole samples and then stretched by 1/0.92.</p><p class="dim">118 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/belt/belt_factor.py">Open the plain file</a> · <button type="button" class="site-save" data-save="belt_factor.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the repeats in ⊕BELT were laid out in whole samples and then stretched by 1/0.92.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 belt_factor.py &quot;⊕BELT 0.mp4&quot; &quot;⊕BELT 1.mp4&quot; ...</span>
+
+<span class="sd">HOW. A sound file holds 44,100 heights a second, called samples. A program that repeats a note</span>
+<span class="sd">puts the repeat a whole number of samples later. If the finished sound is then stretched, the</span>
+<span class="sd">distances are whole numbers no longer, but they become whole again when they are multiplied by the</span>
+<span class="sd">right factor.</span>
+
+<span class="sd">STEP 1. The program takes one second of the left side every 1.5 seconds, without the pitches below</span>
+<span class="sd">300 hertz, and lays it on the 20 seconds that follow. Where the wave returns with a likeness of 0.95</span>
+<span class="sd">or more, it notes the distance, to about a hundredth of a sample: a parabola through the three</span>
+<span class="sd">highest values gives the fraction. Equal distances count once. At most 60 are used.</span>
+
+<span class="sd">STEP 2. Every distance is multiplied by a factor. AGREEMENT is 1 if all products lie equally far</span>
+<span class="sd">from a whole number, and about 0 if they are scattered. The program tries five million factors from</span>
+<span class="sd">0.3 to 1.3 and prints the agreement at 0.92, the best factor of all, and how far the products at</span>
+<span class="sd">0.92 lie from whole numbers. Nothing in the program favors 0.92 in the search.</span>
+
+<span class="sd">EXPECTED. In 0, 1, 5, 14, 15 and 20 the best of the five million is 0.92 itself. In 6 and 16 it ties</span>
+<span class="sd">with its simple fractions (a half, a third, two thirds), because all distances share a common step.</span>
+<span class="sd">In 2 and 9 other factors fit better, and in 19 several fit.</span>
+
+<span class="sd">CONTROL. The best factor that is not 0.92 or a simple fraction of it, and the agreement at 1, that</span>
+<span class="sd">is, of the distances as posted. Factors like 0.92 plus or minus one step of the distances reach 0.8</span>
+<span class="sd">to 0.9, because many distances are multiples of one another.</span>
+
+<span class="sd">GIVEN. The factor 0.92 was first noticed in twenty distances measured by another program, and then</span>
+<span class="sd">tested in this way.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder. About a minute for each video.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+AHEAD = <span class="mi">21</span> * RATE                                  <span class="c1"># heights in which a repeat is looked for</span>
+NEAREST = <span class="mi">4000</span>                                     <span class="c1"># shorter distances are not used</span>
+FACTORS = np.arange(<span class="mf">0.3</span>, <span class="mf">1.3</span>, <span class="mf">2e-7</span>)
+FRACTIONS = [<span class="mf">0.92</span> * a / b <span class="k">for</span> a, b <span class="ow">in</span> ((<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">1</span>, <span class="mi">2</span>), (<span class="mi">1</span>, <span class="mi">3</span>), (<span class="mi">2</span>, <span class="mi">3</span>), (<span class="mi">1</span>, <span class="mi">4</span>), (<span class="mi">3</span>, <span class="mi">4</span>), (<span class="mi">4</span>, <span class="mi">3</span>), (<span class="mi">5</span>, <span class="mi">4</span>),
+                                       (<span class="mi">2</span>, <span class="mi">5</span>), (<span class="mi">3</span>, <span class="mi">5</span>), (<span class="mi">4</span>, <span class="mi">5</span>), (<span class="mi">6</span>, <span class="mi">5</span>), (<span class="mi">5</span>, <span class="mi">6</span>), (<span class="mi">7</span>, <span class="mi">6</span>))]
+
+
+<span class="k">def</span> <span class="nf">without_deep</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The sound without the pitches below 300 hertz.&quot;&quot;&quot;</span>
+    parts = np.fft.rfft(heights)
+    hertz = np.fft.rfftfreq(len(heights), <span class="mi">1</span> / RATE)
+    parts /= np.sqrt(<span class="mi">1</span> + (<span class="mi">300</span> / np.maximum(hertz, <span class="mf">1e-3</span>)) ** <span class="mi">8</span>)
+    <span class="k">return</span> np.fft.irfft(parts, len(heights))
+
+
+<span class="k">def</span> <span class="nf">repeats_of</span>(piece, later):
+    <span class="sd">&quot;&quot;&quot;The likeness of the piece with every place of the sound that follows.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(later) + len(piece))))
+    products = np.fft.irfft(np.fft.rfft(later, size) * np.conj(np.fft.rfft(piece, size)), size)
+    energy = np.r_[<span class="mi">0</span>, np.cumsum(later ** <span class="mi">2</span>)]
+    energy = energy[len(piece):] - energy[:-len(piece)]
+    <span class="k">return</span> products[:len(energy)] / np.sqrt(np.maximum(energy, <span class="mf">1e-6</span> * energy.max())
+                                            * (piece @ piece) + <span class="mf">1e-12</span>)
+
+
+<span class="k">def</span> <span class="nf">distances</span>(heights):
+    <span class="sd">&quot;&quot;&quot;All different distances at which a second of the sound returns, in samples.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(heights) - AHEAD - RATE, int(<span class="mf">1.5</span> * RATE)):
+        piece = heights[start:start + RATE]
+        <span class="k">if</span> piece.std() &lt; <span class="mf">1e-3</span>:
+            <span class="k">continue</span>
+        alike = repeats_of(piece, heights[start + NEAREST:start + AHEAD])
+        <span class="k">while</span> (top := int(alike[<span class="mi">1</span>:-<span class="mi">1</span>].argmax()) + <span class="mi">1</span>) <span class="ow">and</span> alike[top] &gt;= <span class="mf">0.95</span>:
+            before, here, after = alike[top - <span class="mi">1</span>:top + <span class="mi">2</span>].copy()
+            found.append(NEAREST + top + <span class="mf">0.5</span> * (before - after) / (before - <span class="mi">2</span> * here + after))
+            alike[max(<span class="mi">0</span>, top - <span class="mi">2000</span>):top + <span class="mi">2000</span>] = -<span class="mi">1</span>
+    groups = []
+    <span class="k">for</span> distance <span class="ow">in</span> sorted(found):
+        <span class="k">if</span> groups <span class="ow">and</span> distance - groups[-<span class="mi">1</span>][-<span class="mi">1</span>] &lt; <span class="mi">5</span>:
+            groups[-<span class="mi">1</span>].append(distance)
+        <span class="k">else</span>:
+            groups.append([distance])
+    <span class="k">return</span> np.array([np.median(group) <span class="k">for</span> group <span class="ow">in</span> groups])
+
+
+<span class="k">def</span> <span class="nf">agreement</span>(factors, lengths):
+    parts = [np.abs(np.exp(<span class="mi">2</span>j * np.pi * np.outer(some, lengths)).mean(axis=<span class="mi">1</span>))
+             <span class="k">for</span> some <span class="ow">in</span> np.array_split(factors, len(factors) // <span class="mi">20000</span> + <span class="mi">1</span>)]
+    <span class="k">return</span> np.concatenate(parts)
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        lengths = distances(without_deep(sound(video, RATE, <span class="mi">0</span>)))
+        <span class="k">if</span> len(lengths) &lt; <span class="mi">8</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">: only </span>{len(lengths)}<span class="s2"> different distances, too few&quot;</span>, flush=<span class="kc">True</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> len(lengths) &gt; <span class="mi">60</span>:
+            lengths = lengths[np.linspace(<span class="mi">0</span>, len(lengths) - <span class="mi">1</span>, <span class="mi">60</span>).astype(int)]
+        fits = agreement(FACTORS, lengths)
+        ours, as_posted = agreement(np.array([<span class="mf">0.92</span>, <span class="mf">1.0</span>]), lengths)
+        best = int(fits.argmax())
+        other = np.min([np.abs(FACTORS - f) <span class="k">for</span> f <span class="ow">in</span> FRACTIONS], axis=<span class="mi">0</span>) &gt; <span class="mf">1e-4</span>
+        rival = int(np.where(other, fits, <span class="mi">0</span>).argmax())
+        products = <span class="mf">0.92</span> * lengths
+        off = np.median(np.abs(products - np.round(products)))
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">: </span>{len(lengths)}<span class="s2"> distances</span>\n<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;   agreement at 0.92: </span>{ours:<span class="s2">.3f</span>}<span class="s2">; the products lie </span>{off:<span class="s2">.3f</span>}<span class="s2"> of a sample from whole &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;numbers (by chance 0.25)</span>\n<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;   best of all factors: </span>{FACTORS[best]:<span class="s2">.6f</span>}<span class="s2"> with </span>{fits[best]:<span class="s2">.3f</span>}\n<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;   CONTROL: best other factor </span>{FACTORS[rival]:<span class="s2">.6f</span>}<span class="s2"> with </span>{fits[rival]:<span class="s2">.3f</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;as posted </span>{as_posted:<span class="s2">.3f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

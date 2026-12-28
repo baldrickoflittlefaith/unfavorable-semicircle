@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="random_letters.py"><meta property="og:description" content="Shows that a random number generator chose the letters of five Twitter series."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/posting-machine/random_letters.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>random_letters.py · Unfavorable Semicircle</title><meta name="description" content="Shows that a random number generator chose the letters of five Twitter series.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/posting-machine/">checks/posting-machine/</a></p><h1>random_letters.py</h1><p>Shows that a random number generator chose the letters of five Twitter series.</p><p class="dim">233 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/posting-machine/random_letters.py">Open the plain file</a> · <button type="button" class="site-save" data-save="random_letters.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/point.html">POINT</a></li><li><a href="../../../../wiki/programs.html">Programs that made the videos</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that a random number generator chose the letters of five Twitter series. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 random_letters.py nil.txt          NIL, 30,009 letters and digits</span>
+<span class="sd">    python3 random_letters.py nil.txt search   the same, and searches the starting number (minutes)</span>
+<span class="sd">    python3 random_letters.py point.txt        likewise lee.csv, el.csv and ria.csv</span>
+
+<span class="sd">The files are lists of the characters spoken in the clips. They are offered beside this program.</span>
+<span class="sd">nil.txt and point.txt are transcripts by tomasfra, saved in 2016 and 2017. For them an &quot;entry&quot; is what</span>
+<span class="sd">the transcript says of a clip, and not the clip itself. The three other lists were made by this</span>
+<span class="sd">project from saved clips. The program downloads nothing. It needs Python 3 and numpy.</span>
+
+<span class="sd">THE IDEA. A computer has no real chance. A &quot;random number generator&quot; is a calculation whose</span>
+<span class="sd">results only look irregular: it begins with one whole number, the starting number, and the same</span>
+<span class="sd">start always gives the same results. The generator tested here is the one in .NET, Microsoft&#39;s</span>
+<span class="sd">platform for Windows programs. To choose one of 36 sound files, a program takes the next number</span>
+<span class="sd">between 0 and 1, multiplies it by 36 and drops the fraction.</span>
+
+<span class="sd">TEST 1 needs no starting number. In this generator each number is the one 55 places before it</span>
+<span class="sd">minus the one 34 places before it (plus 1 if that is below 0). So the letters themselves must obey</span>
+<span class="sd">this rule. TEST 2 calculates the whole series from its starting number and compares it with every</span>
+<span class="sd">clip. THE SEARCH shows where the starting number comes from: .NET takes the time since the</span>
+<span class="sd">computer was switched on, in steps of 1/64 second. All 137 million such steps are tried on the</span>
+<span class="sd">first 14 characters.</span>
+
+<span class="sd">GIVEN. For TEST 2, the starting numbers found by this project, and the order of the sound files: 0</span>
+<span class="sd">to 9, then A to Z. EL and RIA have one more file between P and Q. Its sound is unknown, and it is</span>
+<span class="sd">written &quot;?&quot;.</span>
+
+<span class="sd">EXPECTED for NIL: both tests agree at every entry. The controls agree at 5.6% and 2.7%, about as</span>
+<span class="sd">often as chance gives. One saved clip of NIL, NIL 1, differs from its entry and from the calculation</span>
+<span class="sd">(F instead of 5). This program does not see it, because it reads the transcript.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+FILES_36 = <span class="s2">&quot;0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</span>
+FILES_37 = <span class="s2">&quot;0123456789ABCDEFGHIJKLMNOP?QRSTUVWXYZ&quot;</span>
+<span class="c1"># the name of the list: its starting number and its sound files, in order</span>
+SERIES = {
+    <span class="s2">&quot;nil&quot;</span>: (<span class="mi">205360484</span>, FILES_36),
+    <span class="s2">&quot;point&quot;</span>: (<span class="mi">74861000</span>, FILES_36),
+    <span class="s2">&quot;lee&quot;</span>: (<span class="mi">260636531</span>, FILES_36),
+    <span class="s2">&quot;el&quot;</span>: (<span class="mi">292334500</span>, FILES_37),
+    <span class="s2">&quot;ria&quot;</span>: (<span class="mi">194592234</span>, FILES_37),
+}
+<span class="c1"># the generator counts in whole numbers from 0 to M and divides by M</span>
+M = <span class="mi">2147483647</span>
+TICK = <span class="mf">15.625</span>                    <span class="c1"># milliseconds in one step of the Windows clock (1/64 second)</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ The lists</span>
+
+<span class="k">def</span> <span class="nf">read_list</span>(name):
+    <span class="sd">&quot;&quot;&quot;{number of the clip: number of its sound file}. Clips that nobody could read are left out.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    files = SERIES[series_name(name)][<span class="mi">1</span>]
+    <span class="k">if</span> name.endswith(<span class="s2">&quot;.csv&quot;</span>):
+        <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+            characters = {int(row[<span class="s2">&quot;number&quot;</span>]): row[<span class="s2">&quot;transcript&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)}
+    <span class="k">else</span>:
+        <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+            characters = dict(enumerate(file.read().strip()))
+    <span class="k">return</span> {number: files.index(character) <span class="k">for</span> number, character <span class="ow">in</span> characters.items()
+            <span class="k">if</span> len(character) == <span class="mi">1</span> <span class="ow">and</span> character <span class="ow">in</span> files}
+
+
+<span class="k">def</span> <span class="nf">series_name</span>(name):
+    <span class="k">return</span> os.path.splitext(os.path.basename(name))[<span class="mi">0</span>].lower()
+
+
+<span class="c1"># ------------------------------------------------------------------ The generator of .NET</span>
+
+<span class="k">def</span> <span class="nf">wrap</span>(number):
+    <span class="sd">&quot;&quot;&quot;.NET counts in 32 bits. A result that is too large or too small runs over to the other end.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> (number + <span class="mi">2</span> ** <span class="mi">31</span>) % <span class="mi">2</span> ** <span class="mi">32</span> - <span class="mi">2</span> ** <span class="mi">31</span>
+
+
+<span class="k">def</span> <span class="nf">subtract</span>(one, other):
+    difference = wrap(one - other)
+    <span class="k">return</span> np.where(difference &lt; <span class="mi">0</span>, wrap(difference + M), difference)
+
+
+<span class="k">def</span> <span class="nf">first_55_numbers</span>(starting_numbers):
+    <span class="sd">&quot;&quot;&quot;The 55 numbers with which the generator begins. Works for many starting numbers at once.&quot;&quot;&quot;</span>
+    table = np.zeros((<span class="mi">56</span>, len(starting_numbers)), np.int64)          <span class="c1"># row 0 is not used</span>
+    current = wrap(<span class="mi">161803398</span> - starting_numbers)
+    table[<span class="mi">55</span>] = current
+    following = np.ones(len(starting_numbers), np.int64)
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">55</span>):
+        place = <span class="mi">21</span> * i % <span class="mi">55</span>
+        table[place] = following
+        following = subtract(current, following)
+        current = table[place]
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):                                               <span class="c1"># four rounds of mixing</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">56</span>):
+            table[i] = subtract(table[i], table[<span class="mi">1</span> + (i + <span class="mi">30</span>) % <span class="mi">55</span>])
+    <span class="k">return</span> table[<span class="mi">1</span>:]
+
+
+<span class="k">def</span> <span class="nf">generate</span>(starting_number, how_many, sound_files):
+    <span class="sd">&quot;&quot;&quot;The numbers of the sound files that the generator chooses, one after another.&quot;&quot;&quot;</span>
+    row = [int(number) <span class="k">for</span> number <span class="ow">in</span> first_55_numbers(np.array([starting_number]))[:, <span class="mi">0</span>]]
+    <span class="k">for</span> _ <span class="ow">in</span> range(how_many):
+        row.append(int(subtract(row[-<span class="mi">55</span>], row[-<span class="mi">34</span>])))                <span class="c1"># the rule of the generator</span>
+    <span class="k">return</span> [int(number / M * sound_files) <span class="k">for</span> number <span class="ow">in</span> row[<span class="mi">55</span>:]]
+
+
+<span class="c1"># ---------------------------------------------------- Test 1: the rule, without a starting number</span>
+
+<span class="k">def</span> <span class="nf">obeys</span>(clips, sound_files, far=<span class="mi">55</span>, near=<span class="mi">34</span>):
+    <span class="sd">&quot;&quot;&quot;A letter shows the number of its file only, without the fraction that was dropped. So the</span>
+<span class="sd">    file must be the difference of the two earlier ones, or one less. Returns how often this</span>
+<span class="sd">    holds, and of how many.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    holds = total = <span class="mi">0</span>
+    <span class="k">for</span> number, file <span class="ow">in</span> clips.items():
+        <span class="k">if</span> number - far <span class="ow">in</span> clips <span class="ow">and</span> number - near <span class="ow">in</span> clips:
+            difference = clips[number - far] - clips[number - near]
+            holds += file <span class="ow">in</span> (difference % sound_files, (difference - <span class="mi">1</span>) % sound_files)
+            total += <span class="mi">1</span>
+    <span class="k">return</span> holds, total
+
+
+<span class="k">def</span> <span class="nf">shuffled</span>(clips):
+    order = np.random.default_rng(<span class="mi">1</span>).permutation(list(clips.values()))
+    <span class="k">return</span> dict(zip(clips, (int(file) <span class="k">for</span> file <span class="ow">in</span> order)))
+
+
+<span class="k">def</span> <span class="nf">test_the_rule</span>(clips, sound_files):
+    print(<span class="s2">&quot;1. THE RULE. Is each letter the one 55 places back minus the one 34 places back?&quot;</span>)
+    lines = [(<span class="s2">&quot;as posted&quot;</span>, obeys(clips, sound_files)),
+             (<span class="s2">&quot;CONTROL, the same letters shuffled&quot;</span>, obeys(shuffled(clips), sound_files))]
+    lines += [(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{far}<span class="s2"> and </span>{near}<span class="s2"> places back&quot;</span>, obeys(clips, sound_files, far, near))
+              <span class="k">for</span> far, near <span class="ow">in</span> ((<span class="mi">54</span>, <span class="mi">34</span>), (<span class="mi">56</span>, <span class="mi">34</span>), (<span class="mi">55</span>, <span class="mi">33</span>), (<span class="mi">55</span>, <span class="mi">35</span>))]
+    <span class="k">for</span> name, (holds, total) <span class="ow">in</span> lines:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: yes at </span>{holds:<span class="s2">,</span>}<span class="s2"> of </span>{total:<span class="s2">,</span>}<span class="s2"> places (</span>{holds / total:<span class="s2">.1%</span>}<span class="s2">)&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   luck alone gives 2 in </span>{sound_files}<span class="s2">, or </span>{<span class="mi">2</span> / sound_files:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 2: the whole series</span>
+
+<span class="k">def</span> <span class="nf">agreement</span>(clips, chosen, moved=<span class="mi">0</span>):
+    <span class="k">return</span> sum(chosen[number + moved] == file <span class="k">for</span> number, file <span class="ow">in</span> clips.items())
+
+
+<span class="k">def</span> <span class="nf">test_the_series</span>(clips, start, files):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE SERIES, calculated from the starting number </span>{start}<span class="s2">&quot;</span>)
+    length = max(clips) + <span class="mi">2</span>
+    chosen = generate(start, length, len(files))
+    first = min(clips)
+    print(<span class="sa">f</span><span class="s2">&quot;   60 characters from number </span>{first}<span class="s2"> on. - is a number without an entry&quot;</span>)
+    print(<span class="s2">&quot;      calculated:&quot;</span>, <span class="s2">&quot;&quot;</span>.join(files[file] <span class="k">for</span> file <span class="ow">in</span> chosen[first:first + <span class="mi">60</span>]))
+    print(<span class="s2">&quot;      listed    :&quot;</span>,
+          <span class="s2">&quot;&quot;</span>.join(files[clips[n]] <span class="k">if</span> n <span class="ow">in</span> clips <span class="k">else</span> <span class="s2">&quot;-&quot;</span> <span class="k">for</span> n <span class="ow">in</span> range(first, first + <span class="mi">60</span>)))
+    lines = [(<span class="s2">&quot;entry by entry&quot;</span>, agreement(clips, chosen)),
+             (<span class="s2">&quot;CONTROL, moved by one place&quot;</span>, agreement(clips, chosen, moved=<span class="mi">1</span>)),
+             (<span class="s2">&quot;CONTROL, the starting number one higher&quot;</span>,
+              agreement(clips, generate(start + <span class="mi">1</span>, length, len(files))))]
+    <span class="k">for</span> name, count <span class="ow">in</span> lines:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{count:<span class="s2">,</span>}<span class="s2"> of </span>{len(clips):<span class="s2">,</span>}<span class="s2"> agree (</span>{count / len(clips):<span class="s2">.1%</span>}<span class="s2">)&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   luck alone gives 1 in </span>{len(files)}<span class="s2">, or </span>{<span class="mi">1</span> / len(files):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    differing = [n <span class="k">for</span> n, file <span class="ow">in</span> clips.items() <span class="k">if</span> chosen[n] != file]
+    <span class="k">if</span> differing:
+        print(<span class="s2">&quot;   the numbers of the entries that differ:&quot;</span>, *differing[:<span class="mi">10</span>])
+
+
+<span class="k">def</span> <span class="nf">show_the_clock</span>(start):
+    <span class="sd">&quot;&quot;&quot;Does the starting number lie on a step of the Windows clock? By luck 1 number in 16 does.&quot;&quot;&quot;</span>
+    steps = int(np.ceil(start / TICK))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">   As milliseconds, </span>{start}<span class="s2"> is </span>{start / <span class="mi">3600000</span>:<span class="s2">.1f</span>}<span class="s2"> hours. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;Step </span>{steps:<span class="s2">,</span>}<span class="s2"> of the clock is at&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">   </span>{steps * TICK}<span class="s2"> ms, which without its fraction is </span>{int(steps * TICK)}<span class="s2">.&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">   If the two are equal, the clock can have given the starting number. &quot;</span>
+          <span class="s2">&quot;By chance</span>\n<span class="s2">   1 number in 16 would do.&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ The search</span>
+
+<span class="k">def</span> <span class="nf">search</span>(clips, sound_files):
+    <span class="sd">&quot;&quot;&quot;Try every step of the Windows clock, up to 2,147,483,647 milliseconds or 24.9 days.&quot;&quot;&quot;</span>
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE SEARCH. Which steps of the clock give the first 14 characters?&quot;</span>)
+    known = [(number, file) <span class="k">for</span> number, file <span class="ow">in</span> sorted(clips.items()) <span class="k">if</span> number &lt; <span class="mi">34</span>][:<span class="mi">14</span>]
+    <span class="k">if</span> len(known) &lt; <span class="mi">14</span>:
+        sys.exit(<span class="s2">&quot;   too few of the first 34 clips are held, &quot;</span>
+                 <span class="s2">&quot;so this list cannot be searched in this way&quot;</span>)
+    how_many, at_once, found = int(M / TICK), <span class="mi">200000</span>, []
+    <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">0</span>, how_many, at_once):
+        steps = np.arange(first, min(first + at_once, how_many))
+        starts = (steps * TICK).astype(np.int64)
+        table = first_55_numbers(starts)
+        possible = np.ones(len(starts), bool)
+        <span class="k">for</span> number, file <span class="ow">in</span> known:           <span class="c1"># the first 34 numbers come from the table alone</span>
+            chosen = subtract(table[number], table[number + <span class="mi">21</span>]) / M * sound_files
+            possible &amp;= chosen.astype(int) == file
+        found += [int(start) <span class="k">for</span> start <span class="ow">in</span> starts[possible]]
+        <span class="k">if</span> first % (at_once * <span class="mi">100</span>) == <span class="mi">0</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{first:<span class="s2">,</span>}<span class="s2"> of </span>{how_many:<span class="s2">,</span>}<span class="s2"> tried&quot;</span>, flush=<span class="kc">True</span>)
+    chance = how_many / sound_files ** <span class="mi">14</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   found: </span>{found}<span class="s2">. By luck alone </span>{chance:<span class="s2">.0e</span>}<span class="s2"> would be expected.&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">main</span>(name, with_search):
+    clips = read_list(name)
+    start, files = SERIES[series_name(name)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{series_name(name).upper()}<span class="s2">: </span>{len(clips):<span class="s2">,</span>}<span class="s2"> entries with a known character, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;numbers </span>{min(clips)}<span class="s2"> to </span>{max(clips)}\n<span class="s2">&quot;</span>)
+    test_the_rule(clips, len(files))
+    test_the_series(clips, start, files)
+    show_the_clock(start)
+    <span class="k">if</span> with_search:
+        search(clips, len(files))
+    print(<span class="s2">&quot;</span>\n<span class="s2">Letters written by a person, or chosen by another method, would agree no more &quot;</span>
+          <span class="s2">&quot;often than the</span>\n<span class="s2">controls do. One number therefore fixes the series, &quot;</span>
+          <span class="s2">&quot;except for</span>\n<span class="s2">entries listed as differing, and its order holds no message.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>) <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]) <span class="ow">or</span> series_name(sys.argv[<span class="mi">1</span>]) <span class="ow">not</span> <span class="ow">in</span> SERIES:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> is not one of the lists: &quot;</span>
+                 <span class="s2">&quot;nil.txt, point.txt, lee.csv, el.csv, ria.csv.&quot;</span>
+                 <span class="s2">&quot;</span>\n<span class="s2">They are on the wiki&#39;s page. Run the program without a file name for help.&quot;</span>)
+    <span class="k">if</span> len(sys.argv) == <span class="mi">3</span> <span class="ow">and</span> sys.argv[<span class="mi">2</span>] != <span class="s2">&quot;search&quot;</span>:
+        sys.exit(<span class="s2">&quot;The only word that can follow the list is: search&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], len(sys.argv) == <span class="mi">3</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="pic.py"><meta property="og:description" content="Shared helpers: read .rgb/.col sample files, find row widths, wrap, enhance, save."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/pictures-study/pic.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>pic.py · Unfavorable Semicircle</title><meta name="description" content="Shared helpers: read .rgb/.col sample files, find row widths, wrap, enhance, save.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/pictures-study/">analysis/pictures-study/</a></p><h1>pic.py</h1><p>Shared helpers: read .rgb/.col sample files, find row widths, wrap, enhance, save.</p><p class="dim">69 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/pictures-study/pic.py">Open the plain file</a> · <button type="button" class="site-save" data-save="pic.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared helpers: read .rgb/.col sample files, find row widths, wrap, enhance, save.&quot;&quot;&quot;</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+
+<span class="k">def</span> <span class="nf">load</span>(paths):
+    <span class="k">return</span> np.concatenate([np.fromfile(p, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>) <span class="k">for</span> p <span class="ow">in</span> paths]).astype(np.float32)
+
+
+<span class="k">def</span> <span class="nf">autocorr</span>(y, longest, highpass=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;Mean over channels of the normalised autocorrelation at lags 0..longest.&quot;&quot;&quot;</span>
+    y = np.asarray(y, np.float32)
+    <span class="k">if</span> y.ndim == <span class="mi">1</span>:
+        y = y[:, <span class="kc">None</span>]
+    <span class="k">if</span> highpass:
+        k = highpass
+        c = np.cumsum(np.pad(y, ((k + <span class="mi">1</span>, k), (<span class="mi">0</span>, <span class="mi">0</span>)), mode=<span class="s2">&quot;edge&quot;</span>), <span class="mi">0</span>, dtype=np.float64)
+        y = y - ((c[<span class="mi">2</span> * k + <span class="mi">1</span>:] - c[:-<span class="mi">2</span> * k - <span class="mi">1</span>]) / (<span class="mi">2</span> * k + <span class="mi">1</span>)).astype(np.float32)
+    y = y - y.mean(<span class="mi">0</span>)
+    n = len(y)
+    longest = min(longest, n - <span class="mi">2</span>)
+    m = <span class="mi">1</span> &lt;&lt; (n + longest).bit_length()
+    out = <span class="mi">0</span>
+    <span class="k">for</span> c <span class="ow">in</span> range(y.shape[<span class="mi">1</span>]):
+        a = np.fft.irfft(np.abs(np.fft.rfft(y[:, c], m)) ** <span class="mi">2</span>, m)[:longest + <span class="mi">1</span>]
+        <span class="k">if</span> a[<span class="mi">0</span>] &gt; <span class="mi">0</span>:
+            out = out + a / a[<span class="mi">0</span>]
+    <span class="k">return</span> out / y.shape[<span class="mi">1</span>] * n / np.arange(n, n - longest - <span class="mi">1</span>, -<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">wrap</span>(px, w, start=<span class="mi">0</span>, rows=<span class="kc">None</span>, columns=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;Rows of length w (may be fractional): row r starts at sample round(start + r*w).&quot;&quot;&quot;</span>
+    n = len(px)
+    columns = columns <span class="ow">or</span> int(np.ceil(w))
+    rows = rows <span class="ow">or</span> int(np.ceil((n - start) / w))
+    idx = np.round(start + np.arange(rows)[:, <span class="kc">None</span>] * w).astype(int) + np.arange(columns)
+    out = np.zeros((rows, columns) + px.shape[<span class="mi">1</span>:], np.float32)
+    ok = (idx &gt;= <span class="mi">0</span>) &amp; (idx &lt; n)
+    out[ok] = px[idx[ok]]
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">levels</span>(im, lo=<span class="mi">1</span>, hi=<span class="mi">99</span>, per_channel=<span class="kc">True</span>):
+    a = im.reshape(-<span class="mi">1</span>, im.shape[-<span class="mi">1</span>]) <span class="k">if</span> im.ndim == <span class="mi">3</span> <span class="k">else</span> im.reshape(-<span class="mi">1</span>, <span class="mi">1</span>)
+    ax = <span class="mi">0</span> <span class="k">if</span> per_channel <span class="k">else</span> <span class="kc">None</span>
+    l, h = np.percentile(a, lo, axis=ax), np.percentile(a, hi, axis=ax)
+    <span class="k">return</span> np.clip((im - l) / np.maximum(h - l, <span class="mf">1e-6</span>), <span class="mi">0</span>, <span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">save</span>(im, path, zoom=<span class="mi">1</span>, size=<span class="kc">None</span>, smooth=<span class="kc">False</span>):
+    <span class="sd">&quot;&quot;&quot;im in 0..1, grey or RGB.&quot;&quot;&quot;</span>
+    p = Image.fromarray((np.clip(im, <span class="mi">0</span>, <span class="mi">1</span>) * <span class="mi">255</span>).round().astype(np.uint8))
+    <span class="k">if</span> size:
+        p = p.resize(size, Image.LANCZOS <span class="k">if</span> smooth <span class="k">else</span> Image.NEAREST)
+    <span class="k">elif</span> zoom != <span class="mi">1</span>:
+        p = p.resize((round(p.width * zoom), round(p.height * zoom)), Image.LANCZOS <span class="k">if</span> smooth <span class="k">else</span> Image.NEAREST)
+    p.save(path)
+    <span class="k">return</span> p.size
+
+
+<span class="k">def</span> <span class="nf">blur</span>(im, s):
+    <span class="sd">&quot;&quot;&quot;Gaussian blur by FFT-free separable convolution.&quot;&quot;&quot;</span>
+    <span class="k">if</span> s &lt;= <span class="mi">0</span>:
+        <span class="k">return</span> im
+    r = int(<span class="mi">3</span> * s + <span class="mi">1</span>)
+    k = np.exp(-np.arange(-r, r + <span class="mi">1</span>) ** <span class="mi">2</span> / (<span class="mi">2</span> * s * s)); k /= k.sum()
+    <span class="k">for</span> ax <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        im = np.apply_along_axis(<span class="k">lambda</span> v: np.convolve(np.pad(v, r, mode=<span class="s2">&quot;reflect&quot;</span>) <span class="k">if</span> len(v) &gt; r <span class="k">else</span> np.pad(v, r, mode=<span class="s2">&quot;edge&quot;</span>), k, <span class="s2">&quot;valid&quot;</span>), ax, im)
+    <span class="k">return</span> im
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

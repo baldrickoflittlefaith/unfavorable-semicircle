@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="sound_length.py"><meta property="og:description" content="Shows how long the sound of a video lasts, beside its picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/sound_length.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sound_length.py · Unfavorable Semicircle</title><meta name="description" content="Shows how long the sound of a video lasts, beside its picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>sound_length.py</h1><p>Shows how long the sound of a video lasts, beside its picture.</p><p class="dim">82 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/sound_length.py">Open the plain file</a> · <button type="button" class="site-save" data-save="sound_length.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/rapid.html">RAPID</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows how long the sound of a video lasts, beside its picture. Written to be read.</span>
+
+<span class="sd">    python3 sound_length.py RAPID.webm</span>
+<span class="sd">    python3 sound_length.py GEN.mp4</span>
+
+<span class="sd">HOW. The sound is cut into seconds, and the loudness of each is measured in decibels below the</span>
+<span class="sd">loudest that a file can hold. Digital silence, where every value is zero, has no loudness and is</span>
+<span class="sd">written &quot;none&quot;. The program prints when the loudness changes by more than 20 decibels and stays so</span>
+<span class="sd">for five seconds. The length of the picture is the time at which its last frame is shown.</span>
+
+<span class="sd">GIVEN. Nothing but the video.</span>
+
+<span class="sd">CONTROL. The length of the picture in the same file.</span>
+
+<span class="sd">EXPECTED. RAPID: loud to 0:52, then silent for more than two hours, while the picture goes on.</span>
+<span class="sd">GEN: the sound lasts 291 seconds longer than the picture, and its last 94 seconds are very faint but</span>
+<span class="sd">not silent. Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+RATE = <span class="mi">8000</span>
+
+
+<span class="k">def</span> <span class="nf">picture_length</span>(video):
+    <span class="sd">&quot;&quot;&quot;The length of the picture in seconds: the time at which its last frame is shown.&quot;&quot;&quot;</span>
+    times = subprocess.run(
+        [<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;packet=pts_time&quot;</span>,
+         <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video], stdout=subprocess.PIPE, text=<span class="kc">True</span>).stdout.split()
+    <span class="k">return</span> max(float(time.strip(<span class="s2">&quot;,&quot;</span>)) <span class="k">for</span> time <span class="ow">in</span> times <span class="k">if</span> time[<span class="mi">0</span>].isdigit())
+
+
+<span class="k">def</span> <span class="nf">loudness</span>(video):
+    <span class="sd">&quot;&quot;&quot;The loudness of every second, in decibels. Digital silence is minus infinity.&quot;&quot;&quot;</span>
+    result = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+                             <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                            stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    sound = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+    seconds = len(sound) / RATE
+    whole = sound[:len(sound) // RATE * RATE].reshape(-<span class="mi">1</span>, RATE).astype(float)
+    <span class="k">with</span> np.errstate(divide=<span class="s2">&quot;ignore&quot;</span>):
+        <span class="k">return</span> <span class="mi">10</span> * np.log10((whole ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>)), seconds
+
+
+<span class="k">def</span> <span class="nf">clock</span>(seconds):
+    seconds = round(seconds)
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{seconds // <span class="mi">3600</span>}<span class="s2">:</span>{seconds // <span class="mi">60</span> % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">:</span>{seconds % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">words</span>(level):
+    <span class="k">return</span> <span class="s2">&quot;none, every value is zero&quot;</span> <span class="k">if</span> level &lt; -<span class="mi">120</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{level:<span class="s2">.0f</span>}<span class="s2"> decibels&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    picture = picture_length(video)
+    levels, sound = loudness(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}\n<span class="s2">   picture </span>{clock(picture)}<span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">   sound   </span>{clock(sound)}<span class="s2">, </span>{sound - picture:<span class="s2">+,.0f</span>}<span class="s2"> seconds&quot;</span>)
+    levels = np.maximum(levels, -<span class="mi">200</span>)
+    start, second = <span class="mi">0</span>, <span class="mi">1</span>
+    <span class="k">while</span> second &lt;= len(levels):
+        here = np.median(levels[start:second])
+        following = levels[second:second + <span class="mi">5</span>]
+        <span class="k">if</span> second == len(levels) <span class="ow">or</span> (np.abs(following - here) &gt; <span class="mi">20</span>).all():
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{clock(start)}<span class="s2"> to </span>{clock(second)}<span class="s2">: loudness </span>{words(here)}<span class="s2">&quot;</span>)
+            start = second
+        second += <span class="mi">1</span>
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

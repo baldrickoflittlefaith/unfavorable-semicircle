@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="bar_rows.py"><meta property="og:description" content="Tests whether the upper rows of the bar at the left of RAPID are the raw numbers of a small color picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/rapid/bar_rows.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bar_rows.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the upper rows of the bar at the left of RAPID are the raw numbers of a small color picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/rapid/">checks/rapid/</a></p><h1>bar_rows.py</h1><p>Tests whether the upper rows of the bar at the left of RAPID are the raw numbers of a small color picture.</p><p class="dim">94 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/rapid/bar_rows.py">Open the plain file</a> · <button type="button" class="site-save" data-save="bar_rows.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the upper rows of the bar at the left of RAPID are the raw numbers of a small</span>
+<span class="sd">color picture. Written to be read.</span>
+
+<span class="sd">    python3 picture_size.py RAPID &quot;RAPID-kvNPLt9dp_8.webm&quot;     writes RAPID-picture.png first</span>
+<span class="sd">    python3 bar_rows.py RAPID-picture.png</span>
+
+<span class="sd">THE IDEA. An uncompressed color picture is stored as one long row of numbers: red, green and blue</span>
+<span class="sd">of the first pixel, then of the second, and so on, line after line. If such numbers are shown as</span>
+<span class="sd">grays, two things follow.</span>
+<span class="sd">  1. A number is most like the one THREE places later, the same color of the next pixel, and less</span>
+<span class="sd">     like its direct neighbors, which are other colors.</span>
+<span class="sd">  2. A line of a picture resembles the line above it. If the bar shows pieces of the row of numbers</span>
+<span class="sd">     cut at equal distances, each of its rows must fit the row before after a move sideways, and</span>
+<span class="sd">     the move is always the same.</span>
+
+<span class="sd">THE TESTS. Rows 0 to 22 of the picture, columns 1 to 76.</span>
+<span class="sd">  1. The mean difference between a number and the one 1 to 12 places later in the same row.</span>
+<span class="sd">     CONTROL: rows 100 to 122.</span>
+<span class="sd">  2. The mean difference between each row and the one before, for all moves from -64 to 64 places.</span>
+<span class="sd">     CONTROLS: the 23 rows in 1,000 random orders, with all moves allowed; both halves of the rows</span>
+<span class="sd">     apart; and the rows below, 23 to 45.</span>
+
+<span class="sd">EXPECTED. 1: places 3, 6, 9 and 12 stand out, with 9.2 at place 3 against 12.1 at place 1; in the</span>
+<span class="sd">control the difference only grows with the distance. 2: move 55 is best, at 19.0, also in both</span>
+<span class="sd">halves; no random order does as well (21.2 at best). In the rows below 55 is number 12.</span>
+
+<span class="sd">LIMIT. mnat published this reading first. Which pixels stand where, and the width of the source</span>
+<span class="sd">picture, do not follow without an assumption about the numbers that are not shown. In test 1 the</span>
+<span class="sd">moves of 1 and 2 are low as well, as in a picture with little color.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+COLUMNS = slice(<span class="mi">1</span>, <span class="mi">77</span>)
+UPPER, LOWER, ELSEWHERE = (<span class="mi">0</span>, <span class="mi">23</span>), (<span class="mi">23</span>, <span class="mi">46</span>), (<span class="mi">100</span>, <span class="mi">123</span>)
+MOVES = range(-<span class="mi">64</span>, <span class="mi">65</span>)
+
+
+<span class="k">def</span> <span class="nf">inside_a_row</span>(rows):
+    <span class="k">return</span> {step: np.abs(rows[:, step:] - rows[:, :-step]).mean() <span class="k">for</span> step <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">13</span>)}
+
+
+<span class="k">def</span> <span class="nf">between_rows</span>(rows):
+    <span class="sd">&quot;&quot;&quot;For each move the mean difference of a row and the moved row before it.&quot;&quot;&quot;</span>
+    width, found = rows.shape[<span class="mi">1</span>], {}
+    <span class="k">for</span> move <span class="ow">in</span> MOVES:
+        here, before = rows[<span class="mi">1</span>:], rows[:-<span class="mi">1</span>]
+        <span class="k">if</span> move &gt;= <span class="mi">0</span>:
+            here, before = here[:, :width - move], before[:, move:]
+        <span class="k">else</span>:
+            here, before = here[:, -move:], before[:, :width + move]
+        found[move] = np.abs(here - before).mean()
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)
+    <span class="k">if</span> picture.shape != (<span class="mi">500</span>, <span class="mi">500</span>, <span class="mi">3</span>):
+        sys.exit(<span class="s2">&quot;The picture must have 500 x 500 pixels. picture_size.py writes it.&quot;</span>)
+    grey = picture[:, COLUMNS, <span class="mi">0</span>]
+
+    print(<span class="s2">&quot;1. INSIDE A ROW: mean difference, of 255 levels, from the number so many places later&quot;</span>)
+    print(<span class="s2">&quot;                     &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{step:<span class="s2">6d</span>}<span class="s2">&quot;</span> <span class="k">for</span> step <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">13</span>)))
+    <span class="k">for</span> title, part <span class="ow">in</span> ((<span class="s2">&quot;rows 0 to 22&quot;</span>, UPPER), (<span class="s2">&quot;CONTROL, 100 to 122&quot;</span>, ELSEWHERE)):
+        found = inside_a_row(grey[slice(*part)])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">18s</span>}<span class="s2">&quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">6.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> found.values()))
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. BETWEEN ROWS: the best moves, with the mean difference&quot;</span>)
+    <span class="k">for</span> title, (first, end) <span class="ow">in</span> ((<span class="s2">&quot;rows 0 to 22&quot;</span>, UPPER), (<span class="s2">&quot;rows 0 to 11&quot;</span>, (<span class="mi">0</span>, <span class="mi">12</span>)),
+                                (<span class="s2">&quot;rows 11 to 22&quot;</span>, (<span class="mi">11</span>, <span class="mi">23</span>)), (<span class="s2">&quot;CONTROL, 23 to 45&quot;</span>, LOWER)):
+        found = between_rows(grey[first:end])
+        best = sorted(found, key=found.get)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">18s</span>}<span class="s2"> &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{move}<span class="s2"> (</span>{found[move]:<span class="s2">.1f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> move <span class="ow">in</span> best[:<span class="mi">4</span>])
+              + <span class="sa">f</span><span class="s2">&quot;; middle of all </span>{np.median(list(found.values())):<span class="s2">.1f</span>}<span class="s2">; 55 is number &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{best.index(<span class="mi">55</span>) + <span class="mi">1</span>}<span class="s2">&quot;</span>)
+    rows, chance = grey[slice(*UPPER)], np.random.default_rng(<span class="mi">1</span>)
+    real = min(between_rows(rows).values())
+    lowest = [min(between_rows(rows[chance.permutation(len(rows))]).values())
+              <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, rows 0 to 22 in 1,000 random orders: </span>{min(lowest):<span class="s2">.1f</span>}<span class="s2"> at best; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{sum(value &lt;= real <span class="k">for</span> value <span class="ow">in</span> lowest)}<span class="s2"> do as well&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here. picture_size.py writes it.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

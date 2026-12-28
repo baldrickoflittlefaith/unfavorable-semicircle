@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="quot_text.py"><meta property="og:description" content="Lays QUOT&#x27;s values along a guessed text, 4 characters to a value."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/quot-text/quot_text.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>quot_text.py · Unfavorable Semicircle</title><meta name="description" content="Lays QUOT&#x27;s values along a guessed text, 4 characters to a value.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/quot-text/">analysis/quot-text/</a></p><h1>quot_text.py</h1><p>Lays QUOT&#x27;s values along a guessed text, 4 characters to a value.</p><p class="dim">76 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/quot-text/quot_text.py">Open the plain file</a> · <button type="button" class="site-save" data-save="quot_text.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/text-in-sound.html">Text played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Lays QUOT&#39;s values along a guessed text, 4 characters to a value.   PYTHON -B quot_text.py VIDEO EMPTYFOLDER</span>
+<span class="sd">Uses analysis/quot-sound/quot_read.py for the values. Marks in CHECKS.txt.&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys, os; sys.dont_write_bytecode = <span class="kc">True</span>
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(<span class="mi">0</span>, H+<span class="s2">&quot;/../quot-sound&quot;</span>)
+<span class="kn">import</span> numpy <span class="k">as</span> np
+V, S = sys.argv[<span class="mi">1</span>:<span class="mi">3</span>]; sys.argv[<span class="mi">1</span>:<span class="mi">5</span>] = [V, V, V, S]
+<span class="kn">import</span> quot_read <span class="k">as</span> q
+UNIT = <span class="s2">&quot;Estab Discon&quot;</span>; SG = <span class="mf">.45</span>; CAP = <span class="mf">12.</span>; INS = <span class="mf">7.</span>; DEL = <span class="mf">7.</span>; ENDP = <span class="mf">.7</span>
+
+
+<span class="k">def</span> <span class="nf">align</span>(v, off, unit=UNIT, layout=<span class="s2">&quot;LE&quot;</span>, stride=<span class="mi">4</span>, trace=<span class="kc">True</span>):
+    <span class="sd">&quot;&quot;&quot;Viterbi over characters. State: place in unit+CRLF (0..n+1) or n+2 = an added character; and the seen place mod stride.</span>
+<span class="sd">    v[j] is byte j*stride+stride-1 of the text; the free start gives the phase. Returns cost and list of (char or None, v index or None).&quot;&quot;&quot;</span>
+    n = len(unit); t = unit+<span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span>; P = n+<span class="mi">2</span>; code = np.array([ord(c) <span class="k">for</span> c <span class="ow">in</span> t], float); N = len(v)*stride
+    <span class="c1"># state = 2*p + e (p template place reached, e = 1 if the last step added a character after it)</span>
+    hid = np.zeros(P*<span class="mi">3</span>)                                                   <span class="c1"># hidden character before place p: for p=0 two kinds</span>
+    INF = <span class="mf">1e18</span>; cost = np.zeros((P, <span class="mi">3</span>)); cost[:, <span class="mi">1</span>:] = INF; back = []      <span class="c1"># second axis: 0 came normally, 1 came to E without line end, 2 added character</span>
+    prev = np.array([ord(t[p-<span class="mi">1</span>]) <span class="k">if</span> p <span class="k">else</span> <span class="mi">10</span> <span class="k">for</span> p <span class="ow">in</span> range(P)], float)/<span class="mi">256</span>
+    nxt = np.array([ord(t[(p+<span class="mi">1</span>) % P]) <span class="k">for</span> p <span class="ow">in</span> range(P)], float)/<span class="mi">256</span>
+    F = np.zeros((P, <span class="mi">3</span>)); 
+    <span class="k">if</span> layout == <span class="s2">&quot;LE&quot;</span>: F[:, <span class="mi">0</span>] = prev; F[:, <span class="mi">1</span>] = ord(unit[-<span class="mi">1</span>])/<span class="mi">256</span>
+    <span class="k">elif</span> layout == <span class="s2">&quot;BE&quot;</span>: F[:, <span class="mi">0</span>] = nxt; F[:, <span class="mi">1</span>] = nxt
+    order = [(p, k) <span class="k">for</span> p <span class="ow">in</span> range(P) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)]
+    pred = {}                                                             <span class="c1"># (p,k) &lt;- list of (p0, price)</span>
+    <span class="k">for</span> p <span class="ow">in</span> range(P):
+        a = [((p-<span class="mi">1</span>) % P, ENDP <span class="k">if</span> p == n <span class="k">else</span> <span class="mf">0.</span>)]; a.append(((p-<span class="mi">2</span>) % P <span class="k">if</span> p != <span class="mi">0</span> <span class="k">else</span> P-<span class="mi">2</span>, DEL))
+        pred[p, <span class="mi">0</span>] = a
+    pred[<span class="mi">0</span>, <span class="mi">1</span>] = [(n-<span class="mi">1</span>, ENDP), (n-<span class="mi">2</span>, DEL)]
+    <span class="k">for</span> b <span class="ow">in</span> range(N):
+        new = np.full((P, <span class="mi">3</span>), INF); bk = np.zeros((P, <span class="mi">3</span>), int); m = cost.min(<span class="mi">1</span>); am = cost.argmin(<span class="mi">1</span>)
+        <span class="k">for</span> (p, k), lst <span class="ow">in</span> pred.items():
+            c, w = min((m[p0]+pr, p0) <span class="k">for</span> p0, pr <span class="ow">in</span> lst); new[p, k] = c; bk[p, k] = w*<span class="mi">3</span>+am[w]
+        new[:, <span class="mi">2</span>] = m+INS; bk[:, <span class="mi">2</span>] = np.arange(P)*<span class="mi">3</span>+am
+        <span class="k">if</span> b % stride == stride-<span class="mi">1</span>:
+            z = v[b//stride]-off[b//stride]; e = (z-code[:, <span class="kc">None</span>]-F)**<span class="mi">2</span>/<span class="mi">2</span>/SG**<span class="mi">2</span>; e = np.minimum(e, CAP); e[:, <span class="mi">2</span>] = <span class="mf">1.5</span>; new = new+e
+        cost = new; back.append(bk.astype(np.int16))
+    i = int(cost.argmin()); tot = cost.min()
+    <span class="k">if</span> <span class="ow">not</span> trace: <span class="k">return</span> tot, <span class="kc">None</span>
+    path = []
+    <span class="k">for</span> b <span class="ow">in</span> range(N-<span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>): path.append((i//<span class="mi">3</span>, i % <span class="mi">3</span>)); i = back[b][i//<span class="mi">3</span>, i % <span class="mi">3</span>]
+    path.reverse(); <span class="k">return</span> tot, path
+
+
+<span class="k">def</span> <span class="nf">text_of</span>(path, unit=UNIT): t = unit+<span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span>; <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;?&quot;</span> <span class="k">if</span> k == <span class="mi">2</span> <span class="k">else</span> t[p] <span class="k">for</span> p, k <span class="ow">in</span> path)
+
+
+<span class="k">def</span> <span class="nf">smooth_offset</span>(r, ok, w=<span class="mi">12</span>):
+    t = np.arange(len(r)); K = np.exp(-(t[:, <span class="kc">None</span>]-t[<span class="kc">None</span>])**<span class="mi">2</span>/<span class="mi">2</span>/w**<span class="mi">2</span>)*ok; <span class="k">return</span> (K@np.where(ok, r, <span class="mi">0</span>))/np.maximum(K.sum(<span class="mi">1</span>), <span class="mf">1e-9</span>)
+
+
+<span class="k">def</span> <span class="nf">fit</span>(v, layout=<span class="s2">&quot;LE&quot;</span>, unit=UNIT, rounds=<span class="mi">4</span>):
+    off = np.full(len(v), <span class="mf">.1</span> <span class="k">if</span> layout == <span class="s2">&quot;LE&quot;</span> <span class="k">else</span> <span class="mf">.4</span>)
+    <span class="k">for</span> _ <span class="ow">in</span> range(rounds):
+        c, p = align(v, off, unit, layout); s = text_of(p, unit); pr = predict(s, layout); r = v-pr; ok = np.abs(r-off) &lt; <span class="mf">1.2</span>; off = smooth_offset(r, ok)
+    <span class="k">return</span> c, p, s, pr, r-off, off
+
+
+<span class="k">def</span> <span class="nf">predict</span>(s, layout=<span class="s2">&quot;LE&quot;</span>, stride=<span class="mi">4</span>):
+    a = np.array([ord(c) <span class="k">if</span> c != <span class="s2">&quot;?&quot;</span> <span class="k">else</span> np.nan <span class="k">for</span> c <span class="ow">in</span> s]); seen = a[stride-<span class="mi">1</span>::stride]
+    <span class="k">if</span> layout == <span class="s2">&quot;LE&quot;</span>: h = a[stride-<span class="mi">2</span>::stride]
+    <span class="k">elif</span> layout == <span class="s2">&quot;BE&quot;</span>: h = np.r_[a[stride::stride], np.nan][:len(seen)]
+    <span class="k">else</span>: h = <span class="mi">0</span>*seen
+    <span class="k">return</span> seen+np.where(np.isnan(h), <span class="mi">100</span> <span class="k">if</span> layout != <span class="s2">&quot;8&quot;</span> <span class="k">else</span> <span class="mi">0</span>, h)/<span class="mi">256</span>
+
+
+<span class="k">def</span> <span class="nf">show</span>(s): <span class="k">return</span> s.replace(<span class="s2">&quot;</span>\r<span class="s2">&quot;</span>, <span class="s2">&quot;&lt;CR&gt;&quot;</span>).replace(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;&lt;LF&gt;</span>\n<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    x = q.hold_tops(q.undo_filter(q.load(V)))[<span class="mi">0</span>]; v = x[::<span class="mi">480</span>]*<span class="mi">128</span>
+    c, p, s, pr, r, off = fit(v)
+    np.savez(S+<span class="s2">&quot;/fit.npz&quot;</span>, v=v, pr=pr, r=r, off=off); open(S+<span class="s2">&quot;/text.txt&quot;</span>, <span class="s2">&quot;w&quot;</span>).write(s)
+    print(<span class="s2">&quot;cost&quot;</span>, round(c, <span class="mi">1</span>), <span class="s2">&quot;| values within 1:&quot;</span>, round(np.nanmean(np.abs(np.where(np.isnan(r), <span class="mi">9</span>, r)) &lt; <span class="mi">1</span>), <span class="mi">3</span>), <span class="s2">&quot;| typical miss of those&quot;</span>, round(r[np.abs(r) &lt; <span class="mi">1</span>].std(), <span class="mi">3</span>), <span class="s2">&quot;| added&quot;</span>, s.count(<span class="s2">&quot;?&quot;</span>), <span class="s2">&quot;| copies&quot;</span>, s.count(UNIT))
+    print(show(s))
+    print(<span class="s2">&quot;values off by more than 0.8:&quot;</span>); 
+    <span class="k">for</span> j <span class="ow">in</span> np.flatnonzero(~(np.abs(r) &lt; <span class="mf">.8</span>)): print(j, round(v[j]-off[j], <span class="mi">2</span>), <span class="s2">&quot;wanted&quot;</span>, repr(s[<span class="mi">4</span>*j+<span class="mi">3</span>]), round(pr[j], <span class="mi">2</span>), <span class="s2">&quot;| text around&quot;</span>, repr(s[max(<span class="mi">0</span>, <span class="mi">4</span>*j-<span class="mi">9</span>):<span class="mi">4</span>*j+<span class="mi">3</span>]), <span class="s2">&quot;[&quot;</span>, repr(s[<span class="mi">4</span>*j+<span class="mi">3</span>]), <span class="s2">&quot;]&quot;</span>, repr(s[<span class="mi">4</span>*j+<span class="mi">4</span>:<span class="mi">4</span>*j+<span class="mi">13</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

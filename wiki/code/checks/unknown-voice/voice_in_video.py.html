@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="voice_in_video.py"><meta property="og:description" content="Finds which letter or digit the usual voice says in a longer or poorer recording."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/unknown-voice/voice_in_video.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>voice_in_video.py · Unfavorable Semicircle</title><meta name="description" content="Finds which letter or digit the usual voice says in a longer or poorer recording.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/unknown-voice/">checks/unknown-voice/</a></p><h1>voice_in_video.py</h1><p>Finds which letter or digit the usual voice says in a longer or poorer recording.</p><p class="dim">191 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/unknown-voice/voice_in_video.py">Open the plain file</a> · <button type="button" class="site-save" data-save="voice_in_video.py" hidden>Download</button> (10 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/brill-49999.html">BRILL 49999</a></li><li><a href="../../../../wiki/n-brill.html">N* BRILL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds which letter or digit the usual voice says in a longer or poorer recording.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 voice_in_video.py n-brill &quot;♐N_ BRILL-gqPFPw7g_QE.webm&quot; videos.csv</span>
+<span class="sd">    python3 voice_in_video.py 49999 &quot;♐BRILL 49999-D9X9r2QYFlc.webm&quot;</span>
+<span class="sd">    python3 voice_in_video.py 37067 nTceMc5r1Jw.mkv</span>
+
+<span class="sd">WHAT IT SHOWS.</span>
+<span class="sd">n-brill  N* BRILL plays the first 5,000 videos of the series BRILL, five seconds each. The voice</span>
+<span class="sd">         says the character of each video, in order. 18 of these videos are lost, and N* BRILL</span>
+<span class="sd">         gives their characters.</span>
+<span class="sd">49999    The long video BRILL 49999 says &quot;0 4 9 9 9&quot; at three places, under loud noise.</span>
+<span class="sd">37067    A recording that somebody made of a lost video, BRILL 37067, says 8.</span>
+
+<span class="sd">HOW. In the video 100453 a man reads A to Z and then 0 to 9 (one_recording.py shows that all clips</span>
+<span class="sd">are cut from it). The program cuts out the 36 words. Each is slid along a stretch of the sound, and</span>
+<span class="sd">their waves are compared at every place. The likeness (correlation) is 1 if they are the same and 0</span>
+<span class="sd">if unrelated. Only pitches from 90 to 1,700 hertz are used, where the voice is strongest. The</span>
+<span class="sd">character with the highest likeness is printed, with the one after it.</span>
+
+<span class="sd">GIVEN. The order of the reading, and where to listen: every five seconds in N* BRILL, and in BRILL</span>
+<span class="sd">49999 the times stated on its page (PLACES). For 37067 nothing but the file; its speed may differ a</span>
+<span class="sd">little, because it is a copy made from a screen, so 25 speeds from 0.97 to 1.03 are tried.</span>
+
+<span class="sd">CONTROLS. n-brill: the characters compared with the table one place further on. 49999: the same</span>
+<span class="sd">search two seconds before the first character and after the last, and at 1,500 places taken by lot</span>
+<span class="sd">from the whole video, without those near the three. 37067: the next best character.</span>
+
+<span class="sd">EXPECTED. n-brill: 4,747 of 4,747 characters agree, and about 140 one place further on. Some videos</span>
+<span class="sd">of BRILL say &quot;A, B, C&quot; and are counted by themselves, like the 116 places after them. There 97</span>
+<span class="sd">agree, and 19 are heard as B or C, which still sound from the video before; the right character</span>
+<span class="sd">is close behind, at 0.976 or more, and all others stay under 0.8. BRILL 3309, a lost video, lies</span>
+<span class="sd">after such a video too: 2 reaches 0.998 and C 0.989.</span>
+<span class="sd">49999: 0, 4, 9, 9, 9 at each place. The 4 has 0.85 or more. The 9 has 0.70 or more, but leads the</span>
+<span class="sd">next character by a small margin, so the three nines are less certain than the 4. The 0 has only</span>
+<span class="sd">0.22 at the third place. Of the places taken by lot 95% stay under 0.27, the highest reaches about</span>
+<span class="sd">0.5, and about one in six reaches 0.22, so the 0 rests on the first two places. 37067: 8, at about</span>
+<span class="sd">0.7, the next at about 0.5.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and one_recording.py and video_steps.py in the same folder. The</span>
+<span class="sd">reading (100453) is fetched by the program. videos.csv is the table of all videos on this wiki;</span>
+<span class="sd">N* BRILL has 118 MB. The recording of 37067 is on YouTube under the address nTceMc5r1Jw.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> one_recording <span class="kn">import</span> CHARACTERS, READING, fetch, find_words, load_sound
+<span class="kn">from</span> one_recording <span class="kn">import</span> RATE <span class="k">as</span> READING_RATE
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">4000</span>                                               <span class="c1"># enough for pitches up to 1,700 hertz</span>
+LOWEST, HIGHEST = <span class="mi">90</span>, <span class="mi">1700</span>
+HALF_A_WORD = <span class="mf">0.32</span>                                        <span class="c1"># seconds on either side of its middle</span>
+<span class="c1"># Seconds at which the 4 begins, and how long after it the others and the controls begin</span>
+FOURS = (<span class="mf">103.77</span>, <span class="mf">632.51</span>, <span class="mf">999.10</span>)
+PLACES = ((<span class="s2">&quot;control&quot;</span>, -<span class="mf">3.4</span>), (<span class="s2">&quot;0&quot;</span>, -<span class="mf">1.86</span>), (<span class="s2">&quot;4&quot;</span>, <span class="mf">0.0</span>), (<span class="s2">&quot;9&quot;</span>, <span class="mf">1.52</span>), (<span class="s2">&quot;9&quot;</span>, <span class="mf">3.07</span>), (<span class="s2">&quot;9&quot;</span>, <span class="mf">4.62</span>),
+          (<span class="s2">&quot;control&quot;</span>, <span class="mf">6.17</span>))
+
+
+<span class="k">def</span> <span class="nf">voice_only</span>(wave):
+    pitches = np.fft.rfft(wave - wave.mean())
+    hertz = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE)
+    pitches[(hertz &lt; LOWEST) | (hertz &gt; HIGHEST)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave))
+
+
+<span class="k">def</span> <span class="nf">cut_words</span>(video):
+    <span class="sd">&quot;&quot;&quot;The 36 words of the reading, by their character.&quot;&quot;&quot;</span>
+    middles = find_words(load_sound(video)) / READING_RATE
+    reading = voice_only(sound(video, RATE))
+    half = int(HALF_A_WORD * RATE)
+    <span class="k">return</span> {character: reading[int(middle * RATE) - half:int(middle * RATE) + half]
+            <span class="k">for</span> character, middle <span class="ow">in</span> zip(CHARACTERS[:<span class="mi">36</span>], middles)}
+
+
+<span class="k">class</span> <span class="nc">Listener</span>:
+    <span class="sd">&quot;&quot;&quot;Compares the 36 words with stretches of one length.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> __init__(self, words, length):
+        self.size = <span class="mi">2</span> ** int(np.ceil(np.log2(length + RATE)))
+        self.names = list(words)
+        self.long = len(next(iter(words.values())))
+        ready = [word - word.mean() <span class="k">for</span> word <span class="ow">in</span> words.values()]
+        self.words = np.conj(np.fft.rfft([w / np.linalg.norm(w) <span class="k">for</span> w <span class="ow">in</span> ready], self.size))
+
+    <span class="k">def</span> <span class="nf">hear</span>(self, stretch):
+        <span class="sd">&quot;&quot;&quot;The likeness of each word at its best place in the stretch.&quot;&quot;&quot;</span>
+        stretch = voice_only(stretch)
+        products = np.fft.irfft(np.fft.rfft(stretch, self.size) * self.words, self.size)
+        places = len(stretch) - self.long + <span class="mi">1</span>
+        squares = np.r_[<span class="mi">0</span>, np.cumsum(stretch ** <span class="mi">2</span>)]
+        power = squares[self.long:] - squares[:-self.long]
+        <span class="c1"># A nearly silent place would give a high likeness by chance: a floor for its strength</span>
+        power = np.maximum(power, <span class="mf">0.02</span> * power.max() + <span class="mf">1e-12</span>)
+        <span class="k">return</span> (np.abs(products[:, :places]) / np.sqrt(power)).max(axis=<span class="mi">1</span>)
+
+    <span class="k">def</span> <span class="nf">best</span>(self, scores):
+        first, second = np.argsort(-scores)[:<span class="mi">2</span>]
+        <span class="k">return</span> (<span class="sa">f</span><span class="s2">&quot;</span>{self.names[first]}<span class="s2"> </span>{scores[first]:<span class="s2">.2f</span>}<span class="s2">, next </span>{self.names[second]}<span class="s2"> &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;</span>{scores[second]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">n_brill</span>(words, video, table):
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        known = {int(row[<span class="s2">&quot;number&quot;</span>]): row[<span class="s2">&quot;char&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)
+                 <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;brill&quot;</span> <span class="ow">and</span> int(row[<span class="s2">&quot;number&quot;</span>]) &lt; <span class="mi">5000</span>}
+    wave = sound(video, RATE).astype(np.float32)
+    step = <span class="mi">5</span> * RATE
+    listener = Listener(words, step)
+    heard, sure, every = {}, {}, {}
+    <span class="k">for</span> number <span class="ow">in</span> range(min(<span class="mi">5000</span>, len(wave) // step)):
+        scores = listener.hear(wave[number * step:(number + <span class="mi">1</span>) * step].astype(float))
+        first, second = np.argsort(-scores)[:<span class="mi">2</span>]
+        heard[number], sure[number] = listener.names[first], (scores[first], scores[second])
+        every[number] = scores
+    single = [n <span class="k">for</span> n <span class="ow">in</span> known <span class="k">if</span> len(known[n]) == <span class="mi">1</span> <span class="ow">and</span> n <span class="ow">in</span> heard]
+    clear = [n <span class="k">for</span> n <span class="ow">in</span> single <span class="k">if</span> known.get(n - <span class="mi">1</span>) != <span class="s2">&quot;ABC&quot;</span>]
+    after = [n <span class="k">for</span> n <span class="ow">in</span> single <span class="k">if</span> known.get(n - <span class="mi">1</span>) == <span class="s2">&quot;ABC&quot;</span>]
+    three = [n <span class="k">for</span> n <span class="ow">in</span> known <span class="k">if</span> known[n] == <span class="s2">&quot;ABC&quot;</span> <span class="ow">and</span> n <span class="ow">in</span> heard]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(heard):<span class="s2">,</span>}<span class="s2"> places of five seconds; </span>{len(known):<span class="s2">,</span>}<span class="s2"> of these videos are held&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   one character: </span>{sum(heard[n] == known[n] <span class="k">for</span> n <span class="ow">in</span> clear):<span class="s2">,</span>}<span class="s2"> of </span>{len(clear):<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;agree with the table&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   videos that say A, B, C: </span>{sum(heard[n] <span class="ow">in</span> <span class="s1">&#39;ABC&#39;</span> <span class="k">for</span> n <span class="ow">in</span> three)}<span class="s2"> of </span>{len(three)}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;are heard as one of the three&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the place after such a video, where its C may still sound: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{sum(heard[n] == known[n] <span class="k">for</span> n <span class="ow">in</span> after)}<span class="s2"> of </span>{len(after)}<span class="s2"> agree&quot;</span>)
+    wrong = [n <span class="k">for</span> n <span class="ow">in</span> after <span class="k">if</span> heard[n] != known[n]]
+    <span class="k">if</span> wrong:
+        right = [every[n][listener.names.index(known[n])] <span class="k">for</span> n <span class="ow">in</span> wrong]
+        others = [max(score <span class="k">for</span> name, score <span class="ow">in</span> zip(listener.names, every[n])
+                      <span class="k">if</span> name <span class="ow">not</span> <span class="ow">in</span> <span class="s2">&quot;ABC&quot;</span> + known[n]) <span class="k">for</span> n <span class="ow">in</span> wrong]
+        print(<span class="sa">f</span><span class="s2">&quot;      the other </span>{len(wrong)}<span class="s2"> are heard as &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39; or &#39;</span>.join(sorted({heard[n] <span class="k">for</span> n <span class="ow">in</span> wrong}))}<span class="s2">. The right character has &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{min(right):<span class="s2">.3f</span>}<span class="s2"> or more there, and any that is not A, B or C </span>{max(others):<span class="s2">.2f</span>}<span class="s2"> &quot;</span>
+              <span class="s2">&quot;at most&quot;</span>)
+    moved = [n <span class="k">for</span> n <span class="ow">in</span> single <span class="k">if</span> n + <span class="mi">1</span> <span class="ow">in</span> heard]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, one place further on: </span>{sum(heard[n + <span class="mi">1</span>] == known[n] <span class="k">for</span> n <span class="ow">in</span> moved):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;the videos that are not held, with the likeness of the best and the next character:&quot;</span>)
+    <span class="k">for</span> number <span class="ow">in</span> sorted(set(heard) - set(known)):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{number}<span class="s2">: </span>{heard[number]}<span class="s2">   </span>{sure[number][<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">, </span>{sure[number][<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">long_49999</span>(words, video):
+    seconds = <span class="mf">1.1</span>
+    listener = Listener(words, int(seconds * RATE))
+    sides = sound(video, RATE, <span class="mi">0</span>), sound(video, RATE, <span class="mi">1</span>)
+    <span class="k">for</span> four <span class="ow">in</span> FOURS:
+        print(<span class="sa">f</span><span class="s2">&quot;the 4 at </span>{int(four // <span class="mi">60</span>)}<span class="s2">:</span>{four % <span class="mi">60</span>:<span class="s2">05.2f</span>}<span class="s2">&quot;</span>)
+        <span class="k">for</span> expected, after <span class="ow">in</span> PLACES:
+            begin = four + after - <span class="mf">0.2</span>
+            left, right = (wave[int(begin * RATE):int((begin + seconds) * RATE)] <span class="k">for</span> wave <span class="ow">in</span> sides)
+            scores = np.array([listener.hear(wave) <span class="k">for</span> wave <span class="ow">in</span> (left, right, left - right)])
+            side = scores.max(axis=<span class="mi">1</span>).argmax()
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{expected:<span class="s2">&gt;7</span>}<span class="s2">: </span>{listener.best(scores[side])}<span class="s2">   &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;(</span>{(<span class="s1">&#39;left&#39;</span>, <span class="s1">&#39;right&#39;</span>, <span class="s1">&#39;left minus right&#39;</span>)[side]}<span class="s2">)&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    last = len(sides[<span class="mi">0</span>]) / RATE - <span class="mi">5</span>
+    places = [t <span class="k">for</span> t <span class="ow">in</span> chance.uniform(<span class="mi">5</span>, last, <span class="mi">1500</span>) <span class="k">if</span> all(abs(t - <span class="mi">2</span> - f) &gt; <span class="mi">6</span> <span class="k">for</span> f <span class="ow">in</span> FOURS)]
+    highest = []
+    <span class="k">for</span> begin <span class="ow">in</span> places:
+        left, right = (wave[int(begin * RATE):int((begin + seconds) * RATE)] <span class="k">for</span> wave <span class="ow">in</span> sides)
+        highest.append(max(listener.hear(wave).max() <span class="k">for</span> wave <span class="ow">in</span> (left, right, left - right)))
+    highest = np.array(highest)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{len(highest):<span class="s2">,</span>}<span class="s2"> places taken by lot, the best character at each:&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   in the middle </span>{np.median(highest):<span class="s2">.2f</span>}<span class="s2">, 95% under </span>{np.quantile(highest, <span class="mf">.95</span>):<span class="s2">.2f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;99% under </span>{np.quantile(highest, <span class="mf">.99</span>):<span class="s2">.2f</span>}<span class="s2">, highest </span>{highest.max():<span class="s2">.2f</span>}<span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(highest &gt;= <span class="mf">0.22</span>).mean():<span class="s2">.0%</span>}<span class="s2"> reach 0.22&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">copy_37067</span>(words, video):
+    wave = sound(video, RATE)
+    results = np.zeros(<span class="mi">36</span>)
+    <span class="k">for</span> speed <span class="ow">in</span> np.arange(<span class="mf">0.97</span>, <span class="mf">1.0301</span>, <span class="mf">0.0025</span>):
+        changed = np.interp(np.arange(<span class="mi">0</span>, len(wave) - <span class="mi">1</span>, speed), np.arange(len(wave)), wave)
+        listener = Listener(words, len(changed))
+        results = np.maximum(results, listener.hear(changed))
+    order = np.argsort(-results)
+    print(<span class="s2">&quot;the recording of BRILL 37067, at the best speed of each character:&quot;</span>)
+    print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{CHARACTERS[k]}<span class="s2"> </span>{results[k]:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> k <span class="ow">in</span> order[:<span class="mi">6</span>]))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    arguments = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> <span class="ow">not</span> arguments <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;n-brill&quot;</span>, <span class="s2">&quot;49999&quot;</span>, <span class="s2">&quot;37067&quot;</span>):
+        sys.exit(__doc__)
+    check_files(arguments[<span class="mi">1</span>:], __doc__, <span class="mi">2</span> <span class="k">if</span> arguments[<span class="mi">0</span>] == <span class="s2">&quot;n-brill&quot;</span> <span class="k">else</span> <span class="mi">1</span>)
+    the_words = cut_words(fetch(*READING))
+    {<span class="s2">&quot;n-brill&quot;</span>: n_brill, <span class="s2">&quot;49999&quot;</span>: long_49999, <span class="s2">&quot;37067&quot;</span>: copy_37067}[arguments[<span class="mi">0</span>]](
+        the_words, *arguments[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

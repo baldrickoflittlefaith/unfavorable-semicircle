@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="level_lines.py"><meta property="og:description" content="Shows why the video scope of NEO consists of level lines."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/video-scopes/level_lines.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>level_lines.py · Unfavorable Semicircle</title><meta name="description" content="Shows why the video scope of NEO consists of level lines.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/video-scopes/">checks/video-scopes/</a></p><h1>level_lines.py</h1><p>Shows why the video scope of NEO consists of level lines.</p><p class="dim">57 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/video-scopes/level_lines.py">Open the plain file</a> · <button type="button" class="site-save" data-save="level_lines.py" hidden>Download</button> (2 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows why the video scope of NEO consists of level lines. Written to be read.</span>
+
+<span class="sd">    python3 level_lines.py ♐NEO.mp4 ♐CFO.mp4</span>
+
+<span class="sd">BACKGROUND. A video scope marks for every pixel how bright it is. NEO is a book: each frame is one</span>
+<span class="sd">letter, whose number is split into two halves from 0 to 15, one shown as red and one as green.</span>
+
+<span class="sd">WHAT IT SHOWS. The red and the green of NEO take 16 values only, the multiples of 16. Each of them</span>
+<span class="sd">is one line in the scope.</span>
+
+<span class="sd">HOW. Each frame becomes one color. For red, green and blue the program counts how many frames lie</span>
+<span class="sd">within 3 levels of a multiple of 16, and names the most frequent multiples. The two ends, 0 and</span>
+<span class="sd">256, are left out of the first count, because the colors of any picture that are too dark or too</span>
+<span class="sd">bright gather there.</span>
+
+<span class="sd">GIVEN. The distance of 16.</span>
+
+<span class="sd">CONTROLS. Values without such a rule are within 3 levels of a multiple in 7 of 16 cases, 44%. CFO</span>
+<span class="sd">is an ordinary picture of the same channel.</span>
+
+<span class="sd">EXPECTED. NEO: red and green nearly always on a multiple, red mostly on 6 and 7, which begin the</span>
+<span class="sd">numbers of all small letters, and then on 2, that of the space. CFO: about 44%.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. What the text says; read_text.py on the page of the hidden texts reads it.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+NEAR = <span class="mi">3</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    values = colours(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">: </span>{len(values):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+    <span class="k">for</span> name, column <span class="ow">in</span> zip((<span class="s2">&quot;red&quot;</span>, <span class="s2">&quot;green&quot;</span>, <span class="s2">&quot;blue&quot;</span>), values.T):
+        <span class="k">if</span> column.mean() &lt; <span class="mi">5</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">5</span>}<span class="s2"> is not used (mean </span>{column.mean():<span class="s2">.1f</span>}<span class="s2">)&quot;</span>)
+            <span class="k">continue</span>
+        step = np.rint(column / <span class="mi">16</span>).astype(int)
+        inner = (column &gt; <span class="mi">8</span>) &amp; (column &lt; <span class="mi">248</span>)
+        close = (np.abs(column - <span class="mi">16</span> * step) &lt;= NEAR)[inner].mean()
+        share = np.bincount(step, minlength=<span class="mi">17</span>) / len(step)
+        most = <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{k}<span class="s2"> (</span>{share[k]:<span class="s2">.0%</span>}<span class="s2">)&quot;</span> <span class="k">for</span> k <span class="ow">in</span> np.argsort(-share)[:<span class="mi">4</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">5</span>}<span class="s2"> within </span>{NEAR}<span class="s2"> levels of a multiple of 16: </span>{close:<span class="s2">.1%</span>}<span class="s2">; most frequent &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;multiples: </span>{most}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        main(file_name)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

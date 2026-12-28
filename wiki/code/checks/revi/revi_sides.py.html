@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="revi_sides.py"><meta property="og:description" content="Shows that the one-channel sound of REVI on Twitter is the two sides of a stereo recording added together."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/revi/revi_sides.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>revi_sides.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the one-channel sound of REVI on Twitter is the two sides of a stereo recording added together.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/revi/">checks/revi/</a></p><h1>revi_sides.py</h1><p>Shows that the one-channel sound of REVI on Twitter is the two sides of a stereo recording added together.</p><p class="dim">63 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/revi/revi_sides.py">Open the plain file</a> · <button type="button" class="site-save" data-save="revi_sides.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the one-channel sound of REVI on Twitter is the two sides of a stereo recording added</span>
+<span class="sd">together. Written to be read.</span>
+
+<span class="sd">    python3 revi_sides.py REVI.mp4 REVI-stereo.mp4</span>
+
+<span class="sd">REVI.mp4 is the video from Twitter. REVI-stereo.mp4 is a copy on YouTube,</span>
+<span class="sd">https://youtu.be/UY7M225eQ8A.</span>
+
+<span class="sd">HOW. Both sides of the stereo copy are far too loud, so that each rests high (up) or low (down).</span>
+<span class="sd">If the sound on Twitter is left + right, halved, then it must be up where both are up, down where</span>
+<span class="sd">both are down, and near zero where they are opposite. The two copies are laid on each other, all</span>
+<span class="sd">places are sorted by the state of the two sides, and the average height of the one-channel sound</span>
+<span class="sd">is printed for each of the four states.</span>
+
+<span class="sd">GIVEN. Nothing but the two files. The delay between them is found by the program.</span>
+
+<span class="sd">CONTROL. The same with a wrong delay of 1,000 places, 23 thousandths of a second.</span>
+
+<span class="sd">EXPECTED. +0.97, 0.00, 0.00 and -0.97. In the control all four lie between -0.16 and +0.17.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, sound
+
+RATE = <span class="mi">44100</span>
+CLEARLY = <span class="mf">0.5</span>                                     <span class="c1"># a side is up or down beyond this height</span>
+
+
+<span class="k">def</span> <span class="nf">delay_between</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;By how many places the second sound comes later than the first.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(one) + len(other))))
+    products = np.fft.irfft(np.fft.rfft(other, size) * np.conj(np.fft.rfft(one, size)), size)
+    best = int(products.argmax())
+    <span class="k">return</span> best <span class="k">if</span> best &lt; size // <span class="mi">2</span> <span class="k">else</span> best - size
+
+
+<span class="k">def</span> <span class="nf">main</span>(one_channel, stereo):
+    single = sound(one_channel, RATE)
+    left, right = sound(stereo, RATE, <span class="mi">0</span>), sound(stereo, RATE, <span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;the two sides of the stereo copy: likeness </span>{likeness(left, right):<span class="s2">.2f</span>}<span class="s2"> (1 would be the &quot;</span>
+          <span class="s2">&quot;same sound)&quot;</span>)
+    delay = delay_between(single, left + right)
+    <span class="k">for</span> words, moved <span class="ow">in</span> ((<span class="sa">f</span><span class="s2">&quot;in place, </span>{delay}<span class="s2"> samples later&quot;</span>, delay),
+                         (<span class="s2">&quot;CONTROL, 1,000 samples more&quot;</span>, delay + <span class="mi">1000</span>)):
+        first = max(<span class="mi">0</span>, -moved)
+        count = min(len(single) - first, len(left) - first - moved)
+        heights = single[first:first + count]
+        sides = [side[first + moved:first + moved + count] <span class="k">for</span> side <span class="ow">in</span> (left, right)]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{words}\n<span class="s2">   left   right    places     average height in the one-channel sound&quot;</span>)
+        <span class="k">for</span> a <span class="ow">in</span> (<span class="mi">1</span>, -<span class="mi">1</span>):
+            <span class="k">for</span> b <span class="ow">in</span> (<span class="mi">1</span>, -<span class="mi">1</span>):
+                here = (a * sides[<span class="mi">0</span>] &gt; CLEARLY) &amp; (b * sides[<span class="mi">1</span>] &gt; CLEARLY)
+                print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;up  &#39;</span> <span class="k">if</span> a &gt; <span class="mi">0</span> <span class="k">else</span> <span class="s1">&#39;down&#39;</span>}<span class="s2">   </span>{<span class="s1">&#39;up  &#39;</span> <span class="k">if</span> b &gt; <span class="mi">0</span> <span class="k">else</span> <span class="s1">&#39;down&#39;</span>}<span class="s2">   &quot;</span>
+                      <span class="sa">f</span><span class="s2">&quot;</span>{here.sum():<span class="s2">9,</span>}<span class="s2">   </span>{heights[here].mean():<span class="s2">+.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

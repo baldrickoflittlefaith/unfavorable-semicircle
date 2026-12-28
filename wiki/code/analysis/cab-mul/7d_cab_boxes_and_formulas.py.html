@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="7d_cab_boxes_and_formulas.py"><meta property="og:description" content="Closed black boxes in CAB, symmetry, 177,773 simple formulas."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/cab-mul/7d_cab_boxes_and_formulas.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>7d_cab_boxes_and_formulas.py · Unfavorable Semicircle</title><meta name="description" content="Closed black boxes in CAB, symmetry, 177,773 simple formulas.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/cab-mul/">analysis/cab-mul/</a></p><h1>7d_cab_boxes_and_formulas.py</h1><p>Closed black boxes in CAB, symmetry, 177,773 simple formulas.</p><p class="dim">54 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/cab-mul/7d_cab_boxes_and_formulas.py">Open the plain file</a> · <button type="button" class="site-save" data-save="7d_cab_boxes_and_formulas.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/cab.html">CAB</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Closed black boxes in CAB, symmetry, 177,773 simple formulas. python3 -I 7d_cab_boxes_and_formulas.py DATA_FOLDER&quot;&quot;&quot;</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np,sys,itertools
+S=sys.argv[<span class="mi">1</span>];c=np.load(S+<span class="s2">&quot;/cab_bw.npy&quot;</span>).reshape(<span class="mi">32</span>,<span class="mi">32</span>);w=c==<span class="mi">255</span>;miss=c==<span class="mi">128</span>
+<span class="k">def</span> <span class="nf">rects</span>(w,mn=<span class="mi">5</span>):
+    H=np.concatenate([np.zeros((<span class="mi">32</span>,<span class="mi">1</span>),int),np.cumsum(w,<span class="mi">1</span>)],<span class="mi">1</span>);V=np.concatenate([np.zeros((<span class="mi">1</span>,<span class="mi">32</span>),int),np.cumsum(w,<span class="mi">0</span>)],<span class="mi">0</span>);o=[]
+    <span class="k">for</span> r1 <span class="ow">in</span> range(<span class="mi">32</span>):
+        <span class="k">for</span> r2 <span class="ow">in</span> range(r1+mn,<span class="mi">32</span>):
+            ok=<span class="k">lambda</span> a,b:H[r1,b+<span class="mi">1</span>]-H[r1,a]==<span class="mi">0</span> <span class="ow">and</span> H[r2,b+<span class="mi">1</span>]-H[r2,a]==<span class="mi">0</span>
+            cs=[k <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">32</span>) <span class="k">if</span> V[r2+<span class="mi">1</span>,k]-V[r1,k]==<span class="mi">0</span>]
+            <span class="k">for</span> a,b <span class="ow">in</span> itertools.combinations(cs,<span class="mi">2</span>):
+                <span class="k">if</span> b-a&gt;=mn <span class="ow">and</span> ok(a,b): o.append((<span class="mi">2</span>*(r2-r1+b-a),r1,r2,a,b))
+    <span class="k">return</span> sorted(o,reverse=<span class="kc">True</span>)
+R=rects(w);print(len(R),R[:<span class="mi">25</span>])
+rng=np.random.default_rng(<span class="mi">0</span>);cells=np.argwhere(~miss);v=w[~miss];mx=[]
+<span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>): q=np.zeros((<span class="mi">32</span>,<span class="mi">32</span>),bool);q[~miss]=rng.permutation(v);r=rects(q);mx.append(r[<span class="mi">0</span>][<span class="mi">0</span>] <span class="k">if</span> r <span class="k">else</span> <span class="mi">0</span>)
+print(<span class="s2">&quot;random: biggest closed box perimeter mean&quot;</span>,np.mean(mx),<span class="s2">&quot;max&quot;</span>,max(mx))
+<span class="k">def</span> <span class="nf">runs</span>(w,ax):
+    o=[]
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">32</span>):
+        l=w[i] <span class="k">if</span> ax==<span class="mi">0</span> <span class="k">else</span> w[:,i];s=<span class="kc">None</span>
+        <span class="k">for</span> j <span class="ow">in</span> range(<span class="mi">33</span>):
+            <span class="k">if</span> j&lt;<span class="mi">32</span> <span class="ow">and</span> <span class="ow">not</span> l[j]: s=j <span class="k">if</span> s <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> s
+            <span class="k">elif</span> s <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+                <span class="k">if</span> j-s&gt;=<span class="mi">9</span>:o.append((<span class="s2">&quot;row&quot;</span> <span class="k">if</span> ax==<span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;col&quot;</span>,i,s,j-<span class="mi">1</span>))
+                s=<span class="kc">None</span>
+    <span class="k">return</span> o
+print(runs(w,<span class="mi">0</span>));print(runs(w,<span class="mi">1</span>))
+L=np.zeros((<span class="mi">32</span>,<span class="mi">32</span>),bool)
+<span class="k">for</span> k,i,a,b <span class="ow">in</span> runs(w,<span class="mi">0</span>)+runs(w,<span class="mi">1</span>):
+    <span class="k">if</span> k==<span class="s2">&quot;row&quot;</span>:L[i,a:b+<span class="mi">1</span>]=<span class="mi">1</span>
+    <span class="k">else</span>:L[a:b+<span class="mi">1</span>,i]=<span class="mi">1</span>
+m=~miss&amp;~L;print(<span class="s2">&quot;cells in long lines&quot;</span>,L.sum(),<span class="s2">&quot;elsewhere black share&quot;</span>,(~w&amp;m).sum()/m.sum(),m.sum())
+x=~w; 
+<span class="k">for</span> nm,h <span class="ow">in</span>((<span class="s2">&quot;mirror&quot;</span>,x[:,::-<span class="mi">1</span>]),(<span class="s2">&quot;flip&quot;</span>,x[::-<span class="mi">1</span>]),(<span class="s2">&quot;rot180&quot;</span>,x[::-<span class="mi">1</span>,::-<span class="mi">1</span>]),(<span class="s2">&quot;transpose&quot;</span>,x.T),(<span class="s2">&quot;anti&quot;</span>,x[::-<span class="mi">1</span>,::-<span class="mi">1</span>].T)):
+    h2={<span class="s2">&quot;mirror&quot;</span>:miss[:,::-<span class="mi">1</span>],<span class="s2">&quot;flip&quot;</span>:miss[::-<span class="mi">1</span>],<span class="s2">&quot;rot180&quot;</span>:miss[::-<span class="mi">1</span>,::-<span class="mi">1</span>],<span class="s2">&quot;transpose&quot;</span>:miss.T,<span class="s2">&quot;anti&quot;</span>:miss[::-<span class="mi">1</span>,::-<span class="mi">1</span>].T}[nm];k=~miss&amp;~h2;print(nm,round((x[k]==h[k]).mean(),<span class="mi">3</span>),end=<span class="s2">&quot;; &quot;</span>)
+p=(~w&amp;~miss).sum()/(~miss).sum();print(<span class="s2">&quot;chance&quot;</span>,round(p*p+(<span class="mi">1</span>-p)**<span class="mi">2</span>,<span class="mi">3</span>))
+<span class="c1"># formulas</span>
+rr,cc=np.mgrid[:<span class="mi">32</span>,:<span class="mi">32</span>];k=~miss;y=x[k];best=[]
+F={}
+<span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">32</span>):
+  <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">32</span>):
+    F[<span class="sa">f</span><span class="s2">&quot;</span>{a}<span class="s2">r+</span>{b}<span class="s2">c&quot;</span>]=(a*rr+b*cc);F[<span class="sa">f</span><span class="s2">&quot;</span>{a}<span class="s2">r^</span>{b}<span class="s2">c&quot;</span>]=(a*rr)^(b*cc);F[<span class="sa">f</span><span class="s2">&quot;</span>{a}<span class="s2">r&amp;</span>{b}<span class="s2">c&quot;</span>]=(a*rr)&amp;(b*cc);F[<span class="sa">f</span><span class="s2">&quot;</span>{a}<span class="s2">r|</span>{b}<span class="s2">c&quot;</span>]=(a*rr)|(b*cc);F[<span class="sa">f</span><span class="s2">&quot;(r+</span>{a}<span class="s2">)(c+</span>{b}<span class="s2">)&quot;</span>]=(rr+a)*(cc+b);F[<span class="sa">f</span><span class="s2">&quot;(r+</span>{a}<span class="s2">)^(c+</span>{b}<span class="s2">)&quot;</span>]=(rr+a)^(cc+b);F[<span class="sa">f</span><span class="s2">&quot;(r-</span>{a}<span class="s2">)2+(c-</span>{b}<span class="s2">)2&quot;</span>]=(rr-a)**<span class="mi">2</span>+(cc-b)**<span class="mi">2</span>
+    F[<span class="sa">f</span><span class="s2">&quot;max(|r-</span>{a}<span class="s2">|,|c-</span>{b}<span class="s2">|)&quot;</span>]=np.maximum(abs(rr-a),abs(cc-b))
+fk=[];X=[]
+<span class="k">for</span> n,f <span class="ow">in</span> F.items():
+    f=f[k]
+    <span class="k">for</span> t <span class="ow">in</span> range(<span class="mi">8</span>): X.append((f&gt;&gt;t)&amp;<span class="mi">1</span>);fk.append(<span class="sa">f</span><span class="s2">&quot;bit</span>{t}<span class="s2"> </span>{n}<span class="s2">&quot;</span>)
+    <span class="k">for</span> md <span class="ow">in</span>(<span class="mi">3</span>,<span class="mi">5</span>,<span class="mi">7</span>): 
+        <span class="k">for</span> q <span class="ow">in</span> range(md): X.append(f%md==q);fk.append(<span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2"> mod</span>{md}<span class="s2">==</span>{q}<span class="s2">&quot;</span>)
+X=np.array(X,dtype=np.float32);X-=X.mean(<span class="mi">1</span>,keepdims=<span class="kc">True</span>);sd=np.sqrt((X**<span class="mi">2</span>).sum(<span class="mi">1</span>));g=sd&gt;<span class="mi">3</span>;X=X[g]/sd[g,<span class="kc">None</span>];fk=[a <span class="k">for</span> a,b <span class="ow">in</span> zip(fk,g) <span class="k">if</span> b]
+<span class="k">def</span> <span class="nf">sc</span>(y): y=y-y.mean();<span class="k">return</span> np.abs(X@(y/np.sqrt(y@y)))
+s=sc(y.astype(np.float32));o=np.argsort(-s)[:<span class="mi">6</span>];print(len(fk),<span class="s2">&quot;formulas; best corr&quot;</span>,[(fk[i],round(float(s[i]),<span class="mi">3</span>)) <span class="k">for</span> i <span class="ow">in</span> o])
+sh=[sc(rng.permutation(y).astype(np.float32)).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">60</span>)];print(<span class="s2">&quot;shuffled best mean&quot;</span>,np.mean(sh),<span class="s2">&quot;max&quot;</span>,max(sh))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

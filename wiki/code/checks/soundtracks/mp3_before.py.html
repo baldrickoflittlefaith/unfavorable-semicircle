@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="mp3_before.py"><meta property="og:description" content="Finds out whether a soundtrack had been an MP3 before it was uploaded."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/mp3_before.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mp3_before.py · Unfavorable Semicircle</title><meta name="description" content="Finds out whether a soundtrack had been an MP3 before it was uploaded.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>mp3_before.py</h1><p>Finds out whether a soundtrack had been an MP3 before it was uploaded.</p><p class="dim">96 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/mp3_before.py">Open the plain file</a> · <button type="button" class="site-save" data-save="mp3_before.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds out whether a soundtrack had been an MP3 before it was uploaded. Written to be read.</span>
+
+<span class="sd">    python3 mp3_before.py VIDEO [SECOND]        SECOND is where the 10 seconds begin; usually 20</span>
+
+<span class="sd">HOW. MP3 cuts a sound into blocks of 576 places and stores each block coarsely. If such a sound is</span>
+<span class="sd">made an MP3 once more and the new blocks begin at the same places as the old ones, little is left</span>
+<span class="sd">to lose, because the values are coarse already. If they begin anywhere else, the loss is as large</span>
+<span class="sd">as for any sound. The program therefore encodes 10 seconds of the sound 576 times, each time</span>
+<span class="sd">beginning one place later, and measures the loss between 3,700 and 14,000 hertz. If one single</span>
+<span class="sd">beginning stands out, the sound has been an MP3, and this is where its blocks began. The measure</span>
+<span class="sd">is by how many &quot;spreads&quot; the best beginning is better than the usual one. A spread is the usual</span>
+<span class="sd">distance of the 576 losses from their middle.</span>
+
+<span class="sd">GIVEN. That an old MP3 had 44,100 places a second. MP3s at another rate are not found, and neither</span>
+<span class="sd">are those that were changed in speed afterward. So a negative result decides nothing.</span>
+
+<span class="sd">CONTROL. The second best beginning, and a sound without the trace: ⊕RATE.</span>
+
+<span class="sd">EXPECTED, in spreads, the best beginning and the second best:</span>
+<span class="sd">    REDLOC   from 60      22.9 and 3.9        RESET STRANGE YD from 600    8.4 and 3.6</span>
+<span class="sd">    HARVEST  from 3000    18.8 and 3.4        RELOCK           from 600    8.1 and 2.9</span>
+<span class="sd">    HOLDOUT  from 600     29.0 and 6.3        WINGSET          from 60     5.1 and 2.3</span>
+<span class="sd">    LONE     from 20      20.9 and 3.2        LOVE             from 40     5.0 and 1.9</span>
+<span class="sd">    CONTROL: ⊕RATE from 60   2.9 and 2.8</span>
+<span class="sd">The first four are clear, the others weaker. At the one place tried, this program does not show the</span>
+<span class="sd">trace in RETIO (3.3 and 3.0), JALVINSACH (7.5 and 6.3) and the long BRILL 49999 (2.1 and 2.1),</span>
+<span class="sd">where mp3_blocks.py, which looks for the blocks themselves, finds it clearly at two places each.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg with the MP3 encoder LAME (libmp3lame, usually included) and</span>
+<span class="sd">video_steps.py in the same folder. It takes two to four minutes.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+BLOCK = <span class="mi">576</span>
+SECONDS = <span class="mi">10</span>
+EDGE = <span class="mi">5000</span>                                        <span class="c1"># places left out at both ends</span>
+LOW, HIGH = <span class="mi">3700</span>, <span class="mi">14000</span>                            <span class="c1"># hertz</span>
+
+
+<span class="k">def</span> <span class="nf">through_mp3</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The sound after it was made an MP3 of 64,000 bits a second and decoded again.&quot;&quot;&quot;</span>
+    form = [<span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>]
+    mp3 = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *form, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;libmp3lame&quot;</span>, <span class="s2">&quot;-b:a&quot;</span>,
+                          <span class="s2">&quot;64k&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-write_xing&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;mp3&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         input=heights.astype(<span class="s2">&quot;&lt;f4&quot;</span>).tobytes(), stdout=subprocess.PIPE).stdout
+    <span class="k">if</span> <span class="ow">not</span> mp3:
+        sys.exit(<span class="s2">&quot;This ffmpeg has no MP3 encoder (libmp3lame).&quot;</span>)
+    <span class="k">return</span> np.frombuffer(subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;mp3&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, *form,
+                                         <span class="s2">&quot;-&quot;</span>], input=mp3, stdout=subprocess.PIPE).stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">later_by</span>(heights, again):
+    <span class="sd">&quot;&quot;&quot;By how many places the decoder returns the sound later.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** <span class="mi">20</span>
+    products = np.fft.irfft(np.fft.rfft(again, size) * np.conj(np.fft.rfft(heights, size)), size)
+    <span class="k">return</span> int(products[:<span class="mi">3000</span>].argmax())
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, second):
+    heights = sound(video, RATE, start=second, seconds=SECONDS + <span class="mf">0.1</span>)
+    <span class="k">if</span> len(heights) &lt; SECONDS * RATE + BLOCK <span class="ow">or</span> heights.std() &lt; <span class="mf">1e-4</span>:
+        sys.exit(<span class="s2">&quot;The sound is silent or too short there. Name another second.&quot;</span>)
+    count = SECONDS * RATE
+    hertz = np.fft.rfftfreq(count - <span class="mi">2</span> * EDGE, <span class="mi">1</span> / RATE)
+    band = (hertz &gt; LOW) &amp; (hertz &lt; HIGH)
+    later, losses = <span class="kc">None</span>, []
+    <span class="k">for</span> start <span class="ow">in</span> range(BLOCK):
+        piece = heights[start:start + count]
+        again = through_mp3(piece)
+        <span class="k">if</span> later <span class="ow">is</span> <span class="kc">None</span>:
+            later = later_by(piece, again)
+        again = again[later:later + count]
+        inside = slice(EDGE, count - EDGE)
+        <span class="k">if</span> len(again) &lt; count:
+            again = np.pad(again, (<span class="mi">0</span>, count - len(again)))
+        lost = np.abs(np.fft.rfft((piece - again)[inside])[band]) ** <span class="mi">2</span>
+        whole = np.abs(np.fft.rfft(piece[inside])[band]) ** <span class="mi">2</span>
+        losses.append(<span class="mi">10</span> * np.log10(lost.sum() / whole.sum()))
+    losses = np.array(losses)
+    usual = np.median(losses)
+    spread = <span class="mf">1.4826</span> * np.median(np.abs(losses - usual))
+    order = losses.argsort()
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">, from </span>{second:<span class="s2">,.0f</span>}<span class="s2"> s: usual loss </span>{usual:<span class="s2">.2f</span>}<span class="s2"> dB&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   best beginning   </span>{order[<span class="mi">0</span>]:<span class="s2">3</span>}<span class="s2">: </span>{(usual - losses[order[<span class="mi">0</span>]]) / spread:<span class="s2">5.1f</span>}<span class="s2"> spreads better&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, second  </span>{order[<span class="mi">1</span>]:<span class="s2">3</span>}<span class="s2">: </span>{(usual - losses[order[<span class="mi">1</span>]]) / spread:<span class="s2">5.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>], float(sys.argv[<span class="mi">2</span>]) <span class="k">if</span> len(sys.argv) &gt; <span class="mi">2</span> <span class="k">else</span> <span class="mf">20.0</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

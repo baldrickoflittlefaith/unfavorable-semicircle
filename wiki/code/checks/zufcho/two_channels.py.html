@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="two_channels.py"><meta property="og:description" content="Shows that the two channels of ZUFCHO hold unrelated sounds, and that the right one says E in the usual voice."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/zufcho/two_channels.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>two_channels.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the two channels of ZUFCHO hold unrelated sounds, and that the right one says E in the usual voice.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/zufcho/">checks/zufcho/</a></p><h1>two_channels.py</h1><p>Shows that the two channels of ZUFCHO hold unrelated sounds, and that the right one says E in the usual voice.</p><p class="dim">75 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/zufcho/two_channels.py">Open the plain file</a> · <button type="button" class="site-save" data-save="two_channels.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the two channels of ZUFCHO hold unrelated sounds, and that the right one says E in</span>
+<span class="sd">the usual voice. Written to be read.</span>
+
+<span class="sd">    python3 two_channels.py ZUFCHO-VVUJIxHRHUU.webm ♐100453-9zdcg1wzGYU.mp4</span>
+
+<span class="sd">BACKGROUND. In the video 100453, of the original series of 2015, a man reads A to Z and 0 to 9. The</span>
+<span class="sd">short clips of the first channel were cut from this reading.</span>
+
+<span class="sd">HOW. 1. The left channel is laid on the right one, moved by up to half a second either way, before</span>
+<span class="sd">the handshake (0 to 2.8 seconds) and during it (2.81 to 3.79). The likeness (correlation) is 1 if</span>
+<span class="sd">two waves are the same, 0 if they are unrelated. 2. The 36 words are cut out of the reading, and</span>
+<span class="sd">each is laid on every place of the right channel before the handshake.</span>
+
+<span class="sd">GIVEN. The time of the handshake, and the order of the reading.</span>
+
+<span class="sd">CONTROLS. 1: the left channel played backward, which has the same pitches. 2: the 35 other</span>
+<span class="sd">characters, and the E played backward.</span>
+
+<span class="sd">EXPECTED. 1: 0.08 and 0.20, about the same as backward (0.08 and 0.18). 2: E at 0.99, and the next</span>
+<span class="sd">character, N, at 0.82.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. What the left channel says, or from which copy the E was taken. Someone who</span>
+<span class="sd">says E twice makes two different waves, so it is this recording.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py, voice_in_video.py and one_recording.py in the</span>
+<span class="sd">same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+<span class="kn">from</span> voice_in_video <span class="kn">import</span> RATE <span class="k">as</span> VOICE_RATE, Listener, cut_words
+
+RATE = <span class="mi">44100</span>
+LOWEST, HIGHEST = <span class="mi">60</span>, <span class="mi">3500</span>                         <span class="c1"># pitches compared between the channels</span>
+PARTS = ((<span class="s2">&quot;before the handshake&quot;</span>, <span class="mf">0.0</span>, <span class="mf">2.8</span>), (<span class="s2">&quot;during the handshake&quot;</span>, <span class="mf">2.81</span>, <span class="mf">3.79</span>))
+
+
+<span class="k">def</span> <span class="nf">band</span>(wave):
+    pitches = np.fft.rfft(wave)
+    hertz = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE)
+    pitches[(hertz &lt; LOWEST) | (hertz &gt; HIGHEST)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave))
+
+
+<span class="k">def</span> <span class="nf">best_shift</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The highest likeness at any shift up to half a second.&quot;&quot;&quot;</span>
+    size, most = <span class="mi">2</span> ** <span class="mi">19</span>, RATE // <span class="mi">2</span>
+    products = np.fft.irfft(np.fft.rfft(one, size) * np.conj(np.fft.rfft(other, size)), size)
+    near = np.r_[products[:most], products[-most:]]
+    <span class="k">return</span> np.abs(near).max() / np.sqrt((one @ one) * (other @ other))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, reading):
+    left, right = (band(sound(video, RATE, side)) <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>))
+    print(<span class="s2">&quot;1. the left channel against the right one&quot;</span>)
+    <span class="k">for</span> title, begin, end <span class="ow">in</span> PARTS:
+        one, other = (wave[int(begin * RATE):int(end * RATE)] <span class="k">for</span> wave <span class="ow">in</span> (left, right))
+        still = abs(one @ other) / np.sqrt((one @ one) * (other @ other))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: </span>{still:<span class="s2">.3f</span>}<span class="s2"> as they stand, </span>{best_shift(one, other):<span class="s2">.2f</span>}<span class="s2"> at the best &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;shift. CONTROL, left backward: </span>{best_shift(one[::-<span class="mi">1</span>], other):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+    words = cut_words(reading)
+    stretch = sound(video, VOICE_RATE, <span class="mi">1</span>)[:int(<span class="mf">2.8</span> * VOICE_RATE)]
+    listener = Listener(words, len(stretch))
+    print(<span class="s2">&quot;2. the voice in the right channel, compared with the 36 characters&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{listener.best(listener.hear(stretch))}<span class="s2">&quot;</span>)
+    backwards = Listener({<span class="s2">&quot;E&quot;</span>: words[<span class="s2">&quot;E&quot;</span>][::-<span class="mi">1</span>]}, len(stretch)).hear(stretch)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the E backward: </span>{backwards[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

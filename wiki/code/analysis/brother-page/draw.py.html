@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="draw.py"><meta property="og:description" content="The four drawings of the square that stands twice in BROTHER, on a dark ground and with letters for a phone."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/brother-page/draw.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>draw.py · Unfavorable Semicircle</title><meta name="description" content="The four drawings of the square that stands twice in BROTHER, on a dark ground and with letters for a phone.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/brother-page/">analysis/brother-page/</a></p><h1>draw.py</h1><p>The four drawings of the square that stands twice in BROTHER, on a dark ground and with letters for a phone.</p><p class="dim">92 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/brother-page/draw.py">Open the plain file</a> · <button type="button" class="site-save" data-save="draw.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/brother.html">BROTHER</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;The four drawings of the square that stands twice in BROTHER, on a dark ground and with letters for a phone.</span>
+
+<span class="sd">    python3 -B analysis/brother-page/draw.py        (from the project folder)</span>
+
+<span class="sd">Reads BROTHER-picture.png beside it, which checks/true-sizes/picture_size.py writes from the 32 videos. The earlier drawings of the same</span>
+<span class="sd">things are analysis/mnat-repo/pictures/brother-square.png, analysis/mnat-round13/corner-as-posted.png and corner-lacking.png, and</span>
+<span class="sd">analysis/mnat-round12/brother-levels.png; the limits are those of their programs.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image, ImageDraw, ImageFont
+<span class="kn">from</span> scipy.ndimage <span class="kn">import</span> maximum_filter, uniform_filter
+
+OUT = <span class="s2">&quot;analysis/brother-page/&quot;</span>
+GROUND, INK, ORANGE, BLUE = <span class="s2">&quot;#0c0c0c&quot;</span>, <span class="s2">&quot;#f2f2f2&quot;</span>, (<span class="mi">255</span>, <span class="mi">140</span>, <span class="mi">0</span>), np.array([<span class="mi">90</span>, <span class="mi">160</span>, <span class="mf">255.</span>])
+font = <span class="k">lambda</span> size: ImageFont.truetype(<span class="s2">&quot;DejaVuSans.ttf&quot;</span>, size)
+P = np.asarray(Image.open(OUT + <span class="s2">&quot;BROTHER-picture.png&quot;</span>).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(int)
+Y, X = np.mgrid[:<span class="mi">512</span>, :<span class="mi">512</span>]
+FAR = abs(Y - <span class="mf">255.5</span>) + abs(X - <span class="mf">255.5</span>)                                    <span class="c1"># from the middle of the picture, along the rows and columns</span>
+IN = FAR &lt;= <span class="mi">146</span>                                                          <span class="c1"># well inside the square</span>
+MIDDLE, CORNER = P, np.roll(P, (<span class="mi">256</span>, <span class="mi">256</span>), (<span class="mi">0</span>, <span class="mi">1</span>))                       <span class="c1"># the second brings the four corners together in the middle</span>
+CUT = slice(<span class="mi">108</span>, <span class="mi">404</span>)
+
+
+<span class="k">def</span> <span class="nf">large</span>(a, k):
+    <span class="k">return</span> Image.fromarray(np.repeat(np.repeat(np.clip(a, <span class="mi">0</span>, <span class="mi">255</span>).astype(np.uint8), k, <span class="mi">0</span>), k, <span class="mi">1</span>))
+
+
+<span class="k">def</span> <span class="nf">pair</span>(tiles, names, size, file):
+    w, h = tiles[<span class="mi">0</span>].size
+    im = Image.new(<span class="s2">&quot;RGB&quot;</span>, (<span class="mi">2</span> * w + <span class="mi">60</span>, h + <span class="mi">2</span> * size + <span class="mi">20</span>), GROUND)
+    d = ImageDraw.Draw(im)
+    <span class="k">for</span> i, (t, n) <span class="ow">in</span> enumerate(zip(tiles, names)):
+        x = <span class="mi">20</span> + i * (w + <span class="mi">20</span>)
+        im.paste(t, (x, <span class="mi">2</span> * size))
+        d.text((x + w / <span class="mi">2</span>, size), n, font=font(size), fill=INK, anchor=<span class="s2">&quot;mm&quot;</span>)
+    im.save(OUT + file, optimize=<span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">outlined</span>(a):
+    im = large(a[CUT, CUT], <span class="mi">2</span>)
+    m, r = (<span class="mf">255.5</span> - CUT.start + <span class="mf">.5</span>) * <span class="mi">2</span>, <span class="mi">150</span> * <span class="mi">2</span>                          <span class="c1"># the copy ends 150 pixels from its middle</span>
+    ImageDraw.Draw(im).line([(m, m - r), (m + r, m), (m, m + r), (m - r, m), (m, m - r)], fill=ORANGE, width=<span class="mi">3</span>)
+    <span class="k">return</span> im
+
+
+pair([outlined(MIDDLE), outlined(CORNER)], [<span class="s2">&quot;The middle&quot;</span>, <span class="s2">&quot;The four corners&quot;</span>], <span class="mi">46</span>, <span class="s2">&quot;square.png&quot;</span>)
+alone = <span class="k">lambda</span> a: large(np.where(IN[..., <span class="kc">None</span>], a, <span class="mi">12</span>)[CUT, CUT], <span class="mi">3</span>)
+pair([alone(CORNER), alone(MIDDLE)], [<span class="s2">&quot;The four corners&quot;</span>, <span class="s2">&quot;The middle&quot;</span>], <span class="mi">66</span>, <span class="s2">&quot;square-as-posted.png&quot;</span>)
+
+<span class="c1"># Turned by 45 degrees, two steps to a pixel, nearest pixel only. Blue: lit here, dark in the other square and in the pixels around</span>
+g = np.arange(-<span class="mi">104</span>, <span class="mi">104</span>, <span class="mf">.5</span>) + <span class="mf">.25</span>
+V, U = np.meshgrid(g, g, indexing=<span class="s2">&quot;ij&quot;</span>)
+s = <span class="mf">.5</span> ** <span class="mf">.5</span>
+rows, cols = np.round(<span class="mf">255.5</span> + (V - U) * s).astype(int), np.round(<span class="mf">255.5</span> + (V + U) * s).astype(int)
+
+
+<span class="k">def</span> <span class="nf">lacking</span>(a, b):
+    a, b = a.max(<span class="mi">2</span>), maximum_filter(b.max(<span class="mi">2</span>), <span class="mi">3</span>)
+    out = np.repeat((a * <span class="mf">.4</span>)[..., <span class="kc">None</span>], <span class="mi">3</span>, <span class="mi">2</span>)
+    out[(a &gt;= <span class="mi">40</span>) &amp; (b &lt;= <span class="mi">10</span>)] = BLUE
+    <span class="k">return</span> large(out[rows, cols], <span class="mi">2</span>)
+
+
+pair([lacking(CORNER, MIDDLE), lacking(MIDDLE, CORNER)], [<span class="s2">&quot;Blue: corners only&quot;</span>, <span class="s2">&quot;Blue: middle only&quot;</span>], <span class="mi">62</span>, <span class="s2">&quot;square-lacking.png&quot;</span>)
+
+<span class="c1"># The few exact brightnesses, and the share of the lit values on them in windows of 24 x 24 pixels</span>
+lit = CORNER[IN]
+lit = lit[lit &gt; <span class="mi">20</span>]
+levels = np.flatnonzero(np.bincount(lit, minlength=<span class="mi">256</span>) &gt;= <span class="mf">.015</span> * len(lit))
+near = np.unique(levels[:, <span class="kc">None</span>] + np.arange(-<span class="mi">2</span>, <span class="mi">3</span>))
+print(<span class="s2">&quot;levels:&quot;</span>, levels.tolist())
+is_lit = P &gt; <span class="mi">20</span>
+hits, all_lit = [uniform_filter(q.sum(<span class="mi">2</span>).astype(float), <span class="mi">24</span>, mode=<span class="s2">&quot;wrap&quot;</span>) <span class="k">for</span> q <span class="ow">in</span> (is_lit &amp; np.isin(P, near), is_lit)]
+share = np.where(all_lit &gt; <span class="mf">.15</span>, hits / np.maximum(all_lit, <span class="mf">1e-9</span>), np.nan)
+low, high = np.array([<span class="mi">24</span>, <span class="mi">60</span>, <span class="mf">140.</span>]), np.array([<span class="mi">255</span>, <span class="mi">224</span>, <span class="mf">90.</span>])
+colour = np.where(np.isnan(share)[..., <span class="kc">None</span>], <span class="mi">70</span>, low + (high - low) * np.nan_to_num(share)[..., <span class="kc">None</span>])
+part = slice(<span class="mi">195</span>, <span class="mi">262</span>), slice(<span class="mi">256</span>, <span class="mi">345</span>)
+im = Image.new(<span class="s2">&quot;RGB&quot;</span>, (<span class="mi">1128</span>, <span class="mi">1810</span>), GROUND)
+d = ImageDraw.Draw(im)
+write = <span class="k">lambda</span> x, y, words, size=<span class="mi">42</span>, anchor=<span class="s2">&quot;mm&quot;</span>: d.text((x, y), words, font=font(size), fill=INK, anchor=anchor)
+write(<span class="mi">564</span>, <span class="mi">36</span>, <span class="s2">&quot;One place in both squares&quot;</span>)
+<span class="k">for</span> i, (a, n) <span class="ow">in</span> enumerate(((CORNER, <span class="s2">&quot;The corners&quot;</span>), (MIDDLE, <span class="s2">&quot;The middle&quot;</span>))):
+    im.paste(large(a[part], <span class="mi">6</span>), (<span class="mi">20</span> + i * <span class="mi">554</span>, <span class="mi">130</span>))
+    write(<span class="mi">287</span> + i * <span class="mi">554</span>, <span class="mi">98</span>, n, <span class="mi">40</span>)
+write(<span class="mi">564</span>, <span class="mi">590</span>, <span class="s2">&quot;Share of exact brightnesses&quot;</span>)
+im.paste(large(colour, <span class="mi">2</span>), (<span class="mi">52</span>, <span class="mi">630</span>))
+<span class="k">for</span> x <span class="ow">in</span> range(<span class="mi">600</span>):
+    d.line([<span class="mi">264</span> + x, <span class="mi">1690</span>, <span class="mi">264</span> + x, <span class="mi">1730</span>], fill=tuple((low + (high - low) * x / <span class="mi">599</span>).astype(int)))
+write(<span class="mi">250</span>, <span class="mi">1710</span>, <span class="s2">&quot;none&quot;</span>, <span class="mi">40</span>, <span class="s2">&quot;rm&quot;</span>)
+write(<span class="mi">878</span>, <span class="mi">1710</span>, <span class="s2">&quot;all&quot;</span>, <span class="mi">40</span>, <span class="s2">&quot;lm&quot;</span>)
+write(<span class="mi">564</span>, <span class="mi">1772</span>, <span class="s2">&quot;Gray: too few lit pixels&quot;</span>, <span class="mi">40</span>)
+im.save(OUT + <span class="s2">&quot;levels.png&quot;</span>, optimize=<span class="kc">True</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="voice.py"><meta property="og:description" content="Says which letter or digit is spoken in short clips of Unfavorable Semicircle, by comparing the sound itself."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/voice.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>voice.py · Unfavorable Semicircle</title><meta name="description" content="Says which letter or digit is spoken in short clips of Unfavorable Semicircle, by comparing the sound itself.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>voice.py</h1><p>Says which letter or digit is spoken in short clips of Unfavorable Semicircle, by comparing the sound itself.</p><p class="dim">161 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/voice.py">Open the plain file</a> · <button type="button" class="site-save" data-save="voice.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Says which letter or digit is spoken in short clips of Unfavorable Semicircle, by comparing the sound itself.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 voice.py             downloads the full reading and the nine clips of season 25 (2 MB), names them</span>
+<span class="sd">    python3 voice.py FOLDER      names every clip in a folder, such as season 8 fetched with get_files.py</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. If the reading is not in the current folder it is downloaded.</span>
+
+<span class="sd">The reading is the video 100453, in which a man says 36 things in 67 seconds. ASSUMED: they are A to Z and</span>
+<span class="sd">then 0 to 9, in that order. No other label is used. The places of the words are found by the program, from</span>
+<span class="sd">the pauses between them. A 37th sound, a short noise two seconds after the last word, is found too. It gets</span>
+<span class="sd">the sign # and no clip should match it.</span>
+<span class="sd">In the result * is a clip that plays the whole reading, ? one that matches nothing, and . one without sound.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)      <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+PACKED = <span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span>
+FOLDER = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/original unnamed series/&quot;</span>
+READING = (<span class="s2">&quot;100000/</span>\u2650<span class="s2">100453-9zdcg1wzGYU.mp4&quot;</span>, <span class="s2">&quot;ff809bf3&quot;</span>)      <span class="c1"># path inside, checksum CRC-32</span>
+SEASON_25 = [
+    (<span class="s2">&quot;100000/</span>\u2650<span class="s2">144804-svlAqjiUzrc.mp4&quot;</span>, <span class="s2">&quot;e16eeb5a&quot;</span>),
+    (<span class="s2">&quot;100000/</span>\u2650<span class="s2">179311-UDHBtftiuEA.mp4&quot;</span>, <span class="s2">&quot;03689113&quot;</span>),
+    (<span class="s2">&quot;200000/</span>\u2650<span class="s2">263552-uFH-sf2gRF4.mp4&quot;</span>, <span class="s2">&quot;893949c6&quot;</span>),
+    (<span class="s2">&quot;500000/</span>\u2650<span class="s2">545936-UiCdTZYaoTo.mp4&quot;</span>, <span class="s2">&quot;cf6ca76b&quot;</span>),
+    (<span class="s2">&quot;500000/</span>\u2650<span class="s2">565612-GDfuArnoDqg.mp4&quot;</span>, <span class="s2">&quot;940dca20&quot;</span>),
+    (<span class="s2">&quot;500000/</span>\u2650<span class="s2">570992-ySoCtBw0WEI.mp4&quot;</span>, <span class="s2">&quot;14eab5a6&quot;</span>),
+    (<span class="s2">&quot;500000/</span>\u2650<span class="s2">581423-umLDW77h3i4.mp4&quot;</span>, <span class="s2">&quot;afdcdefc&quot;</span>),
+    (<span class="s2">&quot;700000/</span>\u2650<span class="s2">747731-P-qkAf383ts.mp4&quot;</span>, <span class="s2">&quot;e2a36fa3&quot;</span>),
+    (<span class="s2">&quot;800000/</span>\u2650<span class="s2">844722-Ia1f-iTSaEo.mp4&quot;</span>, <span class="s2">&quot;ddc88e62&quot;</span>),
+]
+NAMES = <span class="s2">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#&quot;</span>
+RATE = <span class="mi">4000</span>                        <span class="c1"># samples a second. The voice has almost nothing above 1,700 Hz</span>
+SIZE = <span class="mi">2</span> ** <span class="mi">19</span>                     <span class="c1"># longer than the reading and a clip together, for the Fourier transform</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder under the name </span>{name}<span class="s2">.&quot;</span>)
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>(path, checksum):
+    name = os.path.basename(path)
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        fetch(PACKED + urllib.parse.quote(FOLDER + path, safe=<span class="s2">&quot;&quot;</span>), name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_sound</span>(video):
+    <span class="sd">&quot;&quot;&quot;Step 1. The sound as a list of heights, with only the pitches of the voice kept (90 to 1,700 Hz).&quot;&quot;&quot;</span>
+    raw = subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE),
+         <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    sound = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    <span class="k">if</span> len(sound) == <span class="mi">0</span>:
+        <span class="k">return</span> sound
+    pitches = np.fft.rfft(sound)
+    hertz = np.fft.rfftfreq(len(sound), <span class="mi">1</span> / RATE)
+    pitches[(hertz &lt; <span class="mi">90</span>) | (hertz &gt; <span class="mi">1700</span>)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(sound))
+
+
+<span class="k">def</span> <span class="nf">loud_parts</span>(sound, share):
+    <span class="sd">&quot;&quot;&quot;The first and last sample of each stretch that is louder than a share of the loudest moment. Loudness</span>
+<span class="sd">    is measured in steps of 0.02 s, and pauses of up to 15 steps (0.3 s) are ignored.&quot;&quot;&quot;</span>
+    step = RATE // <span class="mi">50</span>
+    pieces = sound[:len(sound) // step * step].reshape(-<span class="mi">1</span>, step)
+    level = np.sqrt(np.mean(pieces ** <span class="mi">2</span>, axis=<span class="mi">1</span>))
+    loud = np.flatnonzero(level &gt; share * level.max())
+    pauses = np.flatnonzero(np.diff(loud) &gt; <span class="mi">15</span>)
+    starts, ends = loud[np.r_[<span class="mi">0</span>, pauses + <span class="mi">1</span>]], loud[np.r_[pauses, len(loud) - <span class="mi">1</span>]]
+    <span class="k">return</span> [(a * step, (b + <span class="mi">1</span>) * step) <span class="k">for</span> a, b <span class="ow">in</span> zip(starts, ends)]
+
+
+<span class="k">def</span> <span class="nf">slide</span>(clip, reading):
+    <span class="sd">&quot;&quot;&quot;Step 3. Slide the clip along the reading. Returns the likeness at every place: 1 where the two waves</span>
+<span class="sd">    are identical and 0 where they are unrelated.&quot;&quot;&quot;</span>
+    <span class="c1"># The sums of products at every place at once, by the Fourier transform</span>
+    products = np.fft.irfft(np.fft.rfft(reading, SIZE) * np.conj(np.fft.rfft(clip, SIZE)), SIZE)
+    products = products[:len(reading) - len(clip)]
+    <span class="c1"># Divided by the strength of both, so that loudness does not matter</span>
+    sums = np.r_[<span class="mi">0</span>, np.cumsum(reading ** <span class="mi">2</span>)]
+    strength = sums[len(clip):len(clip) + len(products)] - sums[:len(products)]
+    <span class="k">return</span> products / np.sqrt(np.maximum(strength, strength.max() * <span class="mf">1e-4</span>) * np.sum(clip ** <span class="mi">2</span>))
+
+
+<span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">1</span>]):
+    sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+
+<span class="c1"># Step 2. The words in the reading</span>
+reading = load_sound(download(*READING))
+words = loud_parts(reading, <span class="mf">0.1</span>)
+print(<span class="sa">f</span><span class="s2">&quot;the reading: </span>{len(reading) / RATE:<span class="s2">.1f</span>}<span class="s2"> seconds, </span>{len(words)}<span class="s2"> separate sounds, &quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;the last from </span>{words[-<span class="mi">1</span>][<span class="mi">0</span>] / RATE:<span class="s2">.1f</span>}<span class="s2"> to </span>{words[-<span class="mi">1</span>][<span class="mi">1</span>] / RATE:<span class="s2">.1f</span>}<span class="s2"> s&quot;</span>)
+<span class="k">if</span> len(words) != len(NAMES):
+    sys.exit(<span class="s2">&quot;There should be 37.&quot;</span>)
+middles = np.array([(a + b) / <span class="mi">2</span> <span class="k">for</span> a, b <span class="ow">in</span> words])
+
+<span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span>:
+    folder = sys.argv[<span class="mi">1</span>]
+    clips = [os.path.join(folder, n) <span class="k">for</span> n <span class="ow">in</span> sorted(os.listdir(folder)) <span class="k">if</span> n.endswith((<span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>))]
+<span class="k">else</span>:
+    clips = [download(*clip) <span class="k">for</span> clip <span class="ow">in</span> SEASON_25]
+
+text, best_scores, next_scores = <span class="s2">&quot;&quot;</span>, [], []
+<span class="k">for</span> clip <span class="ow">in</span> clips:
+    name = os.path.basename(clip)
+    sound = load_sound(clip)
+    <span class="k">if</span> len(sound) == <span class="mi">0</span> <span class="ow">or</span> np.abs(sound).max() &lt; <span class="mf">1e-4</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">25</span>}<span class="s2"> silent&quot;</span>)
+        text += <span class="s2">&quot;.&quot;</span>
+        <span class="k">continue</span>
+    parts = loud_parts(sound, <span class="mf">0.15</span>)                        <span class="c1"># cut the clip to its loud part</span>
+    start, end = parts[<span class="mi">0</span>][<span class="mi">0</span>], parts[-<span class="mi">1</span>][<span class="mi">1</span>]
+    likeness = slide(sound[start:end], reading)
+    place = int(likeness.argmax())
+    best = likeness[place]
+    <span class="c1"># Step 4. The rival: the best place that is more than a second away</span>
+    elsewhere = likeness.copy()
+    elsewhere[max(<span class="mi">0</span>, place - RATE):place + RATE] = <span class="mi">0</span>
+    <span class="c1"># Step 5. The word whose middle is nearest to the middle of the clip at its best place</span>
+    word = int(np.abs(middles - (place + (end - start) / <span class="mi">2</span>)).argmin())
+    <span class="k">if</span> best &lt; <span class="mf">0.85</span>:
+        text += <span class="s2">&quot;?&quot;</span>
+    <span class="k">elif</span> end - start &gt; <span class="mi">30</span> * RATE:                          <span class="c1"># over 30 seconds long: the whole reading</span>
+        text += <span class="s2">&quot;*&quot;</span>
+    <span class="k">else</span>:
+        text += NAMES[word]
+    best_scores.append(best)
+    next_scores.append(elsewhere.max())
+    <span class="k">if</span> len(clips) &lt; <span class="mi">50</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">25</span>}<span class="s2"> </span>{text[-<span class="mi">1</span>]}<span class="s2">  at </span>{place / RATE:<span class="s2">5.2f</span>}<span class="s2"> s, likeness </span>{best:<span class="s2">.3f</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;next best place </span>{elsewhere.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+print(<span class="s2">&quot;in the order of the file names:&quot;</span>, text)
+print(<span class="sa">f</span><span class="s2">&quot;</span>{len(best_scores)}<span class="s2"> clips with sound, </span>{text.count(<span class="s1">&#39;?&#39;</span>)}<span class="s2"> not decided&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;lowest likeness </span>{min(best_scores):<span class="s2">.3f</span>}<span class="s2">, middle </span>{np.median(best_scores):<span class="s2">.3f</span>}<span class="s2">; &quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;highest at any other place </span>{max(next_scores):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

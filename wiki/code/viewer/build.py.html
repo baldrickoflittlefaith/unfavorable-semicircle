@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="build.py"><meta property="og:description" content="Index the videos: writes web/manifest.json (for the page), routes.json (for the server), web/sprite.webp, and browser-friendly copies under mp4."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/viewer/build.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>build.py · Unfavorable Semicircle</title><meta name="description" content="Index the videos: writes web/manifest.json (for the page), routes.json (for the server), web/sprite.webp, and browser-friendly copies under mp4.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#viewer/">viewer/</a></p><h1>build.py</h1><p>Index the videos: writes web/manifest.json (for the page), routes.json (for the server), web/sprite.webp, and browser-friendly copies under mp4.</p><p class="dim">289 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/viewer/build.py">Open the plain file</a> · <button type="button" class="site-save" data-save="build.py" hidden>Download</button> (15 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/broad.html">BROAD</a></li><li><a href="../../../wiki/brother.html">BROTHER</a></li><li><a href="../../../wiki/slim-sound.html">SLIM&#x27;s soundtrack</a></li><li><a href="../../../wiki/belt.html">⊕BELT</a></li><li><a href="../../../wiki/sn-brother.html">⊕BROTHER</a></li><li><a href="../../../wiki/files.html">All project files</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Index the videos: writes web/manifest.json (for the page), routes.json (for</span>
+<span class="sd">the server), web/sprite.webp, and browser-friendly copies under mp4/.</span>
+<span class="sd">Works with the videos that are here, and names those that are not.</span>
+
+<span class="sd">Original files are only ever read. Soundtracks are compared by an MD5 of the</span>
+<span class="sd">undecoded audio stream, so &quot;same sound&quot; means bit-for-bit identical.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> re, subprocess, tempfile
+<span class="kn">from</span> concurrent.futures <span class="kn">import</span> ThreadPoolExecutor
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+<span class="kn">import</span> addresses, public
+<span class="kn">from</span> addresses <span class="kn">import</span> dump
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+COLS = <span class="mi">10</span>
+MAX_FALLBACK = <span class="mi">3600</span>  <span class="c1"># seconds; longer WebMs get no H.264 copy (they&#39;d take gigabytes)</span>
+
+FIRST, SECOND = <span class="s2">&quot;First channel&quot;</span>, <span class="s2">&quot;Second channel&quot;</span>
+<span class="c1"># title, slug, channel, files in order of preference. Channel order follows the wiki.</span>
+ONE_OFFS = [
+    (<span class="s2">&quot;OR 101&quot;</span>, <span class="s2">&quot;or-101&quot;</span>, FIRST, [<span class="s2">&quot;OR_101-9bnyGDKP5Mw.mp4&quot;</span>]),
+    (<span class="s2">&quot;OR 1601&quot;</span>, <span class="s2">&quot;or-1601&quot;</span>, FIRST, [<span class="s2">&quot;OR_1601-oI5AIAg-X2E.mp4&quot;</span>]),
+    (<span class="s2">&quot;OR 10001&quot;</span>, <span class="s2">&quot;or-10001&quot;</span>, FIRST, [<span class="s2">&quot;OR_10001-grAWkOoRwLI.mp4&quot;</span>]),
+    (<span class="s2">&quot;OR 110001&quot;</span>, <span class="s2">&quot;or-110001&quot;</span>, FIRST, [<span class="s2">&quot;OR_110001-Y-v7iJWWJlg.mp4&quot;</span>]),
+    (<span class="s2">&quot;LOCK&quot;</span>, <span class="s2">&quot;lock&quot;</span>, FIRST, [<span class="s2">&quot;♐LOCK-P5VLrA8M-Y8.mkv&quot;</span>]),
+    (<span class="s2">&quot;DELOCK&quot;</span>, <span class="s2">&quot;delock&quot;</span>, FIRST, [<span class="s2">&quot;♐DELOCK-NtbGMcq_dbo.mp4&quot;</span>]),
+    (<span class="s2">&quot;♐ (nameless)&quot;</span>, <span class="s2">&quot;nameless&quot;</span>, FIRST, [<span class="s2">&quot;♐-vYet7yM9Nc4.mp4&quot;</span>]),
+    (<span class="s2">&quot;PER&quot;</span>, <span class="s2">&quot;per&quot;</span>, FIRST, [<span class="s2">&quot;♐PER-Wb0rAQYhVSY.mp4&quot;</span>]),
+    (<span class="s2">&quot;BRILL B&quot;</span>, <span class="s2">&quot;brill-b&quot;</span>, FIRST, [<span class="s2">&quot;♐BRILL B-mfcsGt2BZs8.mp4&quot;</span>]),
+    (<span class="s2">&quot;QUOT&quot;</span>, <span class="s2">&quot;quot&quot;</span>, FIRST, [<span class="s2">&quot;♐QUOT-jR8VMGN4L60.mkv&quot;</span>]),
+    (<span class="s2">&quot;RELOCK&quot;</span>, <span class="s2">&quot;relock&quot;</span>, SECOND, [<span class="s2">&quot;RELOCK-9pV9mwnaeVA.webm&quot;</span>]),
+    (<span class="s2">&quot;BRILL 49999 (short)&quot;</span>, <span class="s2">&quot;brill-49999-short&quot;</span>, SECOND, [<span class="s2">&quot;BRILL 49999-T52oX_Onz2A.webm&quot;</span>]),
+    (<span class="s2">&quot;BRILL 49999 (long)&quot;</span>, <span class="s2">&quot;brill-49999-long&quot;</span>, SECOND, [<span class="s2">&quot;♐BRILL 49999-D9X9r2QYFlc.webm&quot;</span>]),
+    (<span class="s2">&quot;N* BRILL&quot;</span>, <span class="s2">&quot;n-brill&quot;</span>, SECOND, [<span class="s2">&quot;♐N_ BRILL-gqPFPw7g_QE.webm&quot;</span>]),
+    (<span class="s2">&quot;REDLOC&quot;</span>, <span class="s2">&quot;redloc&quot;</span>, SECOND, [<span class="s2">&quot;REDLOC-xYmtkMeqjxk.webm&quot;</span>]),
+    (<span class="s2">&quot;ZUFCHO&quot;</span>, <span class="s2">&quot;zufcho&quot;</span>, SECOND, [<span class="s2">&quot;ZUFCHO-VVUJIxHRHUU.webm&quot;</span>]),
+    (<span class="s2">&quot;LONE&quot;</span>, <span class="s2">&quot;lone&quot;</span>, SECOND, [<span class="s2">&quot;LONE-k_HC_6gdnxk.webm&quot;</span>]),
+    (<span class="s2">&quot;WINGSET&quot;</span>, <span class="s2">&quot;wingset&quot;</span>, SECOND, [<span class="s2">&quot;WINGSET-AFsdkATR-Jk.webm&quot;</span>]),
+    (<span class="s2">&quot;RETIO&quot;</span>, <span class="s2">&quot;retio&quot;</span>, SECOND, [<span class="s2">&quot;RETIO-80pIrtSdFsU.webm&quot;</span>]),
+    (<span class="s2">&quot;LIMIT&quot;</span>, <span class="s2">&quot;limit&quot;</span>, SECOND, [<span class="s2">&quot;LIMIT-lWOQ1qEzM0c.webm&quot;</span>]),
+    (<span class="s2">&quot;LIMIT (short copy)&quot;</span>, <span class="s2">&quot;limit-short&quot;</span>, SECOND, [<span class="s2">&quot;LIMIT-lWOQ1qEzM0c.mp4&quot;</span>]),
+    (<span class="s2">&quot;SQEN&quot;</span>, <span class="s2">&quot;sqen&quot;</span>, SECOND, [<span class="s2">&quot;SQEN.mp4&quot;</span>]),
+    (<span class="s2">&quot;RESQEN&quot;</span>, <span class="s2">&quot;resqen&quot;</span>, SECOND, [<span class="s2">&quot;RESQEN-GG5xjCIIaEE.webm&quot;</span>]),
+    (<span class="s2">&quot;CREM&quot;</span>, <span class="s2">&quot;crem&quot;</span>, SECOND, [<span class="s2">&quot;CREM-XCDr5WjuMbw.webm&quot;</span>]),
+    (<span class="s2">&quot;LOVE&quot;</span>, <span class="s2">&quot;love&quot;</span>, SECOND, [<span class="s2">&quot;LOVE-y7FTAXLzWzg.webm&quot;</span>]),
+    (<span class="s2">&quot;JALVINSACH&quot;</span>, <span class="s2">&quot;jalvinsach&quot;</span>, SECOND, [<span class="s2">&quot;JALVINSACH-H1YIGZS9Ozs.webm&quot;</span>]),
+    (<span class="s2">&quot;MAX TEND&quot;</span>, <span class="s2">&quot;max-tend&quot;</span>, SECOND, [<span class="s2">&quot;♐MAX_TEND MALFORM-rc__oa08k4Q.webm&quot;</span>]),
+    (<span class="s2">&quot;RECOVER&quot;</span>, <span class="s2">&quot;recover&quot;</span>, SECOND, [<span class="s2">&quot;♐RECOVER-On5s_K6u104.webm&quot;</span>]),
+    (<span class="s2">&quot;HARVEST&quot;</span>, <span class="s2">&quot;harvest&quot;</span>, SECOND, [<span class="s2">&quot;♐HARVEST-Zi0Xvn2AeFc.webm&quot;</span>]),
+    (<span class="s2">&quot;RAPID&quot;</span>, <span class="s2">&quot;rapid&quot;</span>, SECOND, [<span class="s2">&quot;♐RAPID-kvNPLt9dp_8.webm&quot;</span>]),
+    (<span class="s2">&quot;CRIMP&quot;</span>, <span class="s2">&quot;crimp&quot;</span>, SECOND, [<span class="s2">&quot;♐CRIMP-Oh5MZWl2S8o.webm&quot;</span>]),
+    (<span class="s2">&quot;FOLD&quot;</span>, <span class="s2">&quot;fold&quot;</span>, SECOND, [<span class="s2">&quot;♐FOLD-C2a46R3xjVQ.webm&quot;</span>]),
+    (<span class="s2">&quot;STEM&quot;</span>, <span class="s2">&quot;stem&quot;</span>, SECOND, [<span class="s2">&quot;♐STEM-rlb7_ofpoSY.webm&quot;</span>]),
+    (<span class="s2">&quot;UPRIGHT&quot;</span>, <span class="s2">&quot;upright&quot;</span>, SECOND, [<span class="s2">&quot;♐UPRIGHT-9Uscgl8hMqI.webm&quot;</span>]),
+    (<span class="s2">&quot;DIAGONAL&quot;</span>, <span class="s2">&quot;diagonal&quot;</span>, SECOND, [<span class="s2">&quot;♐DIAGONAL-9m3XuGbURi4.webm&quot;</span>]),
+    (<span class="s2">&quot;GOLDEN&quot;</span>, <span class="s2">&quot;golden&quot;</span>, SECOND, [<span class="s2">&quot;♐GOLDEN-c2kTtzjAtf8.webm&quot;</span>]),
+    (<span class="s2">&quot;HULL&quot;</span>, <span class="s2">&quot;hull&quot;</span>, SECOND, [<span class="s2">&quot;♐HULL-td2T8X1V8P4.webm&quot;</span>]),
+    (<span class="s2">&quot;LANYARD&quot;</span>, <span class="s2">&quot;lanyard&quot;</span>, SECOND, [<span class="s2">&quot;♐LANYARD.mp4&quot;</span>, <span class="s2">&quot;♐LANYARD-s-H9-8YWU9c.mp4&quot;</span>]),
+    (<span class="s2">&quot;BRING&quot;</span>, <span class="s2">&quot;bring&quot;</span>, SECOND, [<span class="s2">&quot;♐BRING-XmpxptOVfi4.webm&quot;</span>, <span class="s2">&quot;♐BRING-XmpxptOVfi4.mp4&quot;</span>]),
+    (<span class="s2">&quot;HOLDOUT&quot;</span>, <span class="s2">&quot;holdout&quot;</span>, SECOND, [<span class="s2">&quot;HOLDOUT.webm&quot;</span>]),
+    (<span class="s2">&quot;BERING&quot;</span>, <span class="s2">&quot;bering&quot;</span>, <span class="s2">&quot;Community tribute&quot;</span>, [<span class="s2">&quot;♐BERING-8MaRI8iq-iA.webm&quot;</span>]),
+    (<span class="s2">&quot;RESET STRANGE YD&quot;</span>, <span class="s2">&quot;reset-strange-yd&quot;</span>, SECOND, [<span class="s2">&quot;RESET_STRANGE_YD-234123114.mp4&quot;</span>]),
+    (<span class="s2">&quot;RATE&quot;</span>, <span class="s2">&quot;rate&quot;</span>, <span class="s2">&quot;Stabilitory Newing&quot;</span>, [<span class="s2">&quot;RATE.webm&quot;</span>]),
+    (<span class="s2">&quot;574016&quot;</span>, <span class="s2">&quot;574016&quot;</span>, <span class="s2">&quot;Twitter&quot;</span>, [<span class="s2">&quot;♐574016.mp4&quot;</span>]),
+    (<span class="s2">&quot;DDR DONE&quot;</span>, <span class="s2">&quot;ddr-done&quot;</span>, <span class="s2">&quot;Twitter, after the reset (disputed)&quot;</span>, [<span class="s2">&quot;♐DDR_DONE.mp4&quot;</span>]),
+    (<span class="s2">&quot;REVI&quot;</span>, <span class="s2">&quot;revi&quot;</span>, <span class="s2">&quot;Twitter, after the reset (disputed)&quot;</span>, [<span class="s2">&quot;♐REVI.mp4&quot;</span>]),
+    (<span class="s2">&quot;PORT&quot;</span>, <span class="s2">&quot;port&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐PORT.mp4&quot;</span>]),
+    (<span class="s2">&quot;RUN&quot;</span>, <span class="s2">&quot;run&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐RUN.mp4&quot;</span>]),
+    (<span class="s2">&quot;NODE&quot;</span>, <span class="s2">&quot;node&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐NODE.mp4&quot;</span>]),
+    (<span class="s2">&quot;COEF&quot;</span>, <span class="s2">&quot;coef&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐COEF.mp4&quot;</span>]),
+    (<span class="s2">&quot;NEO&quot;</span>, <span class="s2">&quot;neo&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐NEO.mp4&quot;</span>]),
+    <span class="c1"># From the channel itself. The archive.org copy (♐AZO 0 -drXzHKp0xVg.mp4) runs at 29.97 frames a second and loses 131 letters of its text.</span>
+    <span class="c1"># tools/get_videos.py cannot fetch the channel&#39;s own file, so the copy is used where that is absent.</span>
+    (<span class="s2">&quot;AZO 0&quot;</span>, <span class="s2">&quot;azo-0&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;AZO 0 - gZ5qUx1h9m8.mp4&quot;</span>, <span class="s2">&quot;♐AZO 0 -drXzHKp0xVg.mp4&quot;</span>]),
+    (<span class="s2">&quot;AZO 1&quot;</span>, <span class="s2">&quot;azo-1&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐AZO 1 -KE9J1KpUEM.mp4&quot;</span>]),
+    (<span class="s2">&quot;AZO 2&quot;</span>, <span class="s2">&quot;azo-2&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐AZO 2 -bHUAUa2mbLA.mp4&quot;</span>]),
+    (<span class="s2">&quot;AZO 3&quot;</span>, <span class="s2">&quot;azo-3&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐AZO 3 -TTaNJGkTGxQ.mp4&quot;</span>]),
+    (<span class="s2">&quot;AZO 4&quot;</span>, <span class="s2">&quot;azo-4&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐AZO 4 -CHBKIHVsVoU.mp4&quot;</span>]),
+    (<span class="s2">&quot;DIFF&quot;</span>, <span class="s2">&quot;diff&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐DIFF.webm&quot;</span>]),
+    (<span class="s2">&quot;CFO&quot;</span>, <span class="s2">&quot;cfo&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐CFO.mp4&quot;</span>]),
+    (<span class="s2">&quot;GEN&quot;</span>, <span class="s2">&quot;gen&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐GEN.mp4&quot;</span>]),
+    (<span class="s2">&quot;ROOT&quot;</span>, <span class="s2">&quot;root&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐ROOT.webm&quot;</span>]),
+    (<span class="s2">&quot;FORM 0&quot;</span>, <span class="s2">&quot;form-0&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐FORM 0.mp4&quot;</span>]),
+    (<span class="s2">&quot;FORM 1&quot;</span>, <span class="s2">&quot;form-1&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐FORM 1.mp4&quot;</span>]),
+    (<span class="s2">&quot;FORM 2&quot;</span>, <span class="s2">&quot;form-2&quot;</span>, <span class="s2">&quot;Third channel (disputed)&quot;</span>, [<span class="s2">&quot;♐FORM 2.mp4&quot;</span>]),
+    (<span class="s2">&quot;LOYAL&quot;</span>, <span class="s2">&quot;loyal&quot;</span>, <span class="s2">&quot;“OT” channel&quot;</span>, [<span class="s2">&quot;LOYAL.webm&quot;</span>]),
+    (<span class="s2">&quot;CULLET&quot;</span>, <span class="s2">&quot;cullet&quot;</span>, <span class="s2">&quot;“OT” channel&quot;</span>, [<span class="s2">&quot;♐♐CULLET.mp4&quot;</span>]),
+]
+
+<span class="c1"># Second-channel series from archive.org, shown together in one tab, in the order they were posted.</span>
+SECOND_CHANNEL = ROOT / <span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube2&quot;</span>
+COMMUNITY_ARCHIVE = ROOT / <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/extracted&quot;</span>
+SERIES = [<span class="s2">&quot;FEND&quot;</span>, <span class="s2">&quot;FOND&quot;</span>, <span class="s2">&quot;Numbered&quot;</span>, <span class="s2">&quot;BROTHER&quot;</span>, <span class="s2">&quot;SLIM&quot;</span>, <span class="s2">&quot;LOCUS&quot;</span>, <span class="s2">&quot;CLEAN&quot;</span>, <span class="s2">&quot;BREADTH&quot;</span>, <span class="s2">&quot;MOTH&quot;</span>, <span class="s2">&quot;DUAL&quot;</span>, <span class="s2">&quot;BROAD&quot;</span>]
+
+
+<span class="k">def</span> <span class="nf">run</span>(*args):
+    <span class="k">return</span> subprocess.run([str(a) <span class="k">for</span> a <span class="ow">in</span> args], check=<span class="kc">True</span>, capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+
+
+<span class="k">def</span> <span class="nf">ffmpeg</span>(*args):
+    <span class="k">return</span> run(<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *args)
+
+
+<span class="k">def</span> <span class="nf">probe</span>(path, entries, *extra):
+    <span class="k">return</span> run(<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *extra, <span class="s2">&quot;-show_entries&quot;</span>, entries, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, path)
+
+
+<span class="k">def</span> <span class="nf">faststart</span>(path):
+    <span class="sd">&quot;&quot;&quot;True if the MP4&#39;s index precedes its media data.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> f:
+        <span class="k">while</span> len(head := f.read(<span class="mi">8</span>)) == <span class="mi">8</span>:
+            <span class="k">if</span> head[<span class="mi">4</span>:] <span class="ow">in</span> (<span class="sa">b</span><span class="s2">&quot;moov&quot;</span>, <span class="sa">b</span><span class="s2">&quot;mdat&quot;</span>):
+                <span class="k">return</span> head[<span class="mi">4</span>:] == <span class="sa">b</span><span class="s2">&quot;moov&quot;</span>
+            f.seek(int.from_bytes(head[:<span class="mi">4</span>]) - <span class="mi">8</span>, <span class="mi">1</span>)
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span> <span class="nf">make_mp4</span>(src, out, *codec):
+    <span class="k">if</span> <span class="ow">not</span> out.exists():
+        out.parent.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+        part = out.with_suffix(<span class="s2">&quot;.part&quot;</span>)
+        ffmpeg(<span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-i&quot;</span>, src, *codec, <span class="s2">&quot;-movflags&quot;</span>, <span class="s2">&quot;+faststart&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;mp4&quot;</span>, part)
+        part.replace(out)
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">held</span>(folder):
+    <span class="sd">&quot;&quot;&quot;The files of a folder; none if its videos have not been downloaded.&quot;&quot;&quot;</span>
+    <span class="k">return</span> list(folder.iterdir()) <span class="k">if</span> folder.is_dir() <span class="k">else</span> []
+
+
+<span class="k">def</span> <span class="nf">numbered</span>(folder, pattern, coll, name):
+    <span class="k">for</span> f <span class="ow">in</span> held(ROOT / folder):
+        <span class="k">if</span> m := re.fullmatch(pattern, f.name):
+            <span class="k">yield</span> dict(coll=coll, slug=m[<span class="mi">1</span>], label=m[<span class="mi">1</span>], title=<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> </span>{m[<span class="mi">1</span>]}<span class="s2">&quot;</span>, files=[f])
+
+
+<span class="k">def</span> <span class="nf">second_channel</span>():
+    found = {}
+    <span class="k">for</span> f <span class="ow">in</span> sorted(held(SECOND_CHANNEL), key=<span class="k">lambda</span> f: f.suffix != <span class="s2">&quot;.webm&quot;</span>):
+        <span class="k">if</span> m := re.fullmatch(<span class="sa">r</span><span class="s2">&quot;(?:♐?(\w+) (\d{1,2})|(\d</span>{6}<span class="s2">))-(.</span>{11}<span class="s2">)\.(?:webm|mp4)&quot;</span>, f.name):
+            found.setdefault((SERIES.index(m[<span class="mi">1</span>] <span class="ow">or</span> <span class="s2">&quot;Numbered&quot;</span>), int(m[<span class="mi">2</span>] <span class="ow">or</span> m[<span class="mi">3</span>]), m[<span class="mi">4</span>]), []).append(f)
+    seen = set()
+    <span class="k">for</span> (s, n, _), files <span class="ow">in</span> sorted(found.items()):
+        name = SERIES[s]
+        copy = <span class="s2">&quot;b&quot;</span> <span class="k">if</span> (s, n) <span class="ow">in</span> seen <span class="k">else</span> <span class="s2">&quot;&quot;</span>   <span class="c1"># BROTHER 2 was uploaded twice</span>
+        seen.add((s, n))
+        <span class="k">yield</span> dict(coll=<span class="s2">&quot;series&quot;</span>, slug=<span class="sa">f</span><span class="s2">&quot;</span>{name.lower()}<span class="s2">-</span>{n}{copy}<span class="s2">&quot;</span>, label=<span class="sa">f</span><span class="s2">&quot;</span>{n}{copy}<span class="s2">&quot;</span>, group=name, files=files,
+                   title=<span class="sa">f</span><span class="s2">&quot;♐ </span>{n}<span class="s2">&quot;</span> <span class="k">if</span> name == <span class="s2">&quot;Numbered&quot;</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;♐ </span>{name}<span class="s2"> </span>{n}{<span class="s1">&#39; (other copy)&#39;</span> <span class="k">if</span> copy <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">catalog</span>():
+    by_n = <span class="k">lambda</span> x: int(x[<span class="s2">&quot;slug&quot;</span>])
+    <span class="k">yield from</span> sorted(numbered(<span class="s2">&quot;stabilitory-newing-BROTHER&quot;</span>, <span class="sa">r</span><span class="s2">&quot;⊕ BROTHER (\d+)-.</span>{11}<span class="s2">\.webm&quot;</span>, <span class="s2">&quot;brother&quot;</span>, <span class="s2">&quot;⊕ BROTHER&quot;</span>), key=by_n)
+    <span class="k">yield from</span> sorted(numbered(<span class="s2">&quot;stabilitory-newing-BELT&quot;</span>, <span class="sa">r</span><span class="s2">&quot;⊕BELT (\d+)\.mp4&quot;</span>, <span class="s2">&quot;belt&quot;</span>, <span class="s2">&quot;⊕ BELT&quot;</span>), key=by_n)
+    <span class="k">yield from</span> sorted(numbered(<span class="s2">&quot;brine&quot;</span>, <span class="sa">r</span><span class="s2">&quot;BRINE (\d+)-.</span>{11}<span class="s2">\.webm&quot;</span>, <span class="s2">&quot;brine&quot;</span>, <span class="s2">&quot;♐ BRINE&quot;</span>), key=by_n)
+    <span class="k">yield from</span> second_channel()
+    found = {f.name: f <span class="k">for</span> f <span class="ow">in</span> [*COMMUNITY_ARCHIVE.rglob(<span class="s2">&quot;*.*&quot;</span>), *held(SECOND_CHANNEL), *(ROOT / <span class="s2">&quot;one-offs&quot;</span>).glob(<span class="s2">&quot;*/*&quot;</span>), *(ROOT / <span class="s2">&quot;sources/web-finds/third-channel-live&quot;</span>).glob(<span class="s2">&quot;*.mp4&quot;</span>)]}
+    <span class="k">for</span> title, slug, group, files <span class="ow">in</span> ONE_OFFS:
+        <span class="k">if</span> here := [found[n] <span class="k">for</span> n <span class="ow">in</span> files <span class="k">if</span> n <span class="ow">in</span> found]:
+            <span class="k">yield</span> dict(coll=<span class="s2">&quot;one-offs&quot;</span>, slug=slug, label=title, title=title, group=group, files=here)
+
+
+<span class="k">def</span> <span class="nf">absent</span>(items):
+    <span class="sd">&quot;&quot;&quot;The names of the single videos and the series of which nothing is here.&quot;&quot;&quot;</span>
+    have = {x[<span class="s2">&quot;slug&quot;</span>] <span class="k">if</span> x[<span class="s2">&quot;coll&quot;</span>] == <span class="s2">&quot;one-offs&quot;</span> <span class="k">else</span> x[<span class="s2">&quot;group&quot;</span>] <span class="k">if</span> x[<span class="s2">&quot;coll&quot;</span>] == <span class="s2">&quot;series&quot;</span> <span class="k">else</span> x[<span class="s2">&quot;coll&quot;</span>] <span class="k">for</span> x <span class="ow">in</span> items}
+    <span class="k">return</span> [title <span class="k">for</span> title, slug, *_ <span class="ow">in</span> ONE_OFFS <span class="k">if</span> slug <span class="ow">not</span> <span class="ow">in</span> have] + [<span class="sa">f</span><span class="s2">&quot;♐ </span>{s}<span class="s2">&quot;</span> <span class="k">for</span> s <span class="ow">in</span> SERIES <span class="k">if</span> s <span class="ow">not</span> <span class="ow">in</span> have] \
+        + [name <span class="k">for</span> coll, name <span class="ow">in</span> ((<span class="s2">&quot;brine&quot;</span>, <span class="s2">&quot;♐ BRINE&quot;</span>), (<span class="s2">&quot;brother&quot;</span>, <span class="s2">&quot;⊕ BROTHER&quot;</span>), (<span class="s2">&quot;belt&quot;</span>, <span class="s2">&quot;⊕ BELT&quot;</span>)) <span class="k">if</span> coll <span class="ow">not</span> <span class="ow">in</span> have]
+
+
+<span class="k">def</span> <span class="nf">shot</span>(src, at, png):
+    <span class="sd">&quot;&quot;&quot;The frame at this second as a thumbnail, in a list; an empty list if there is none.&quot;&quot;&quot;</span>
+    ffmpeg(<span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, at, <span class="s2">&quot;-i&quot;</span>, src, <span class="s2">&quot;-frames:v&quot;</span>, <span class="mi">1</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=50:50:flags=neighbor,format=rgb24&quot;</span>, png)
+    <span class="k">return</span> [png] <span class="k">if</span> png.exists() <span class="k">else</span> []
+
+
+<span class="k">def</span> <span class="nf">brightest</span>(png):
+    <span class="sd">&quot;&quot;&quot;The brightest point of a picture, 0 to 255.&quot;&quot;&quot;</span>
+    <span class="kn">from</span> PIL <span class="kn">import</span> Image
+    <span class="k">with</span> Image.open(png) <span class="k">as</span> im:
+        <span class="k">return</span> im.convert(<span class="s2">&quot;L&quot;</span>).getextrema()[<span class="mi">1</span>]
+
+
+<span class="c1"># A thumbnail without a point as bright as this looks black. In its place comes the one with the brightest point among the frames in the</span>
+<span class="c1"># middle of 40 equal parts of the video, the first of them if several are equal. HOLDOUT and RESET STRANGE YD are black throughout and stay so.</span>
+DARK = <span class="mi">15</span>
+
+
+<span class="k">def</span> <span class="nf">lighter</span>(src, picture, name):
+    <span class="k">return</span> [f <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">40</span>) <span class="k">for</span> f <span class="ow">in</span> shot(src, picture * (k + <span class="mf">.5</span>) / <span class="mi">40</span>, name.with_name(<span class="sa">f</span><span class="s2">&quot;</span>{name.name}<span class="s2">-</span>{k}<span class="s2">.png&quot;</span>))]
+
+
+<span class="k">def</span> <span class="nf">process</span>(job):
+    i, x, tmp = job
+    src = x[<span class="s2">&quot;files&quot;</span>][<span class="mi">0</span>]
+    duration = float(probe(src, <span class="s2">&quot;format=duration&quot;</span>))
+    pts = probe(src, <span class="s2">&quot;packet=pts_time&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v&quot;</span>).replace(<span class="s2">&quot;,&quot;</span>, <span class="s2">&quot;&quot;</span>).split()
+    picture = max(float(t) <span class="k">for</span> t <span class="ow">in</span> pts <span class="k">if</span> t != <span class="s2">&quot;N/A&quot;</span>)
+    <span class="k">if</span> probe(src, <span class="s2">&quot;stream=index&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a&quot;</span>).strip():
+        audio = ffmpeg(<span class="s2">&quot;-i&quot;</span>, src, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a&quot;</span>, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;md5&quot;</span>, <span class="s2">&quot;-&quot;</span>).strip()[<span class="mi">4</span>:]
+    <span class="k">else</span>:
+        audio = <span class="sa">f</span><span class="s2">&quot;none </span>{x[<span class="s1">&#39;slug&#39;</span>]}<span class="s2">&quot;</span>   <span class="c1"># MOTH 20 has no soundtrack</span>
+
+    out = HERE / <span class="s2">&quot;mp4&quot;</span> / x[<span class="s2">&quot;coll&quot;</span>] / <span class="sa">f</span><span class="s2">&quot;</span>{x[<span class="s1">&#39;slug&#39;</span>]}<span class="s2">.mp4&quot;</span>
+    aac = (<span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;aac&quot;</span>, <span class="s2">&quot;-b:a&quot;</span>, <span class="s2">&quot;256k&quot;</span> <span class="k">if</span> src.suffix == <span class="s2">&quot;.mkv&quot;</span> <span class="k">else</span> <span class="s2">&quot;128k&quot;</span>)
+    webm, mp4 = <span class="kc">None</span>, <span class="kc">None</span>
+    <span class="k">if</span> src.suffix == <span class="s2">&quot;.webm&quot;</span>:
+        webm = src
+        given = next((f <span class="k">for</span> f <span class="ow">in</span> x[<span class="s2">&quot;files&quot;</span>] <span class="k">if</span> f.suffix == <span class="s2">&quot;.mp4&quot;</span>), <span class="kc">None</span>)
+        <span class="k">if</span> given:
+            mp4 = make_mp4(given, out, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>)
+        <span class="k">elif</span> duration &lt;= MAX_FALLBACK:
+            mp4 = make_mp4(src, out, <span class="s2">&quot;-c:v&quot;</span>, <span class="s2">&quot;libx264&quot;</span>, <span class="s2">&quot;-preset&quot;</span>, <span class="s2">&quot;slow&quot;</span>, <span class="s2">&quot;-crf&quot;</span>, <span class="mi">12</span>,
+                           <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-g&quot;</span>, <span class="mi">60</span>, *aac, <span class="s2">&quot;-threads&quot;</span>, <span class="mi">2</span>)
+    <span class="k">elif</span> src.suffix == <span class="s2">&quot;.mkv&quot;</span>:
+        mp4 = make_mp4(src, out, <span class="s2">&quot;-c:v&quot;</span>, <span class="s2">&quot;copy&quot;</span>, *aac)
+    <span class="k">else</span>:
+        mp4 = src <span class="k">if</span> faststart(src) <span class="k">else</span> make_mp4(src, out, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>)
+
+    <span class="c1"># Thumbnail: the most detailed of a few frames, so one-offs aren&#39;t just black.</span>
+    shots = []
+    <span class="k">for</span> k, part <span class="ow">in</span> enumerate([<span class="mf">.17</span>] <span class="k">if</span> x[<span class="s2">&quot;coll&quot;</span>] != <span class="s2">&quot;one-offs&quot;</span> <span class="k">else</span> [<span class="mf">.1</span>, <span class="mf">.3</span>, <span class="mf">.5</span>, <span class="mf">.7</span>, <span class="mf">.9</span>]):
+        shots += shot(src, picture * part, Path(tmp, <span class="sa">f</span><span class="s2">&quot;</span>{i}<span class="s2">-</span>{k}<span class="s2">.png&quot;</span>))
+    best = max(shots, key=<span class="k">lambda</span> p: p.stat().st_size)
+    <span class="k">if</span> brightest(best) &lt; DARK:
+        best = max([best, *lighter(src, picture, Path(tmp, <span class="sa">f</span><span class="s2">&quot;</span>{i}<span class="s2">-light&quot;</span>))], key=brightest)
+    best.rename(Path(tmp, <span class="sa">f</span><span class="s2">&quot;</span>{i:<span class="s2">04d</span>}<span class="s2">.png&quot;</span>))
+
+    base = <span class="sa">f</span><span class="s2">&quot;/v/</span>{x[<span class="s1">&#39;coll&#39;</span>]}<span class="s2">/</span>{x[<span class="s1">&#39;slug&#39;</span>]}<span class="s2">&quot;</span>
+    routes, src_urls = [], {}
+    <span class="k">def</span> <span class="nf">add</span>(kind, path, url, mime):
+        src_urls[kind] = addresses.add(routes, path, url, mime)
+    <span class="k">if</span> webm: add(<span class="s2">&quot;webm&quot;</span>, webm, base + <span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;video/webm&quot;</span>)
+    <span class="k">if</span> mp4: add(<span class="s2">&quot;mp4&quot;</span>, mp4, base + <span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;video/mp4&quot;</span>)
+    <span class="k">if</span> src <span class="ow">in</span> (webm, mp4):
+        src_urls[<span class="s2">&quot;original&quot;</span>] = src_urls[<span class="s2">&quot;webm&quot;</span> <span class="k">if</span> webm <span class="k">else</span> <span class="s2">&quot;mp4&quot;</span>]
+    <span class="k">else</span>:
+        add(<span class="s2">&quot;original&quot;</span>, src, <span class="sa">f</span><span class="s2">&quot;</span>{base}<span class="s2">-original</span>{src.suffix}<span class="s2">&quot;</span>, <span class="s2">&quot;video/x-matroska&quot;</span> <span class="k">if</span> src.suffix == <span class="s2">&quot;.mkv&quot;</span> <span class="k">else</span> <span class="s2">&quot;video/mp4&quot;</span>)
+    page = {k: x[k] <span class="k">for</span> k <span class="ow">in</span> (<span class="s2">&quot;coll&quot;</span>, <span class="s2">&quot;slug&quot;</span>, <span class="s2">&quot;label&quot;</span>, <span class="s2">&quot;title&quot;</span>, <span class="s2">&quot;group&quot;</span>) <span class="k">if</span> k <span class="ow">in</span> x}
+    page |= dict(thumb=i, duration=round(duration, <span class="mi">2</span>), pictureEnd=round(picture, <span class="mi">2</span>), size=src.stat().st_size,
+                 audio=audio[:<span class="mi">12</span>], file=src.name, src=src_urls)
+    <span class="k">return</span> page, routes
+
+
+<span class="k">def</span> <span class="nf">sheets</span>(videos, routes):
+    <span class="sd">&quot;&quot;&quot;One sheet of thumbnails for each tab of the player, cut from the sheet of them all, pixel for pixel: {tab: its address, first thumbnail and rows}.&quot;&quot;&quot;</span>
+    <span class="kn">from</span> PIL <span class="kn">import</span> Image
+    whole, out = Image.open(HERE / <span class="s2">&quot;web/sprite.webp&quot;</span>).convert(<span class="s2">&quot;RGB&quot;</span>), {}
+    size = whole.width // COLS
+    <span class="k">for</span> coll <span class="ow">in</span> dict.fromkeys(v[<span class="s2">&quot;coll&quot;</span>] <span class="k">for</span> v <span class="ow">in</span> videos):
+        thumbs = [v[<span class="s2">&quot;thumb&quot;</span>] <span class="k">for</span> v <span class="ow">in</span> videos <span class="k">if</span> v[<span class="s2">&quot;coll&quot;</span>] == coll]
+        <span class="k">assert</span> thumbs == list(range(thumbs[<span class="mi">0</span>], thumbs[<span class="mi">0</span>] + len(thumbs))), coll
+        rows = -(-len(thumbs) // COLS)
+        sheet = Image.new(<span class="s2">&quot;RGB&quot;</span>, (whole.width, rows * size))
+        <span class="k">for</span> i, t <span class="ow">in</span> enumerate(thumbs):
+            x, y = t % COLS * size, t // COLS * size
+            sheet.paste(whole.crop((x, y, x + size, y + size)), (i % COLS * size, i // COLS * size))
+        f = HERE / <span class="s2">&quot;web&quot;</span> / <span class="sa">f</span><span class="s2">&quot;sprite-</span>{coll}<span class="s2">.webp&quot;</span>
+        sheet.save(f, lossless=<span class="kc">True</span>, quality=<span class="mi">100</span>, method=<span class="mi">6</span>)
+        out[coll] = dict(src=addresses.add(routes, f, <span class="sa">f</span><span class="s2">&quot;/</span>{f.name}<span class="s2">&quot;</span>, <span class="s2">&quot;image/webp&quot;</span>), first=thumbs[<span class="mi">0</span>], rows=rows)
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    items = list(catalog())
+    <span class="k">if</span> <span class="ow">not</span> items:
+        <span class="k">raise</span> SystemExit(<span class="s2">&quot;None of the videos that the player shows is here. tools/get_videos.py downloads them, for example with --series lock.&quot;</span>)
+    <span class="k">if</span> names := absent(items):
+        print(<span class="s2">&quot;Not here, so not in the player:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(names))
+    <span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> tmp:
+        <span class="k">with</span> ThreadPoolExecutor(<span class="mi">2</span>) <span class="k">as</span> pool:   <span class="c1"># this machine has other work to do</span>
+            done = list(pool.map(process, [(i, x, tmp) <span class="k">for</span> i, x <span class="ow">in</span> enumerate(items)]))
+        rows = -(-len(items) // COLS)
+        sprite = HERE / <span class="s2">&quot;web&quot;</span> / <span class="s2">&quot;sprite.webp&quot;</span>
+        ffmpeg(<span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-framerate&quot;</span>, <span class="mi">1</span>, <span class="s2">&quot;-i&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{tmp}<span class="s2">/%04d.png&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="sa">f</span><span class="s2">&quot;tile=</span>{COLS}<span class="s2">x</span>{rows}<span class="s2">&quot;</span>,
+               <span class="s2">&quot;-frames:v&quot;</span>, <span class="mi">1</span>, <span class="s2">&quot;-c:v&quot;</span>, <span class="s2">&quot;libwebp&quot;</span>, <span class="s2">&quot;-lossless&quot;</span>, <span class="mi">1</span>, sprite)
+    routes = [r <span class="k">for</span> _, rs <span class="ow">in</span> done <span class="k">for</span> r <span class="ow">in</span> rs]
+    manifest = dict(cols=COLS, rows=rows, sprite=addresses.add(routes, sprite, <span class="s2">&quot;/sprite.webp&quot;</span>, <span class="s2">&quot;image/webp&quot;</span>), videos=[p <span class="k">for</span> p, _ <span class="ow">in</span> done])
+    manifest[<span class="s2">&quot;sheets&quot;</span>] = sheets(manifest[<span class="s2">&quot;videos&quot;</span>], routes)
+    public.add(manifest[<span class="s2">&quot;videos&quot;</span>], routes)
+    addresses.save(routes)
+    dump(HERE / <span class="s2">&quot;web&quot;</span> / <span class="s2">&quot;manifest.json&quot;</span>, manifest)
+    print(len(items), <span class="s2">&quot;videos,&quot;</span>, len(routes), <span class="s2">&quot;routes&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="sounds.py"><meta property="og:description" content="What the sound viewer (/wiki/sound-viewer) needs to open any stretch of a soundtrack: writes viewer/sounds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/viewer/sounds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sounds.py · Unfavorable Semicircle</title><meta name="description" content="What the sound viewer (/wiki/sound-viewer) needs to open any stretch of a soundtrack: writes viewer/sounds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#viewer/">viewer/</a></p><h1>sounds.py</h1><p>What the sound viewer (/wiki/sound-viewer) needs to open any stretch of a soundtrack: writes viewer/sounds.</p><p class="dim">249 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/viewer/sounds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="sounds.py" hidden>Download</button> (16 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/sound-viewer.html">Sound viewer</a></li><li><a href="../../../wiki/files.html">All project files</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;What the sound viewer (/wiki/sound-viewer) needs to open any stretch of a soundtrack: writes viewer/sounds/.</span>
+
+<span class="sd">The sound itself is not copied. The browser fetches part of the video file that the player already uses, and decodes it.</span>
+<span class="sd">For each different soundtrack this makes</span>
+<span class="sd">  HASH.json   where each piece of about 20 seconds lies in the video file, and where the pictures below lie in HASH.bin</span>
+<span class="sd">  HASH.bin    for soundtracks over 200 seconds: spectrograms and wave outlines made in advance, at several scales</span>
+<span class="sd">              (and for MP4s, the place of every packet of sound in the file)</span>
+<span class="sd">and index.json, which says which soundtrack each video has, and which videos share one.</span>
+
+<span class="sd">    nice python3 -B viewer/sounds.py [collection/name ...]</span>
+
+<span class="sd">needs numpy, scipy and Pillow. It skips what is already made; delete viewer/sounds/ to start afresh.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> base64, io, json, os, struct, subprocess, sys, time
+<span class="kn">from</span> concurrent.futures <span class="kn">import</span> ProcessPoolExecutor, as_completed
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+<span class="kn">from</span> scipy <span class="kn">import</span> fft
+
+HERE = Path(__file__).resolve().parent
+ROOT, OUT = HERE.parent, HERE / <span class="s2">&quot;sounds&quot;</span>
+PIECE = <span class="mi">20</span>        <span class="c1"># seconds in a piece of sound (30 in soundtracks over an hour, 60 in those over three)</span>
+LONG = <span class="mi">200</span>        <span class="c1"># seconds; shorter soundtracks are drawn from the sound itself</span>
+STEP, WIDE = <span class="mf">.1</span>, <span class="mi">1024</span>   <span class="c1"># seconds to a column of the finest picture, and columns in one picture. Each scale has columns four times as long as the one before</span>
+N = <span class="mi">4096</span>          <span class="c1"># samples in each measurement of pitch</span>
+<span class="c1"># Rows of the pictures, from low to high: 160 up to 4,000 Hz, 64 up to 8,000 Hz and 96 up to 24,000 Hz. sounds.js must agree.</span>
+EDGES = np.r_[np.linspace(<span class="mi">0</span>, <span class="mi">4000</span>, <span class="mi">161</span>)[:-<span class="mi">1</span>], np.linspace(<span class="mi">4000</span>, <span class="mi">8000</span>, <span class="mi">65</span>)[:-<span class="mi">1</span>], np.linspace(<span class="mi">8000</span>, <span class="mi">24000</span>, <span class="mi">97</span>)]
+FLOOR = <span class="mi">120</span>       <span class="c1"># a grey of 0 is this many decibels below the loudest possible tone, and 255 is that tone</span>
+
+
+<span class="c1"># ---- WebM and Matroska: a head, then clusters of a few seconds that can be fetched one by one</span>
+<span class="k">def</span> <span class="nf">number</span>(f, keep=<span class="kc">False</span>):
+    b = f.read(<span class="mi">1</span>)
+    <span class="k">if</span> <span class="ow">not</span> b: <span class="k">return</span> <span class="kc">None</span>, <span class="mi">0</span>
+    n = <span class="mi">9</span> - b[<span class="mi">0</span>].bit_length()
+    v = b[<span class="mi">0</span>] <span class="k">if</span> keep <span class="k">else</span> b[<span class="mi">0</span>] &amp; (0xff &gt;&gt; n)
+    rest = f.read(n - <span class="mi">1</span>)
+    <span class="k">for</span> c <span class="ow">in</span> rest: v = v &lt;&lt; <span class="mi">8</span> | c
+    <span class="k">if</span> <span class="ow">not</span> keep <span class="ow">and</span> v == (<span class="mi">1</span> &lt;&lt; <span class="mi">7</span> * n) - <span class="mi">1</span>: v = -<span class="mi">1</span>   <span class="c1"># size unknown</span>
+    <span class="k">return</span> v, n
+
+
+<span class="k">def</span> <span class="nf">clusters</span>(path):
+    <span class="sd">&quot;&quot;&quot;The head that makes any run of clusters playable, and [(first byte, end, time in seconds)].&quot;&quot;&quot;</span>
+    size, found, head, scale = path.stat().st_size, [], <span class="sa">b</span><span class="s2">&quot;&quot;</span>, <span class="mi">1_000_000</span>
+    <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> f:
+        <span class="k">while</span> f.tell() &lt; size:
+            at = f.tell(); kind, _ = number(f, <span class="kc">True</span>); long, _ = number(f); body = f.tell()
+            <span class="k">if</span> kind == 0x18538067: <span class="k">continue</span>                        <span class="c1"># Segment: step inside</span>
+            end = body + long <span class="k">if</span> long &gt;= <span class="mi">0</span> <span class="k">else</span> size
+            <span class="k">if</span> kind == 0x1549A966:                                  <span class="c1"># Info: the clock</span>
+                raw = f.read(long); i = raw.find(<span class="sa">b</span><span class="s2">&quot;</span>\x2a\xd7\xb1<span class="s2">&quot;</span>)
+                <span class="k">if</span> i &gt;= <span class="mi">0</span>: scale = int.from_bytes(raw[i + <span class="mi">4</span>:i + <span class="mi">4</span> + (raw[i + <span class="mi">3</span>] &amp; <span class="mi">15</span>)])
+                f.seek(at); head += f.read(end - at)
+            <span class="k">elif</span> kind == 0x1654AE6B: f.seek(at); head += f.read(end - at)   <span class="c1"># Tracks</span>
+            <span class="k">elif</span> kind == 0x1F43B675:
+                <span class="k">assert</span> long &gt;= <span class="mi">0</span>, <span class="s2">&quot;cluster of unknown size&quot;</span>
+                k, _ = number(f, <span class="kc">True</span>); n, _ = number(f)
+                <span class="k">while</span> k != 0xE7: f.seek(n, <span class="mi">1</span>); k, _ = number(f, <span class="kc">True</span>); n, _ = number(f)
+                found.append((at, end, int.from_bytes(f.read(n)) * scale / <span class="mf">1e9</span>))
+            f.seek(end)
+    fields = <span class="sa">b</span><span class="s2">&quot;</span>\x42\x86\x81\x01\x42\xf7\x81\x01\x42\xf2\x81\x04\x42\xf3\x81\x08\x42\x82\x84<span class="s2">webm</span>\x42\x87\x81\x04\x42\x85\x81\x02<span class="s2">&quot;</span>
+    <span class="k">return</span> <span class="sa">b</span><span class="s2">&quot;</span>\x1a\x45\xdf\xa3<span class="s2">&quot;</span> + bytes([0x80 | len(fields)]) + fields + <span class="sa">b</span><span class="s2">&quot;</span>\x18\x53\x80\x67\x01<span class="s2">&quot;</span> + <span class="sa">b</span><span class="s2">&quot;</span>\xff<span class="s2">&quot;</span> * <span class="mi">7</span> + head, found
+
+
+<span class="c1"># ---- MP4: the place of every packet of AAC, from which the browser makes a plain AAC stream</span>
+RATES = [<span class="mi">96000</span>, <span class="mi">88200</span>, <span class="mi">64000</span>, <span class="mi">48000</span>, <span class="mi">44100</span>, <span class="mi">32000</span>, <span class="mi">24000</span>, <span class="mi">22050</span>, <span class="mi">16000</span>, <span class="mi">12000</span>, <span class="mi">11025</span>, <span class="mi">8000</span>]
+
+
+<span class="k">def</span> <span class="nf">packets</span>(path):
+    rows = run(<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;packet=pts_time,size,pos&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, path).decode().split()
+    <span class="k">return</span> [(float(t), int(p), int(s)) <span class="k">for</span> t, s, p <span class="ow">in</span> (r.split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">3</span>] <span class="k">for</span> r <span class="ow">in</span> rows)]
+
+
+<span class="k">def</span> <span class="nf">adts</span>(size, profile, rate, ch):
+    n = size + <span class="mi">7</span>
+    <span class="k">return</span> bytes([0xff, 0xf1, profile &lt;&lt; <span class="mi">6</span> | rate &lt;&lt; <span class="mi">2</span> | ch &gt;&gt; <span class="mi">2</span>, (ch &amp; <span class="mi">3</span>) &lt;&lt; <span class="mi">6</span> | n &gt;&gt; <span class="mi">11</span>, n &gt;&gt; <span class="mi">3</span> &amp; <span class="mi">255</span>, (n &amp; <span class="mi">7</span>) &lt;&lt; <span class="mi">5</span> | <span class="mi">31</span>, 0xfc])
+
+
+<span class="k">def</span> <span class="nf">run</span>(*args):
+    <span class="k">return</span> subprocess.run([str(a) <span class="k">for</span> a <span class="ow">in</span> args], check=<span class="kc">True</span>, capture_output=<span class="kc">True</span>).stdout
+
+
+<span class="k">def</span> <span class="nf">pcm</span>(data, ch):
+    x = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;quiet&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;pipe:0&quot;</span>, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], input=data, capture_output=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(x, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, ch)
+
+
+<span class="k">class</span> <span class="nc">Pictures</span>:
+    <span class="sd">&quot;&quot;&quot;Spectrograms and outlines, built while the sound streams past, at every scale.&quot;&quot;&quot;</span>
+    <span class="k">def</span> __init__(self, rate, sides):
+        self.rate, self.hop, self.sides = rate, rate * STEP / <span class="mi">2</span>, sides
+        self.win = np.hanning(N).astype(<span class="s2">&quot;f4&quot;</span>); self.gain = (<span class="mi">2</span> / self.win.sum()) ** <span class="mi">2</span>
+        f = np.arange(N // <span class="mi">2</span> + <span class="mi">1</span>) * rate / N
+        self.first = np.minimum(np.searchsorted(f, EDGES[:-<span class="mi">1</span>]), N // <span class="mi">2</span>); self.none = EDGES[:-<span class="mi">1</span>] &gt;= rate / <span class="mi">2</span>
+        self.tail = np.zeros((len(sides), N // <span class="mi">2</span>), <span class="s2">&quot;f4&quot;</span>); self.start = -(N // <span class="mi">2</span>); self.k = <span class="mi">0</span>    <span class="c1"># start: the sample that tail[0] is</span>
+        self.rest = np.zeros((len(sides), <span class="mi">0</span>), <span class="s2">&quot;f4&quot;</span>)
+        self.levels = [dict(spec=[], env=[], up_spec=<span class="kc">None</span>, up_env=<span class="kc">None</span>) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">8</span>)]
+        self.files = {s: [[] <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">8</span>)] <span class="k">for</span> s <span class="ow">in</span> sides}
+
+    <span class="k">def</span> <span class="nf">feed</span>(self, x, last=<span class="kc">False</span>):   <span class="c1"># x: sides × samples</span>
+        y = np.concatenate([self.tail, x] + ([np.zeros((len(x), N), <span class="s2">&quot;f4&quot;</span>)] <span class="k">if</span> last <span class="k">else</span> []), axis=<span class="mi">1</span>)
+        end = self.start + y.shape[<span class="mi">1</span>]; k = self.k
+        <span class="k">while</span> round(k * self.hop) + N // <span class="mi">2</span> &lt;= end: k += <span class="mi">1</span>
+        k -= (k - self.k) % <span class="mi">2</span>; ks = np.arange(self.k, k); self.k = k
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">0</span>, len(ks), <span class="mi">512</span>):
+            seg = np.stack([y[:, a:a + N] <span class="k">for</span> a <span class="ow">in</span> (round(j * self.hop) - N // <span class="mi">2</span> - self.start <span class="k">for</span> j <span class="ow">in</span> ks[i:i + <span class="mi">512</span>])], <span class="mi">1</span>)     <span class="c1"># sides × times × N</span>
+            p = np.abs(fft.rfft(seg * self.win, axis=<span class="mi">2</span>)) ** <span class="mi">2</span> * self.gain
+            p = np.maximum.reduceat(p, self.first, axis=<span class="mi">2</span>); p[:, :, self.none] = <span class="mi">0</span>
+            self.add(<span class="mi">0</span>, (p[:, ::<span class="mi">2</span>] + p[:, <span class="mi">1</span>::<span class="mi">2</span>]) / <span class="mi">2</span>, <span class="s2">&quot;spec&quot;</span>)
+        keep = max(<span class="mi">0</span>, round(k * self.hop) - N // <span class="mi">2</span> - self.start)
+        self.tail = y[:, keep:].copy(); self.start += keep
+        e = np.concatenate([self.rest, x], axis=<span class="mi">1</span>); w = round(self.rate * STEP); n = e.shape[<span class="mi">1</span>] // w   <span class="c1"># outlines: the lowest and highest sample of each column</span>
+        self.rest = e[:, n * w:].copy()
+        <span class="k">if</span> n: b = e[:, :n * w].reshape(len(x), n, w); self.add(<span class="mi">0</span>, np.stack([b.min(<span class="mi">2</span>), b.max(<span class="mi">2</span>)], <span class="mi">2</span>), <span class="s2">&quot;env&quot;</span>)
+        <span class="k">if</span> last: self.finish()
+
+    <span class="k">def</span> <span class="nf">add</span>(self, l, a, what):
+        L = self.levels[l]; L[what].append(a)
+        <span class="k">if</span> l + <span class="mi">1</span> &lt; len(self.levels):
+            c = a <span class="k">if</span> L[<span class="s2">&quot;up_&quot;</span> + what] <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> np.concatenate([L[<span class="s2">&quot;up_&quot;</span> + what], a], <span class="mi">1</span>); n = c.shape[<span class="mi">1</span>] // <span class="mi">4</span> * <span class="mi">4</span>
+            L[<span class="s2">&quot;up_&quot;</span> + what] = c[:, n:]
+            <span class="k">if</span> n: self.add(l + <span class="mi">1</span>, self.four(c[:, :n].reshape(len(c), n // <span class="mi">4</span>, <span class="mi">4</span>, -<span class="mi">1</span>), what), what)
+        self.flush(l)
+
+    <span class="k">def</span> <span class="nf">four</span>(self, q, what):
+        <span class="k">return</span> q.mean(<span class="mi">2</span>) <span class="k">if</span> what == <span class="s2">&quot;spec&quot;</span> <span class="k">else</span> np.stack([q[..., <span class="mi">0</span>].min(<span class="mi">2</span>), q[..., <span class="mi">1</span>].max(<span class="mi">2</span>)], <span class="mi">2</span>)
+
+    <span class="k">def</span> <span class="nf">flush</span>(self, l, last=<span class="kc">False</span>):
+        L = self.levels[l]; have = [sum(a.shape[<span class="mi">1</span>] <span class="k">for</span> a <span class="ow">in</span> L[w]) <span class="k">for</span> w <span class="ow">in</span> (<span class="s2">&quot;spec&quot;</span>, <span class="s2">&quot;env&quot;</span>)]
+        <span class="k">while</span> min(have) &gt;= (<span class="mi">1</span> <span class="k">if</span> last <span class="k">else</span> WIDE):
+            s, e = (np.concatenate(L[w], <span class="mi">1</span>) <span class="k">for</span> w <span class="ow">in</span> (<span class="s2">&quot;spec&quot;</span>, <span class="s2">&quot;env&quot;</span>))
+            <span class="k">for</span> i, side <span class="ow">in</span> enumerate(self.sides):
+                g = np.zeros((WIDE, len(EDGES) - <span class="mi">1</span>), <span class="s2">&quot;u1&quot;</span>); p = s[i, :WIDE]; g[:len(p)] = np.clip((<span class="mi">10</span> * np.log10(np.maximum(p, <span class="mf">1e-13</span>)) + FLOOR) * <span class="mi">255</span> / FLOOR, <span class="mi">0</span>, <span class="mi">255</span>)
+                o = np.zeros((WIDE, <span class="mi">2</span>), <span class="s2">&quot;i1&quot;</span>); v = e[i, :WIDE]; o[:len(v)] = np.clip(np.stack([np.floor(v[:, <span class="mi">0</span>] * <span class="mi">127</span>), np.ceil(v[:, <span class="mi">1</span>] * <span class="mi">127</span>)], <span class="mi">1</span>), -<span class="mi">127</span>, <span class="mi">127</span>)
+                b = io.BytesIO()
+                <span class="k">if</span> g.any(): Image.fromarray(g.T[::-<span class="mi">1</span>]).save(b, <span class="s2">&quot;webp&quot;</span>, quality=<span class="mi">75</span>, method=<span class="mi">3</span>)
+                self.files[side][l].append(o.tobytes() + b.getvalue())
+            L[<span class="s2">&quot;spec&quot;</span>], L[<span class="s2">&quot;env&quot;</span>] = [s[:, WIDE:]], [e[:, WIDE:]]; have = [max(<span class="mi">0</span>, s.shape[<span class="mi">1</span>] - WIDE), max(<span class="mi">0</span>, e.shape[<span class="mi">1</span>] - WIDE)]
+
+    <span class="k">def</span> <span class="nf">finish</span>(self):
+        <span class="k">if</span> self.rest.shape[<span class="mi">1</span>]: self.add(<span class="mi">0</span>, np.stack([self.rest.min(<span class="mi">1</span>), self.rest.max(<span class="mi">1</span>)], <span class="mi">1</span>)[:, <span class="kc">None</span>], <span class="s2">&quot;env&quot;</span>)
+        <span class="k">for</span> l, L <span class="ow">in</span> enumerate(self.levels):
+            <span class="k">for</span> w <span class="ow">in</span> (<span class="s2">&quot;spec&quot;</span>, <span class="s2">&quot;env&quot;</span>):    <span class="c1"># the odd columns at the end go up a scale too</span>
+                c = L[<span class="s2">&quot;up_&quot;</span> + w]
+                <span class="k">if</span> c <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> c.shape[<span class="mi">1</span>]: self.add(l + <span class="mi">1</span>, self.four(c[:, <span class="kc">None</span>], w), w)
+            self.flush(l, <span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">make</span>(key, h, path):
+    t0 = time.time(); out = {}
+    s = json.loads(run(<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=codec_name,profile,sample_rate,channels&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;json&quot;</span>, path))[<span class="s2">&quot;streams&quot;</span>][<span class="mi">0</span>]
+    rate, ch = int(s[<span class="s2">&quot;sample_rate&quot;</span>]), s[<span class="s2">&quot;channels&quot;</span>]
+    <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> media:
+        table = <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+        <span class="k">if</span> path.suffix <span class="ow">in</span> (<span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>):
+            head, cl = clusters(path); groups, a = [], <span class="mi">0</span>      <span class="c1"># a piece is a run of clusters, and is fetched with the cluster before it, so that the decoder has settled</span>
+            <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, len(cl) + <span class="mi">1</span>):
+                <span class="k">if</span> i == len(cl) <span class="ow">or</span> cl[i][<span class="mi">2</span>] - cl[a][<span class="mi">2</span>] &gt;= (<span class="mi">60</span> <span class="k">if</span> cl[-<span class="mi">1</span>][<span class="mi">2</span>] &gt; <span class="mi">10800</span> <span class="k">else</span> <span class="mi">30</span> <span class="k">if</span> cl[-<span class="mi">1</span>][<span class="mi">2</span>] &gt; <span class="mi">3600</span> <span class="k">else</span> PIECE): groups.append((a, i)); a = i
+            spans = [(cl[max(<span class="mi">0</span>, a - <span class="mi">1</span>)][<span class="mi">0</span>], cl[b - <span class="mi">1</span>][<span class="mi">1</span>], cl[max(<span class="mi">0</span>, a - <span class="mi">1</span>)][<span class="mi">2</span>], cl[a][<span class="mi">2</span>]) <span class="k">for</span> a, b <span class="ow">in</span> groups]
+            <span class="k">def</span> <span class="nf">read</span>(i): media.seek(spans[i][<span class="mi">0</span>]); <span class="k">return</span> head + media.read(spans[i][<span class="mi">1</span>] - spans[i][<span class="mi">0</span>])
+            out[<span class="s2">&quot;head&quot;</span>] = base64.b64encode(head).decode()
+        <span class="k">else</span>:
+            pk = packets(path); say = (<span class="mi">1</span>, RATES.index(rate // <span class="mi">2</span> <span class="k">if</span> <span class="s2">&quot;HE&quot;</span> <span class="ow">in</span> s[<span class="s2">&quot;profile&quot;</span>] <span class="k">else</span> rate), <span class="mi">1</span> <span class="k">if</span> s[<span class="s2">&quot;profile&quot;</span>] == <span class="s2">&quot;HE-AACv2&quot;</span> <span class="k">else</span> ch)
+            per, before = <span class="mi">2584</span> <span class="k">if</span> len(pk) &gt; <span class="mi">465000</span> <span class="k">else</span> <span class="mi">1292</span> <span class="k">if</span> len(pk) &gt; <span class="mi">155000</span> <span class="k">else</span> <span class="mi">860</span>, <span class="mi">12</span>
+            groups = [(a, min(len(pk), a + per)) <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">0</span>, len(pk), per)]
+            <span class="k">if</span> len(groups) &gt; <span class="mi">1</span> <span class="ow">and</span> groups[-<span class="mi">1</span>][<span class="mi">1</span>] - groups[-<span class="mi">1</span>][<span class="mi">0</span>] &lt; <span class="mi">100</span>: groups[-<span class="mi">2</span>:] = [(groups[-<span class="mi">2</span>][<span class="mi">0</span>], groups[-<span class="mi">1</span>][<span class="mi">1</span>])]
+            spans = []
+            <span class="k">for</span> a, b <span class="ow">in</span> groups:
+                a0 = max(<span class="mi">0</span>, a - before); lo = min(p <span class="k">for</span> _, p, _ <span class="ow">in</span> pk[a0:b]); hi = max(p + n <span class="k">for</span> _, p, n <span class="ow">in</span> pk[a0:b])
+                spans.append((lo, hi, pk[a0][<span class="mi">0</span>], pk[a][<span class="mi">0</span>], len(table), b - a0))
+                table += <span class="sa">b</span><span class="s2">&quot;&quot;</span>.join(struct.pack(<span class="s2">&quot;&lt;IH&quot;</span>, p - lo, n) <span class="k">for</span> _, p, n <span class="ow">in</span> pk[a0:b])
+            <span class="k">def</span> <span class="nf">read</span>(i):
+                a, b = groups[i]; o = []
+                <span class="k">for</span> _, p, n <span class="ow">in</span> pk[max(<span class="mi">0</span>, a - before):b]: media.seek(p); o.append(adts(n, *say) + media.read(n))
+                <span class="k">return</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>.join(o)
+            out[<span class="s2">&quot;aac&quot;</span>] = say
+        <span class="c1"># The whole soundtrack, a stretch at a time. Each piece is decoded by itself too, and looked for in it, so that pieces can be joined to the exact sample.</span>
+        full = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;quiet&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, str(path), <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+        block = rate * <span class="mi">30</span> * ch * <span class="mi">4</span>; held, held_at, total, over = np.zeros((<span class="mi">0</span>, ch), <span class="s2">&quot;f4&quot;</span>), <span class="mi">0</span>, <span class="mi">0</span>, <span class="kc">False</span>
+        pics, differ, energy, long = <span class="kc">None</span>, <span class="mf">0.</span>, <span class="mf">0.</span>, spans[-<span class="mi">1</span>][<span class="mi">3</span>] + PIECE &gt; LONG
+        <span class="k">def</span> <span class="nf">more</span>():
+            <span class="k">nonlocal</span> held, total, over, pics, differ, energy
+            b = full.stdout.read(block); x = np.frombuffer(b[:len(b) // (<span class="mi">4</span> * ch) * <span class="mi">4</span> * ch], <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, ch); over = len(b) &lt; block
+            total += len(x); held = np.concatenate([held, x])
+            <span class="k">if</span> ch == <span class="mi">2</span>: differ += float(np.square(x[:, <span class="mi">0</span>] - x[:, <span class="mi">1</span>], dtype=<span class="s2">&quot;f8&quot;</span>).sum()); energy += float(np.square(x, dtype=<span class="s2">&quot;f8&quot;</span>).sum())
+            <span class="k">if</span> long:
+                pics = pics <span class="ow">or</span> Pictures(rate, [<span class="s2">&quot;m&quot;</span>] <span class="k">if</span> ch == <span class="mi">1</span> <span class="k">else</span> [<span class="s2">&quot;l&quot;</span>, <span class="s2">&quot;r&quot;</span>, <span class="s2">&quot;d&quot;</span>])
+                pics.feed(x.T <span class="k">if</span> ch == <span class="mi">1</span> <span class="k">else</span> np.stack([x[:, <span class="mi">0</span>], x[:, <span class="mi">1</span>], (x[:, <span class="mi">0</span>] - x[:, <span class="mi">1</span>]) / <span class="mi">2</span>]), over)
+        pieces, slip, bad = [], <span class="mi">0</span>, <span class="mi">0</span>
+        <span class="k">for</span> i, sp <span class="ow">in</span> enumerate(spans):
+            want = round(sp[<span class="mi">2</span>] * rate) + slip; end = round((spans[i + <span class="mi">1</span>][<span class="mi">3</span>] <span class="k">if</span> i + <span class="mi">1</span> &lt; len(spans) <span class="k">else</span> sp[<span class="mi">3</span>] + <span class="mi">70</span>) * rate)
+            <span class="k">while</span> <span class="ow">not</span> over <span class="ow">and</span> total &lt; end + rate * <span class="mi">3</span>: more()
+            cut = max(<span class="mi">0</span>, want - rate - held_at); held, held_at = held[cut:], held_at + cut; here = held[:max(<span class="mi">0</span>, end - held_at)]
+            x = pcm(read(i), ch) <span class="k">if</span> len(here) <span class="ow">and</span> np.ptp(here) &gt; <span class="mf">1e-3</span> <span class="k">else</span> here[:<span class="mi">0</span>]     <span class="c1"># in silence there is nothing to place</span>
+            at = <span class="kc">None</span>
+            <span class="k">for</span> part <span class="ow">in</span> (<span class="mf">.5</span>, <span class="mf">.15</span>, <span class="mf">.85</span>, <span class="mf">.3</span>, <span class="mf">.7</span>):                      <span class="c1"># a place where the two can be laid over each other</span>
+                k = max(min(rate // <span class="mi">2</span>, len(x) // <span class="mi">3</span>), int(len(x) * part)); probe = x[k:k + <span class="mi">1024</span>]
+                <span class="k">if</span> len(probe) &lt; <span class="mi">1024</span> <span class="ow">or</span> np.ptp(probe) &lt; <span class="mf">1e-3</span>: <span class="k">continue</span>
+                lo = max(<span class="mi">0</span>, want + k - <span class="mi">6000</span> - held_at); area = held[lo:max(<span class="mi">0</span>, want + k + <span class="mi">7024</span> - held_at)]
+                <span class="k">if</span> len(area) &lt; <span class="mi">1024</span>: <span class="k">continue</span>
+                w = np.lib.stride_tricks.sliding_window_view(area[:, <span class="mi">0</span>], <span class="mi">1024</span>)[:, ::<span class="mi">16</span>]; d = np.abs(w - probe[<span class="kc">None</span>, ::<span class="mi">16</span>, <span class="mi">0</span>]).max(<span class="mi">1</span>)
+                near = [n <span class="k">for</span> n <span class="ow">in</span> np.flatnonzero(d &lt; d.min() + <span class="mf">1e-4</span>) <span class="k">if</span> np.abs(area[n:n + <span class="mi">1024</span>] - probe).max() &lt; <span class="mf">2e-3</span>]
+                <span class="k">if</span> near: at = int(min((n + lo + held_at - k <span class="k">for</span> n <span class="ow">in</span> near), key=<span class="k">lambda</span> v: abs(v - want))); <span class="k">break</span>
+            <span class="k">if</span> at <span class="ow">is</span> <span class="kc">None</span>: at = want; bad += bool(len(x) <span class="ow">and</span> np.ptp(x) &gt; <span class="mf">1e-2</span>)
+            <span class="k">else</span>: slip = at - round(sp[<span class="mi">2</span>] * rate)
+            pieces.append([sp[<span class="mi">0</span>], sp[<span class="mi">1</span>], at, at + round((sp[<span class="mi">3</span>] - sp[<span class="mi">2</span>]) * rate) <span class="k">if</span> i <span class="k">else</span> <span class="mi">0</span>, *sp[<span class="mi">4</span>:]])
+        <span class="k">while</span> <span class="ow">not</span> over: more()
+        full.wait()
+    one = ch == <span class="mi">2</span> <span class="ow">and</span> differ &lt;= <span class="mf">1e-6</span> * energy
+    out |= dict(rate=rate, ch=ch, same=int(one), n=total, pieces=pieces)
+    data = [table]; size = len(table)
+    <span class="k">if</span> pics:
+        out[<span class="s2">&quot;pics&quot;</span>] = {}
+        <span class="k">for</span> side <span class="ow">in</span> [<span class="s2">&quot;m&quot;</span>] <span class="k">if</span> ch == <span class="mi">1</span> <span class="k">else</span> [<span class="s2">&quot;l&quot;</span>] <span class="k">if</span> one <span class="k">else</span> [<span class="s2">&quot;l&quot;</span>, <span class="s2">&quot;r&quot;</span>, <span class="s2">&quot;d&quot;</span>]:   <span class="c1"># each: first byte, then the size of every picture, scale by scale, up to the first scale that fits in one</span>
+            scales = pics.files[side]; scales = scales[:next((i <span class="k">for</span> i, l <span class="ow">in</span> enumerate(scales) <span class="k">if</span> len(l) == <span class="mi">1</span>), len(scales) - <span class="mi">1</span>) + <span class="mi">1</span>]
+            out[<span class="s2">&quot;pics&quot;</span>][<span class="s2">&quot;m&quot;</span> <span class="k">if</span> one <span class="k">else</span> side] = [size, [[len(t) <span class="k">for</span> t <span class="ow">in</span> l] <span class="k">for</span> l <span class="ow">in</span> scales]]
+            data += [t <span class="k">for</span> l <span class="ow">in</span> scales <span class="k">for</span> t <span class="ow">in</span> l]; size += sum(len(t) <span class="k">for</span> l <span class="ow">in</span> scales <span class="k">for</span> t <span class="ow">in</span> l)
+    <span class="k">if</span> size: (OUT / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.new&quot;</span>).write_bytes(<span class="sa">b</span><span class="s2">&quot;&quot;</span>.join(data)); (OUT / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.new&quot;</span>).replace(OUT / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.bin&quot;</span>)
+    (OUT / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.json&quot;</span>).write_text(json.dumps(out, separators=(<span class="s2">&quot;,&quot;</span>, <span class="s2">&quot;:&quot;</span>)))
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{key:<span class="s2">26s</span>}{total / rate:<span class="s2">9.1f</span>}<span class="s2"> s </span>{ch}<span class="s2"> </span>{<span class="s1">&#39;same&#39;</span> <span class="k">if</span> one <span class="k">else</span> <span class="s1">&#39;    &#39;</span>}<span class="s2"> </span>{len(pieces):<span class="s2">5</span>}<span class="s2"> pieces, </span>{bad}<span class="s2"> not placed  </span>{size / <span class="mf">1e6</span>:<span class="s2">7.2f</span>}<span class="s2"> MB  </span>{time.time() - t0:<span class="s2">5.0f</span>}<span class="s2"> s&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    OUT.mkdir(exist_ok=<span class="kc">True</span>)
+    where = {r[<span class="s2">&quot;url&quot;</span>]: r[<span class="s2">&quot;path&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> json.loads((HERE / <span class="s2">&quot;routes.json&quot;</span>).read_text()) <span class="k">if</span> r[<span class="s2">&quot;url&quot;</span>].startswith(<span class="s2">&quot;/v/&quot;</span>)}
+    videos = json.loads((HERE / <span class="s2">&quot;web/manifest.json&quot;</span>).read_text())[<span class="s2">&quot;videos&quot;</span>]
+    index, jobs, only = {}, [], sys.argv[<span class="mi">1</span>:]
+    <span class="k">for</span> v <span class="ow">in</span> videos:
+        key, h = <span class="sa">f</span><span class="s1">&#39;</span>{v[<span class="s2">&quot;coll&quot;</span>]}<span class="s1">/</span>{v[<span class="s2">&quot;slug&quot;</span>]}<span class="s1">&#39;</span>, v[<span class="s2">&quot;audio&quot;</span>]
+        <span class="k">if</span> h.startswith(<span class="s2">&quot;none&quot;</span>): <span class="k">continue</span>
+        <span class="k">if</span> h <span class="ow">not</span> <span class="ow">in</span> index:
+            index[h] = dict(src=v[<span class="s2">&quot;src&quot;</span>][<span class="s2">&quot;original&quot;</span>], videos=[])
+            <span class="k">if</span> <span class="ow">not</span> (OUT / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.json&quot;</span>).exists() <span class="ow">and</span> (<span class="ow">not</span> only <span class="ow">or</span> key <span class="ow">in</span> only): jobs.append((v[<span class="s2">&quot;duration&quot;</span>], key, h, ROOT / where[v[<span class="s2">&quot;src&quot;</span>][<span class="s2">&quot;original&quot;</span>].split(<span class="s2">&quot;?&quot;</span>)[<span class="mi">0</span>]]))
+        index[h][<span class="s2">&quot;videos&quot;</span>].append(key)
+    (OUT / <span class="s2">&quot;index.json&quot;</span>).write_text(json.dumps(index))
+    <span class="k">with</span> ProcessPoolExecutor(<span class="mi">2</span>) <span class="k">as</span> pool:
+        <span class="k">for</span> f <span class="ow">in</span> as_completed([pool.submit(make, *j[<span class="mi">1</span>:]) <span class="k">for</span> j <span class="ow">in</span> sorted(jobs, key=<span class="k">lambda</span> j: (<span class="s2">&quot;locus&quot;</span> <span class="ow">in</span> j[<span class="mi">1</span>], j[<span class="mi">0</span>]))]):
+            <span class="k">try</span>: print(f.result(), flush=<span class="kc">True</span>)
+            <span class="k">except</span> Exception <span class="k">as</span> e: print(<span class="s2">&quot;FAILED&quot;</span>, repr(e), flush=<span class="kc">True</span>)
+    print(len(index), <span class="s2">&quot;soundtracks,&quot;</span>, round(sum(f.stat().st_size <span class="k">for</span> f <span class="ow">in</span> OUT.iterdir()) / <span class="mf">1e6</span>), <span class="s2">&quot;MB&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    os.environ[<span class="s2">&quot;OMP_NUM_THREADS&quot;</span>] = <span class="s2">&quot;1&quot;</span>
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

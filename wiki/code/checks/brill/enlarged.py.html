@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="enlarged.py"><meta property="og:description" content="Shows that the picture of BRILL was enlarged from a smaller one."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brill/enlarged.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>enlarged.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the picture of BRILL was enlarged from a smaller one.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brill/">checks/brill/</a></p><h1>enlarged.py</h1><p>Shows that the picture of BRILL was enlarged from a smaller one.</p><p class="dim">97 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brill/enlarged.py">Open the plain file</a> · <button type="button" class="site-save" data-save="enlarged.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the picture of BRILL was enlarged from a smaller one. Written to be read.</span>
+
+<span class="sd">    python3 enlarged.py june_22_brill_composite.jpg</span>
+
+<span class="sd">The picture was posted in 2022 by the probable creator and is in the community&#39;s wiki. It shows the</span>
+<span class="sd">whole picture of the series BRILL, 1,000 x 1,000 pixels.</span>
+
+<span class="sd">HOW. If a picture is enlarged, its details no longer fall on whole pixels. BRILL&#39;s details have</span>
+<span class="sd">borders every 4 pixels of the smaller picture. Between which columns the brightness changes is</span>
+<span class="sd">counted. The changes then come in a rhythm, and its period tells the width of the smaller picture:</span>
+<span class="sd">4 x 1,000 divided by the period. The same is done for the rows. The strongest rhythm between 4 and</span>
+<span class="sd">5 pixels is measured, and its error by drawing 40 strips of the picture again at random.</span>
+
+<span class="sd">GIVEN. That the borders lie 4 pixels apart. The program cannot tell a smaller picture with borders</span>
+<span class="sd">every 4 pixels from one of twice the size with borders every 8. The rhythm of 8 pixels that the</span>
+<span class="sd">JPEG format leaves is taken out before.</span>
+
+<span class="sd">CONTROLS. 1. Pictures made here with borders every 4 pixels, of sizes chosen at random, enlarged to</span>
+<span class="sd">1,000 x 1,000 and stored as JPEG. The program must find their sizes. 2. BRILL itself with its</span>
+<span class="sd">columns, and then its rows, in random order.</span>
+
+<span class="sd">EXPECTED. 907 x 905 pixels, with an error of about 0.1. The strength is 9 to 12 and at</span>
+<span class="sd">most 4 in random order. The sizes of the made pictures are found to within a pixel.</span>
+<span class="sd">The smaller picture itself could not be recovered, so this result is very likely, not proven.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> io
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+SIZE, BORDER, STRIPS, CHANGE = <span class="mi">1000</span>, <span class="mi">4</span>, <span class="mi">40</span>, <span class="mi">12</span>
+SIZES = np.arange(<span class="mi">800</span>, <span class="mi">1000</span>, <span class="mf">0.02</span>)                        <span class="c1"># that are tried</span>
+WAVES = np.exp(-<span class="mi">2</span>j * np.pi * np.outer(SIZES / SIZE / BORDER, np.arange(SIZE - <span class="mi">1</span>)))
+
+
+<span class="k">def</span> <span class="nf">even_out</span>(counts):
+    <span class="sd">&quot;&quot;&quot;Takes out slow changes and the rhythm of 8 pixels, and brings the length to 1.&quot;&quot;&quot;</span>
+    wide = np.pad(counts.astype(float), <span class="mi">15</span>, mode=<span class="s2">&quot;reflect&quot;</span>)
+    left = counts - np.convolve(wide, np.ones(<span class="mi">31</span>) / <span class="mi">31</span>, <span class="s2">&quot;valid&quot;</span>)
+    <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">8</span>):
+        left[place::<span class="mi">8</span>] -= left[place::<span class="mi">8</span>].mean()
+    <span class="k">return</span> left / np.sqrt((left ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">rhythm</span>(strips):
+    strength = np.abs(WAVES @ even_out(strips.sum(axis=<span class="mi">0</span>)))
+    <span class="k">return</span> SIZES[strength.argmax()], strength.max()
+
+
+<span class="k">def</span> <span class="nf">measure</span>(grey):
+    <span class="sd">&quot;&quot;&quot;The size of the smaller picture across the columns, its error, and the strength.&quot;&quot;&quot;</span>
+    changes = np.abs(np.diff(grey, axis=<span class="mi">1</span>)) &gt; CHANGE
+    strips = np.array([part.sum(axis=<span class="mi">0</span>) <span class="k">for</span> part <span class="ow">in</span> np.array_split(changes, STRIPS)])
+    size, strength = rhythm(strips)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    again = [rhythm(strips[random.integers(<span class="mi">0</span>, STRIPS, STRIPS)])[<span class="mi">0</span>] <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">50</span>)]
+    <span class="k">return</span> size, np.std(again), strength
+
+
+<span class="k">def</span> <span class="nf">report</span>(title, grey):
+    <span class="k">for</span> name, turned <span class="ow">in</span> ((<span class="s2">&quot;width&quot;</span>, grey), (<span class="s2">&quot;height&quot;</span>, grey.T)):
+        size, error, strength = measure(turned)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">, </span>{name}<span class="s2">: </span>{size:<span class="s2">.2f</span>}<span class="s2">, error </span>{error:<span class="s2">.2f</span>}<span class="s2">, strength </span>{strength:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">made_picture</span>(random, width, height):
+    <span class="sd">&quot;&quot;&quot;Colored cells of 4 x 4 pixels, enlarged and stored as JPEG.&quot;&quot;&quot;</span>
+    cells = random.integers(<span class="mi">0</span>, <span class="mi">256</span>, (height // BORDER + <span class="mi">1</span>, width // BORDER + <span class="mi">1</span>), np.uint8)
+    small = np.kron(cells, np.ones((BORDER, BORDER), np.uint8))[:height, :width]
+    file = io.BytesIO()
+    Image.fromarray(small).resize((SIZE, SIZE), Image.BILINEAR).save(file, <span class="s2">&quot;JPEG&quot;</span>, quality=<span class="mi">85</span>)
+    <span class="k">return</span> np.asarray(Image.open(file)).astype(float)
+
+
+<span class="k">def</span> <span class="nf">main</span>(brill):
+    picture = np.asarray(Image.open(brill).convert(<span class="s2">&quot;L&quot;</span>)).astype(float)
+    <span class="k">if</span> picture.shape != (SIZE, SIZE):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{brill!r}<span class="s2"> is not </span>{SIZE}<span class="s2"> x </span>{SIZE}<span class="s2"> pixels.&quot;</span>)
+    report(<span class="s2">&quot;BRILL&quot;</span>, picture)
+    random = np.random.default_rng(<span class="mi">2</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">CONTROL 1, pictures made here&quot;</span>)
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">3</span>):
+        width, height = random.integers(<span class="mi">820</span>, <span class="mi">980</span>, <span class="mi">2</span>)
+        report(<span class="sa">f</span><span class="s2">&quot;   </span>{width}<span class="s2"> x </span>{height}<span class="s2">&quot;</span>, made_picture(random, width, height))
+    print(<span class="s2">&quot;CONTROL 2&quot;</span>)
+    order = random.permutation(SIZE)
+    report(<span class="s2">&quot;   BRILL in random order&quot;</span>, picture[order][:, order])
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="alpha.py"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/transcription/alpha.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>alpha.py · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/transcription/">analysis/transcription/</a></p><h1>alpha.py</h1><p class="dim">37 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/transcription/alpha.py">Open the plain file</a> · <button type="button" class="site-save" data-save="alpha.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/unknown-voice.html">The unknown voice</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="kn">import</span> pickle,sys,re,subprocess,collections,numpy <span class="k">as</span> np
+S=sys.argv[<span class="mi">1</span>]; A,lab,mem,path=pickle.load(open(S+<span class="s2">&quot;/clips.pkl&quot;</span>,<span class="s2">&quot;rb&quot;</span>))
+AL=<span class="s2">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&quot;</span>
+sp=[h <span class="k">for</span> h <span class="ow">in</span> A <span class="k">if</span> len(A[h])&lt;<span class="mi">16000</span>*<span class="mi">6</span> <span class="ow">and</span> A[h].std()&gt;<span class="mf">1e-4</span>]
+F={}
+N=<span class="mi">1</span>&lt;&lt;<span class="mi">18</span>
+<span class="k">for</span> h <span class="ow">in</span> sp: a=A[h]-A[h].mean(); a=a/np.linalg.norm(a); F[h]=np.fft.rfft(a,N)
+ncc=<span class="k">lambda</span> x,y:np.abs(np.fft.irfft(F[x]*np.conj(F[y]),N)).max()
+par={h:h <span class="k">for</span> h <span class="ow">in</span> sp}
+<span class="k">def</span> <span class="nf">find</span>(x):
+    <span class="k">while</span> par[x]!=x: x=par[x]
+    <span class="k">return</span> x
+sc=[]
+<span class="k">for</span> i,x <span class="ow">in</span> enumerate(sp):
+    <span class="k">for</span> y <span class="ow">in</span> sp[:i]:
+        s=ncc(x,y); sc.append(s)
+        <span class="k">if</span> s&gt;<span class="mf">.96</span>: par[find(x)]=find(y)
+sc=np.array(sc); print(<span class="s2">&quot;pair scores: &gt;.99&quot;</span>,(sc&gt;<span class="mf">.99</span>).sum(),<span class="s2">&quot;.96-.99&quot;</span>,((sc&gt;<span class="mf">.96</span>)&amp;(sc&lt;=<span class="mf">.99</span>)).sum(),<span class="s2">&quot;.9-.96&quot;</span>,((sc&gt;<span class="mf">.9</span>)&amp;(sc&lt;=<span class="mf">.96</span>)).sum(),<span class="s2">&quot;.8-.9&quot;</span>,((sc&gt;<span class="mf">.8</span>)&amp;(sc&lt;=<span class="mf">.9</span>)).sum())
+G=collections.defaultdict(list); [G[find(h)].append(h) <span class="k">for</span> h <span class="ow">in</span> sp]
+hs=[h <span class="k">for</span> h <span class="ow">in</span> lab <span class="k">if</span> lab[h]==AL]; f=path[mem[hs[<span class="mi">0</span>]][<span class="mi">0</span>]]
+al=np.frombuffer(subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>,<span class="s2">&quot;-nostdin&quot;</span>,<span class="s2">&quot;-v&quot;</span>,<span class="s2">&quot;error&quot;</span>,<span class="s2">&quot;-i&quot;</span>,f,<span class="s2">&quot;-map&quot;</span>,<span class="s2">&quot;0:a:0&quot;</span>,<span class="s2">&quot;-ac&quot;</span>,<span class="s2">&quot;1&quot;</span>,<span class="s2">&quot;-ar&quot;</span>,<span class="s2">&quot;16000&quot;</span>,<span class="s2">&quot;-f&quot;</span>,<span class="s2">&quot;f32le&quot;</span>,<span class="s2">&quot;-&quot;</span>],capture_output=<span class="kc">True</span>).stdout,np.float32).astype(float); print(<span class="s2">&quot;alphabet clip&quot;</span>,len(al)/<span class="mi">16000</span>,<span class="s2">&quot;s&quot;</span>,f[-<span class="mi">40</span>:])
+<span class="k">def</span> <span class="nf">locate</span>(a):
+    a=a-a.mean(); e=np.convolve(a*a,np.ones(<span class="mi">800</span>)/<span class="mi">800</span>,<span class="s2">&quot;same&quot;</span>); k=np.flatnonzero(e&gt;e.max()*<span class="mf">.02</span>); a=a[k[<span class="mi">0</span>]:k[-<span class="mi">1</span>]+<span class="mi">1</span>]; n=len(a)
+    m=<span class="mi">1</span>&lt;&lt;(len(al)+n).bit_length(); c=np.fft.irfft(np.fft.rfft(al,m)*np.conj(np.fft.rfft(a,m)),m)[:max(<span class="mi">1</span>,len(al)-n)]
+    cs=np.concatenate([[<span class="mi">0</span>],np.cumsum(al*al)]); en=np.sqrt(np.maximum(cs[n:n+len(c)]-cs[:len(c)],<span class="mf">1e-9</span>))*np.linalg.norm(a); q=np.abs(c)/en
+    o=int(q.argmax()); s=q[o]; q[max(<span class="mi">0</span>,o-<span class="mi">3000</span>):o+<span class="mi">3000</span>]=<span class="mi">0</span>; <span class="k">return</span> o/<span class="mi">16000</span>,s,q.max(),n/<span class="mi">16000</span>
+R=[]
+<span class="k">for</span> g <span class="ow">in</span> G.values():
+    L=collections.Counter(); u=<span class="mi">0</span>
+    <span class="k">for</span> h <span class="ow">in</span> g:
+        <span class="k">if</span> h <span class="ow">in</span> lab: L[lab[h]]+=len(mem[h])
+        <span class="k">else</span>: u+=len(mem[h])
+    r=max(g,key=<span class="k">lambda</span> h:len(mem[h])); R.append((locate(A[r]),L,u,len(g),g))
+R.sort(key=<span class="k">lambda</span> r:r[<span class="mi">0</span>][<span class="mi">0</span>]); print(<span class="s2">&quot;recordings&quot;</span>,len(R)); good=[r <span class="k">for</span> r <span class="ow">in</span> R <span class="k">if</span> r[<span class="mi">0</span>][<span class="mi">1</span>]&gt;<span class="mf">.8</span>]; print(<span class="s2">&quot;located in alphabet clip&quot;</span>,len(good))
+<span class="k">for</span> r <span class="ow">in</span> R:
+    <span class="k">if</span> r[<span class="mi">0</span>][<span class="mi">1</span>]&gt;<span class="mf">.5</span> <span class="ow">or</span> sum(r[<span class="mi">1</span>].values())+r[<span class="mi">2</span>]&gt;<span class="mi">20</span>: print(<span class="s2">&quot;</span>%.2f<span class="s2">s score </span>%.2f<span class="s2"> next </span>%.2f<span class="s2"> len </span>%.2f<span class="s2">&quot;</span>%r[<span class="mi">0</span>],<span class="s2">&quot;| labels&quot;</span>,dict(r[<span class="mi">1</span>]),<span class="s2">&quot;| unlabelled videos&quot;</span>,r[<span class="mi">2</span>],<span class="s2">&quot;| clips&quot;</span>,r[<span class="mi">3</span>])
+pickle.dump(R,open(S+<span class="s2">&quot;/rec.pkl&quot;</span>,<span class="s2">&quot;wb&quot;</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

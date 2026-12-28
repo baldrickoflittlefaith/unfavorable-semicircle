@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="harvest_reservoir.py"><meta property="og:description" content="Compares the bottom part of the picture in HARVEST with a satellite picture of the reservoir La Grande 4 in northern Quebec."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/harvest/harvest_reservoir.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>harvest_reservoir.py · Unfavorable Semicircle</title><meta name="description" content="Compares the bottom part of the picture in HARVEST with a satellite picture of the reservoir La Grande 4 in northern Quebec.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/harvest/">checks/harvest/</a></p><h1>harvest_reservoir.py</h1><p>Compares the bottom part of the picture in HARVEST with a satellite picture of the reservoir La Grande 4 in northern Quebec.</p><p class="dim">216 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/harvest/harvest_reservoir.py">Open the plain file</a> · <button type="button" class="site-save" data-save="harvest_reservoir.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Compares the bottom part of the picture in HARVEST with a satellite picture of the reservoir</span>
+<span class="sd">La Grande 4 in northern Quebec. Written to be read.</span>
+
+<span class="sd">    python3 harvest_reservoir.py VIDEO map          fetches the ground from the public map (0.4 MB)</span>
+<span class="sd">    python3 harvest_reservoir.py VIDEO SATELLITE    uses the picture satellite-cut.png</span>
+
+<span class="sd">VIDEO is HARVEST from the Internet Archive (389 MB, 9 hours 43 minutes).</span>
+
+<span class="sd">THE GROUND is 700 x 301 pixels round 54.134 N, 73.120 W, north at the top, 15.7 m to a pixel, from</span>
+<span class="sd">the map Sentinel-2 cloudless 2020, https://s2maps.eu, by EOX IT Services GmbH (contains modified</span>
+<span class="sd">Copernicus Sentinel data, licence CC BY-NC-SA 4.0). With the word &quot;map&quot; the program calculates the</span>
+<span class="sd">address of this rectangle from PLACE and METRES below, prints it, and fetches it from the server of</span>
+<span class="sd">the makers; the address also opens in a browser. satellite-cut.png, offered beside this program,</span>
+<span class="sd">is the same rectangle as this project cut it out of the same map with</span>
+<span class="sd">analysis/harvest-place/place.py. Any other map at the coordinates shows whether it is the place.</span>
+
+<span class="sd">HOW. 1. Each frame of HARVEST is one pixel of a picture. One frame in 15 repeats the frame before</span>
+<span class="sd">it and is left out. The rest is written in rows of 700. 2. In rows 327 to 627 the places that are</span>
+<span class="sd">black are marked. 3. They are compared with the brightness of the ground at the same place. Black</span>
+<span class="sd">in HARVEST is mostly bright, dry land. Areas covered with bright specks, half of all pixels, are</span>
+<span class="sd">left out. 4. The CONTROL moves the satellite picture by 30 to 300 pixels, or turns it over.</span>
+
+<span class="sd">GIVEN. The place and the scale, and the rules for &quot;black&quot;, for the specks and for the averages.</span>
+<span class="sd">These rules were chosen by this project while it compared the two. The program does not search</span>
+<span class="sd">the Earth. It asks whether the picture fits this place far better than places beside it.</span>
+
+<span class="sd">EXPECTED. A likeness near 0.61 at the place itself, with either picture, and at most 0.16 when</span>
+<span class="sd">moved or turned over. The four quarters of the panel, each compared by itself, reach 0.50 to 0.74,</span>
+<span class="sd">so that the result does not come from one part.</span>
+
+<span class="sd">BY EYE. harvest_reservoir.png shows both, one above the other. The long black patches at the</span>
+<span class="sd">right of HARVEST have the places and the slant of the bright land below them.</span>
+<span class="sd">That the ground is the reservoir La Grande 4 is read from any map at the coordinates above.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+VIDEO_SHA1 = <span class="s2">&quot;c639abfbc6de72879a02a682a66ecfaaa2be97b5&quot;</span>       <span class="c1"># stated by the Internet Archive</span>
+FRAMES = <span class="mi">525000</span>
+REPEAT_EVERY, REPEAT_AT = <span class="mi">15</span>, <span class="mi">8</span>      <span class="c1"># frame 8 of every 15 (counted from 0) repeats frame 7</span>
+WIDTH = <span class="mi">700</span>
+FIRST_ROW, LAST_ROW = <span class="mi">327</span>, <span class="mi">627</span>       <span class="c1"># of the bottom part, counted from 1</span>
+BLACK = <span class="mi">30</span>                           <span class="c1"># red, green and blue all under this (0 to 255)</span>
+FIRST_COLUMN_OF_STRIP = <span class="mi">633</span>          <span class="c1"># another picture begins here, counted from 1</span>
+PLACE = <span class="mf">54.134</span>, -<span class="mf">73.120</span>             <span class="c1"># degrees north and east, the middle of the rectangle</span>
+METRES = <span class="mf">15.7</span>                        <span class="c1"># of the ground, in one pixel</span>
+MAP = (<span class="s2">&quot;https://tiles.maps.eox.at/wms?service=WMS&amp;request=GetMap&amp;version=1.1.1&quot;</span>
+       <span class="s2">&quot;&amp;layers=s2cloudless-2020_3857&amp;styles=&amp;format=image/png&amp;srs=EPSG:3857&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Reading</span>
+
+<span class="k">def</span> <span class="nf">read_harvest</span>(video):
+    <span class="sd">&quot;&quot;&quot;The whole picture, 700 x 700, one pixel for each frame that is not a repeat.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+               <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=1:1:flags=area&quot;</span>,
+               <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    frames = np.frombuffer(result.stdout, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> len(frames) != FRAMES:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{video!r}<span class="s2"> has </span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames and not </span>{FRAMES:<span class="s2">,</span>}<span class="s2">. Is it HARVEST?&quot;</span>)
+    number = np.arange(FRAMES) % REPEAT_EVERY
+    change = np.abs(np.diff(frames.astype(int), axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   from frame to frame the colour changes by </span>{change.mean():<span class="s2">.1f</span>}<span class="s2"> levels; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;at the repeats by </span>{change[number[<span class="mi">1</span>:] == REPEAT_AT].mean():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">return</span> frames[number != REPEAT_AT].reshape(WIDTH, WIDTH, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">fetch_map</span>():
+    <span class="sd">&quot;&quot;&quot;Fetches the rectangle from the public map. The map counts in metres on the Mercator chart</span>
+<span class="sd">    of the web, on which everything is larger by 1 / cos(latitude).&quot;&quot;&quot;</span>
+    earth, (north, east) = <span class="mi">6378137</span>, np.radians(PLACE)
+    x, y = earth * east, earth * np.log(np.tan(np.pi / <span class="mi">4</span> + north / <span class="mi">2</span>))
+    rows = LAST_ROW - FIRST_ROW + <span class="mi">1</span>
+    wide, high = (count * METRES / np.cos(north) / <span class="mi">2</span> <span class="k">for</span> count <span class="ow">in</span> (WIDTH, rows))
+    address = (<span class="sa">f</span><span class="s2">&quot;</span>{MAP}<span class="s2">&amp;bbox=</span>{x - wide:<span class="s2">.1f</span>}<span class="s2">,</span>{y - high:<span class="s2">.1f</span>}<span class="s2">,</span>{x + wide:<span class="s2">.1f</span>}<span class="s2">,</span>{y + high:<span class="s2">.1f</span>}<span class="s2">&quot;</span>
+               <span class="sa">f</span><span class="s2">&quot;&amp;width=</span>{WIDTH}<span class="s2">&amp;height=</span>{rows}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;the ground: </span>{address}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   Sentinel-2 cloudless 2020 by EOX IT Services GmbH, contains modified Copernicus &quot;</span>
+          <span class="s2">&quot;Sentinel data, CC BY-NC-SA 4.0&quot;</span>)
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, <span class="s2">&quot;harvest-map.png&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The map could not be fetched: </span>{error}\n<span class="s2">The address can be opened in a browser &quot;</span>
+                 <span class="s2">&quot;and the picture saved; its name is then given in place of the word map.&quot;</span>)
+    <span class="k">return</span> <span class="s2">&quot;harvest-map.png&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">read_satellite</span>(name):
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, name, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>,
+               <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    data = subprocess.run(command, stdout=subprocess.PIPE).stdout
+    rows = LAST_ROW - FIRST_ROW + <span class="mi">1</span>
+    <span class="k">if</span> len(data) != rows * WIDTH * <span class="mi">3</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name!r}<span class="s2"> is not the satellite picture of </span>{WIDTH}<span class="s2"> x </span>{rows}<span class="s2"> pixels.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(data, np.uint8).reshape(rows, WIDTH, <span class="mi">3</span>).astype(float)
+
+
+<span class="c1"># ------------------------------------------------------------------ Preparing both pictures</span>
+
+<span class="k">def</span> <span class="nf">blur</span>(picture, width):
+    <span class="sd">&quot;&quot;&quot;Every pixel becomes the average of its surroundings, by a bell curve of this width.&quot;&quot;&quot;</span>
+    distance = np.arange(-int(<span class="mi">4</span> * width), int(<span class="mi">4</span> * width) + <span class="mi">1</span>)
+    weights = np.exp(-distance ** <span class="mi">2</span> / (<span class="mi">2</span> * width ** <span class="mi">2</span>))
+    weights /= weights.sum()
+    edge = len(distance) // <span class="mi">2</span>
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):                                 <span class="c1"># first along the rows, then the columns</span>
+        wide = np.pad(picture, ((<span class="mi">0</span>, <span class="mi">0</span>), (edge, edge)), mode=<span class="s2">&quot;symmetric&quot;</span>)
+        picture = np.apply_along_axis(np.convolve, <span class="mi">1</span>, wide, weights, <span class="s2">&quot;valid&quot;</span>).T
+    <span class="k">return</span> picture
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(values, use):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The average over a small surrounding less that over a large one. This keeps shores and hills</span>
+<span class="sd">    and drops slow changes of brightness. Only the pixels marked in `use` count.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">average</span>(width):
+        <span class="k">return</span> blur(values * use, width) / np.maximum(blur(use.astype(float), width), <span class="mf">0.001</span>)
+    <span class="k">return</span> average(<span class="mf">1.5</span>) - average(<span class="mi">25</span>)
+
+
+<span class="k">def</span> <span class="nf">find_specks</span>(panel):
+    <span class="sd">&quot;&quot;&quot;Places where more than 30% of 11 x 11 pixels are bright blue.&quot;&quot;&quot;</span>
+    blue = (panel[:, :, <span class="mi">2</span>] &gt; <span class="mi">127</span>).astype(float)
+    wide = np.pad(blue, <span class="mi">5</span>, mode=<span class="s2">&quot;symmetric&quot;</span>)
+    sums = np.pad(wide, ((<span class="mi">1</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">0</span>))).cumsum(axis=<span class="mi">0</span>).cumsum(axis=<span class="mi">1</span>)
+    in_square = sums[<span class="mi">11</span>:, <span class="mi">11</span>:] - sums[:-<span class="mi">11</span>, <span class="mi">11</span>:] - sums[<span class="mi">11</span>:, :-<span class="mi">11</span>] + sums[:-<span class="mi">11</span>, :-<span class="mi">11</span>]
+    <span class="k">return</span> in_square / <span class="mi">121</span> &gt;= <span class="mf">0.3</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ Comparing</span>
+
+<span class="k">def</span> <span class="nf">compare</span>(panel, use, ground, down=<span class="mi">0</span>, right=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;The likeness when the ground is moved, in the part where both lie over each other.&quot;&quot;&quot;</span>
+    rows, columns = panel.shape
+    here = (slice(max(<span class="mi">0</span>, down), rows + min(<span class="mi">0</span>, down)),
+            slice(max(<span class="mi">0</span>, right), columns + min(<span class="mi">0</span>, right)))
+    there = (slice(max(<span class="mi">0</span>, -down), rows + min(<span class="mi">0</span>, -down)),
+             slice(max(<span class="mi">0</span>, -right), columns + min(<span class="mi">0</span>, -right)))
+    both = use[here]
+    <span class="k">return</span> np.corrcoef(panel[here][both], ground[there][both])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">draw</span>(panel, satellite):
+    <span class="sd">&quot;&quot;&quot;HARVEST above, the ground below, brightened.&quot;&quot;&quot;</span>
+    bright = np.clip((satellite / np.quantile(satellite, <span class="mf">0.99</span>)) ** <span class="mf">0.7</span>, <span class="mi">0</span>, <span class="mi">1</span>) * <span class="mi">255</span>
+    image = np.vstack([panel, np.full((<span class="mi">8</span>, WIDTH, <span class="mi">3</span>), <span class="mi">255</span>), bright]).astype(np.uint8)
+    subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>,
+                    <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-s&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{WIDTH}<span class="s2">x</span>{len(image)}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>,
+                    <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;harvest_reservoir.png&quot;</span>], input=image.tobytes(), check=<span class="kc">True</span>)
+    print(<span class="s2">&quot;wrote harvest_reservoir.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, satellite_name):
+    satellite = read_satellite(fetch_map() <span class="k">if</span> satellite_name == <span class="s2">&quot;map&quot;</span> <span class="k">else</span> satellite_name)
+    print(<span class="s2">&quot;reading the video&quot;</span>, flush=<span class="kc">True</span>)
+    panel = read_harvest(video)[FIRST_ROW - <span class="mi">1</span>:LAST_ROW]
+
+    use = ~find_specks(panel)
+    use[:, FIRST_COLUMN_OF_STRIP - <span class="mi">1</span>:] = <span class="kc">False</span>
+    use[:<span class="mi">4</span>] = <span class="kc">False</span>                                    <span class="c1"># the edge to the pictures above</span>
+    black = (panel.max(axis=<span class="mi">2</span>) &lt; BLACK).astype(float)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{use.sum():<span class="s2">,</span>}<span class="s2"> of </span>{use.size:<span class="s2">,</span>}<span class="s2"> pixels are compared; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{black[use].mean():<span class="s2">.0%</span>}<span class="s2"> of them are black&quot;</span>)
+
+    map_of_black = without_slow_changes(black, use)
+    everywhere = np.ones(use.shape, bool)
+    ground = without_slow_changes(satellite[:, :, <span class="mi">1</span>], everywhere)       <span class="c1"># green is the clearest</span>
+    print(<span class="sa">f</span><span class="s2">&quot;likeness at the place itself: </span>{compare(map_of_black, use, ground):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+    half_rows, half_columns = use.shape[<span class="mi">0</span>] // <span class="mi">2</span>, (FIRST_COLUMN_OF_STRIP - <span class="mi">1</span>) // <span class="mi">2</span>
+    <span class="k">for</span> down, rows <span class="ow">in</span> ((<span class="s2">&quot;upper&quot;</span>, slice(<span class="mi">0</span>, half_rows)), (<span class="s2">&quot;lower&quot;</span>, slice(half_rows, <span class="kc">None</span>))):
+        <span class="k">for</span> side, columns <span class="ow">in</span> ((<span class="s2">&quot;left&quot;</span>, slice(<span class="mi">0</span>, half_columns)),
+                              (<span class="s2">&quot;right&quot;</span>, slice(half_columns, FIRST_COLUMN_OF_STRIP - <span class="mi">1</span>))):
+            part = use[rows, columns]
+            value = np.corrcoef(map_of_black[rows, columns][part], ground[rows, columns][part])
+            print(<span class="sa">f</span><span class="s2">&quot;   the </span>{down}<span class="s2"> </span>{side}<span class="s2"> quarter by itself: </span>{value[<span class="mi">0</span>, <span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">, </span>{part.sum():<span class="s2">,</span>}<span class="s2"> pixels&quot;</span>)
+
+    moved = [compare(map_of_black, use, ground, down, right)
+             <span class="k">for</span> down <span class="ow">in</span> range(-<span class="mi">100</span>, <span class="mi">101</span>, <span class="mi">10</span>) <span class="k">for</span> right <span class="ow">in</span> range(-<span class="mi">300</span>, <span class="mi">301</span>, <span class="mi">15</span>)
+             <span class="k">if</span> down ** <span class="mi">2</span> + right ** <span class="mi">2</span> &gt;= <span class="mi">900</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the ground moved to </span>{len(moved)}<span class="s2"> other places: at most </span>{max(moved):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    turned = {<span class="s2">&quot;mirrored&quot;</span>: ground[:, ::-<span class="mi">1</span>], <span class="s2">&quot;upside down&quot;</span>: ground[::-<span class="mi">1</span>],
+              <span class="s2">&quot;turned by half&quot;</span>: ground[::-<span class="mi">1</span>, ::-<span class="mi">1</span>]}
+    <span class="k">for</span> name, other <span class="ow">in</span> turned.items():
+        best = max(compare(map_of_black, use, other, down, right)
+                   <span class="k">for</span> down <span class="ow">in</span> range(-<span class="mi">100</span>, <span class="mi">101</span>, <span class="mi">10</span>) <span class="k">for</span> right <span class="ow">in</span> range(-<span class="mi">100</span>, <span class="mi">101</span>, <span class="mi">10</span>))
+        print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the ground </span>{name}<span class="s2">, moved to 441 places: at most </span>{best:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    draw(panel, satellite)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> file_name != <span class="s2">&quot;map&quot;</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2">. &quot;</span>
+                     <span class="s2">&quot;Run the program without a file name for help.&quot;</span>)
+    checksum = hashlib.sha1()
+    <span class="k">with</span> open(sys.argv[<span class="mi">1</span>], <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">while</span> part := file.read(<span class="mi">1000000</span>):
+            checksum.update(part)
+    <span class="k">if</span> checksum.hexdigest() != VIDEO_SHA1:
+        print(<span class="s2">&quot;NOTE: this is not the copy that the published figures come from. They may differ.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

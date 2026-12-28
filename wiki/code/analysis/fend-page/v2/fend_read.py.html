@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fend_read.py"><meta property="og:description" content="Makes the shape of FEND from its videos, and reads the beginning of the text in its sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fend-page/v2/fend_read.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fend_read.py · Unfavorable Semicircle</title><meta name="description" content="Makes the shape of FEND from its videos, and reads the beginning of the text in its sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/fend-page/v2/">analysis/fend-page/v2/</a></p><h1>fend_read.py</h1><p>Makes the shape of FEND from its videos, and reads the beginning of the text in its sound.</p><p class="dim">116 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fend-page/v2/fend_read.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fend_read.py" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/fend.html">FEND</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the shape of FEND from its videos, and reads the beginning of the text in its sound. Needs Python with numpy, and ffmpeg.</span>
+<span class="sd">python3 fend_read.py FOLDER      FOLDER holds the videos. FEND 1 gives the shape, FEND 12 the text; with all of 1 to 19 the whole second list is tested.</span>
+<span class="sd">Writes FEND.obj, the surface for 3D programs, and FEND.pgm, a picture of the chart beside the second list.&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, os, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> <span class="nf">ffmpeg</span>(*options):
+    <span class="k">return</span> subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *options, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+
+<span class="k">def</span> <span class="nf">video</span>(number):
+    <span class="k">return</span> sorted(glob.glob(os.path.join(sys.argv[<span class="mi">1</span>], <span class="s2">&quot;*FEND </span>%d<span class="s2">-*&quot;</span> % number)) + glob.glob(os.path.join(sys.argv[<span class="mi">1</span>], <span class="s2">&quot;*FEND </span>%d<span class="s2">.*&quot;</span> % number)))
+
+<span class="c1"># 1. One colour for each frame. A video has 50,002 frames. The first two are surplus and left out. Reading stops at the first video that is missing.</span>
+colours = []
+<span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">20</span>):
+    <span class="k">if</span> <span class="ow">not</span> video(number): <span class="k">break</span>
+    raw = ffmpeg(<span class="s2">&quot;-i&quot;</span>, video(number)[<span class="mi">0</span>], <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+    colours.append(np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>)[<span class="mi">2</span>:<span class="mi">50002</span>].mean(axis=<span class="mi">1</span>))
+print(<span class="s2">&quot;videos read: FEND 1 to&quot;</span>, len(colours))
+colours = np.concatenate(colours)
+
+<span class="c1"># 2. The third chart: 99 rows of 99 squares, three frames each, from frame 8,809 of FEND 1, which is number 8,807 without the first two. The frames are corners 2, 3 and 1.</span>
+<span class="c1">#    A point of the net belongs to several squares, so its values are averaged. Red and green only repeat the place in the net.</span>
+START, END = <span class="mi">8806</span>, <span class="mi">8806</span> + <span class="mi">99</span> * <span class="mi">99</span> * <span class="mi">3</span>
+chart = colours[START:END].reshape(<span class="mi">99</span>, <span class="mi">99</span>, <span class="mi">3</span>, <span class="mi">3</span>)
+total, uses = np.zeros((<span class="mi">100</span>, <span class="mi">100</span>, <span class="mi">3</span>)), np.zeros((<span class="mi">100</span>, <span class="mi">100</span>, <span class="mi">1</span>))
+<span class="k">for</span> k, (down, right) <span class="ow">in</span> enumerate([(<span class="mi">0</span>, <span class="mi">1</span>), (<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">0</span>)]):
+    total[down:down + <span class="mi">99</span>, right:right + <span class="mi">99</span>] += chart[:, :, k]
+    uses[down:down + <span class="mi">99</span>, right:right + <span class="mi">99</span>] += <span class="mi">1</span>
+total[<span class="mi">99</span>, <span class="mi">0</span>], uses[<span class="mi">99</span>, <span class="mi">0</span>] = total[<span class="mi">98</span>, <span class="mi">0</span>], uses[<span class="mi">98</span>, <span class="mi">0</span>]                <span class="c1"># the one point that is never sent: the one above it is taken</span>
+blue = (total / uses)[:, :, <span class="mi">2</span>]
+place = np.linspace(<span class="mi">0</span>, <span class="mi">255</span>, <span class="mi">100</span>)
+across, down = np.tile(place, <span class="mi">98</span>), np.repeat(place[:<span class="mi">98</span>], <span class="mi">100</span>)
+print(<span class="s2">&quot;chart 3: likeness of red with the place across </span>%.4f<span class="s2">&quot;</span> % np.corrcoef((total / uses)[:<span class="mi">98</span>, :, <span class="mi">0</span>].ravel(), across)[<span class="mi">0</span>, <span class="mi">1</span>])
+print(<span class="s2">&quot;         likeness of green with the place down </span>%.4f<span class="s2">&quot;</span> % np.corrcoef((total / uses)[:<span class="mi">98</span>, :, <span class="mi">1</span>].ravel(), down)[<span class="mi">0</span>, <span class="mi">1</span>])
+
+<span class="c1"># 3. The surface as a file: red is X, green is Y, blue is Z, in whole numbers. Seen from below in Blender, it stands as in the picture.</span>
+<span class="k">with</span> open(<span class="s2">&quot;FEND.obj&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+    f.writelines(<span class="s2">&quot;v </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (round(place[c]), round(place[r]), round(blue[r, c])) <span class="k">for</span> r <span class="ow">in</span> range(<span class="mi">100</span>) <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">100</span>))
+    f.writelines(<span class="s2">&quot;f </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (n, n + <span class="mi">1</span>, n + <span class="mi">101</span>, n + <span class="mi">100</span>) <span class="k">for</span> n <span class="ow">in</span> (<span class="mi">100</span> * r + c + <span class="mi">1</span> <span class="k">for</span> r <span class="ow">in</span> range(<span class="mi">99</span>) <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">99</span>)))
+
+<span class="c1"># 4. The second list, three frames a square. The largest step should come after every third frame, and the squares should lie on the chart.</span>
+rest = colours[END:END + (len(colours) - END) // <span class="mi">3</span> * <span class="mi">3</span>]
+step = (np.diff(rest, axis=<span class="mi">0</span>) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+print(<span class="s2">&quot;second list: </span>%d<span class="s2"> squares&quot;</span> % (len(rest) // <span class="mi">3</span>))
+print(<span class="s2">&quot;  squared step after the 1st, 2nd, 3rd frame: </span>%.1f<span class="s2">, </span>%.1f<span class="s2">, </span>%.1f<span class="s2">&quot;</span> % tuple(step[k::<span class="mi">3</span>].mean() <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)))
+square = rest.reshape(-<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+across, down = (square[:, :<span class="mi">2</span>] / <span class="mi">255</span> * <span class="mi">99</span>).round().astype(int).clip(<span class="mi">0</span>, <span class="mi">99</span>).T
+other = np.random.default_rng(<span class="mi">0</span>).permutation(len(square))
+<span class="k">for</span> name, z <span class="ow">in</span> ((<span class="s2">&quot;as sent&quot;</span>, square[:, <span class="mi">2</span>]), (<span class="s2">&quot;shuffled&quot;</span>, square[other, <span class="mi">2</span>])):
+    there = blue[down, across]
+    print(<span class="s2">&quot;  blue against chart 3, </span>%s<span class="s2">: likeness </span>%.2f<span class="s2">, usual difference </span>%.1f<span class="s2">&quot;</span> % (name, np.corrcoef(z, there)[<span class="mi">0</span>, <span class="mi">1</span>], np.median(np.abs(z - there))))
+
+<span class="c1"># 5. A picture. Left: chart 3, with its blue as brightness. Right: the same from the second list, averaged where several squares lie. Black: no square was sent.</span>
+spot = (square[:, :<span class="mi">2</span>] / <span class="mi">255</span> * <span class="mi">249</span>).round().astype(int).clip(<span class="mi">0</span>, <span class="mi">249</span>) @ [<span class="mi">1</span>, <span class="mi">250</span>]
+count = np.bincount(spot, minlength=<span class="mi">62500</span>)
+right = (np.bincount(spot, square[:, <span class="mi">2</span>], minlength=<span class="mi">62500</span>) / np.maximum(count, <span class="mi">1</span>)).reshape(<span class="mi">250</span>, <span class="mi">250</span>)
+left, right = np.kron(blue, np.ones((<span class="mi">5</span>, <span class="mi">5</span>))), np.kron(right, np.ones((<span class="mi">2</span>, <span class="mi">2</span>)))
+<span class="k">with</span> open(<span class="s2">&quot;FEND.pgm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="sa">b</span><span class="s2">&quot;P5 1020 500 255</span>\n<span class="s2">&quot;</span> + (np.hstack([left, np.zeros((<span class="mi">500</span>, <span class="mi">20</span>)), right]) * <span class="mf">1.5</span>).clip(<span class="mi">0</span>, <span class="mi">255</span>).astype(np.uint8).tobytes())
+
+<span class="c1"># 6. The sound. A character lasts 441 samples. A blank is the usual height and becomes 0; one step is 1/128 of full height.</span>
+<span class="k">if</span> <span class="ow">not</span> (video(<span class="mi">2</span>) <span class="ow">and</span> video(<span class="mi">12</span>)): sys.exit(<span class="s2">&quot;FEND 2 or FEND 12 is not there: no text&quot;</span>)
+n = np.arange(-<span class="mi">60</span>, <span class="mi">61</span>)
+ripple = <span class="mf">0.944</span> * np.sinc(<span class="mf">0.944</span> * n) * np.kaiser(<span class="mi">121</span>, <span class="mi">4</span>)              <span class="c1"># the wave of a single character, at the places of its neighbours; the sound ends at 47.2 Hz</span>
+
+<span class="k">def</span> <span class="nf">separate</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The largest character is taken away with its ripples, then the next, down to a height of 6. Then all are taken again, until nothing changes.&quot;&quot;&quot;</span>
+    wave, found = np.pad(wave, <span class="mi">60</span>), np.zeros(len(wave) + <span class="mi">120</span>)
+    <span class="k">def</span> <span class="nf">take</span>(k):
+        size = wave[k] / ripple[<span class="mi">60</span>]
+        found[k] += size
+        wave[k - <span class="mi">60</span>:k + <span class="mi">61</span>] -= size * ripple
+    <span class="k">while</span> np.abs(wave[<span class="mi">60</span>:-<span class="mi">60</span>]).max() &gt; <span class="mi">6</span>:
+        take(<span class="mi">60</span> + np.abs(wave[<span class="mi">60</span>:-<span class="mi">60</span>]).argmax())
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>):
+        <span class="k">for</span> k <span class="ow">in</span> np.flatnonzero(found): take(k)
+    <span class="k">return</span> wave.std(), found[<span class="mi">60</span>:-<span class="mi">60</span>]
+
+<span class="k">def</span> <span class="nf">characters</span>(number, seconds):
+    sound = np.frombuffer(ffmpeg(<span class="s2">&quot;-i&quot;</span>, video(number)[<span class="mi">0</span>], <span class="s2">&quot;-t&quot;</span>, str(seconds), <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>), <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    wave = np.fft.rfft(sound)
+    wave[<span class="mi">50</span> * seconds:] = <span class="mi">0</span>                                          <span class="c1"># 100 characters a second make no sound above 50 Hz</span>
+    sound = np.fft.irfft(wave, len(sound))
+    blank = np.median(sound)
+    sound = np.concatenate([np.zeros(<span class="mi">441</span>), (sound - blank) * <span class="mi">128</span>])   <span class="c1"># one blank in front</span>
+    rest, first = min((separate(sound[first::<span class="mi">441</span>][:<span class="mi">3000</span>])[<span class="mi">0</span>], first) <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">300</span>, <span class="mi">600</span>, <span class="mi">6</span>))
+    print(<span class="s2">&quot;FEND </span>%d<span class="s2">: a blank rests at </span>%.3f<span class="s2">; best sample </span>%d<span class="s2">; left over </span>%.2f<span class="s2">&quot;</span> % (number, blank, first - <span class="mi">441</span>, rest))
+    <span class="k">return</span> separate(sound[first::<span class="mi">441</span>][:<span class="mi">100</span> * seconds - <span class="mi">200</span>])[<span class="mi">1</span>]
+
+<span class="c1"># 7. The key. In FEND 2 the letters b to z, numbers 98 to 122, stand alone, 236 places apart. A blank is number 32. This gives the number for each height.</span>
+ROW = <span class="mi">236</span>
+letters = characters(<span class="mi">2</span>, <span class="mi">87</span>)[ROW * np.arange(<span class="mi">1</span>, <span class="mi">26</span>) - <span class="mi">1</span>]
+scale = np.mean((np.arange(<span class="mi">98</span>, <span class="mi">123</span>) - <span class="mi">32</span>) / letters)
+print(<span class="s2">&quot;number of a character = 32 + </span>%.4f<span class="s2"> x height&quot;</span> % scale)
+
+<span class="c1"># 8. The page of FEND 12, in rows of 236.</span>
+found, page, k = characters(<span class="mi">12</span>, <span class="mi">150</span>), [], <span class="mi">0</span>
+<span class="k">while</span> k &lt; len(found):                                                <span class="c1"># a high number begins a symbol of two or three, shown as one #</span>
+    n = <span class="mi">32</span> + found[k] * scale                                        <span class="c1"># a line end is stored as 13 and 10, shown as //</span>
+    page.append(<span class="s2">&quot; &quot;</span> <span class="k">if</span> found[k] == <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;#&quot;</span> <span class="k">if</span> n &gt; <span class="mi">150</span> <span class="k">else</span> <span class="s2">&quot;/&quot;</span> <span class="k">if</span> n &lt; <span class="mi">20</span> <span class="k">else</span> chr(round(n)))
+    k += <span class="mi">1</span> <span class="k">if</span> n &lt; <span class="mi">150</span> <span class="k">else</span> <span class="mi">2</span> <span class="k">if</span> n &lt; <span class="mi">212</span> <span class="k">else</span> <span class="mi">3</span>
+page = <span class="s2">&quot;  &quot;</span> + <span class="s2">&quot;&quot;</span>.join(page)                                          <span class="c1"># two blanks, so that the text begins at the left edge</span>
+<span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">26</span>):
+    print(<span class="s2">&quot;</span>%3d<span class="s2">  </span>%s<span class="s2">&quot;</span> % (row + <span class="mi">1</span>, page[row * ROW:row * ROW + <span class="mi">60</span>].rstrip()))
+
+<span class="c1"># 9. The text runs down the page: the next character is the one below or on the right, or one place further after a space.</span>
+k, text = ROW, page[ROW]
+<span class="k">while</span> <span class="kc">True</span>:
+    <span class="k">for</span> move <span class="ow">in</span> (ROW, <span class="mi">1</span>, ROW + <span class="mi">1</span>, <span class="mi">2</span> * ROW, <span class="mi">2</span>, <span class="mi">2</span> * ROW + <span class="mi">1</span>, ROW + <span class="mi">2</span>):
+        <span class="k">if</span> page[k + move:k + move + <span class="mi">1</span>].strip():
+            text += (<span class="s2">&quot; &quot;</span> <span class="k">if</span> move <span class="ow">not</span> <span class="ow">in</span> (ROW, <span class="mi">1</span>) <span class="k">else</span> <span class="s2">&quot;&quot;</span>) + page[k + move]
+            k += move
+            <span class="k">break</span>
+    <span class="k">else</span>: <span class="k">break</span>
+print(text)
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

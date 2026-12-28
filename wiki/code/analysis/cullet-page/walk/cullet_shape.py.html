@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="cullet_shape.py"><meta property="og:description" content="Makes the 3D object of CULLET from its video, and reads a few lines of its sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/cullet-page/walk/cullet_shape.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>cullet_shape.py · Unfavorable Semicircle</title><meta name="description" content="Makes the 3D object of CULLET from its video, and reads a few lines of its sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/cullet-page/walk/">analysis/cullet-page/walk/</a></p><h1>cullet_shape.py</h1><p>Makes the 3D object of CULLET from its video, and reads a few lines of its sound.</p><p class="dim">62 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/cullet-page/walk/cullet_shape.py">Open the plain file</a> · <button type="button" class="site-save" data-save="cullet_shape.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/cullet.html">CULLET</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the 3D object of CULLET from its video, and reads a few lines of its sound. Needs Python with numpy, and ffmpeg.</span>
+<span class="sd">python3 cullet_shape.py VIDEO      writes CULLET.obj, the faces, and CULLET.pgm, a shaded picture&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> <span class="nf">ffmpeg</span>(*options):
+    <span class="k">return</span> subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *options, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+
+<span class="c1"># 1. One colour for each frame, and one face for every six frames: corners 1, 2, 3, 3, 4, 1.</span>
+video = sys.argv[<span class="mi">1</span>]
+raw = ffmpeg(<span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+colours = np.concatenate([part.reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>).round() <span class="k">for</span> part <span class="ow">in</span> np.split(
+    np.frombuffer(raw, np.uint8), range(<span class="mi">19200000</span>, len(raw), <span class="mi">19200000</span>))])
+six = colours[:len(colours) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+print(len(colours), <span class="s2">&quot;frames,&quot;</span>, len(six), <span class="s2">&quot;faces&quot;</span>)
+print(<span class="s2">&quot;average distance, places 1-2, 2-3, 3-4, 4-5, 5-6, 6-1 of a group:&quot;</span>,
+      *[np.linalg.norm(six[:, k] - six[:, (k + <span class="mi">1</span>) % <span class="mi">6</span>], axis=<span class="mi">1</span>).mean().round(<span class="mi">2</span>) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">6</span>)])
+faces = np.stack([(six[:, <span class="mi">0</span>] + six[:, <span class="mi">5</span>]) / <span class="mi">2</span>, six[:, <span class="mi">1</span>], (six[:, <span class="mi">2</span>] + six[:, <span class="mi">3</span>]) / <span class="mi">2</span>, six[:, <span class="mi">4</span>]], axis=<span class="mi">1</span>)
+
+<span class="c1"># 2. The faces as a file for 3D programs: red is across, green is up, blue is depth.</span>
+<span class="k">with</span> open(<span class="s2">&quot;CULLET.obj&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+    f.writelines(<span class="s2">&quot;v </span>%.1f<span class="s2"> </span>%.1f<span class="s2"> </span>%.1f\n<span class="s2">&quot;</span> % tuple(corner) <span class="k">for</span> corner <span class="ow">in</span> faces.reshape(-<span class="mi">1</span>, <span class="mi">3</span>))
+    f.writelines(<span class="s2">&quot;f </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (i, i + <span class="mi">1</span>, i + <span class="mi">2</span>, i + <span class="mi">3</span>) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">4</span> * len(faces), <span class="mi">4</span>))
+
+<span class="c1"># 3. A picture: the object is turned by 35 degrees and tilted by 40. Each face is filled with 12 x 12 dots.</span>
+<span class="c1">#    Each run of 16 faces shares one shade, which hides part of the roughness.</span>
+turn, tilt = np.radians(<span class="mi">35</span>), np.radians(<span class="mi">40</span>)
+across = np.array([np.cos(turn), <span class="mi">0</span>, np.sin(turn)])
+away = np.array([-np.sin(turn) * np.cos(tilt), -np.sin(tilt), np.cos(turn) * np.cos(tilt)])
+view = np.stack([across, np.cross(away, across), away], axis=<span class="mi">1</span>)
+corners = (faces - np.median(faces, axis=(<span class="mi">0</span>, <span class="mi">1</span>))) @ view
+slope = np.cross(corners[:, <span class="mi">2</span>] - corners[:, <span class="mi">0</span>], corners[:, <span class="mi">3</span>] - corners[:, <span class="mi">1</span>])
+slope /= np.linalg.norm(slope, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>) + <span class="mf">1e-9</span>
+slope = slope.reshape(-<span class="mi">1</span>, <span class="mi">16</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)                      <span class="c1"># 86,880 faces are 5,430 runs of 16</span>
+light = <span class="mi">40</span> + <span class="mi">215</span> * np.abs(slope @ [<span class="mf">0.48</span>, <span class="mf">0.64</span>, <span class="mf">0.6</span>]) / (np.linalg.norm(slope, axis=<span class="mi">1</span>) + <span class="mf">1e-9</span>)
+s, t = (np.mgrid[<span class="mi">0</span>:<span class="mi">12</span>, <span class="mi">0</span>:<span class="mi">12</span>].reshape(<span class="mi">2</span>, <span class="mi">1</span>, -<span class="mi">1</span>, <span class="mi">1</span>) + <span class="mf">0.5</span>) / <span class="mi">12</span>
+a, b, c, d = corners.transpose(<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>)[:, :, <span class="kc">None</span>]
+dots = ((a * (<span class="mi">1</span> - s) + d * s) * (<span class="mi">1</span> - t) + (b * (<span class="mi">1</span> - s) + c * s) * t).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+order = np.argsort(-dots[:, <span class="mi">2</span>])                                    <span class="c1"># the nearest dots are drawn last</span>
+column, row = (<span class="mi">500</span> + <span class="mi">3</span> * dots[order, <span class="mi">0</span>]).astype(int), (<span class="mi">300</span> - <span class="mi">3</span> * dots[order, <span class="mi">1</span>]).astype(int)
+inside = (column &gt;= <span class="mi">0</span>) &amp; (column &lt; <span class="mi">1000</span>) &amp; (row &gt;= <span class="mi">0</span>) &amp; (row &lt; <span class="mi">600</span>)
+picture = np.full((<span class="mi">600</span>, <span class="mi">1000</span>), <span class="mi">12</span>, np.uint8)
+picture[row[inside], column[inside]] = np.repeat(light, <span class="mi">16</span> * <span class="mi">144</span>)[order][inside]
+<span class="k">with</span> open(<span class="s2">&quot;CULLET.pgm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="sa">b</span><span class="s2">&quot;P5 1000 600 255</span>\n<span class="s2">&quot;</span> + picture.tobytes())
+
+<span class="c1"># 4. Ten seconds of the sound, from 1:52:03. A character lasts 147 samples; its number is the height of the wave.</span>
+sound = np.frombuffer(ffmpeg(<span class="s2">&quot;-ss&quot;</span>, <span class="s2">&quot;6723&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;10&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>), <span class="s2">&quot;&lt;f4&quot;</span>) * <span class="mi">128</span> + <span class="mi">128</span>
+allowed = np.frombuffer(<span class="sa">b</span><span class="s2">&quot;0123456789,</span>\r\n<span class="s2">&quot;</span>, np.uint8)
+<span class="k">def</span> <span class="nf">nearest</span>(heights):
+    apart = np.abs(heights[:, <span class="kc">None</span>] - allowed)
+    <span class="k">return</span> allowed[apart.argmin(axis=<span class="mi">1</span>)], apart.min(axis=<span class="mi">1</span>).mean()
+start = min(range(<span class="mi">147</span>), key=<span class="k">lambda</span> k: nearest(sound[k::<span class="mi">147</span>])[<span class="mi">1</span>])   <span class="c1"># the start at which the heights fit best</span>
+text = nearest(sound[start::<span class="mi">147</span>])[<span class="mi">0</span>].tobytes().decode()
+lines = [[int(n) <span class="k">for</span> n <span class="ow">in</span> line.split(<span class="s2">&quot;,&quot;</span>)] <span class="k">if</span> line.count(<span class="s2">&quot;,&quot;</span>) == <span class="mi">2</span> <span class="ow">and</span> all(line.split(<span class="s2">&quot;,&quot;</span>)) <span class="k">else</span> [<span class="mi">999</span>] * <span class="mi">3</span>
+         <span class="k">for</span> line <span class="ow">in</span> text.split(<span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span>)[<span class="mi">1</span>:-<span class="mi">1</span>]]
+agree = [(np.abs(colours[k:k + len(lines)] - lines).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">3</span>).mean() <span class="k">for</span> k <span class="ow">in</span> range(len(colours) - len(lines))]
+place = int(np.argmax(agree))
+print(len(lines), <span class="s2">&quot;lines read; they fit best from frame&quot;</span>, place, <span class="s2">&quot;on: </span>%.1f%%<span class="s2"> within 3 levels,&quot;</span> % (<span class="mi">100</span> * max(agree)),
+      <span class="s2">&quot;typical place </span>%.1f%%<span class="s2">&quot;</span> % (<span class="mi">100</span> * np.median(agree)))
+<span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">12</span>):
+    print(<span class="s2">&quot;sound&quot;</span>, *lines[k], <span class="s2">&quot;| frame&quot;</span>, place + k, *colours[place + k].astype(int))
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

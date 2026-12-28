@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="two_kinds.py"><meta property="og:description" content="Shows that the hidden picture of ⊕BROTHER consists of two kinds of dots, and where each kind stands."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/stabilitory-newing/two_kinds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>two_kinds.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the hidden picture of ⊕BROTHER consists of two kinds of dots, and where each kind stands.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/stabilitory-newing/">checks/stabilitory-newing/</a></p><h1>two_kinds.py</h1><p>Shows that the hidden picture of ⊕BROTHER consists of two kinds of dots, and where each kind stands.</p><p class="dim">81 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/stabilitory-newing/two_kinds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="two_kinds.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the hidden picture of ⊕BROTHER consists of two kinds of dots, and where each kind</span>
+<span class="sd">stands. Written to be read.</span>
+
+<span class="sd">    python3 two_kinds.py FOLDER          the folder holds the 56 videos of ⊕BROTHER</span>
+
+<span class="sd">THE IDEA. bars.py shows that 37 hidden numbers stand behind the 50 bars of a frame, and that three</span>
+<span class="sd">of them carry a picture. Number 3 is shown by bar 3 itself. Number 19 is never shown alone, but it</span>
+<span class="sd">is at least as high as each of the bars 19 to 36, which show the smallest of a run that holds it.</span>
+<span class="sd">Where all these bars are zero, it is taken as zero here. By assumption, number 3 is called red and</span>
+<span class="sd">number 19 blue.</span>
+
+<span class="sd">THE TEST. The picture has 100 x 100 pixels. Two facts are taken from each: is the red below 60% of</span>
+<span class="sd">full, and is the blue zero? In squares of 10 x 10 pixels the program measures how the two go</span>
+<span class="sd">together: +1 always, -1 never. Squares in which fewer than 15% or more than 85% of the pixels have</span>
+<span class="sd">one of the two marks are left out.</span>
+
+<span class="sd">CONTROL. The blue is moved against the red by 13, 26 ... rows and columns, 63 ways in all.</span>
+
+<span class="sd">EXPECTED. 35 squares above +0.8 and 7 below -0.8, which stand together at the upper right and form</span>
+<span class="sd">the wedge. CONTROL: 0.51 at most, up or down.</span>
+
+<span class="sd">LIMIT. The names of the colors are assumed. What the wedge means is unknown.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg, and bars.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> bars <span class="kn">import</span> SERIES, drop_empty_end, find_videos, read_bars, runs
+
+SQUARE = <span class="mi">10</span>
+CLEAR = <span class="mf">0.8</span>
+
+
+<span class="k">def</span> <span class="nf">together</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The likeness of the two facts in each square, and nothing where it can&#39;t be told.&quot;&quot;&quot;</span>
+    count = len(one) // SQUARE
+    table = np.full((count, count), np.nan)
+    <span class="k">for</span> down <span class="ow">in</span> range(count):
+        <span class="k">for</span> across <span class="ow">in</span> range(count):
+            here = np.s_[down * SQUARE:(down + <span class="mi">1</span>) * SQUARE, across * SQUARE:(across + <span class="mi">1</span>) * SQUARE]
+            a, b = one[here].ravel(), other[here].ravel()
+            <span class="k">if</span> <span class="mf">0.15</span> &lt; a.mean() &lt; <span class="mf">0.85</span> <span class="ow">and</span> <span class="mf">0.15</span> &lt; b.mean() &lt; <span class="mf">0.85</span>:
+                table[down, across] = np.corrcoef(a, b)[<span class="mi">0</span>, <span class="mi">1</span>]
+    <span class="k">return</span> table
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder):
+    step, side, _ = SERIES[<span class="s2">&quot;BROTHER&quot;</span>]
+    videos = find_videos(<span class="s2">&quot;BROTHER&quot;</span>, folder)
+    <span class="k">if</span> len(videos) != <span class="mi">56</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There are </span>{len(videos)}<span class="s2"> videos of BROTHER in </span>{folder!r}<span class="s2">, and not 56.&quot;</span>)
+    bars = drop_empty_end(np.concatenate([read_bars(video, step) <span class="k">for</span> video <span class="ow">in</span> videos]))
+    <span class="k">if</span> len(bars) != side * side:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{len(bars):<span class="s2">,</span>}<span class="s2"> sets of bars were read, and not </span>{side * side:<span class="s2">,</span>}<span class="s2">.&quot;</span>)
+    red = bars[:, <span class="mi">2</span>].reshape(side, side)
+    showing = [bar <span class="k">for</span> bar, run <span class="ow">in</span> enumerate(runs(), <span class="mi">1</span>) <span class="k">if</span> <span class="mi">19</span> <span class="ow">in</span> run]
+    print(<span class="sa">f</span><span class="s2">&quot;number 19 can show in the bars </span>{showing[<span class="mi">0</span>] + <span class="mi">1</span>}<span class="s2"> to </span>{showing[-<span class="mi">1</span>] + <span class="mi">1</span>}<span class="s2">&quot;</span>)
+    no_blue = (bars[:, showing].max(axis=<span class="mi">1</span>) == <span class="mi">0</span>).reshape(side, side)
+    half_red = red &lt; <span class="mf">0.6</span> * red.max()
+    print(<span class="sa">f</span><span class="s2">&quot;red below 60%: </span>{half_red.mean():<span class="s2">.0%</span>}<span class="s2"> of the pixels; blue zero: </span>{no_blue.mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+    table = together(half_red, no_blue)
+    print(<span class="s2">&quot;</span>\n<span class="s2">squares of 10 x 10 pixels, from the top. A dot: too few pixels of one sort&quot;</span>)
+    <span class="k">for</span> row <span class="ow">in</span> table:
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="s2">&quot;  .  &quot;</span> <span class="k">if</span> np.isnan(value) <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">+.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> row))
+    print(<span class="sa">f</span><span class="s2">&quot;above +</span>{CLEAR}<span class="s2">: </span>{(table &gt; CLEAR).sum()}<span class="s2"> squares; below -</span>{CLEAR}<span class="s2">: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(table &lt; -CLEAR).sum()}<span class="s2"> squares&quot;</span>)
+    strongest = [np.nanmax(np.abs(together(half_red, np.roll(no_blue, (down, right), (<span class="mi">0</span>, <span class="mi">1</span>)))))
+                 <span class="k">for</span> down <span class="ow">in</span> range(<span class="mi">0</span>, side, <span class="mi">13</span>) <span class="k">for</span> right <span class="ow">in</span> range(<span class="mi">0</span>, side, <span class="mi">13</span>) <span class="k">if</span> down <span class="ow">or</span> right]
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, blue moved </span>{len(strongest)}<span class="s2"> ways: </span>{max(strongest):<span class="s2">.2f</span>}<span class="s2"> at most, up or down&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

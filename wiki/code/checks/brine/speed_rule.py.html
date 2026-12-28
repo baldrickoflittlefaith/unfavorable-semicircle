@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="speed_rule.py"><meta property="og:description" content="Tests whether the video editor Shotcut changed the speed of a video."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brine/speed_rule.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>speed_rule.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the video editor Shotcut changed the speed of a video.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brine/">checks/brine/</a></p><h1>speed_rule.py</h1><p>Tests whether the video editor Shotcut changed the speed of a video.</p><p class="dim">114 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brine/speed_rule.py">Open the plain file</a> · <button type="button" class="site-save" data-save="speed_rule.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/belt.html">⊕BELT</a></li><li><a href="../../../../wiki/lock.html">LOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the video editor Shotcut changed the speed of a video. Written to be read.</span>
+
+<span class="sd">    python3 speed_rule.py BROTHER &quot;♐BROTHER 0-CZhfDh5QtAM.webm&quot;</span>
+<span class="sd">    python3 speed_rule.py FOND &quot;FOND 0-3a9LSIXuKNc.webm&quot;</span>
+<span class="sd">    python3 speed_rule.py DUAL &quot;♐DUAL 5-yRm1LNID5sc.webm&quot;</span>
+<span class="sd">    python3 speed_rule.py BELT &quot;⊕BELT 0.mp4&quot;</span>
+<span class="sd">    python3 speed_rule.py LOCK ♐LOCK.mkv june_22_LOCK_version.png</span>
+<span class="sd">    python3 speed_rule.py RELOCK RELOCK-9pV9mwnaeVA.webm june_22_LOCK_version.png</span>
+<span class="sd">    python3 speed_rule.py BRILL &quot;♐BRILL 49999-D9X9r2QYFlc.webm&quot; june_22_brill_composite.jpg</span>
+<span class="sd">    python3 speed_rule.py BRINE &quot;BRINE 2-8IFXh_87c4o.webm&quot; june_22_brill_composite.jpg</span>
+
+<span class="sd">BACKGROUND. The video BRINE plays a file that comes with the editor Shotcut, so the videos could</span>
+<span class="sd">have been made with it. In many of them one pixel was made for each frame at one speed, and the</span>
+<span class="sd">video was saved at another. A program that changes the speed must decide which picture each frame</span>
+<span class="sd">shows, and programs decide this differently.</span>
+
+<span class="sd">THE RULE. If F pictures a second are saved as f, frame number k shows picture k x F / f + START,</span>
+<span class="sd">without the fraction. In Shotcut (versions 15.09 to 16.05) START is 0.5; this stands in the source</span>
+<span class="sd">code of MLT, the library with which it reads videos (producer_avformat.c).</span>
+
+<span class="sd">HOW. Every START from 0 to 1 is tried. 1. If F is smaller than f, some frames repeat the picture</span>
+<span class="sd">before, and the color cannot change there. The program counts which share of the changes of color</span>
+<span class="sd">falls on such a frame. For the right START it is nearly 0. 2. If F is larger, some pictures are</span>
+<span class="sd">missing. The brightness of the frames is then compared with the picture posted in 2022, which has</span>
+<span class="sd">all pixels. For the right START the likeness is highest. In LOCK, RELOCK and BRILL 49999 the video</span>
+<span class="sd">begins at the first pixel; BRINE 2 begins at pixel 20000.</span>
+
+<span class="sd">GIVEN. The speeds F (SPEEDS), found earlier from the lengths of the videos.</span>
+
+<span class="sd">CONTROL. A row of random colors, made here with Shotcut&#39;s rule at the same speeds, for which the</span>
+<span class="sd">program must find a START of 0.5.</span>
+
+<span class="sd">EXPECTED. In all eight works another START fits clearly better than 0.5. The control fits at 0.5.</span>
+<span class="sd">The program tests this change of speed only. A video made in Shotcut whose speed was changed</span>
+<span class="sd">elsewhere would not be noticed.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg and video_steps.py. The pictures are in the community&#39;s wiki.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, likeness
+
+<span class="c1"># pictures a second when made, frames a second as saved, first pixel, furthest start that is tried</span>
+SPEEDS = {<span class="s2">&quot;BROTHER&quot;</span>: (<span class="mi">23</span>, <span class="mi">30</span>, <span class="mi">0</span>), <span class="s2">&quot;FOND&quot;</span>: (<span class="mi">4</span>, <span class="mi">30</span>, <span class="mi">0</span>), <span class="s2">&quot;DUAL&quot;</span>: (<span class="mi">15</span>, <span class="mi">30</span>, <span class="mi">0</span>), <span class="s2">&quot;BELT&quot;</span>: (<span class="mi">15</span>, <span class="mi">30</span>, <span class="mi">0</span>),
+          <span class="s2">&quot;LOCK&quot;</span>: (<span class="mi">38</span>, <span class="mi">30</span>, <span class="mi">0</span>), <span class="s2">&quot;RELOCK&quot;</span>: (<span class="mi">38</span>, <span class="mi">30</span>, <span class="mi">0</span>), <span class="s2">&quot;BRILL&quot;</span>: (<span class="mi">38</span>, <span class="mi">30</span>, <span class="mi">0</span>),
+          <span class="s2">&quot;BRINE&quot;</span>: (<span class="mf">55.5</span>, <span class="mi">30</span>, <span class="mi">20000</span>)}
+STARTS = np.arange(<span class="mi">200</span>) / <span class="mi">200</span> + <span class="mf">1e-7</span>
+SHOTCUT = <span class="mf">0.5</span>
+
+
+<span class="k">def</span> <span class="nf">shown</span>(frames, made, saved, start):
+    <span class="sd">&quot;&quot;&quot;Which picture each frame shows.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.floor(np.arange(frames) * made / saved + start + <span class="mf">1e-9</span>).astype(int)
+
+
+<span class="k">def</span> <span class="nf">changes_on_repeats</span>(frames, made, saved, start):
+    <span class="sd">&quot;&quot;&quot;The share of the changes of color that fall on a frame which should be a repeat.&quot;&quot;&quot;</span>
+    changed = np.abs(np.diff(frames, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) &gt; <span class="mi">4</span>
+    repeat = np.diff(shown(len(frames), made, saved, start)) == <span class="mi">0</span>
+    <span class="k">return</span> (changed &amp; repeat).sum() / max(<span class="mi">1</span>, changed.sum())
+
+
+<span class="k">def</span> <span class="nf">test_repeats</span>(title, frames, made, saved):
+    shares = np.array([changes_on_repeats(frames, made, saved, start) <span class="k">for</span> start <span class="ow">in</span> STARTS])
+    best = STARTS[shares &lt;= shares.min() + <span class="mf">1e-9</span>]
+    own = changes_on_repeats(frames, made, saved, SHOTCUT)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: changes of color on frames that should be repeats&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   Shotcut&#39;s rule, START 0.5: </span>{own:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   best START </span>{best[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2"> to </span>{best[-<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">: </span>{shares.min():<span class="s2">.2%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_missing</span>(title, bright, whole, made, saved, first):
+    <span class="k">def</span> <span class="nf">fit</span>(start):
+        pixel = first + shown(len(bright), made, saved, start)
+        inside = pixel &lt; len(whole)
+        <span class="k">return</span> likeness(bright[inside], whole[pixel[inside]])
+
+    <span class="c1"># BRINE does not begin exactly at its first pixel, so that earlier starts are tried too</span>
+    starts = np.concatenate([STARTS + whole_pixels <span class="k">for</span> whole_pixels <span class="ow">in</span> range(-<span class="mi">4</span>, <span class="mi">1</span>)])
+    fits = np.array([fit(start) <span class="k">for</span> start <span class="ow">in</span> starts])
+    best = starts[fits &gt;= fits.max() - <span class="mf">1e-6</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: likeness with the picture of 2022&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   Shotcut&#39;s rule, START 0.5: </span>{fit(SHOTCUT):<span class="s2">.5f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   best START </span>{best[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2"> to </span>{best[-<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">: </span>{fits.max():<span class="s2">.5f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, video, picture=<span class="kc">None</span>):
+    made, saved, first = SPEEDS[name]
+    frames = colours(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames, </span>{made}<span class="s2"> pictures a second saved as </span>{saved}<span class="s2">&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    <span class="k">if</span> made &lt; saved:
+        test_repeats(name, frames, made, saved)
+        invented = random.integers(<span class="mi">30</span>, <span class="mi">226</span>, (len(frames), <span class="mi">3</span>)).astype(float)
+        test_repeats(<span class="s2">&quot;CONTROL, random colors by Shotcut&#39;s rule&quot;</span>,
+                     invented[shown(len(frames), made, saved, SHOTCUT)], made, saved)
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="ow">not</span> picture:
+        sys.exit(<span class="s2">&quot;The picture of 2022 is needed as the last name.&quot;</span>)
+    whole = np.asarray(Image.open(picture).convert(<span class="s2">&quot;RGB&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+    test_missing(name, frames.mean(axis=<span class="mi">1</span>), whole, made, saved, first)
+    pixel = first + shown(len(frames), made, saved, SHOTCUT)
+    copied = whole[pixel[pixel &lt; len(whole)]] + random.normal(<span class="mi">0</span>, <span class="mi">1</span>, (pixel &lt; len(whole)).sum())
+    test_missing(<span class="s2">&quot;CONTROL, the picture itself by Shotcut&#39;s rule&quot;</span>, copied, whole, made, saved, first)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> SPEEDS:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">2</span>:], __doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

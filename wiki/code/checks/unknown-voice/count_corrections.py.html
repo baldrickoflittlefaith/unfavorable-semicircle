@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="count_corrections.py"><meta property="og:description" content="Counts how many entries of the older transcripts were corrected and filled."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/unknown-voice/count_corrections.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>count_corrections.py · Unfavorable Semicircle</title><meta name="description" content="Counts how many entries of the older transcripts were corrected and filled.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/unknown-voice/">checks/unknown-voice/</a></p><h1>count_corrections.py</h1><p>Counts how many entries of the older transcripts were corrected and filled.</p><p class="dim">63 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/unknown-voice/count_corrections.py">Open the plain file</a> · <button type="button" class="site-save" data-save="count_corrections.py" hidden>Download</button> (2 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts how many entries of the older transcripts were corrected and filled. Written to be read.</span>
+
+<span class="sd">    python3 count_corrections.py retranscribed.csv</span>
+
+<span class="sd">GIVEN. The table retranscribed.csv has one row for each saved clip: what the older transcripts said</span>
+<span class="sd">(old_transcript), what the comparison with the recording gave (transcript), and a fingerprint of</span>
+<span class="sd">the sound (audio_md5).</span>
+
+<span class="sd">HOW. The two texts of each row are compared. The column &quot;status&quot;, in which the result was noted at</span>
+<span class="sd">the time, is not used.</span>
+
+<span class="sd">CONTROL. Clips with the same fingerprint play exactly the same sound and must have the same text.</span>
+<span class="sd">The program counts the sounds that have more than one text, in the new and in the older transcripts.</span>
+
+<span class="sd">EXPECTED. 77,423 clips: 9,595 corrected, 11,542 blanks filled, 56,280 unchanged, 6 still blank. No</span>
+<span class="sd">sound has more than one text, in the new or in the older transcripts. The control therefore finds</span>
+<span class="sd">mistakes in single clips, but not a sound that was heard wrongly every time.</span>
+
+<span class="sd">NOT SHOWN. That the new texts are right. one_recording.py compares any clips with the table.</span>
+
+<span class="sd">Needs Python 3 only.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> collections
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+
+<span class="k">def</span> <span class="nf">sounds_with_two_texts</span>(rows, column):
+    texts = collections.defaultdict(set)
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        <span class="k">if</span> row[column]:
+            texts[row[<span class="s2">&quot;audio_md5&quot;</span>]].add(row[column])
+    <span class="k">return</span> sum(len(found) &gt; <span class="mi">1</span> <span class="k">for</span> found <span class="ow">in</span> texts.values()), len(texts)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file))
+    count = collections.Counter()
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        old, new = row[<span class="s2">&quot;old_transcript&quot;</span>], row[<span class="s2">&quot;transcript&quot;</span>]
+        <span class="k">if</span> old == new:
+            count[<span class="s2">&quot;blank in both&quot;</span> <span class="k">if</span> <span class="ow">not</span> old <span class="k">else</span> <span class="s2">&quot;the same&quot;</span>] += <span class="mi">1</span>
+        <span class="k">elif</span> <span class="ow">not</span> old:
+            count[<span class="s2">&quot;blank before, now filled&quot;</span>] += <span class="mi">1</span>
+        <span class="k">else</span>:
+            count[<span class="s2">&quot;corrected&quot;</span>] += <span class="mi">1</span>
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(rows):<span class="s2">,</span>}<span class="s2"> clips&quot;</span>)
+    <span class="k">for</span> kind, number <span class="ow">in</span> count.most_common():
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{kind}<span class="s2">: </span>{number:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> title, column <span class="ow">in</span> ((<span class="s2">&quot;new&quot;</span>, <span class="s2">&quot;transcript&quot;</span>), (<span class="s2">&quot;older&quot;</span>, <span class="s2">&quot;old_transcript&quot;</span>)):
+        double, sounds = sounds_with_two_texts(rows, column)
+        print(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{title}<span class="s2"> transcripts: </span>{double:<span class="s2">,</span>}<span class="s2"> of </span>{sounds:<span class="s2">,</span>}<span class="s2"> different sounds &quot;</span>
+              <span class="s2">&quot;have more than one text&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> in this folder.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

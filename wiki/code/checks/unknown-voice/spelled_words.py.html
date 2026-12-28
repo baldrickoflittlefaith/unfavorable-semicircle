@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="spelled_words.py"><meta property="og:description" content="Finds the letters that the usual voice spells in three longer videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/unknown-voice/spelled_words.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>spelled_words.py · Unfavorable Semicircle</title><meta name="description" content="Finds the letters that the usual voice spells in three longer videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/unknown-voice/">checks/unknown-voice/</a></p><h1>spelled_words.py</h1><p>Finds the letters that the usual voice spells in three longer videos.</p><p class="dim">166 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/unknown-voice/spelled_words.py">Open the plain file</a> · <button type="button" class="site-save" data-save="spelled_words.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds the letters that the usual voice spells in three longer videos. Written to be read.</span>
+
+<span class="sd">    python3 spelled_words.py            downloads one reading and the videos ♐ (no name), LOCK and</span>
+<span class="sd">                                        DELOCK (46 MB)</span>
+<span class="sd">    python3 spelled_words.py FILE       the same for another video</span>
+
+<span class="sd">WHAT IT SHOWS. The voice that says single letters in the short videos also spells words. It says</span>
+<span class="sd">&quot;1 0 X 1 0&quot; in the video without a name, &quot;L O C K&quot; in LOCK and &quot;I A M N O T H&quot; in DELOCK.</span>
+
+<span class="sd">HOW. In the video 100453 the voice reads A to Z and 0 to 9. Each of these 36 characters is slid</span>
+<span class="sd">along the first 45 seconds of the longer video. The likeness (correlation) of the two waves is 1</span>
+<span class="sd">where they are identical and 0 where they are unrelated. Wherever a character fits well it is</span>
+<span class="sd">printed, with the best of the 35 others at the same place. The program is not told which letters to</span>
+<span class="sd">expect.</span>
+
+<span class="sd">CONTROL. The same 36 characters are played backward. They hold the same pitches, but nobody says</span>
+<span class="sd">them. The highest likeness that they reach anywhere in the video is the limit: only what is above</span>
+<span class="sd">it is printed.</span>
+
+<span class="sd">GIVEN. That the reading runs from A to Z and then from 0 to 9. Only pitches from 90 to 1,700 hertz</span>
+<span class="sd">are compared, as the voice has little else. Each side of the sound is taken separately, and the one</span>
+<span class="sd">in which the letters stand out more is printed.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+
+<span class="sd">EXPECTED. The three words. The I of DELOCK is weaker, because music covers it.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+READING = (<span class="s2">&quot;original unnamed series/100000/&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">100453-9zdcg1wzGYU.mp4&quot;</span>, <span class="s2">&quot;ff809bf3&quot;</span>)
+VIDEOS = [(<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">.mp4&quot;</span>, <span class="s2">&quot;bad8fb3e&quot;</span>), (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">LOCK.mkv&quot;</span>, <span class="s2">&quot;8272544b&quot;</span>),
+          (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">DELOCK.mp4&quot;</span>, <span class="s2">&quot;6b5d8634&quot;</span>)]
+CHARACTERS = <span class="s2">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&quot;</span>
+RATE = <span class="mi">8000</span>
+SECONDS = <span class="mi">45</span>
+
+
+<span class="c1"># ------------------------------------------------------------ Files</span>
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_sides</span>(video, seconds):
+    <span class="sd">&quot;&quot;&quot;The left and the right side of the sound, with only the pitches of the voice.&quot;&quot;&quot;</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-t&quot;</span>, str(seconds), <span class="s2">&quot;-i&quot;</span>, video,
+                          <span class="s2">&quot;-map&quot;</span>,
+                          <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE).stdout
+    sides = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>).T.astype(float)
+    <span class="k">if</span> sides.shape[<span class="mi">1</span>] &lt; RATE:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2"> has no sound that can be read.&quot;</span>)
+    pitches = np.fft.rfft(sides)
+    hertz = np.fft.rfftfreq(sides.shape[<span class="mi">1</span>], <span class="mi">1</span> / RATE)
+    pitches[:, (hertz &lt; <span class="mi">90</span>) | (hertz &gt; <span class="mi">1700</span>)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, sides.shape[<span class="mi">1</span>])
+
+
+<span class="c1"># ------------------------------------------------------------ The 36 characters</span>
+
+<span class="k">def</span> <span class="nf">cut_characters</span>(reading):
+    <span class="sd">&quot;&quot;&quot;Cuts the reading at its pauses. The last sound, a noise after the 9, is left out.&quot;&quot;&quot;</span>
+    step = RATE // <span class="mi">50</span>                                              <span class="c1"># 0.02 seconds</span>
+    level = np.sqrt((reading[:len(reading) // step * step].reshape(-<span class="mi">1</span>, step) ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>))
+    loud = np.flatnonzero(level &gt; <span class="mf">0.1</span> * level.max())
+    <span class="c1"># pauses of more than 0.3 seconds</span>
+    ends = np.flatnonzero(np.diff(loud) &gt; <span class="mi">15</span>)
+    first, last = loud[np.r_[<span class="mi">0</span>, ends + <span class="mi">1</span>]], loud[np.r_[ends, len(loud) - <span class="mi">1</span>]]
+    <span class="k">if</span> len(first) != <span class="mi">37</span>:
+        sys.exit(<span class="s2">&quot;The reading should have 37 separate sounds.&quot;</span>)
+    <span class="k">return</span> {character: reading[a * step:(b + <span class="mi">1</span>) * step] <span class="k">for</span> character, a,
+            b <span class="ow">in</span> zip(CHARACTERS, first, last)}
+
+
+<span class="c1"># ------------------------------------------------------------ Finding them</span>
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, sound):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The likeness of a piece with the sound, for every moment at which the piece could be centered.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    length = len(piece)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(sound) + length)))
+    products = np.fft.irfft(np.fft.rfft(sound, size) * np.conj(np.fft.rfft(piece, size)), size)
+    products = products[:len(sound) - length + <span class="mi">1</span>]
+    squares = np.r_[<span class="mi">0</span>, np.cumsum(sound ** <span class="mi">2</span>)]
+    strength = squares[length:] - squares[:-length]
+    likeness = products / np.sqrt(np.maximum(strength, squares[-<span class="mi">1</span>] * <span class="mf">1e-7</span>) * (piece @ piece))
+    centred = np.zeros(len(sound))
+    centred[length // <span class="mi">2</span>:length // <span class="mi">2</span> + len(likeness)] = likeness
+    <span class="k">return</span> centred
+
+
+<span class="k">def</span> <span class="nf">find_letters</span>(characters, sound):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Takes the best fit, then the next best at least a second away, and so on, down to the limit.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    fits = np.array([slide(piece, sound) <span class="k">for</span> piece <span class="ow">in</span> characters.values()])
+    limit = max(slide(piece[::-<span class="mi">1</span>], sound).max() <span class="k">for</span> piece <span class="ow">in</span> characters.values())
+    best, found = fits.max(axis=<span class="mi">0</span>), []
+    <span class="k">while</span> best.max() &gt; limit:
+        moment = int(np.argmax(best))
+        character = int(np.argmax(fits[:, moment]))
+        near = fits[:, max(<span class="mi">0</span>, moment - RATE // <span class="mi">2</span>):moment + RATE // <span class="mi">2</span>].max(axis=<span class="mi">1</span>)
+        near[character] = <span class="mi">0</span>
+        rival = int(np.argmax(near))
+        found.append((moment / RATE, CHARACTERS[character], best[moment], CHARACTERS[rival],
+                      near[rival]))
+        best[max(<span class="mi">0</span>, moment - RATE):moment + RATE] = <span class="mi">0</span>
+    <span class="k">return</span> sorted(found), limit
+
+
+<span class="k">def</span> <span class="nf">report</span>(video, characters):
+    sides = load_sides(video, SECONDS)
+    results = [(*find_letters(characters, side), title) <span class="k">for</span> side,
+               title <span class="ow">in</span> zip(sides, (<span class="s2">&quot;left&quot;</span>, <span class="s2">&quot;right&quot;</span>))]
+    found, limit, title = max(results, key=<span class="k">lambda</span> result: sum(fit - result[<span class="mi">1</span>] <span class="k">for</span> _, _, fit, _,
+                                                              _ <span class="ow">in</span> result[<span class="mi">0</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{video}<span class="s2">, </span>{title}<span class="s2"> side. CONTROL, the characters backward: </span>{limit:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    <span class="k">for</span> moment, character, fit, rival, rival_fit <span class="ow">in</span> found:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{moment:<span class="s2">5.1f</span>}<span class="s2"> s  </span>{character}<span class="s2">  likeness </span>{fit:<span class="s2">.2f</span>}<span class="s2">   next best there </span>{rival}<span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{rival_fit:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   together:&quot;</span>, <span class="s2">&quot; &quot;</span>.join(character <span class="k">for</span> _, character, *_ <span class="ow">in</span> found) <span class="ow">or</span> <span class="s2">&quot;nothing above &quot;</span>
+                                                                               <span class="s2">&quot;the control&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    characters = cut_characters(load_sides(fetch(*READING), <span class="mi">70</span>)[<span class="mi">0</span>])
+    <span class="k">for</span> video <span class="ow">in</span> arguments <span class="ow">or</span> [fetch(*video) <span class="k">for</span> video <span class="ow">in</span> VIDEOS]:
+        report(video, characters)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

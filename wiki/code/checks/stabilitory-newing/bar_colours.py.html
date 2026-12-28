@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="bar_colours.py"><meta property="og:description" content="Tests whether three of the numbers behind the bars of ⊕RATE belong to one picture, and whether they could be three copies of one gray picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/stabilitory-newing/bar_colours.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bar_colours.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether three of the numbers behind the bars of ⊕RATE belong to one picture, and whether they could be three copies of one gray picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/stabilitory-newing/">checks/stabilitory-newing/</a></p><h1>bar_colours.py</h1><p>Tests whether three of the numbers behind the bars of ⊕RATE belong to one picture, and whether they could be three copies of one gray picture.</p><p class="dim">107 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/stabilitory-newing/bar_colours.py">Open the plain file</a> · <button type="button" class="site-save" data-save="bar_colours.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether three of the numbers behind the bars of ⊕RATE belong to one picture, and whether</span>
+<span class="sd">they could be three copies of one gray picture. Written to be read.</span>
+
+<span class="sd">    python3 bar_colours.py RATE.webm</span>
+
+<span class="sd">THE BACKGROUND. bars.py shows that 37 hidden numbers, called number 2 to 38, stand behind the 50</span>
+<span class="sd">bars of a frame. Each bar shows the smallest number of a run. A number is therefore at least as</span>
+<span class="sd">high as every bar whose run holds it; the highest of these bars is called its LEAST VALUE. It is</span>
+<span class="sd">the true value where a bar can show no other number of its run.</span>
+
+<span class="sd">THE TESTS</span>
+<span class="sd">  1. WHICH NUMBERS CARRY A PICTURE? In a picture a pixel resembles the one above, 128 readings</span>
+<span class="sd">     earlier. For each of the 37 numbers the least values are compared in this way. A long run mixes</span>
+<span class="sd">     several numbers, so a number that is only a neighbor of a picture number can look like one.</span>
+<span class="sd">     Therefore only readings are taken in which a bar shows the number&#39;s true value for certain.</span>
+<span class="sd">  2. ONE PICTURE? The least values of numbers 3, 8 and 19 are averaged in squares of 8 x 8 pixels</span>
+<span class="sd">     and compared. CONTROL: one of the pictures moved by whole squares.</span>
+<span class="sd">  3. THREE COPIES? If all three numbers were copies of one gray picture, number 8 could never be</span>
+<span class="sd">     surely higher than number 3. Counted where number 3 is between 6 and 15: how often is the least</span>
+<span class="sd">     value of number 8 or 19 higher by 5 or more?</span>
+
+<span class="sd">EXPECTED. Numbers 3, 8 and 19 resemble the row above, at 58, 6.4 and 4.3 times the usual size of</span>
+<span class="sd">chance, and no other number above 1.9 times. Their pictures agree at 0.87 to 0.93, and moved at</span>
+<span class="sd">0.63 at most. Number 8 is surely higher than number 3 in 22% of 859 pixels, which excludes copies.</span>
+
+<span class="sd">WHAT FOLLOWS. Three numbers for each pixel, of one picture but not equal: very likely red, green</span>
+<span class="sd">and blue. Which is which is assumed. Three differently processed versions of one gray picture are</span>
+<span class="sd">not excluded. The colors shown on the wiki are estimated for most pixels; this program does</span>
+<span class="sd">not repeat that.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg, and bars.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> bars <span class="kn">import</span> SERIES, averaged, drop_empty_end, likeness, read_bars, runs
+
+STEP, SIDE, SQUARE = SERIES[<span class="s2">&quot;RATE&quot;</span>]
+PICTURE = (<span class="mi">3</span>, <span class="mi">8</span>, <span class="mi">19</span>)
+
+
+<span class="k">def</span> <span class="nf">least_values</span>(bars):
+    <span class="sd">&quot;&quot;&quot;For each number and reading the highest bar that it can&#39;t be below, and whether some bar</span>
+<span class="sd">    shows this number and no other one.&quot;&quot;&quot;</span>
+    rule = runs()
+    least = np.full((<span class="mi">39</span>, len(bars)), -<span class="mi">1</span>)
+    <span class="k">for</span> bar, run <span class="ow">in</span> enumerate(rule, <span class="mi">1</span>):
+        least[run] = np.maximum(least[run], bars[:, bar])
+    certain = np.zeros(least.shape, bool)
+    <span class="k">for</span> bar, run <span class="ow">in</span> enumerate(rule, <span class="mi">1</span>):
+        reaches = least[run] == bars[:, bar]
+        certain[run] |= reaches &amp; (reaches.sum(axis=<span class="mi">0</span>) == <span class="mi">1</span>)
+    <span class="k">return</span> least, certain
+
+
+<span class="k">def</span> <span class="nf">with_the_one_above</span>(values, known):
+    both = known[SIDE:] &amp; known[:-SIDE]
+    <span class="k">if</span> both.sum() &lt; <span class="mi">200</span>:
+        <span class="k">return</span> np.nan, both.sum()
+    <span class="k">return</span> likeness(values[SIDE:][both], values[:-SIDE][both]), both.sum()
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    bars = drop_empty_end(read_bars(video, STEP))
+    <span class="k">if</span> len(bars) != SIDE * SIDE:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{len(bars):<span class="s2">,</span>}<span class="s2"> sets of bars were read, and not </span>{SIDE * SIDE:<span class="s2">,</span>}<span class="s2">.&quot;</span>)
+    least, certain = least_values(bars)
+
+    print(<span class="s2">&quot;1. EACH NUMBER AND THE SAME NUMBER ONE ROW EARLIER, where both are certain&quot;</span>)
+    found = {}
+    <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">2</span>, <span class="mi">39</span>):
+        value, pairs = with_the_one_above(least[number], certain[number])
+        <span class="k">if</span> np.isfinite(value):
+            found[number] = (value, value * np.sqrt(pairs))
+    order = sorted(found, key=<span class="k">lambda</span> number: -found[number][<span class="mi">1</span>])
+    <span class="k">for</span> number <span class="ow">in</span> order[:<span class="mi">6</span>]:
+        print(<span class="sa">f</span><span class="s2">&quot;   number </span>{number:<span class="s2">2d</span>}<span class="s2">: likeness </span>{found[number][<span class="mi">0</span>]:<span class="s2">5.2f</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{found[number][<span class="mi">1</span>]:<span class="s2">5.1f</span>}<span class="s2"> times the usual size of chance&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(found)}<span class="s2"> of 37 numbers have enough certain pairs&quot;</span>)
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. ONE PICTURE? Likeness in squares of 8 x 8 pixels&quot;</span>)
+    small = {number: averaged(least[number], SIDE, SQUARE) <span class="k">for</span> number <span class="ow">in</span> PICTURE}
+    <span class="k">for</span> one, other <span class="ow">in</span> ((<span class="mi">3</span>, <span class="mi">8</span>), (<span class="mi">3</span>, <span class="mi">19</span>), (<span class="mi">8</span>, <span class="mi">19</span>)):
+        moved = [likeness(small[one].ravel(), np.roll(small[other], (down, right), (<span class="mi">0</span>, <span class="mi">1</span>)).ravel())
+                 <span class="k">for</span> down <span class="ow">in</span> range(<span class="mi">16</span>) <span class="k">for</span> right <span class="ow">in</span> range(<span class="mi">16</span>) <span class="k">if</span> down <span class="ow">or</span> right]
+        value = likeness(small[one].ravel(), small[other].ravel())
+        print(<span class="sa">f</span><span class="s2">&quot;   numbers </span>{one}<span class="s2"> and </span>{other}<span class="s2">: </span>{value:<span class="s2">.2f</span>}<span class="s2">; CONTROL, moved: </span>{max(moved):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THREE COPIES?&quot;</span>)
+    third = least[<span class="mi">3</span>]
+    here = (third &gt;= <span class="mi">6</span>) &amp; (third &lt;= <span class="mi">15</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{here.sum()}<span class="s2"> pixels with number 3 between 6 and 15. Surely higher by 5 or more:&quot;</span>)
+    <span class="k">for</span> number <span class="ow">in</span> (<span class="mi">8</span>, <span class="mi">19</span>):
+        print(<span class="sa">f</span><span class="s2">&quot;   number </span>{number}<span class="s2">: </span>{(least[number][here] &gt;= third[here] + <span class="mi">5</span>).mean():<span class="s2">.0%</span>}<span class="s2">   &quot;</span>
+              <span class="s2">&quot;(a copy: 0%)&quot;</span>)
+    all_three = certain[list(PICTURE)].all(axis=<span class="mi">0</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">All three numbers are certain in </span>{all_three.mean():<span class="s2">.0%</span>}<span class="s2"> of the pixels.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

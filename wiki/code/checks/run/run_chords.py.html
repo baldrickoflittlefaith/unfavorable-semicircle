@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="run_chords.py"><meta property="og:description" content="Shows that a row of 24 chords lies under the noise of RUN."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/run/run_chords.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>run_chords.py · Unfavorable Semicircle</title><meta name="description" content="Shows that a row of 24 chords lies under the noise of RUN.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/run/">checks/run/</a></p><h1>run_chords.py</h1><p>Shows that a row of 24 chords lies under the noise of RUN.</p><p class="dim">91 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/run/run_chords.py">Open the plain file</a> · <button type="button" class="site-save" data-save="run_chords.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that a row of 24 chords lies under the noise of RUN. Written to be read.</span>
+
+<span class="sd">    python3 run_chords.py ♐RUN.mp4</span>
+
+<span class="sd">HOW. From 48.7 seconds on the music changes its chord every 4.03 seconds. For each of 24 such</span>
+<span class="sd">pieces the program measures how loud each note of the scale is. A note is counted in all octaves</span>
+<span class="sd">from D sharp 2 to B 4, by the power on the note divided by the power a quarter tone beside it, so</span>
+<span class="sd">that noise, which is as loud beside a note as on it, counts for nothing. Then each of the 24</span>
+<span class="sd">common chords (12 major, 12 minor, of three notes each) gets a score: the mean of its three notes</span>
+<span class="sd">less that of the other nine.</span>
+
+<span class="sd">GIVEN. The beginning, the 4.03 seconds, and the row of chords in CHORDS. The row was found by</span>
+<span class="sd">longer programs, which took out an echo first (analysis/run-song). Here nothing is taken out.</span>
+
+<span class="sd">CONTROL. The same 24 chords in 10,000 random orders. If the pieces held no such chords, the listed</span>
+<span class="sd">order would fit no better than these.</span>
+
+<span class="sd">EXPECTED. The listed chord is the best of the 24 in 17 of 24 pieces, where luck gives one, and</span>
+<span class="sd">among the best three in 23. The listed order fits at 312.1; the best of the random orders at 240.7.</span>
+<span class="sd">All five chords (G flat, A flat, D flat, E flat minor, F minor) belong to the key of D flat major.</span>
+
+<span class="sd">The program does not show which piece of music it is. That is unknown.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">4000</span>                                        <span class="c1"># samples a second, enough for these low notes</span>
+BEGIN, CHORD_LASTS = <span class="mf">48.7</span>, <span class="mf">4.03</span>                    <span class="c1"># seconds</span>
+NAMES = <span class="s2">&quot;C Db D Eb E F Gb G Ab A Bb B&quot;</span>.split()
+CHORDS = (<span class="s2">&quot;Gb Ab Gb Fm  Db Ebm Db Ebm  Db Ebm Db Ebm  &quot;</span>
+          <span class="s2">&quot;Gb Ab Gb Fm  Gb Ab Gb Fm  Gb Ab Gb Fm&quot;</span>).split()
+ALL_CHORDS = NAMES + [name + <span class="s2">&quot;m&quot;</span> <span class="k">for</span> name <span class="ow">in</span> NAMES]       <span class="c1"># m: minor</span>
+
+
+<span class="k">def</span> <span class="nf">notes_of</span>(chord):
+    <span class="sd">&quot;&quot;&quot;The three notes of a chord, as numbers from 0 (C) to 11 (B).&quot;&quot;&quot;</span>
+    root = NAMES.index(chord.rstrip(<span class="s2">&quot;m&quot;</span>))
+    third = <span class="mi">3</span> <span class="k">if</span> chord.endswith(<span class="s2">&quot;m&quot;</span>) <span class="k">else</span> <span class="mi">4</span>
+    <span class="k">return</span> [root, (root + third) % <span class="mi">12</span>, (root + <span class="mi">7</span>) % <span class="mi">12</span>]
+
+
+<span class="k">def</span> <span class="nf">loudness_of_notes</span>(piece):
+    <span class="sd">&quot;&quot;&quot;How far each of the 12 notes stands above the sound a quarter tone beside it.&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; <span class="mi">16</span>
+    power = np.abs(np.fft.rfft(piece * np.hanning(len(piece)), size)) ** <span class="mi">2</span>
+    hertz = np.arange(len(power)) * RATE / size
+    key = <span class="mi">69</span> + <span class="mi">12</span> * np.log2(np.maximum(hertz, <span class="mi">1</span>) / <span class="mi">440</span>)       <span class="c1"># piano keys; 69 is A at 440 hertz</span>
+    loudness = np.zeros(<span class="mi">12</span>)
+    <span class="k">for</span> note <span class="ow">in</span> range(<span class="mi">39</span>, <span class="mi">72</span>):                                <span class="c1"># D sharp 2 to B 4</span>
+        away = np.abs(key - note)
+        on = power[away &lt; <span class="mf">0.2</span>].max()
+        beside = np.median(power[(away &gt; <span class="mf">0.35</span>) &amp; (away &lt; <span class="mf">0.65</span>)])
+        loudness[note % <span class="mi">12</span>] += np.log(on / beside)
+    <span class="k">return</span> loudness - loudness.mean()
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    wave = sound(video, RATE, start=BEGIN, seconds=<span class="mi">97</span>)
+    scores = np.zeros((len(CHORDS), len(ALL_CHORDS)))
+    <span class="k">for</span> number <span class="ow">in</span> range(len(CHORDS)):
+        first = int((number * CHORD_LASTS + <span class="mf">0.3</span>) * RATE)      <span class="c1"># without the change of chord itself</span>
+        last = int(((number + <span class="mi">1</span>) * CHORD_LASTS - <span class="mf">0.1</span>) * RATE)
+        loudness = loudness_of_notes(wave[first:last])
+        <span class="k">for</span> place, chord <span class="ow">in</span> enumerate(ALL_CHORDS):
+            own = np.isin(np.arange(<span class="mi">12</span>), notes_of(chord))
+            scores[number, place] = loudness[own].sum() - loudness[~own].sum() / <span class="mi">3</span>
+    listed = np.array([ALL_CHORDS.index(chord) <span class="k">for</span> chord <span class="ow">in</span> CHORDS])
+    pieces = np.arange(len(CHORDS))
+    print(<span class="s2">&quot;   time   listed   best of all 24&quot;</span>)
+    <span class="k">for</span> number, best <span class="ow">in</span> enumerate(scores.argmax(axis=<span class="mi">1</span>)):
+        second = BEGIN + number * CHORD_LASTS
+        print(<span class="sa">f</span><span class="s2">&quot;  </span>{second // <span class="mi">60</span>:<span class="s2">2.0f</span>}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">04.1f</span>}<span class="s2">   </span>{CHORDS[number]:<span class="s2">6s</span>}<span class="s2">   </span>{ALL_CHORDS[best]}<span class="s2">&quot;</span>)
+    better = (scores &gt; scores[pieces, listed][:, <span class="kc">None</span>]).sum(axis=<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">The listed chord is the best in </span>{(better == <span class="mi">0</span>).sum()}<span class="s2"> of </span>{len(CHORDS)}<span class="s2"> pieces, and &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;among the best three in </span>{(better &lt; <span class="mi">3</span>).sum()}<span class="s2">. By luck: 1 and 3.&quot;</span>)
+    fit = scores[pieces, listed].sum()
+    random = np.random.default_rng(<span class="mi">1</span>)
+    others = np.array([scores[pieces, random.permutation(listed)].sum() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>)])
+    print(<span class="sa">f</span><span class="s2">&quot;Fit of the listed order: </span>{fit:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, the same chords in 10,000 random orders: </span>{others.mean():<span class="s2">.1f</span>}<span class="s2"> on average, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{others.max():<span class="s2">.1f</span>}<span class="s2"> at most; as good as the listed one: </span>{(others &gt;= fit).sum()}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

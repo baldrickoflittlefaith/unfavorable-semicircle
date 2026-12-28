@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="repeats_out.py"><meta property="og:description" content="Finds the picture in videos of the second Twitter account, in which some frames are repeats."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/fmi/repeats_out.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>repeats_out.py · Unfavorable Semicircle</title><meta name="description" content="Finds the picture in videos of the second Twitter account, in which some frames are repeats.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/fmi/">checks/fmi/</a></p><h1>repeats_out.py</h1><p>Finds the picture in videos of the second Twitter account, in which some frames are repeats.</p><p class="dim">153 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/fmi/repeats_out.py">Open the plain file</a> · <button type="button" class="site-save" data-save="repeats_out.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds the picture in videos of the second Twitter account, in which some frames are repeats.</span>
+
+<span class="sd">    python3 repeats_out.py &quot;♐FMI 0.mp4&quot; &quot;♐FMI 1.mp4&quot; ...      FMI, all 16 videos: FMI*.mp4 on Linux</span>
+<span class="sd">    python3 repeats_out.py REVI.mp4                           REVI</span>
+<span class="sd">    python3 repeats_out.py &quot;STRAND 0.webm&quot; &quot;STRAND 1.webm&quot;    likewise for other videos of this kind</span>
+
+<span class="sd">WHAT IT SHOWS. Each frame has one plain color and is one pixel of a picture. The picture was made</span>
+<span class="sd">at 25 frames a second and saved at 30, so one frame in six is a copy of the one before. With the</span>
+<span class="sd">copies left in, the rows of the picture do not lie under each other.</span>
+
+<span class="sd">STEP 1 counts, for each of the six places in a group of six frames, how much the color differs</span>
+<span class="sd">from that of the frame before. At one place it hardly does. That place is left out.</span>
+<span class="sd">STEP 2 compares each pixel with the one a full row later, for every row length. The LIKENESS is</span>
+<span class="sd">1 for identical colors and about 0 for unrelated ones. Only pixels of the same video are</span>
+<span class="sd">compared, so the order of the videos has no influence. A picture with level bands is alike at all</span>
+<span class="sd">lengths; then the length that stands out above the average of its two neighbors counts.</span>
+<span class="sd">STEP 3, for several videos: joins them, exchanges every two of them in turn, and looks which order</span>
+<span class="sd">makes the rows fit best.</span>
+
+<span class="sd">CONTROLS. Step 2 with the copies left in, and with the pixels in random order.</span>
+<span class="sd">In random order the likeness falls, and only that is to be compared. The amount by which a length</span>
+<span class="sd">&quot;stands out&quot; is no less there than in the picture, because neighboring lengths are then unrelated.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and the videos. Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. FMI: row length 78, 7,176 pixels = 78 x 92, and FMI 14 and 15 exchanged. REVI: 1,024</span>
+<span class="sd">pixels, which are 32 x 32, and 32 stands out most. The rows of REVI are a weak sign: if a length</span>
+<span class="sd">is compared with the higher of its two neighbors and not with their average, 46 comes before 32.</span>
+<span class="sd">Its count is the strong sign. STRAND 0 and 1: 599.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> itertools
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+LONGEST_ROW = <span class="mi">700</span>
+FEWEST_PAIRS = <span class="mi">800</span>                       <span class="c1"># a likeness from fewer pairs of pixels means little</span>
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;One color for each frame: the median of its middle, which ignores stray dots. Copies from</span>
+<span class="sd">    YouTube can have black borders, so a third is left out on every side.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    size = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                           <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                          stdout=subprocess.PIPE, check=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> size.strip().split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>])
+    process = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-vf&quot;</span>,
+                                <span class="s2">&quot;setpts=N/30/TB&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                                <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                               stdout=subprocess.PIPE)
+    colours = []                                       <span class="c1"># one frame at a time, to save memory</span>
+    <span class="k">while</span> len(frame := process.stdout.read(width * height * <span class="mi">3</span>)) == width * height * <span class="mi">3</span>:
+        picture = np.frombuffer(frame, np.uint8).reshape(height, width, <span class="mi">3</span>)
+        middle = picture[height // <span class="mi">3</span>:-(height // <span class="mi">3</span>), width // <span class="mi">3</span>:-(width // <span class="mi">3</span>)]
+        colours.append(np.median(middle.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>))
+    <span class="k">return</span> np.array(colours)
+
+
+<span class="k">def</span> <span class="nf">remove_repeats</span>(colours, name):
+    <span class="sd">&quot;&quot;&quot;Leaves out the place in every six at which the color hardly ever changes.&quot;&quot;&quot;</span>
+    change = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)
+    places = np.arange(<span class="mi">1</span>, len(colours)) % <span class="mi">6</span>
+    changes = [change[places == place].mean() <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">6</span>)]
+    repeat = int(np.argmin(changes))
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{len(colours)}<span class="s2"> frames; average change at place 0 to 5:&quot;</span>,
+          <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{amount:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> amount <span class="ow">in</span> changes))
+    <span class="k">if</span> sorted(changes)[<span class="mi">1</span>] &lt; <span class="mi">3</span> * changes[repeat]:
+        print(<span class="s2">&quot;      no place stands out, so nothing is left out&quot;</span>)
+        <span class="k">return</span> colours
+    keep = np.arange(len(colours)) % <span class="mi">6</span> != repeat
+    keep[<span class="mi">0</span>] = <span class="kc">True</span>
+    <span class="k">return</span> colours[keep]
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(videos, row):
+    <span class="sd">&quot;&quot;&quot;Correlation of the pixels with those a row later, inside each video, for all colors.&quot;&quot;&quot;</span>
+    long_enough = [video <span class="k">for</span> video <span class="ow">in</span> videos <span class="k">if</span> len(video) &gt; row]
+    above = np.concatenate([video[:-row] <span class="k">for</span> video <span class="ow">in</span> long_enough])
+    below = np.concatenate([video[row:] <span class="k">for</span> video <span class="ow">in</span> long_enough])
+    above, below = above - above.mean(axis=<span class="mi">0</span>), below - below.mean(axis=<span class="mi">0</span>)
+    <span class="k">return</span> (above * below).sum() / np.sqrt((above ** <span class="mi">2</span>).sum() * (below ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">compare_lengths</span>(videos, title):
+    rows = [row <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">8</span>, LONGEST_ROW)
+            <span class="k">if</span> sum(max(<span class="mi">0</span>, len(video) - row) <span class="k">for</span> video <span class="ow">in</span> videos) &gt;= FEWEST_PAIRS]
+    scores = np.array([likeness(videos, row) <span class="k">for</span> row <span class="ow">in</span> rows])
+    stands_out = np.full(len(scores), -<span class="mf">9.0</span>)
+    stands_out[<span class="mi">1</span>:-<span class="mi">1</span>] = scores[<span class="mi">1</span>:-<span class="mi">1</span>] - (scores[:-<span class="mi">2</span>] + scores[<span class="mi">2</span>:]) / <span class="mi">2</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">&quot;</span>)
+    <span class="k">for</span> name, values <span class="ow">in</span> ((<span class="s2">&quot;highest likeness:&quot;</span>, scores), (<span class="s2">&quot;stands out most: &quot;</span>, stands_out)):
+        order = np.argsort(-values)[:<span class="mi">5</span>]
+        print(<span class="s2">&quot;      &quot;</span> + name, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{k + <span class="mi">8</span>}<span class="s2"> (</span>{values[k]:<span class="s2">.3f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> k <span class="ow">in</span> order))
+    <span class="c1"># two or three rows stand out as well as one, so the shortest of nearly equal lengths is taken</span>
+    <span class="k">return</span> int(np.argmax(stands_out &gt; <span class="mf">0.9</span> * stands_out.max())) + <span class="mi">8</span>
+
+
+<span class="k">def</span> <span class="nf">best_order</span>(videos, row):
+    <span class="sd">&quot;&quot;&quot;Tries every exchange of two videos. The rows fit best in the right order.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">joined</span>(order):
+        <span class="k">return</span> likeness([np.concatenate([videos[k] <span class="k">for</span> k <span class="ow">in</span> order])], row)
+    usual = tuple(range(len(videos)))
+    orders = [usual]
+    <span class="k">for</span> one, other <span class="ow">in</span> itertools.combinations(usual, <span class="mi">2</span>):
+        order = list(usual)
+        order[one], order[other] = other, one
+        orders.append(tuple(order))
+    scores = {order: joined(order) <span class="k">for</span> order <span class="ow">in</span> orders}
+    ranking = sorted(orders, key=scores.get, reverse=<span class="kc">True</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">3. THE ORDER, </span>{len(orders)}<span class="s2"> tried. As numbered: </span>{scores[usual]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> order <span class="ow">in</span> ranking[:<span class="mi">3</span>]:
+        moved = [str(k) <span class="k">for</span> k <span class="ow">in</span> usual <span class="k">if</span> order[k] != k]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{scores[order]:<span class="s2">.3f</span>}<span class="s2"> with&quot;</span>, <span class="s2">&quot; and &quot;</span>.join(moved) + <span class="s2">&quot; exchanged&quot;</span> <span class="k">if</span> moved
+              <span class="k">else</span> <span class="s2">&quot;the order of the numbers&quot;</span>)
+    <span class="k">return</span> [videos[k] <span class="k">for</span> k <span class="ow">in</span> ranking[<span class="mi">0</span>]]
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(pixels, row):
+    rows = len(pixels) // row
+    image = Image.fromarray(pixels[:rows * row].reshape(rows, row, <span class="mi">3</span>).astype(np.uint8))
+    scale = max(<span class="mi">1</span>, <span class="mi">600</span> // row)
+    image.resize((row * scale, rows * scale), Image.Resampling.NEAREST).save(<span class="s2">&quot;picture.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{len(pixels):<span class="s2">,</span>}<span class="s2"> pixels are </span>{len(pixels) / row:<span class="s2">.2f</span>}<span class="s2"> rows of </span>{row}<span class="s2">. Wrote picture.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(names):
+    names.sort(key=<span class="k">lambda</span> name: [int(n) <span class="k">for</span> n <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot; (\d+)\b&quot;</span>, os.path.basename(name))])
+    print(<span class="s2">&quot;1. THE REPEATS&quot;</span>)
+    whole = [read_colours(name) <span class="k">for</span> name <span class="ow">in</span> names]
+    videos = [remove_repeats(colours, os.path.basename(name))
+              <span class="k">for</span> colours, name <span class="ow">in</span> zip(whole, names)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE ROW LENGTH, from </span>{sum(map(len, videos)):<span class="s2">,</span>}<span class="s2"> pixels&quot;</span>)
+    row = compare_lengths(videos, <span class="s2">&quot;repeats left out&quot;</span>)
+    compare_lengths(whole, <span class="s2">&quot;CONTROL, repeats left in&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    compare_lengths([random.permutation(video) <span class="k">for</span> video <span class="ow">in</span> videos], <span class="s2">&quot;CONTROL, random order&quot;</span>)
+    <span class="k">if</span> len(videos) &gt; <span class="mi">2</span>:
+        videos = best_order(videos, row)
+    write_picture(np.concatenate(videos), row)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

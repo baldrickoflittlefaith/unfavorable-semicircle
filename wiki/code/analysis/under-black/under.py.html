@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="under.py"><meta property="og:description" content="Measures brightness under black (Y under 16) and over white (Y over 235) in the decoded planes of videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/under-black/under.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>under.py · Unfavorable Semicircle</title><meta name="description" content="Measures brightness under black (Y under 16) and over white (Y over 235) in the decoded planes of videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/under-black/">analysis/under-black/</a></p><h1>under.py</h1><p>Measures brightness under black (Y under 16) and over white (Y over 235) in the decoded planes of videos.</p><p class="dim">72 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/under-black/under.py">Open the plain file</a> · <button type="button" class="site-save" data-save="under.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-single-videos.html">Test log: LOCK and other single videos</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-single-videos.html#is-a-picture-or-text-drawn-under-black-or-over-white-in-any-video">Is a picture or text drawn under black or over white in any video?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Measures brightness under black (Y under 16) and over white (Y over 235) in the decoded planes of videos. Marks in CHECKS.txt.</span>
+<span class="sd">  python3 under.py scan OUT.npz VIDEO     one video: counts per frame, ground per frame, maps inside the frame</span>
+<span class="sd">Needs ffmpeg, numpy, scipy.&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> scipy.ndimage <span class="kn">import</span> maximum_filter, uniform_filter
+
+<span class="k">def</span> <span class="nf">size</span>(p):
+    r = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=width,height,pix_fmt,codec_name&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;default=nw=1:nk=1&quot;</span>, p], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout.split()
+    <span class="k">assert</span> r[<span class="mi">3</span>] == <span class="s2">&quot;yuv420p&quot;</span>, r
+    <span class="k">return</span> r[<span class="mi">0</span>], int(r[<span class="mi">1</span>]), int(r[<span class="mi">2</span>])
+
+<span class="k">def</span> <span class="nf">frames</span>(p, n=<span class="mi">512</span>, first=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;Yields (Y, U, V) for up to n frames at a time: the stored values, unchanged.&quot;&quot;&quot;</span>
+    c, w, h = size(p); a, b = (w + <span class="mi">1</span>) // <span class="mi">2</span>, (h + <span class="mi">1</span>) // <span class="mi">2</span>; k = w * h + <span class="mi">2</span> * a * b
+    q = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, p, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>] + ([<span class="s2">&quot;-frames:v&quot;</span>, str(first)] <span class="k">if</span> first <span class="k">else</span> []) + [<span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+    <span class="k">while</span> <span class="kc">True</span>:
+        r = q.stdout.read(k * n); m = len(r) // k
+        <span class="k">if</span> <span class="ow">not</span> m: <span class="k">break</span>
+        x = np.frombuffer(r[:m * k], np.uint8).reshape(m, k)
+        <span class="k">yield</span> x[:, :w * h].reshape(m, h, w), x[:, w * h:w * h + a * b].reshape(m, b, a), x[:, w * h + a * b:].reshape(m, b, a)
+    q.stdout.close(); q.wait()
+
+<span class="k">def</span> <span class="nf">features</span>(C):
+    <span class="sd">&quot;&quot;&quot;C: visible brightness above black, frames x height x width. What a pixel&#39;s surroundings show.&quot;&quot;&quot;</span>
+    C = C.astype(np.float32); t, h, w = C.shape; f = [np.ones_like(C)]
+    <span class="k">for</span> s <span class="ow">in</span> (<span class="mi">3</span>, <span class="mi">5</span>, <span class="mi">9</span>, <span class="mi">17</span>):
+        f.append(maximum_filter(C, size=(<span class="mi">1</span>, s, s), mode=<span class="s2">&quot;nearest&quot;</span>)); f.append(uniform_filter(C, size=(<span class="mi">1</span>, s, s), mode=<span class="s2">&quot;nearest&quot;</span>))
+    <span class="k">for</span> s <span class="ow">in</span> (<span class="mi">8</span>, <span class="mi">16</span>):
+        P = np.pad(C, ((<span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">0</span>, -h % s), (<span class="mi">0</span>, -w % s))); a, b = P.shape[<span class="mi">1</span>] // s, P.shape[<span class="mi">2</span>] // s
+        f.append(np.repeat(np.repeat(P.reshape(t, a, s, b, s).max((<span class="mi">2</span>, <span class="mi">4</span>)), s, <span class="mi">1</span>), s, <span class="mi">2</span>)[:, :h, :w])
+    <span class="k">return</span> np.stack(f + [np.sqrt(x) <span class="k">for</span> x <span class="ow">in</span> f[<span class="mi">1</span>:]], -<span class="mi">1</span>)
+
+<span class="k">def</span> <span class="nf">ground</span>(Y):
+    y = Y.reshape(len(Y), -<span class="mi">1</span>); m = np.median(y, <span class="mi">1</span>)[:, <span class="kc">None</span>]; k = np.abs(y - m) &lt;= <span class="mi">6</span>
+    <span class="k">return</span> m[:, <span class="mi">0</span>].astype(np.float32), (np.where(k, y, <span class="mi">0</span>).sum(<span class="mi">1</span>) / np.maximum(k.sum(<span class="mi">1</span>), <span class="mi">1</span>)).astype(np.float32), k.mean(<span class="mi">1</span>).astype(np.float32)
+
+<span class="k">class</span> <span class="nc">Side</span>:
+    <span class="sd">&quot;&quot;&quot;One end of the scale. Y is turned over for the bright end, so that &#39;under black&#39; always means under 16.&quot;&quot;&quot;</span>
+    <span class="k">def</span> __init__(s): s.n = s.d = s.f = s.G = s.B = <span class="kc">None</span>; s.count = []; s.depth = []; s.ss = <span class="mf">0.</span>
+    <span class="k">def</span> <span class="nf">add</span>(s, Y, half, model):
+        D = np.where(Y &lt; <span class="mi">16</span>, <span class="mi">16</span> - Y.astype(np.int16), <span class="mi">0</span>); s.count.append((D &gt; <span class="mi">0</span>).mean((<span class="mi">1</span>, <span class="mi">2</span>))); s.depth.append(D.mean((<span class="mi">1</span>, <span class="mi">2</span>)))
+        K = Y &lt;= <span class="mi">16</span>
+        <span class="k">if</span> s.n <span class="ow">is</span> <span class="kc">None</span>: h, w = Y.shape[<span class="mi">1</span>:]; s.n = np.zeros((<span class="mi">2</span>, h, w)); s.d = np.zeros((<span class="mi">2</span>, h, w))
+        s.n[half] += K.sum(<span class="mi">0</span>); s.d[half] += D.sum(<span class="mi">0</span>)
+        <span class="k">if</span> model <span class="ow">and</span> K.any():
+            F = features(np.where(K, <span class="mi">0</span>, np.clip(Y, <span class="mi">16</span>, <span class="mi">235</span>).astype(np.int16) - <span class="mi">16</span>)); q = F.shape[-<span class="mi">1</span>]
+            <span class="k">if</span> s.f <span class="ow">is</span> <span class="kc">None</span>: s.f = np.zeros((<span class="mi">2</span>,) + Y.shape[<span class="mi">1</span>:] + (q,)); s.m = np.zeros((<span class="mi">2</span>,) + Y.shape[<span class="mi">1</span>:]); s.e = np.zeros((<span class="mi">2</span>,) + Y.shape[<span class="mi">1</span>:]); s.G = np.zeros((q, q)); s.B = np.zeros(q)
+            s.f[half] += np.einsum(<span class="s2">&quot;thwq,thw-&gt;hwq&quot;</span>, F, K.astype(np.float32)); s.m[half] += K.sum(<span class="mi">0</span>); s.e[half] += D.sum(<span class="mi">0</span>)
+            A = F[K].astype(np.float64); b = D[K].astype(np.float64); s.G += A.T @ A; s.B += A.T @ b; s.ss += (b ** <span class="mi">2</span>).sum()
+    <span class="k">def</span> <span class="nf">end</span>(s, k):
+        o = {k + <span class="s2">&quot;count&quot;</span>: np.concatenate(s.count).astype(np.float32), k + <span class="s2">&quot;depth&quot;</span>: np.concatenate(s.depth).astype(np.float32), k + <span class="s2">&quot;n&quot;</span>: s.n, k + <span class="s2">&quot;d&quot;</span>: s.d}
+        <span class="k">if</span> s.f <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            c = np.linalg.lstsq(s.G + <span class="mf">1e-6</span> * np.trace(s.G) / len(s.B) * np.eye(len(s.B)), s.B, rcond=<span class="kc">None</span>)[<span class="mi">0</span>]; N = s.G[<span class="mi">0</span>, <span class="mi">0</span>]
+            sse = s.ss - <span class="mi">2</span> * c @ s.B + c @ s.G @ c; sst = s.ss - s.B[<span class="mi">0</span>] ** <span class="mi">2</span> / N
+            o |= {k + <span class="s2">&quot;share&quot;</span>: <span class="mi">1</span> - sse / sst <span class="k">if</span> sst &gt; <span class="mi">0</span> <span class="k">else</span> np.nan, k + <span class="s2">&quot;m&quot;</span>: s.m, k + <span class="s2">&quot;e&quot;</span>: s.e, k + <span class="s2">&quot;p&quot;</span>: np.einsum(<span class="s2">&quot;ahwq,q-&gt;ahw&quot;</span>, s.f, c)}
+        <span class="k">return</span> o
+
+<span class="k">def</span> <span class="nf">scan</span>(p, first=<span class="kc">None</span>, most=<span class="mi">60000</span>):
+    lo, hi = Side(), Side(); g = []; uv = []; ext = []; t = <span class="mi">0</span>
+    c, w, h = size(p); n = <span class="mi">64</span>
+    total = first <span class="ow">or</span> <span class="mi">10</span> ** <span class="mi">9</span>
+    r = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;format=duration&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;default=nw=1:nk=1&quot;</span>, p], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout.strip()
+    step = max(<span class="mi">1</span>, int(np.ceil(min(total, float(r) * <span class="mi">30</span> <span class="k">if</span> r <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;N/A&quot;</span>) <span class="k">else</span> <span class="mi">0</span>) * w * h / <span class="mi">2500</span> / most)))  <span class="c1"># the model reads every step-th block of 64 frames</span>
+    <span class="k">for</span> Y, U, V <span class="ow">in</span> frames(p, n, first):
+        b = t // n; half = b // step % <span class="mi">2</span> <span class="k">if</span> step &gt; <span class="mi">1</span> <span class="k">else</span> b % <span class="mi">2</span>; use = b % step == <span class="mi">0</span>
+        md, mean, k = ground(Y); g.append(np.stack([md, mean, k, np.median(U.reshape(len(U), -<span class="mi">1</span>), <span class="mi">1</span>), np.median(V.reshape(len(V), -<span class="mi">1</span>), <span class="mi">1</span>)], <span class="mi">1</span>)); ext.append(np.stack([Y.min((<span class="mi">1</span>, <span class="mi">2</span>)), Y.max((<span class="mi">1</span>, <span class="mi">2</span>))], <span class="mi">1</span>))
+        uv.append(np.stack([((x &lt; <span class="mi">16</span>) | (x &gt; <span class="mi">240</span>)).mean((<span class="mi">1</span>, <span class="mi">2</span>)) <span class="k">for</span> x <span class="ow">in</span> (U, V)], <span class="mi">1</span>)); lo.add(Y, half, use); hi.add(<span class="mi">251</span> - Y.astype(np.int16), half, use); t += len(Y)
+    <span class="k">return</span> dict(frames=t, codec=c, ground=np.concatenate(g).astype(np.float32), ext=np.concatenate(ext), uv=np.concatenate(uv).astype(np.float32), **lo.end(<span class="s2">&quot;lo_&quot;</span>), **hi.end(<span class="s2">&quot;hi_&quot;</span>))
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    np.savez_compressed(sys.argv[<span class="mi">2</span>], **scan(sys.argv[<span class="mi">3</span>], int(sys.argv[<span class="mi">4</span>]) <span class="k">if</span> len(sys.argv) &gt; <span class="mi">4</span> <span class="k">else</span> <span class="kc">None</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

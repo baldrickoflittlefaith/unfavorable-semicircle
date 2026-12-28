@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="known_repeat.py"><meta property="og:description" content="Tests that a stretch of a sound was already heard a given time earlier."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/known_repeat.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>known_repeat.py · Unfavorable Semicircle</title><meta name="description" content="Tests that a stretch of a sound was already heard a given time earlier.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>known_repeat.py</h1><p>Tests that a stretch of a sound was already heard a given time earlier.</p><p class="dim">53 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/known_repeat.py">Open the plain file</a> · <button type="button" class="site-save" data-save="known_repeat.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/golden.html">GOLDEN</a></li><li><a href="../../../../wiki/jalvinsach.html">JALVINSACH</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests that a stretch of a sound was already heard a given time earlier. Written to be read.</span>
+
+<span class="sd">    python3 known_repeat.py VIDEO SIDE BEGIN END EARLIER [BEGIN END EARLIER ...]</span>
+
+<span class="sd">SIDE is left or right, BEGIN and END are the stretch, and EARLIER says how much earlier it was heard,</span>
+<span class="sd">all in seconds. For JALVINSACH, for example: left 3790 4500 3609.522.</span>
+
+<span class="sd">sound_loop.py finds a passage that returns again and again at one distance. GOLDEN and JALVINSACH</span>
+<span class="sd">return at changing distances, which another search found (analysis/loops/). This program tests them.</span>
+
+<span class="sd">HOW. Ten seconds are taken at eleven even places of the stretch and compared with the ten seconds so much</span>
+<span class="sd">earlier, which may be moved by up to 5 milliseconds. The measure is the likeness (correlation): 1 is</span>
+<span class="sd">the same wave, 0 an unrelated one.</span>
+
+<span class="sd">CONTROL. The same ten seconds, compared with what was heard one second earlier still.</span>
+
+<span class="sd">EXPECTED. GOLDEN, left 13640 16955 6361.361 7270 9715 4273.529: 0.94 or more at 20 of 22 places; the two</span>
+<span class="sd">others stand at the ends of the second stretch. JALVINSACH, left 3790 4500 3609.522 6480 6925</span>
+<span class="sd">3609.522 7440 8110 7264.266: 0.42 to 0.58 at all 33 places, because another sound lies over the</span>
+<span class="sd">repeated one. The control stays under 0.25. Such agreement over ten seconds cannot come about by luck.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and sound_loop.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> sound_loop <span class="kn">import</span> PIECE, clock, compare
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, side, stretches):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">, </span>{side}<span class="s2"> side&quot;</span>)
+    side = int(side == <span class="s2">&quot;right&quot;</span>)
+    <span class="k">for</span> begin, end, earlier <span class="ow">in</span> stretches:
+        found, control = [], []
+        <span class="k">for</span> start <span class="ow">in</span> np.linspace(begin, end - PIECE, <span class="mi">11</span>) - earlier:
+            <span class="k">for</span> distance, kept <span class="ow">in</span> ((earlier, found), (earlier + <span class="mi">1</span>, control)):
+                result = compare(video, side, start, distance)
+                <span class="k">if</span> result:
+                    kept.append(result[<span class="mi">0</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{clock(begin)}<span class="s2"> to </span>{clock(end)}<span class="s2">, heard </span>{earlier:<span class="s2">,.3f</span>}<span class="s2"> s earlier from &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{clock(begin - earlier)}<span class="s2"> on:</span>\n<span class="s2">      &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> found)
+              + <span class="sa">f</span><span class="s2">&quot;   CONTROL </span>{max(control):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> (len(words) &lt; <span class="mi">5</span> <span class="ow">or</span> len(words) % <span class="mi">3</span> != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(words[<span class="mi">0</span>])
+            <span class="ow">or</span> words[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;left&quot;</span>, <span class="s2">&quot;right&quot;</span>)):
+        sys.exit(__doc__)
+    numbers = [float(word) <span class="k">for</span> word <span class="ow">in</span> words[<span class="mi">2</span>:]]
+    main(words[<span class="mi">0</span>], words[<span class="mi">1</span>], list(zip(numbers[::<span class="mi">3</span>], numbers[<span class="mi">1</span>::<span class="mi">3</span>], numbers[<span class="mi">2</span>::<span class="mi">3</span>])))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

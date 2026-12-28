@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="make_lists.py"><meta property="og:description" content="Makes the two lists of tools/get_videos.py from the files that this project holds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/get_videos_lists/make_lists.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>make_lists.py · Unfavorable Semicircle</title><meta name="description" content="Makes the two lists of tools/get_videos.py from the files that this project holds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#tools/get_videos_lists/">tools/get_videos_lists/</a></p><h1>make_lists.py</h1><p>Makes the two lists of tools/get_videos.py from the files that this project holds.</p><p class="dim">169 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/get_videos_lists/make_lists.py">Open the plain file</a> · <button type="button" class="site-save" data-save="make_lists.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/downloading.html">Downloading the videos</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the two lists of tools/get_videos.py from the files that this project holds. It is needed again only if files are added.</span>
+
+<span class="sd">    python3 tools/get_videos_lists/make_lists.py        in the main folder of a complete copy; about a minute</span>
+
+<span class="sd">files.tsv has one row for each file that is not in Git and can be downloaded:</span>
+<span class="sd">    group, name        what the choices --channel and --name of get_videos.py compare</span>
+<span class="sd">    place              where the programs of this project expect the file</span>
+<span class="sd">    bytes, sha1        of the file held here</span>
+<span class="sd">    source             2019: the archive of 2019. 2019-packed: inside youtube1.7z there. 2023: inside the packed archive of 2023.</span>
+<span class="sd">                       web: an address of its own</span>
+<span class="sd">    path               the path in the archive, or the address</span>
+<span class="sd">    first, length      for 2023, the bytes of the packed archive that hold this file</span>
+<span class="sd">series.tsv has one row for each long series of clips; the clips themselves are listed in analysis/repeat/clips.tsv.</span>
+<span class="sd">Every video is compared with the lists of the two archives (analysis/repeat) by its size and checksum.&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> zlib
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+HERE = Path(__file__).resolve().parent
+A2019, A2023 = <span class="s2">&quot;archive-org/unfavorablesemicircle_201912/&quot;</span>, <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/&quot;</span>
+CLIPS = <span class="s2">&quot;archive-org/first-channel-clips/&quot;</span>
+TOP = <span class="s2">&quot;Unfavorable Semicircle Archive/&quot;</span>
+PACKED = A2023 + <span class="s2">&quot;Unfavorable Semicircle Archive.rar&quot;</span>
+WIKI = <span class="s2">&quot;sources/community-wiki/&quot;</span>
+WIKI_ADDRESS = <span class="s2">&quot;https://raw.githubusercontent.com/ufscwiki/Unfavorable-Semicircle-Wiki/&quot;</span>
+MNAT_ADDRESS = <span class="s2">&quot;https://raw.githubusercontent.com/MaheshNat/unfavorable-semicircle/61aed88866db27ba06088ecbbe7082c3dce85667/&quot;</span>
+<span class="c1"># Three pictures and a text of the community&#39;s wiki show personal details of somebody who may have nothing to do with the</span>
+<span class="c1"># videos. They are left out here, as they are in Git.</span>
+PERSONAL = re.compile(<span class="sa">r</span><span class="s2">&quot;/(withheld_1|withheld_2|withheld_3\.jpg)&quot;</span>)
+SERIES = {<span class="s2">&quot;original-series&quot;</span>: (<span class="s2">&quot;first&quot;</span>, CLIPS + <span class="s2">&quot;original/&quot;</span>, <span class="s2">&quot;&quot;</span>), <span class="s2">&quot;brill&quot;</span>: (<span class="s2">&quot;first&quot;</span>, CLIPS + <span class="s2">&quot;brill/&quot;</span>, <span class="s2">&quot;&quot;</span>),
+          <span class="s2">&quot;brill-50000&quot;</span>: (<span class="s2">&quot;second&quot;</span>, A2019, <span class="s2">&quot;&quot;</span>)}
+<span class="k">for</span> name, folder <span class="ow">in</span> ((<span class="s2">&quot;april-10&quot;</span>, <span class="s2">&quot;April 10 Twitter&quot;</span>), (<span class="s2">&quot;cab&quot;</span>, <span class="s2">&quot;CAB&quot;</span>), (<span class="s2">&quot;el&quot;</span>, <span class="s2">&quot;EL&quot;</span>), (<span class="s2">&quot;lee&quot;</span>, <span class="s2">&quot;LEE&quot;</span>), (<span class="s2">&quot;mul&quot;</span>, <span class="s2">&quot;MUL&quot;</span>),
+                     (<span class="s2">&quot;nil&quot;</span>, <span class="s2">&quot;NIL&quot;</span>), (<span class="s2">&quot;point&quot;</span>, <span class="s2">&quot;POINT&quot;</span>), (<span class="s2">&quot;ria&quot;</span>, <span class="s2">&quot;RIA&quot;</span>)):
+    SERIES[name] = (<span class="s2">&quot;twitter&quot;</span>, A2023 + <span class="s2">&quot;extracted/&quot;</span> + TOP, <span class="sa">f</span><span class="s2">&quot;Twitter/</span>{folder}<span class="s2"> series/&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">number</span>(data, at):
+    <span class="sd">&quot;&quot;&quot;A whole number as RAR 5 writes it: seven bits a byte, the lowest first.&quot;&quot;&quot;</span>
+    value = shift = <span class="mi">0</span>
+    <span class="k">while</span> <span class="kc">True</span>:
+        byte = data[at]
+        value, shift, at = value | (byte &amp; <span class="mi">127</span>) &lt;&lt; shift, shift + <span class="mi">7</span>, at + <span class="mi">1</span>
+        <span class="k">if</span> byte &lt; <span class="mi">128</span>:
+            <span class="k">return</span> value, at
+
+
+<span class="k">def</span> <span class="nf">packed_places</span>():
+    <span class="sd">&quot;&quot;&quot;{path in the packed archive: (first byte, number of bytes)}, from the headers between the packed files.&quot;&quot;&quot;</span>
+    found = {}
+    <span class="k">with</span> open(PACKED, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">assert</span> file.read(<span class="mi">8</span>) == <span class="sa">b</span><span class="s2">&quot;Rar!</span>\x1a\x07\x01\0<span class="s2">&quot;</span>
+        <span class="k">while</span> len(start := file.read(<span class="mi">12</span>)) &gt;= <span class="mi">7</span>:
+            at = file.tell() - len(start)
+            size, i = number(start, <span class="mi">4</span>)
+            file.seek(at + i)
+            head = file.read(size)
+            kind, i = number(head, <span class="mi">0</span>)
+            flags, i = number(head, i)
+            packed = <span class="mi">0</span>
+            <span class="k">if</span> flags &amp; <span class="mi">1</span>:
+                _, i = number(head, i)
+            <span class="k">if</span> flags &amp; <span class="mi">2</span>:
+                packed, i = number(head, i)
+            end = file.tell() + packed
+            <span class="k">if</span> kind == <span class="mi">2</span>:                      <span class="c1"># a file: flags, size, attributes, time, checksum, method, system, name</span>
+                more, i = number(head, i)
+                _, i = number(head, i)
+                _, i = number(head, i)
+                i += <span class="mi">4</span> * bool(more &amp; <span class="mi">2</span>) + <span class="mi">4</span> * bool(more &amp; <span class="mi">4</span>)
+                _, i = number(head, i)
+                _, i = number(head, i)
+                long, i = number(head, i)
+                found[head[i:i + long].decode().removeprefix(TOP)] = (at, end - at)
+            file.seek(end)
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">checksums</span>(path):
+    sha1, crc32 = hashlib.sha1(), <span class="mi">0</span>
+    <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">while</span> block := file.read(<span class="mi">1</span> &lt;&lt; <span class="mi">20</span>):
+            sha1.update(block)
+            crc32 = zlib.crc32(block, crc32)
+    <span class="k">return</span> sha1.hexdigest(), <span class="sa">f</span><span class="s2">&quot;</span>{crc32:<span class="s2">08x</span>}<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">table</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    inside = packed_places()
+    known = {}
+    <span class="k">for</span> row <span class="ow">in</span> table(<span class="s2">&quot;analysis/repeat/files.tsv&quot;</span>):
+        known.setdefault((int(row[<span class="s2">&quot;bytes&quot;</span>]), row[<span class="s2">&quot;checksum&quot;</span>]), []).append(row)
+    committed = set(subprocess.run([<span class="s2">&quot;git&quot;</span>, <span class="s2">&quot;ls-files&quot;</span>, <span class="s2">&quot;-z&quot;</span>], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout.split(<span class="s2">&quot;</span>\0<span class="s2">&quot;</span>))
+    rows, left = [], []
+
+    <span class="k">def</span> <span class="nf">add</span>(group, name, place, source, path, sha1):
+        first, length = inside[path] <span class="k">if</span> source == <span class="s2">&quot;2023&quot;</span> <span class="k">else</span> (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;&quot;</span>)
+        rows.append((group, name, place, os.path.getsize(place), sha1, source, path, first, length))
+
+    folders = (<span class="s2">&quot;one-offs&quot;</span>, <span class="s2">&quot;brine&quot;</span>, <span class="s2">&quot;stabilitory-newing-BELT&quot;</span>, <span class="s2">&quot;stabilitory-newing-BROTHER&quot;</span>, A2019 + <span class="s2">&quot;youtube2&quot;</span>,
+               A2023 + <span class="s2">&quot;extracted&quot;</span>, A2023 + <span class="s2">&quot;extracted-brine-mp4&quot;</span>)
+    clips = {SERIES[r[<span class="s2">&quot;series&quot;</span>]][<span class="mi">1</span>] + r[<span class="s2">&quot;path&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> table(<span class="s2">&quot;analysis/repeat/clips.tsv&quot;</span>) <span class="k">if</span> SERIES[r[<span class="s2">&quot;series&quot;</span>]][<span class="mi">0</span>] != <span class="s2">&quot;first&quot;</span>}
+    <span class="k">for</span> folder <span class="ow">in</span> folders:
+        <span class="k">for</span> place <span class="ow">in</span> sorted(p.as_posix() <span class="k">for</span> p <span class="ow">in</span> Path(folder).rglob(<span class="s2">&quot;*&quot;</span>) <span class="k">if</span> p.is_file()):
+            <span class="k">if</span> place <span class="ow">in</span> clips:
+                <span class="k">continue</span>
+            sha1, crc32 = checksums(place)
+            size, base = os.path.getsize(place), os.path.basename(place)
+            same = known.get((size, <span class="s2">&quot;sha1:&quot;</span> + sha1)) <span class="ow">or</span> known.get((size, <span class="s2">&quot;crc32:&quot;</span> + crc32))
+            <span class="k">if</span> place.startswith(<span class="s2">&quot;one-offs/first-channel/&quot;</span>):
+                add(<span class="s2">&quot;first&quot;</span>, re.sub(<span class="sa">r</span><span class="s2">&quot;-.</span>{11}<span class="s2">\.\w+$&quot;</span>, <span class="s2">&quot;&quot;</span>, base).strip(<span class="s2">&quot;♐&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;(no title)&quot;</span>, place, <span class="s2">&quot;2019-packed&quot;</span>, base, sha1)
+            <span class="k">elif</span> same:
+                row = min(same, key=<span class="k">lambda</span> r: (os.path.basename(r[<span class="s2">&quot;path&quot;</span>]) != base, r[<span class="s2">&quot;path&quot;</span>]))
+                add(row[<span class="s2">&quot;channel&quot;</span>].split()[<span class="mi">0</span>], row[<span class="s2">&quot;title&quot;</span>], place, row[<span class="s2">&quot;archive&quot;</span>], row[<span class="s2">&quot;path&quot;</span>], sha1)
+            <span class="k">elif</span> place.endswith(<span class="s2">&quot;.txt&quot;</span>):
+                path = place.removeprefix(A2023 + <span class="s2">&quot;extracted/&quot;</span> + TOP)
+                group = {<span class="s2">&quot;Twitter&quot;</span>: <span class="s2">&quot;twitter&quot;</span>, <span class="s2">&quot;Third YouTube&quot;</span>: <span class="s2">&quot;third&quot;</span>}.get(path.split(<span class="s2">&quot;/&quot;</span>)[<span class="mi">0</span>], <span class="s2">&quot;documents&quot;</span>)
+                add(group, path.replace(<span class="s2">&quot;/&quot;</span>, <span class="s2">&quot; &quot;</span>), place, <span class="s2">&quot;2023&quot;</span>, path, sha1)
+            <span class="k">else</span>:
+                left.append(place)
+    add(<span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;youtube1.7z&quot;</span>, A2019 + <span class="s2">&quot;youtube1.7z&quot;</span>, <span class="s2">&quot;2019&quot;</span>, <span class="s2">&quot;youtube1.7z&quot;</span>, checksums(A2019 + <span class="s2">&quot;youtube1.7z&quot;</span>)[<span class="mi">0</span>])
+    <span class="k">for</span> item, name <span class="ow">in</span> ((<span class="s2">&quot;httpsdocs.google.comdocumentd1kyuh3ynvrngwsttixzateknyxwfwql8uq4scflnluxm&quot;</span>,
+                        <span class="s2">&quot;The Parallels of Unfavorable Semicircle and John Dee.pdf&quot;</span>),
+                       (<span class="s2">&quot;youtube-VnKjjBgF3Vc&quot;</span>, <span class="s2">&quot;VnKjjBgF3Vc.mp4&quot;</span>), (<span class="s2">&quot;youtube-VnKjjBgF3Vc&quot;</span>, <span class="s2">&quot;VnKjjBgF3Vc.webp&quot;</span>)):
+        place = <span class="sa">f</span><span class="s2">&quot;archive-org/</span>{item}<span class="s2">/</span>{name}<span class="s2">&quot;</span>
+        add(<span class="s2">&quot;documents&quot;</span>, name, place, <span class="s2">&quot;web&quot;</span>, <span class="sa">f</span><span class="s2">&quot;https://archive.org/download/</span>{item}<span class="s2">/</span>{urllib.parse.quote(name)}<span class="s2">&quot;</span>, checksums(place)[<span class="mi">0</span>])
+    commit = Path(WIKI + <span class="s2">&quot;COMMIT.txt&quot;</span>).read_text().split()[<span class="mi">0</span>]
+    <span class="k">for</span> place <span class="ow">in</span> sorted(p.as_posix() <span class="k">for</span> p <span class="ow">in</span> Path(WIKI).rglob(<span class="s2">&quot;*&quot;</span>) <span class="k">if</span> p.is_file()):
+        <span class="k">if</span> place <span class="ow">not</span> <span class="ow">in</span> committed <span class="ow">and</span> <span class="ow">not</span> PERSONAL.search(place):
+            path = place.removeprefix(WIKI)
+            add(<span class="s2">&quot;community-wiki&quot;</span>, os.path.basename(path), place, <span class="s2">&quot;web&quot;</span>, WIKI_ADDRESS + commit + <span class="s2">&quot;/&quot;</span> + urllib.parse.quote(path),
+                checksums(place)[<span class="mi">0</span>])
+    <span class="k">for</span> path <span class="ow">in</span> (<span class="s2">&quot;LICENSE&quot;</span>, <span class="s2">&quot;README.md&quot;</span>, <span class="s2">&quot;findings/connections.jsonl&quot;</span>, <span class="s2">&quot;findings/findings.jsonl&quot;</span>, <span class="s2">&quot;findings/series.jsonl&quot;</span>,
+                 <span class="s2">&quot;manifests/archive.json&quot;</span>, <span class="s2">&quot;manifests/references.json&quot;</span>):      <span class="c1"># the lists that programs here compare with</span>
+        place = <span class="s2">&quot;sources/mnat-github/repo/&quot;</span> + path
+        add(<span class="s2">&quot;documents&quot;</span>, <span class="s2">&quot;mnat &quot;</span> + path, place, <span class="s2">&quot;web&quot;</span>, MNAT_ADDRESS + path, checksums(place)[<span class="mi">0</span>])
+    <span class="k">for</span> row <span class="ow">in</span> table(<span class="s2">&quot;sources/web-finds/INDEX.tsv&quot;</span>):
+        place, address = <span class="s2">&quot;sources/web-finds/&quot;</span> + row[<span class="s2">&quot;file&quot;</span>], row[<span class="s2">&quot;original_address&quot;</span>]
+        <span class="k">if</span> place <span class="ow">not</span> <span class="ow">in</span> committed <span class="ow">and</span> os.path.isfile(place):
+            <span class="k">if</span> address.startswith(<span class="s2">&quot;https://web.archive.org/web/&quot;</span>):
+                stamp, original = address.removeprefix(<span class="s2">&quot;https://web.archive.org/web/&quot;</span>).split(<span class="s2">&quot;/&quot;</span>, <span class="mi">1</span>)
+                add(<span class="s2">&quot;tomasf&quot;</span>, os.path.basename(place), place, <span class="s2">&quot;web&quot;</span>, <span class="sa">f</span><span class="s2">&quot;https://web.archive.org/web/</span>{stamp}<span class="s2">id_/</span>{original}<span class="s2">&quot;</span>,
+                    checksums(place)[<span class="mi">0</span>])
+            <span class="k">else</span>:
+                left.append(place)
+    <span class="k">with</span> open(HERE / <span class="s2">&quot;files.tsv&quot;</span>, <span class="s2">&quot;w&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>) <span class="k">as</span> file:
+        print(<span class="s2">&quot;group&quot;</span>, <span class="s2">&quot;name&quot;</span>, <span class="s2">&quot;place&quot;</span>, <span class="s2">&quot;bytes&quot;</span>, <span class="s2">&quot;sha1&quot;</span>, <span class="s2">&quot;source&quot;</span>, <span class="s2">&quot;path&quot;</span>, <span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;length&quot;</span>, sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=file)
+        <span class="k">for</span> row <span class="ow">in</span> rows:
+            print(*row, sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=file)
+    <span class="k">with</span> open(HERE / <span class="s2">&quot;series.tsv&quot;</span>, <span class="s2">&quot;w&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>) <span class="k">as</span> file:
+        print(<span class="s2">&quot;series&quot;</span>, <span class="s2">&quot;group&quot;</span>, <span class="s2">&quot;folder&quot;</span>, <span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;length&quot;</span>, sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=file)
+        <span class="k">for</span> name, (group, folder, path) <span class="ow">in</span> SERIES.items():
+            places = [inside[p] <span class="k">for</span> p <span class="ow">in</span> inside <span class="k">if</span> path <span class="ow">and</span> p.startswith(path)]
+            first = min((f <span class="k">for</span> f, _ <span class="ow">in</span> places), default=<span class="s2">&quot;&quot;</span>)
+            print(name, group, folder, first, max(f + n <span class="k">for</span> f, n <span class="ow">in</span> places) - first <span class="k">if</span> places <span class="k">else</span> <span class="s2">&quot;&quot;</span>, sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=file)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(rows)}<span class="s2"> files listed. Held, but with no address:&quot;</span>, *left, sep=<span class="s2">&quot;</span>\n<span class="s2">  &quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

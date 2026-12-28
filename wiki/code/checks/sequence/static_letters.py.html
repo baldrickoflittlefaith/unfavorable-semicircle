@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="static_letters.py"><meta property="og:description" content="Reads the letters in the static of the Twitter series CAB and MUL."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/sequence/static_letters.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>static_letters.py · Unfavorable Semicircle</title><meta name="description" content="Reads the letters in the static of the Twitter series CAB and MUL.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/sequence/">checks/sequence/</a></p><h1>static_letters.py</h1><p>Reads the letters in the static of the Twitter series CAB and MUL.</p><p class="dim">195 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/sequence/static_letters.py">Open the plain file</a> · <button type="button" class="site-save" data-save="static_letters.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the letters in the static of the Twitter series CAB and MUL. Written to be read.</span>
+
+<span class="sd">    python3 static_letters.py CAB FOLDER      CAB, and the folder with its clips</span>
+<span class="sd">    python3 static_letters.py MUL FOLDER      the same for MUL, about four times as many clips</span>
+
+<span class="sd">WHAT IT SHOWS. The clips play only 19 different sounds. In 18 of them eight parts of about half a</span>
+<span class="sd">second are either static or quiet, which gives the eight ones and zeros of one letter. A random</span>
+<span class="sd">number generator chose one of the 19 sound files for each clip. Put in the order of their file</span>
+<span class="sd">numbers, the letters spell &quot;sequence&quot; twice.</span>
+
+<span class="sd">STEP 1 sorts the clips by sound: two clips belong together if their sounds are exactly the same.</span>
+<span class="sd">STEP 2 reads each sound. All 256 patterns of eight parts are tried, with every start and every</span>
+<span class="sd">length of a part from 0.46 to 0.56 seconds, and the one that fits the loudness best is kept.</span>
+<span class="sd">Silence before the first burst or after the last cannot be counted, so 01100101 and 11001010 look</span>
+<span class="sd">alike. The lowercase letter with the same bursts is printed.</span>
+<span class="sd">STEP 3 calculates the number of the sound file for each clip. The generator is the one in .NET,</span>
+<span class="sd">Microsoft&#39;s platform for Windows programs. For each file number the program takes the sound</span>
+<span class="sd">that is heard most often, and counts the clips that agree. It is not told the word.</span>
+
+<span class="sd">GIVEN. That there are 19 files, and the starting number of the generator, one for each series.</span>
+<span class="sd">This project found them by trying all 2,147,483,648 possible numbers.</span>
+
+<span class="sd">CONTROL. The generator&#39;s numbers moved by one clip. The file numbers then say nothing about the</span>
+<span class="sd">sounds, and the letters spell nothing.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, ffmpeg and the clips (python3 get_files.py clips.tsv cab; the wiki&#39;s page</span>
+<span class="sd">&quot;Downloading the videos&quot; explains it). Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. Every clip agrees, 1,009 of 1,009 for CAB and 3,979 of 3,979 for MUL, and the files read</span>
+<span class="sd">s sequence sequence s and a last one without bits. The control agrees at 125 and 343 clips. One</span>
+<span class="sd">of the 18 sounds, file 9, is unclear and is printed as &quot;?&quot;. On the wiki it was read by eye as &quot;s&quot;.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> collections
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+STARTING_NUMBER = {<span class="s2">&quot;CAB&quot;</span>: <span class="mi">223081250</span>, <span class="s2">&quot;MUL&quot;</span>: <span class="mi">306479546</span>}
+FILES = <span class="mi">19</span>
+M = <span class="mi">2147483647</span>                                     <span class="c1"># the generator counts from 0 to M</span>
+RATE = <span class="mi">44100</span>                                       <span class="c1"># heights of the wave in a second</span>
+STEP = <span class="mi">441</span>                                         <span class="c1"># loudness is measured every 1/100 second</span>
+SHORTEST_PART, LONGEST_PART = <span class="mi">46</span>, <span class="mi">56</span>               <span class="c1"># of one of the eight parts, in 1/100 second</span>
+PATTERNS = (np.arange(<span class="mi">256</span>)[:, <span class="kc">None</span>] &gt;&gt; np.arange(<span class="mi">7</span>, -<span class="mi">1</span>, -<span class="mi">1</span>)) &amp; <span class="mi">1</span>      <span class="c1"># all bytes, bit by bit</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 1: the different sounds</span>
+
+<span class="k">def</span> <span class="nf">load_sound</span>(clip):
+    <span class="sd">&quot;&quot;&quot;The left side of the sound, as whole numbers.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, clip, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+               <span class="s2">&quot;aformat=channel_layouts=stereo,pan=mono|c0=c0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE),
+               <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;s16le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    <span class="k">return</span> subprocess.run(command, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+
+
+<span class="k">def</span> <span class="nf">sort_by_sound</span>(name, folder):
+    <span class="sd">&quot;&quot;&quot;{number of the clip: its sound}, where equal sounds are one and the same object.&quot;&quot;&quot;</span>
+    sounds, clips = {}, {}
+    <span class="k">for</span> file <span class="ow">in</span> sorted(os.listdir(folder)):
+        found = re.match(<span class="sa">rf</span><span class="s2">&quot;\W*</span>{name}<span class="s2"> (\d+)\b.*\.mp4$&quot;</span>, file)
+        <span class="k">if</span> found:
+            sound = load_sound(os.path.join(folder, file))
+            clips[int(found[<span class="mi">1</span>])] = sounds.setdefault(sound, sound)
+    <span class="k">return</span> clips
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 2: the bits of one sound</span>
+
+<span class="k">def</span> <span class="nf">loudness</span>(sound):
+    <span class="sd">&quot;&quot;&quot;Loudness of the pitches from 6,500 to 10,000 Hz in decibels, where the static is clearest.&quot;&quot;&quot;</span>
+    wave = np.frombuffer(sound, <span class="s2">&quot;&lt;i2&quot;</span>) / <span class="mi">32768</span>
+    wave = wave[:len(wave) // STEP * STEP]
+    pitches = np.fft.rfft(wave)
+    height = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE)
+    pitches[(height &lt; <span class="mi">6500</span>) | (height &gt; <span class="mi">10000</span>)] = <span class="mi">0</span>
+    pieces = np.fft.irfft(pitches, len(wave)).reshape(-<span class="mi">1</span>, STEP)
+    level = <span class="mi">20</span> * np.log10(np.sqrt((pieces ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>)) + <span class="mf">1e-4</span>)
+    <span class="c1"># more than 30 decibels below the loudest counts as silence</span>
+    <span class="k">return</span> np.maximum(level, np.percentile(level, <span class="mi">98</span>) - <span class="mi">30</span>)
+
+
+<span class="k">def</span> <span class="nf">fit_patterns</span>(level):
+    <span class="sd">&quot;&quot;&quot;For each of the 256 bytes the smallest error with which &quot;loud&quot; and &quot;quiet&quot; explain the sound.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    padded = np.pad(level, <span class="mi">60</span>, constant_values=level.min())
+    sums = np.concatenate([[<span class="mi">0</span>], np.cumsum(padded)])
+    total, squares = sums[-<span class="mi">1</span>], (padded ** <span class="mi">2</span>).sum()
+    errors = np.full(<span class="mi">256</span>, np.inf)
+    <span class="k">for</span> part <span class="ow">in</span> range(SHORTEST_PART, LONGEST_PART + <span class="mi">1</span>):
+        <span class="k">for</span> start <span class="ow">in</span> range(len(padded) - <span class="mi">8</span> * part):
+            parts = np.diff(sums[start + part * np.arange(<span class="mi">9</span>)])        <span class="c1"># the sum in each part</span>
+            loud_count = PATTERNS.sum(axis=<span class="mi">1</span>) * part
+            loud_sum = PATTERNS @ parts
+            quiet_count = len(padded) - loud_count
+            <span class="c1"># the squared error left when loud and quiet stretches each have their own average</span>
+            explained = (loud_sum ** <span class="mi">2</span> / np.maximum(loud_count, <span class="mi">1</span>) +
+                         (total - loud_sum) ** <span class="mi">2</span> / quiet_count)
+            errors = np.minimum(errors, squares - explained)
+    <span class="k">return</span> errors
+
+
+<span class="k">def</span> <span class="nf">bursts</span>(byte):
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{byte:<span class="s2">08b</span>}<span class="s2">&quot;</span>.strip(<span class="s2">&quot;0&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">read_letter</span>(sound):
+    <span class="sd">&quot;&quot;&quot;(letter, bits, how many times worse the best other pattern fits), or None if too short.&quot;&quot;&quot;</span>
+    level = loudness(sound)
+    <span class="k">if</span> len(level) &lt; <span class="mi">8</span> * SHORTEST_PART:
+        <span class="k">return</span> <span class="kc">None</span>
+    errors = fit_patterns(level)
+    best = int(errors.argmin())
+    letters = [chr(b) <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">97</span>, <span class="mi">123</span>) <span class="k">if</span> bursts(b) == bursts(best)]
+    margin = min(errors[b] <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">256</span>) <span class="k">if</span> bursts(b) != bursts(best)) / errors[best]
+    letter = letters[<span class="mi">0</span>] <span class="k">if</span> letters <span class="k">else</span> <span class="s2">&quot;?&quot;</span>
+    <span class="k">return</span> letter, <span class="sa">f</span><span class="s2">&quot;</span>{ord(letter):<span class="s2">08b</span>}<span class="s2">&quot;</span> <span class="k">if</span> letters <span class="k">else</span> bursts(best), margin
+
+
+<span class="k">def</span> <span class="nf">read_all</span>(clips):
+    <span class="sd">&quot;&quot;&quot;Reads each different sound once and prints it, the most frequent first.&quot;&quot;&quot;</span>
+    readings = {}
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. THE LETTERS. The fit of the best other pattern is that many times worse&quot;</span>)
+    <span class="k">for</span> sound, count <span class="ow">in</span> collections.Counter(clips.values()).most_common():
+        reading = readings[sound] = read_letter(sound)
+        first = min(number <span class="k">for</span> number <span class="ow">in</span> clips <span class="k">if</span> clips[number] <span class="ow">is</span> sound)
+        seconds = len(sound) / <span class="mi">2</span> / RATE
+        text = (<span class="s2">&quot;too short for eight parts, no bits&quot;</span> <span class="k">if</span> reading <span class="ow">is</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="s2">&quot;</span>%s<span class="s2">  </span>%s<span class="s2">  </span>%.1f<span class="s2"> times&quot;</span> % reading)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{count:<span class="s2">4</span>}<span class="s2"> clips, first </span>{first:<span class="s2">3</span>}<span class="s2">, </span>{seconds:<span class="s2">.1f</span>}<span class="s2"> s: </span>{text}<span class="s2">&quot;</span>)
+    <span class="k">return</span> {sound: <span class="s2">&quot;_&quot;</span> <span class="k">if</span> reading <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> reading[<span class="mi">0</span>] <span class="k">for</span> sound, reading <span class="ow">in</span> readings.items()}
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 3: the numbers of the file</span>
+
+<span class="k">def</span> <span class="nf">random_numbers</span>(start, how_many):
+    <span class="sd">&quot;&quot;&quot;The numbers from 0 to M that Random of .NET gives, one after another.&quot;&quot;&quot;</span>
+    table = [<span class="mi">0</span>] * <span class="mi">56</span>                                                  <span class="c1"># place 0 is not used</span>
+    current, following = <span class="mi">161803398</span> - start, <span class="mi">1</span>
+    table[<span class="mi">55</span>] = current
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">55</span>):
+        place = <span class="mi">21</span> * i % <span class="mi">55</span>
+        table[place] = following
+        following = (current - following) % M
+        current = table[place]
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):                                                <span class="c1"># four rounds of mixing</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">56</span>):
+            table[i] = (table[i] - table[<span class="mi">1</span> + (i + <span class="mi">30</span>) % <span class="mi">55</span>]) % M
+    row = table[<span class="mi">1</span>:]
+    <span class="k">for</span> _ <span class="ow">in</span> range(how_many):                      <span class="c1"># each is the 55th before it less the 34th</span>
+        row.append((row[-<span class="mi">55</span>] - row[-<span class="mi">34</span>]) % M)
+    <span class="k">return</span> row[<span class="mi">55</span>:]
+
+
+<span class="k">def</span> <span class="nf">compare_with_files</span>(clips, letters, files):
+    <span class="sd">&quot;&quot;&quot;files[n] is the calculated file of clip n. Returns the clips that agree and the letters.&quot;&quot;&quot;</span>
+    heard = collections.defaultdict(collections.Counter)
+    <span class="k">for</span> number, sound <span class="ow">in</span> clips.items():
+        heard[files[number]][sound] += <span class="mi">1</span>
+    agree, text = <span class="mi">0</span>, <span class="s2">&quot;&quot;</span>
+    <span class="k">for</span> file <span class="ow">in</span> range(FILES):
+        sound, count = heard[file].most_common(<span class="mi">1</span>)[<span class="mi">0</span>]
+        agree += count
+        text += letters[sound]
+    <span class="k">return</span> agree, text
+
+
+<span class="c1"># ------------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">main</span>(name, folder):
+    clips = sort_by_sound(name, folder)
+    <span class="k">if</span> len(clips) &lt; <span class="mi">200</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;Only </span>{len(clips)}<span class="s2"> clips of </span>{name}<span class="s2"> are in </span>{folder!r}<span class="s2">. Too few for this test&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{len(clips):<span class="s2">,</span>}<span class="s2"> clips held, numbers </span>{min(clips)}<span class="s2"> to </span>{max(clips)}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;1. THE SOUNDS. </span>{len(set(clips.values()))}<span class="s2"> different ones&quot;</span>)
+    letters = read_all(clips)
+    numbers = random_numbers(STARTING_NUMBER[name], max(clips) + <span class="mi">2</span>)
+    files = [int(number / M * FILES) <span class="k">for</span> number <span class="ow">in</span> numbers]
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE FILES in the order of their numbers, 0 to 18. _ has no bits&quot;</span>)
+    <span class="k">for</span> title, moved <span class="ow">in</span> ((<span class="s2">&quot;calculated&quot;</span>, files), (<span class="s2">&quot;CONTROL, moved by one clip&quot;</span>, files[<span class="mi">1</span>:])):
+        agree, text = compare_with_files(clips, letters, moved)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: </span>{text}<span class="s2">   </span>{agree:<span class="s2">,</span>}<span class="s2"> of </span>{len(clips):<span class="s2">,</span>}<span class="s2"> clips agree&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">The word lies in the order of the files. The order of the clips is random and holds &quot;</span>
+          <span class="s2">&quot;no message.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>].upper() <span class="ow">not</span> <span class="ow">in</span> STARTING_NUMBER:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">2</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">2</span>]!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>].upper(), sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

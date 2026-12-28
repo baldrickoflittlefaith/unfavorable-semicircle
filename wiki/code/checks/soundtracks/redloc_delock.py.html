@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="redloc_delock.py"><meta property="og:description" content="Shows that REDLOC and DELOCK play one recording, at different speeds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/soundtracks/redloc_delock.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>redloc_delock.py · Unfavorable Semicircle</title><meta name="description" content="Shows that REDLOC and DELOCK play one recording, at different speeds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/soundtracks/">checks/soundtracks/</a></p><h1>redloc_delock.py</h1><p>Shows that REDLOC and DELOCK play one recording, at different speeds.</p><p class="dim">113 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/soundtracks/redloc_delock.py">Open the plain file</a> · <button type="button" class="site-save" data-save="redloc_delock.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that REDLOC and DELOCK play one recording, at different speeds. Written to be read.</span>
+
+<span class="sd">    python3 redloc_delock.py &quot;♐DELOCK.mp4&quot; &quot;REDLOC-xYmtkMeqjxk.webm&quot;</span>
+
+<span class="sd">WHY THE WAVES ARE NOT COMPARED. REDLOC&#39;s sound is longer and lower, and longer by another factor</span>
+<span class="sd">than it is lower. A program that changes length and pitch apart from each other lays short pieces</span>
+<span class="sd">of the wave anew, so the waves no longer agree. What stays is when each pitch is loud.</span>
+
+<span class="sd">HOW. 1. For each sound a table is made: 10 columns a second for the times, and rows for the</span>
+<span class="sd">pitches, two to a half tone, from 100 to 6,000 Hz. Each number is the loudness of a pitch at</span>
+<span class="sd">a time, less the average of its row and of its column. 2. DELOCK from 0:40 to 2:40 is cut into</span>
+<span class="sd">eight pieces of 15 seconds. 3. Each piece is laid on REDLOC&#39;s table, at every time and with every</span>
+<span class="sd">shift of the pitch by up to an octave, for 41 lengthenings from 1.3 to 1.7. The lengthening that</span>
+<span class="sd">suits all eight best is kept. 4. If it is one recording, all pieces give one shift, and their</span>
+<span class="sd">places lie on one line.</span>
+
+<span class="sd">GIVEN. The range of the lengthening. The place and the shift are not given.</span>
+
+<span class="sd">CONTROL. DELOCK&#39;s pieces backward.</span>
+
+<span class="sd">EXPECTED. All eight pieces give the same shift, 8.5 half tones lower, and places on one line,</span>
+<span class="sd">REDLOC = 1.524 x DELOCK + 3.2 seconds, within 0.06 seconds. The likeness is low, 0.07 to 0.22, and</span>
+<span class="sd">backward 0.086 at most. What decides is that eight separate searches give one line.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">16000</span>
+A_SECOND = <span class="mi">10</span>                                      <span class="c1"># columns of the table</span>
+STEPS = <span class="mi">2</span>                                          <span class="c1"># rows for each half tone</span>
+LOWEST, HALF_TONES = <span class="mi">100</span>, <span class="mi">70</span>
+START, PIECE, PIECES = <span class="mi">40</span>, <span class="mi">15</span>, <span class="mi">8</span>                   <span class="c1"># seconds</span>
+SHIFT = <span class="mi">12</span> * STEPS
+
+
+<span class="k">def</span> <span class="nf">table</span>(wave, a_second):
+    <span class="sd">&quot;&quot;&quot;The loudness of each pitch, `a_second` times a second. Rows: pitches; columns: times.&quot;&quot;&quot;</span>
+    size = <span class="mi">4096</span>
+    window = np.hanning(size)
+    starts = (np.arange(<span class="mi">0</span>, (len(wave) - size) / RATE, <span class="mi">1</span> / a_second) * RATE).astype(int)
+    pitches = LOWEST * <span class="mi">2</span> ** (np.arange(HALF_TONES * STEPS) / STEPS / <span class="mi">12</span>)
+    places = pitches * size / RATE
+    whole, share = places.astype(int), places % <span class="mi">1</span>
+    columns = []
+    <span class="k">for</span> start <span class="ow">in</span> starts:
+        loud = np.log(np.abs(np.fft.rfft(wave[start:start + size] * window)) + <span class="mf">1e-4</span>)
+        columns.append(loud[whole] * (<span class="mi">1</span> - share) + loud[whole + <span class="mi">1</span>] * share)
+    <span class="k">return</span> np.array(columns, np.float32).T
+
+
+<span class="k">def</span> <span class="nf">even</span>(part):
+    <span class="sd">&quot;&quot;&quot;Less the average of each row and each column, all numbers together of length 1.&quot;&quot;&quot;</span>
+    part = part - part.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    part = part - part.mean(axis=<span class="mi">0</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> part / np.linalg.norm(part)
+
+
+<span class="k">def</span> <span class="nf">search</span>(piece, other):
+    <span class="sd">&quot;&quot;&quot;The highest likeness of a piece with the other table, its shift in rows and its column.&quot;&quot;&quot;</span>
+    rows, columns = piece.shape
+    best = (-<span class="mf">1.0</span>, <span class="mi">0</span>, <span class="mi">0</span>)
+    inner = even(piece[SHIFT:rows - SHIFT])
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(other.shape[<span class="mi">1</span>] + columns)))
+    spectra = np.conj(np.fft.rfft(inner, size, axis=<span class="mi">1</span>))
+    centred = other - other.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    centred = centred - centred.mean(axis=<span class="mi">0</span>, keepdims=<span class="kc">True</span>)
+    others = np.fft.rfft(centred, size, axis=<span class="mi">1</span>)
+    power = np.cumsum(np.pad(centred ** <span class="mi">2</span>, ((<span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">0</span>))), axis=<span class="mi">1</span>)
+    power = power[:, columns:] - power[:, :-columns]
+    <span class="k">for</span> shift <span class="ow">in</span> range(-SHIFT, SHIFT + <span class="mi">1</span>):
+        part = slice(SHIFT + shift, rows - SHIFT + shift)
+        products = np.fft.irfft((others[part] * spectra).sum(axis=<span class="mi">0</span>), size)[:power.shape[<span class="mi">1</span>]]
+        scores = products / np.sqrt(power[part].sum(axis=<span class="mi">0</span>))
+        place = int(scores.argmax())
+        best = max(best, (float(scores[place]), shift, place))
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">main</span>(delock, redloc):
+    first = table(sound(delock, RATE, start=START, seconds=PIECE * PIECES + <span class="mi">1</span>), A_SECOND)
+    wide = PIECE * A_SECOND
+    pieces = [first[:, k * wide:(k + <span class="mi">1</span>) * wide] <span class="k">for</span> k <span class="ow">in</span> range(PIECES)]
+    wave = sound(redloc, RATE, seconds=<span class="mi">900</span>)
+    results = []
+    <span class="k">for</span> longer <span class="ow">in</span> np.arange(<span class="mf">1.30</span>, <span class="mf">1.701</span>, <span class="mf">0.01</span>):
+        other = table(wave, A_SECOND / longer)
+        found = [search(piece, other) <span class="k">for</span> piece <span class="ow">in</span> pieces]
+        results.append((np.mean([score <span class="k">for</span> score, _, _ <span class="ow">in</span> found]), longer, found, other))
+        results = sorted(results, key=<span class="k">lambda</span> result: -result[<span class="mi">0</span>])[:<span class="mi">1</span>]
+    average, longer, found, other = results[<span class="mi">0</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;REDLOC lasts about </span>{longer:<span class="s2">.2f</span>}<span class="s2"> times as long. Each piece on its own:&quot;</span>)
+    print(<span class="s2">&quot;   DELOCK            REDLOC      pitch, half tones   likeness   backward&quot;</span>)
+    times, wrong = [], []
+    <span class="k">for</span> k, (score, shift, place) <span class="ow">in</span> enumerate(found):
+        times.append(place * longer / A_SECOND)
+        wrong.append(search(pieces[k][:, ::-<span class="mi">1</span>], other)[<span class="mi">0</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{START + k * PIECE:<span class="s2">3</span>}<span class="s2"> to </span>{START + (k + <span class="mi">1</span>) * PIECE:<span class="s2">3</span>}<span class="s2"> s   </span>{times[-<span class="mi">1</span>]:<span class="s2">8.1f</span>}<span class="s2"> s   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{shift / STEPS:<span class="s2">10.1f</span>}<span class="s2">   </span>{score:<span class="s2">18.3f</span>}<span class="s2">   </span>{wrong[-<span class="mi">1</span>]:<span class="s2">9.3f</span>}<span class="s2">&quot;</span>)
+    line = np.polyfit(np.arange(PIECES) * PIECE + START, times, <span class="mi">1</span>)
+    off = np.array(times) - np.polyval(line, np.arange(PIECES) * PIECE + START)
+    print(<span class="sa">f</span><span class="s2">&quot;the line through the eight places: REDLOC = </span>{line[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2"> x DELOCK </span>{line[<span class="mi">1</span>]:<span class="s2">+.1f</span>}<span class="s2"> s; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;the farthest place is </span>{np.abs(off).max():<span class="s2">.2f</span>}<span class="s2"> s from it&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, backward: </span>{max(wrong):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

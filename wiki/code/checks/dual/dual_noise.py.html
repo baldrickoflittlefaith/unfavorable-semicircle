@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dual_noise.py"><meta property="og:description" content="Shows that the loud noise in DUAL is one sentence, played fast and in a loop."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/dual/dual_noise.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dual_noise.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the loud noise in DUAL is one sentence, played fast and in a loop.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/dual/">checks/dual/</a></p><h1>dual_noise.py</h1><p>Shows that the loud noise in DUAL is one sentence, played fast and in a loop.</p><p class="dim">99 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/dual/dual_noise.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dual_noise.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/dual.html">DUAL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the loud noise in DUAL is one sentence, played fast and in a loop. Written to be read.</span>
+
+<span class="sd">    python3 dual_noise.py &quot;DUAL 5-yRm1LNID5sc.mp4&quot;</span>
+
+<span class="sd">The sentence is THERE IS ALWAYS MORE. dual_sentence.py reads it, without the spaces, in the quiet</span>
+<span class="sd">parts of the same sound, where every letter is held for two seconds.</span>
+
+<span class="sd">HOW. 1. The slow part of the wave, below 9 swings a second, is kept; it is too low to be heard.</span>
+<span class="sd">2. The program looks for the time after which the noise repeats, between 0.9 and 1.5 seconds.</span>
+<span class="sd">3. The noise of the first two minutes is cut into such rounds, and the rounds are averaged. 4. The</span>
+<span class="sd">program calculates the wave that the sentence would give: each of the 21 characters, with the</span>
+<span class="sd">spaces, has its number in the computer&#39;s alphabet (T is 84, a space 32) as a height, and is held for</span>
+<span class="sd">one part in 21 of the round. The steps are rounded off by an average over a short time, because the</span>
+<span class="sd">sound was slowed and smoothed; the length of this time is the only free number. 5. The two waves</span>
+<span class="sd">are laid on each other at every place of the round. The likeness is 1 for the same wave.</span>
+
+<span class="sd">GIVEN. The sentence. The noise is not read letter by letter, because neighboring characters</span>
+<span class="sd">flow into each other.</span>
+
+<span class="sd">CONTROLS. The same 21 characters in 2,000 random orders, each at its own best place and with its own</span>
+<span class="sd">best rounding; the sentence backward; the same words in other orders.</span>
+
+<span class="sd">EXPECTED. A round of 1.1905 seconds. The sentence fits at 0.98, with the steps rounded over 2.5</span>
+<span class="sd">characters. Random orders reach 0.92 at most, and 0.55 in the middle case.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder. The MP4 copy is needed.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">1000</span>
+FIRST, LAST = <span class="mi">5</span>, <span class="mi">125</span>                              <span class="c1"># seconds of noise that are read</span>
+SENTENCE = <span class="s2">&quot;THERE IS ALWAYS MORE &quot;</span>
+OTHERS = [<span class="s2">&quot;THERE ALWAYS IS MORE &quot;</span>, <span class="s2">&quot;MORE IS ALWAYS THERE &quot;</span>, <span class="s2">&quot;ALWAYS THERE IS MORE &quot;</span>]
+FINE = <span class="mi">1050</span>                                       <span class="c1"># places in a round, 50 for each character</span>
+ROUNDINGS = [<span class="mi">1</span>, <span class="mi">50</span>, <span class="mi">75</span>, <span class="mi">100</span>, <span class="mi">125</span>, <span class="mi">150</span>]            <span class="c1"># places over which the steps are averaged</span>
+
+
+<span class="k">def</span> <span class="nf">slow_part</span>(heights, highest=<span class="mf">9.0</span>):
+    spectrum = np.fft.rfft(heights)
+    spectrum[np.fft.rfftfreq(len(heights), <span class="mi">1</span> / RATE) &gt; highest] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(spectrum, len(heights))
+
+
+<span class="k">def</span> <span class="nf">length_of_round</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The time after which the wave repeats, in places, with a fraction.&quot;&quot;&quot;</span>
+    heights = heights - heights.mean()
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * len(heights))))
+    products = np.fft.irfft(np.abs(np.fft.rfft(heights, size)) ** <span class="mi">2</span>, size)
+    length = <span class="mi">900</span> + int(products[<span class="mi">900</span>:<span class="mi">1500</span>].argmax())
+    <span class="c1"># The place 80 rounds later gives the length 80 times as exactly</span>
+    <span class="k">for</span> rounds <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">20</span>, <span class="mi">80</span>):
+        near = round(length * rounds)
+        length = (near - <span class="mi">25</span> + int(products[near - <span class="mi">25</span>:near + <span class="mi">26</span>].argmax())) / rounds
+    <span class="k">return</span> length
+
+
+<span class="k">def</span> <span class="nf">standard</span>(wave):
+    wave = wave - wave.mean()
+    <span class="k">return</span> wave / np.sqrt((wave ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">best_likeness</span>(characters, spectrum):
+    <span class="sd">&quot;&quot;&quot;The highest likeness of the wave of these characters with the noise, over all places and</span>
+<span class="sd">    all roundings, and the rounding.&quot;&quot;&quot;</span>
+    steps = np.fft.rfft(np.repeat([float(ord(c)) <span class="k">for</span> c <span class="ow">in</span> characters], FINE // len(characters)))
+    results = []
+    <span class="k">for</span> width <span class="ow">in</span> ROUNDINGS:
+        average = np.fft.rfft(np.r_[np.ones(width) / width, np.zeros(FINE - width)])
+        made = standard(np.fft.irfft(steps * average, FINE))
+        fits = np.fft.irfft(spectrum * np.conj(np.fft.rfft(made)), FINE)
+        results.append((fits.max(), width / <span class="mi">50</span>))
+    <span class="k">return</span> max(results)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    heights = slow_part(sound(video, RATE, <span class="mi">0</span>, seconds=LAST + <span class="mi">5</span>))[FIRST * RATE:LAST * RATE]
+    length = length_of_round(heights)
+    print(<span class="sa">f</span><span class="s2">&quot;the noise repeats after </span>{length / RATE:<span class="s2">.4f</span>}<span class="s2"> seconds, or </span>{len(SENTENCE)}<span class="s2"> characters at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(SENTENCE) * RATE / length:<span class="s2">.2f</span>}<span class="s2"> a second&quot;</span>)
+    places = (np.arange(len(heights)) % length / length * FINE).astype(int)
+    average = np.bincount(places, heights, FINE) / np.bincount(places, minlength=FINE)
+    spectrum = np.fft.rfft(standard(average))
+    fit, width = best_likeness(SENTENCE, spectrum)
+    print(<span class="sa">f</span><span class="s2">&quot;|</span>{SENTENCE}<span class="s2">|  likeness </span>{fit:<span class="s2">.4f</span>}<span class="s2">, steps rounded over </span>{width:<span class="s2">.1f</span>}<span class="s2"> characters&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    random = sorted(best_likeness(chance.permutation(list(SENTENCE)), spectrum)[<span class="mi">0</span>]
+                    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, 2,000 random orders: middle </span>{random[<span class="mi">1000</span>]:<span class="s2">.3f</span>}<span class="s2">, highest </span>{random[-<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> text <span class="ow">in</span> (SENTENCE[::-<span class="mi">1</span>], *OTHERS):
+        print(<span class="sa">f</span><span class="s2">&quot;CONTROL, |</span>{text}<span class="s2">|  </span>{best_likeness(text, spectrum)[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fend_layer.py"><meta property="og:description" content="Shows that FEND&#x27;s list of squares has a second layer, which its chart lacks."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/fend/fend_layer.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fend_layer.py · Unfavorable Semicircle</title><meta name="description" content="Shows that FEND&#x27;s list of squares has a second layer, which its chart lacks.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/fend/">checks/fend/</a></p><h1>fend_layer.py</h1><p>Shows that FEND&#x27;s list of squares has a second layer, which its chart lacks.</p><p class="dim">114 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/fend/fend_layer.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fend_layer.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that FEND&#39;s list of squares has a second layer, which its chart lacks. Written to be read.</span>
+
+<span class="sd">    python3 fend_layer.py FOLDER         the folder holds the videos FEND 1 to 19</span>
+
+<span class="sd">THE BACKGROUND. FEND draws one shape twice: as a chart of 100 x 100 points and as a long list of</span>
+<span class="sd">small squares (fend_shape.py). The tool Remesh of the 3D program Blender makes such a list from a</span>
+<span class="sd">chart. A chart is an open surface. Remesh closes open surfaces with a lid.</span>
+
+<span class="sd">THE TEST. For every square of the list the distance to the nearest point of the chart&#39;s surface is</span>
+<span class="sd">calculated, in steps of a color. A square more than 8 steps away does not belong to that</span>
+<span class="sd">surface. If these squares are a lid, they must lie together near one flat sheet, on one side of the</span>
+<span class="sd">surface. The sheet is fitted to them; to keep single strays out, the third that lies farthest is</span>
+<span class="sd">left out and the sheet fitted again, three times.</span>
+<span class="sd">CONTROL: a sheet fitted in the same way to as many squares of the surface that lie at the same</span>
+<span class="sd">red and green, drawn at random.</span>
+
+<span class="sd">EXPECTED. 2,474 squares lie farther than 8 steps from the surface, 99% of them on the side of</span>
+<span class="sd">higher blue, where the surface is dark (blue 65, against 154 in the whole chart). They are 1.1</span>
+<span class="sd">steps from one flat sheet in the middle case, and 97% lie within 5. CONTROL: 13.0 steps and 21%.</span>
+
+<span class="sd">LIMIT. That the second layer is Remesh&#39;s lid follows from a list that Blender itself made from the</span>
+<span class="sd">chart. It holds 85% of these squares to within 3 steps, and this program cannot show it.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and fend_shape.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> fend_shape <span class="kn">import</span> (NET_BEGINS, NET_FRAMES, WIDTH, find_video, join_the_net, read_list)
+
+FINER = <span class="mi">4</span>                                              <span class="c1"># points between two points of the chart</span>
+REACH = <span class="mi">16</span>                                             <span class="c1"># finer points to each side</span>
+FAR = <span class="mi">8</span>                                                <span class="c1"># steps of a colour</span>
+
+
+<span class="k">def</span> <span class="nf">finer_surface</span>(net):
+    <span class="sd">&quot;&quot;&quot;The chart with three points more between any two.&quot;&quot;&quot;</span>
+    old, new = np.arange(WIDTH + <span class="mi">1</span>), np.linspace(<span class="mi">0</span>, WIDTH, WIDTH * FINER + <span class="mi">1</span>)
+    blue = np.array([np.interp(new, old, row) <span class="k">for</span> row <span class="ow">in</span> net[:, :, <span class="mi">2</span>]])
+    blue = np.array([np.interp(new, old, column) <span class="k">for</span> column <span class="ow">in</span> blue.T]).T
+    <span class="k">return</span> blue, <span class="mi">255</span> / (WIDTH * FINER)
+
+
+<span class="k">def</span> <span class="nf">distances</span>(squares, blue, step):
+    <span class="sd">&quot;&quot;&quot;How far each square is from the surface, and how much higher in blue than the point of the</span>
+<span class="sd">    surface at the same red and green.&quot;&quot;&quot;</span>
+    last = len(blue) - <span class="mi">1</span>
+    column, row = np.clip(np.round(squares[:, :<span class="mi">2</span>] / step), <span class="mi">0</span>, last).astype(int).T
+    nearest = np.full(len(squares), np.inf)
+    <span class="k">for</span> down <span class="ow">in</span> range(-REACH, REACH + <span class="mi">1</span>):
+        <span class="k">for</span> right <span class="ow">in</span> range(-REACH, REACH + <span class="mi">1</span>):
+            y, x = np.clip(row + down, <span class="mi">0</span>, last), np.clip(column + right, <span class="mi">0</span>, last)
+            apart = ((x * step - squares[:, <span class="mi">0</span>]) ** <span class="mi">2</span> + (y * step - squares[:, <span class="mi">1</span>]) ** <span class="mi">2</span>
+                     + (blue[y, x] - squares[:, <span class="mi">2</span>]) ** <span class="mi">2</span>)
+            np.minimum(nearest, apart, out=nearest)
+    <span class="k">return</span> np.sqrt(nearest), squares[:, <span class="mi">2</span>] - blue[row, column]
+
+
+<span class="k">def</span> <span class="nf">spread_round_a_sheet</span>(points):
+    <span class="sd">&quot;&quot;&quot;The middle distance in blue from the best flat sheet.&quot;&quot;&quot;</span>
+    table = np.c_[points[:, :<span class="mi">2</span>], np.ones(len(points))]
+    kept = np.ones(len(points), bool)
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):
+        sheet = np.linalg.lstsq(table[kept], points[kept, <span class="mi">2</span>], rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+        away = np.abs(points[:, <span class="mi">2</span>] - table @ sheet)
+        kept = away &lt;= np.quantile(away, <span class="mi">2</span> / <span class="mi">3</span>)
+    <span class="k">return</span> np.median(away), (away &lt;= <span class="mi">5</span>).mean(), sheet
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder):
+    <span class="k">if</span> <span class="ow">not</span> all(find_video(folder, number) <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">20</span>)):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The videos FEND 1 to 19 are not all in the folder </span>{folder!r}<span class="s2">.&quot;</span>)
+    colours = read_list(folder, <span class="mi">19</span>)
+    net = join_the_net(colours[NET_BEGINS:NET_BEGINS + NET_FRAMES])
+    rest = colours[NET_BEGINS + NET_FRAMES:]
+    squares = rest[:len(rest) // <span class="mi">3</span> * <span class="mi">3</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+    away, above = distances(squares, *finer_surface(net))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{len(squares):<span class="s2">,</span>}<span class="s2"> squares; distance from the surface of the chart </span>{np.median(away):<span class="s2">.1f</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;in the middle case, 90% within </span>{np.quantile(away, <span class="mf">0.9</span>):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+    far = away &gt; FAR
+    points = squares[far]
+    print(<span class="sa">f</span><span class="s2">&quot;farther than </span>{FAR}<span class="s2">: </span>{far.sum():<span class="s2">,</span>}<span class="s2"> squares, </span>{np.mean(above[far] &gt; <span class="mi">0</span>):<span class="s2">.0%</span>}<span class="s2"> of them with a &quot;</span>
+          <span class="s2">&quot;higher blue than the surface at the same place&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the surface there has a blue of </span>{np.median((squares[:, <span class="mi">2</span>] - above)[far]):<span class="s2">.0f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;and of </span>{np.median(net[:, :, <span class="mi">2</span>]):<span class="s2">.0f</span>}<span class="s2"> in the whole chart&quot;</span>)
+    middle, close, sheet = spread_round_a_sheet(points)
+    print(<span class="sa">f</span><span class="s2">&quot;   from one flat sheet they are </span>{middle:<span class="s2">.1f</span>}<span class="s2"> away in the middle case; </span>{close:<span class="s2">.0%</span>}<span class="s2"> lie &quot;</span>
+          <span class="s2">&quot;within 5&quot;</span>)
+    print(<span class="s2">&quot;   blue of the sheet at the four corners of the chart: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{sheet @ (x, y, <span class="mi">1</span>):<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> y <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">255</span>) <span class="k">for</span> x <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">255</span>)))
+
+    <span class="c1"># CONTROL: for each such square one of the surface&#39;s squares at the same red and green</span>
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    boxes = (squares[:, :<span class="mi">2</span>] // <span class="mi">8</span>).astype(int) @ [<span class="mi">1000</span>, <span class="mi">1</span>]
+    on_surface = np.flatnonzero(away &lt; <span class="mi">3</span>)
+    drawn = []
+    <span class="k">for</span> box <span class="ow">in</span> boxes[far]:
+        same = on_surface[boxes[on_surface] == box]
+        <span class="k">if</span> len(same):
+            drawn.append(chance.choice(same))
+    middle, close, _ = spread_round_a_sheet(squares[drawn])
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{len(drawn):<span class="s2">,</span>}<span class="s2"> squares of the surface at the same places: </span>{middle:<span class="s2">.1f</span>}<span class="s2"> away; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{close:<span class="s2">.0%</span>}<span class="s2"> within 5&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2"> here.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

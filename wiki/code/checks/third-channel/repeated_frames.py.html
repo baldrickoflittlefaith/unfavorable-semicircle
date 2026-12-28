@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="repeated_frames.py"><meta property="og:description" content="Tells a repeated frame from a color that was sent twice."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/third-channel/repeated_frames.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>repeated_frames.py · Unfavorable Semicircle</title><meta name="description" content="Tells a repeated frame from a color that was sent twice.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/third-channel/">checks/third-channel/</a></p><h1>repeated_frames.py</h1><p>Tells a repeated frame from a color that was sent twice.</p><p class="dim">76 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/third-channel/repeated_frames.py">Open the plain file</a> · <button type="button" class="site-save" data-save="repeated_frames.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/third-channel.html">The third channel</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tells a repeated frame from a color that was sent twice. Written to be read.</span>
+
+<span class="sd">    python3 repeated_frames.py VIDEO [VIDEO ...]</span>
+
+<span class="sd">BACKGROUND. In many long videos the color stays the same once in every six frames. This has two</span>
+<span class="sd">possible causes. If a film of 25 pictures a second is saved with 30, one finished picture in six is</span>
+<span class="sd">shown twice. Or the maker sent the same color in two pictures, for example the first corner of a</span>
+<span class="sd">square again as its last.</span>
+
+<span class="sd">WHAT IT SHOWS. The frames carry a few stray dots at random places. A finished picture that is shown</span>
+<span class="sd">twice has its dots at the same places both times. Two pictures of the same color have new dots.</span>
+
+<span class="sd">HOW. 1. The first 6,000 frames are read at 50 x 50 points. The color of a frame is its middle</span>
+<span class="sd">color. 2. Frames are counted from 0. For each of the six places in a group of six, the program</span>
+<span class="sd">calculates how much the color differs from the frame before, on average. 3. For the same pairs it</span>
+<span class="sd">compares the dots: the number that stand in both frames at the same point, divided by the number</span>
+<span class="sd">that stand in either. This is 1 if all dots are the same, and 0 if none is. Pairs without dots are</span>
+<span class="sd">left out.</span>
+
+<span class="sd">GIVEN. The groups of six, and that a dot differs from the middle by more than 25 of 255 levels.</span>
+
+<span class="sd">CONTROL. The other five places of the same video. There the picture is new in both cases, so the</span>
+<span class="sd">dots must differ.</span>
+
+<span class="sd">EXPECTED. PORT, RUN, CFO, COEF, FMI and REVI, on the disputed accounts: at one place of the six the</span>
+<span class="sd">color hardly changes, and nearly all dots stay. LOCUS, MOTH, STEM and CULLET, on the accepted</span>
+<span class="sd">accounts: at one place the color changes least, but the dots are new there as everywhere. NODE and</span>
+<span class="sd">GEN have only smudges of the compression in place of dots, so few pairs can be compared. AZO has</span>
+<span class="sd">no dots.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and stray_dots.py and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> stray_dots <span class="kn">import</span> find_dots
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, pictures
+
+FRAMES = <span class="mi">6000</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    print(<span class="s2">&quot;            place in the six frames:  0      1      2      3      4      5&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        colors, dots = [], []
+        <span class="k">for</span> frame <span class="ow">in</span> pictures(video, <span class="mi">50</span>, count=FRAMES):
+            colors.append(np.median(frame.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>))
+            light, dark = find_dots(frame.mean(axis=<span class="mi">2</span>))
+            dots.append(light | dark)
+        change = np.abs(np.diff(colors, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)
+        both = np.array([(a &amp; b).sum() <span class="k">for</span> a, b <span class="ow">in</span> zip(dots, dots[<span class="mi">1</span>:])])
+        either = np.array([(a | b).sum() <span class="k">for</span> a, b <span class="ow">in</span> zip(dots, dots[<span class="mi">1</span>:])])
+        place = np.arange(<span class="mi">1</span>, len(dots)) % <span class="mi">6</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">, </span>{len(dots):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+        changes = [change[place == k].mean() <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">6</span>)]
+        print(<span class="s2">&quot;   change of the color, in levels &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">7.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> changes))
+        <span class="k">if</span> <span class="ow">not</span> either.any():
+            print(<span class="s2">&quot;   no dots: this video cannot be tested&quot;</span>)
+            <span class="k">continue</span>
+        shares, pairs = [], []
+        <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">6</span>):
+            here = (place == k) &amp; (either &gt; <span class="mi">0</span>)
+            pairs.append(here.sum())
+            shares.append((both[here] / either[here]).mean() <span class="k">if</span> here.any() <span class="k">else</span> np.nan)
+        print(<span class="s2">&quot;   share of the dots that stay    &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">7.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> shares))
+        still = int(np.argmin(changes))
+        print(<span class="sa">f</span><span class="s2">&quot;   the color changes least at place </span>{still}<span class="s2">: </span>{shares[still]:<span class="s2">.2f</span>}<span class="s2"> of the dots stay, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;in </span>{pairs[still]:<span class="s2">,</span>}<span class="s2"> pairs.  CONTROL, the other places: at most &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{max(share <span class="k">for</span> k, share <span class="ow">in</span> enumerate(shares) <span class="k">if</span> k != still):<span class="s2">.2f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

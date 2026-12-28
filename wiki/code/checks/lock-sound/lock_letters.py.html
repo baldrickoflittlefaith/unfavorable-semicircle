@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_letters.py"><meta property="og:description" content="Shows that LOCK plays the table from which Doom 3 draws letters, at 25:20."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/lock_letters.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_letters.py · Unfavorable Semicircle</title><meta name="description" content="Shows that LOCK plays the table from which Doom 3 draws letters, at 25:20.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>lock_letters.py</h1><p>Shows that LOCK plays the table from which Doom 3 draws letters, at 25:20.</p><p class="dim">114 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/lock_letters.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_letters.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that LOCK plays the table from which Doom 3 draws letters, at 25:20. Written to be read.</span>
+
+<span class="sd">    python3 lock_letters.py DOOM3.exe LOCK.mkv</span>
+
+<span class="sd">lock_doom3.py shows that the left side of LOCK&#39;s sound is this program file, played backward, and</span>
+<span class="sd">says where the file is lawfully found. This program looks at one part of it.</span>
+
+<span class="sd">THE TABLE. It describes 95 signs, from the space to ~, in the order of the computer&#39;s code. Each</span>
+<span class="sd">takes 448 bytes, which are 112 numbers of four bytes: the number of points, the width of the sign,</span>
+<span class="sd">and then the points that a pen would visit, two numbers each. -1, -1 means that the pen is lifted.</span>
+<span class="sd">The program finds the table by its beginning, a space of width 16 without points, and draws three</span>
+<span class="sd">letters from it into letters.png, so that the reader sees what it is.</span>
+
+<span class="sd">HOW. The bytes of the table are taken in reversed order and laid on every place of the left side.</span>
+<span class="sd">A video does not keep slow changes of a sound, so each byte and each height is replaced by its</span>
+<span class="sd">difference from the average of the nine around it. The likeness (correlation) is 1 for the same</span>
+<span class="sd">wave and 0 for unrelated ones.</span>
+
+<span class="sd">GIVEN. One byte lasts 32.698 of LOCK&#39;s 48,000 samples a second. The place is not given. It is also</span>
+<span class="sd">calculated from the line of the whole file, whose last byte is heard at 2.64 seconds.</span>
+
+<span class="sd">CONTROLS. The table played forward. The same 95 signs in a random order: they have the same kind of</span>
+<span class="sd">bytes and the same rows of 448, so a match that came only from this rhythm would score as well.</span>
+
+<span class="sd">EXPECTED. The best place is 25:19.9, as calculated, with a likeness of 0.59. Elsewhere 0.22 at most,</span>
+<span class="sd">forward 0.08, in a random order 0.18.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow and ffmpeg, and video_steps.py in the same folder. The file DOOM3.exe is</span>
+<span class="sd">only read as a list of numbers and never run.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> struct
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image, ImageDraw
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE, BYTE = <span class="mi">48000</span>, <span class="mf">32.698</span>
+LAST_BYTE_AT = <span class="mf">2.64</span>                                      <span class="c1"># seconds</span>
+SIGNS, NUMBERS = <span class="mi">95</span>, <span class="mi">112</span>
+SIZE = SIGNS * NUMBERS * <span class="mi">4</span>
+
+
+<span class="k">def</span> <span class="nf">find_table</span>(data):
+    <span class="sd">&quot;&quot;&quot;The place of the first sign, the space, that is followed by the sign ! with 8 points.&quot;&quot;&quot;</span>
+    space, place = struct.pack(<span class="s2">&quot;&lt;6i&quot;</span>, <span class="mi">0</span>, <span class="mi">16</span>, -<span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>), -<span class="mi">1</span>
+    <span class="k">while</span> (place := data.find(space, place + <span class="mi">1</span>)) &gt;= <span class="mi">0</span>:
+        <span class="k">if</span> struct.unpack_from(<span class="s2">&quot;&lt;2i&quot;</span>, data, place + <span class="mi">448</span>) == (<span class="mi">8</span>, <span class="mi">10</span>):
+            <span class="k">return</span> place
+    sys.exit(<span class="s2">&quot;The table is not in this file. It should be DOOM3.exe of patch 1.3.1.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">draw</span>(table, letters):
+    image = Image.new(<span class="s2">&quot;L&quot;</span>, (<span class="mi">300</span> * len(letters), <span class="mi">330</span>), <span class="mi">255</span>)
+    pen = ImageDraw.Draw(image)
+    <span class="k">for</span> number, letter <span class="ow">in</span> enumerate(letters):
+        count, _, *points = table[ord(letter) - <span class="mi">32</span>]
+        last = <span class="kc">None</span>
+        <span class="k">for</span> x, y <span class="ow">in</span> zip(points[:<span class="mi">2</span> * count:<span class="mi">2</span>], points[<span class="mi">1</span>:<span class="mi">2</span> * count:<span class="mi">2</span>]):
+            here = <span class="kc">None</span> <span class="k">if</span> (x, y) == (-<span class="mi">1</span>, -<span class="mi">1</span>) <span class="k">else</span> (<span class="mi">300</span> * number + <span class="mi">20</span> + <span class="mi">10</span> * x, <span class="mi">270</span> - <span class="mi">10</span> * y)
+            <span class="k">if</span> last <span class="ow">and</span> here:
+                pen.line([last, here], fill=<span class="mi">0</span>, width=<span class="mi">6</span>)
+            last = here
+    image.save(<span class="s2">&quot;letters.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(numbers):
+    numbers = numbers.astype(float)
+    <span class="k">return</span> numbers - np.convolve(numbers, np.ones(<span class="mi">9</span>) / <span class="mi">9</span>, <span class="s2">&quot;same&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, whole):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with every place of a longer row of numbers.&quot;&quot;&quot;</span>
+    count, size = len(piece), len(whole) + len(piece)
+    piece = piece - piece.mean()
+    products = np.fft.irfft(np.fft.rfft(whole, size) * np.conj(np.fft.rfft(piece, size)), size)
+    sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(whole)], np.r_[<span class="mi">0</span>, np.cumsum(whole ** <span class="mi">2</span>)]
+    power = squares[count:] - squares[:-count] - (sums[count:] - sums[:-count]) ** <span class="mi">2</span> / count
+    <span class="k">return</span> products[:len(power)] / np.sqrt(np.maximum(power, <span class="mf">1e-9</span>) * max(piece @ piece, <span class="mf">1e-9</span>))
+
+
+<span class="k">def</span> <span class="nf">clock</span>(second):
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{int(second // <span class="mi">60</span>)}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">05.2f</span>}<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(program, video):
+    <span class="k">with</span> open(program, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        data = file.read()
+    place = find_table(data)
+    part = np.frombuffer(data[place:place + SIZE], np.uint8)
+    draw(np.frombuffer(part.tobytes(), <span class="s2">&quot;&lt;i4&quot;</span>).reshape(SIGNS, NUMBERS), <span class="s2">&quot;ABC&quot;</span>)
+    calculated = LAST_BYTE_AT + (len(data) - place - SIZE) * BYTE / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;the table begins at byte </span>{place:<span class="s2">,</span>}<span class="s2">; three of its letters are in letters.png</span>\n<span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;calculated place in the sound: </span>{clock(calculated)}<span class="s2">&quot;</span>)
+
+    heights = np.convolve(sound(video, RATE, <span class="mi">0</span>), np.ones(<span class="mi">33</span>) / <span class="mi">33</span>, <span class="s2">&quot;same&quot;</span>)
+    middles = (np.arange(int(len(heights) / BYTE)) + <span class="mf">0.5</span>) * BYTE
+    heard = without_slow_changes(np.interp(middles, np.arange(len(heights)), heights))
+    order = np.random.default_rng(<span class="mi">1</span>).permutation(SIGNS)
+    mixed = part.reshape(SIGNS, <span class="mi">448</span>)[order].ravel()
+    <span class="k">for</span> title, numbers <span class="ow">in</span> ((<span class="s2">&quot;played backward&quot;</span>, part[::-<span class="mi">1</span>]), (<span class="s2">&quot;CONTROL, forward&quot;</span>, part),
+                           (<span class="s2">&quot;CONTROL, signs in a random order&quot;</span>, mixed[::-<span class="mi">1</span>])):
+        likeness = slide(without_slow_changes(numbers)[<span class="mi">8</span>:-<span class="mi">8</span>], heard)
+        best = int(likeness.argmax())
+        highest = likeness[best]
+        likeness[max(<span class="mi">0</span>, best - <span class="mi">40</span>):best + <span class="mi">40</span>] = <span class="mi">0</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title:<span class="s2">33</span>}<span class="s2"> best </span>{highest:<span class="s2">.2f</span>}<span class="s2"> at </span>{clock((best - <span class="mi">8</span>) * BYTE / RATE)}<span class="s2">; elsewhere &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{likeness.max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

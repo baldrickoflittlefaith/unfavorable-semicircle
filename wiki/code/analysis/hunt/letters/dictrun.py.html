@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dictrun.py"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/hunt/letters/dictrun.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dictrun.py · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/hunt/letters/">analysis/hunt/letters/</a></p><h1>dictrun.py</h1><p class="dim">108 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/hunt/letters/dictrun.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dictrun.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/test-log-letters.html">Test log: letters and numbers</a></li><li><a href="../../../../../wiki/letters.html">The spoken letters and the search for a message</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../../wiki/test-log-letters.html#dictionary-words-in-the-original-letters">Dictionary words in the original letters</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="kn">import</span> sys;sys.path.insert(<span class="mi">0</span>,sys.argv[<span class="mi">1</span>])
+<span class="kn">from</span> common <span class="kn">import</span> *;<span class="kn">from</span> words <span class="kn">import</span> *
+<span class="kn">import</span> math
+<span class="k">def</span> <span class="nf">enc</span>(w):
+  v=<span class="mi">0</span>
+  <span class="k">for</span> c <span class="ow">in</span> w:v=v*<span class="mi">37</span>+AL.index(c)
+  <span class="k">return</span> v
+Wd={L:np.array(sorted(enc(w) <span class="k">for</span> w <span class="ow">in</span> base <span class="k">if</span> len(w)==L)) <span class="k">for</span> L <span class="ow">in</span> range(<span class="mi">5</span>,<span class="mi">12</span>)}
+bm=np.zeros(<span class="mi">37</span>**<span class="mi">5</span>,bool);p5=set()
+<span class="k">for</span> w <span class="ow">in</span> base:
+  <span class="k">if</span> len(w)&gt;=<span class="mi">5</span>:bm[enc(w[:<span class="mi">5</span>])]=<span class="kc">True</span>
+nW={L:len(v) <span class="k">for</span> L,v <span class="ow">in</span> Wd.items()};print(<span class="s1">&#39;dict&#39;</span>,nW)
+dec=<span class="k">lambda</span> v,L:<span class="s1">&#39;&#39;</span>.join(AL[v//<span class="mi">37</span>**(L-<span class="mi">1</span>-i)%<span class="mi">37</span>] <span class="k">for</span> i <span class="ow">in</span> range(L))
+uc[<span class="mi">17500</span>:<span class="mi">17770</span>]=-<span class="mi">1</span>
+log=[];tot=collections.Counter();exp=collections.Counter();best=[];lw=collections.Counter()
+seasL=[<span class="mi">2</span>,<span class="mi">3</span>,<span class="mi">4</span>,<span class="mi">5</span>,<span class="mi">7</span>,<span class="mi">8</span>,<span class="mi">11</span>,<span class="mi">13</span>,<span class="mi">14</span>,<span class="mi">16</span>,<span class="mi">18</span>,<span class="mi">19</span>,<span class="mi">24</span>,<span class="mi">25</span>]
+<span class="k">def</span> <span class="nf">test</span>(name,s,q=<span class="mi">36</span>):
+  <span class="c1"># s: codes with -1/36 as break ; expected under uniform q</span>
+  s=np.asarray(s,dtype=np.int64);n=len(s)
+  <span class="k">if</span> n&lt;<span class="mi">5</span>:<span class="k">return</span>
+  good=(s&gt;=<span class="mi">0</span>)&amp;(s&lt;<span class="mi">36</span>);v=np.zeros(n-<span class="mi">4</span>,np.int64);g=np.ones(n-<span class="mi">4</span>,bool)
+  <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">5</span>):v=v*<span class="mi">37</span>+np.where(good[i:n-<span class="mi">4</span>+i],s[i:n-<span class="mi">4</span>+i],<span class="mi">0</span>);g&amp;=good[i:n-<span class="mi">4</span>+i]
+  nw=g.sum();cand=np.where(g&amp;bm[np.where(g,v,<span class="mi">0</span>)])[<span class="mi">0</span>]
+  <span class="k">for</span> L <span class="ow">in</span> range(<span class="mi">5</span>,<span class="mi">12</span>):
+    e=nw*nW[L]*<span class="mf">36.0</span>**-L;exp[L]+=e
+    c=cand[cand+L&lt;=n]
+    <span class="k">if</span> len(c)==<span class="mi">0</span>:<span class="k">continue</span>
+    x=np.zeros(len(c),np.int64);ok=np.ones(len(c),bool)
+    <span class="k">for</span> i <span class="ow">in</span> range(L):x=x*<span class="mi">37</span>+np.maximum(s[c+i],<span class="mi">0</span>);ok&amp;=good[c+i]
+    h=ok&amp;np.isin(x,Wd[L])
+    <span class="k">for</span> ci,xi <span class="ow">in</span> zip(c[h],x[h]):
+      tot[L]+=<span class="mi">1</span>
+      <span class="k">if</span> L&gt;=<span class="mi">7</span>:best.append((L,dec(int(xi),L),name,int(ci),float(e)))
+      lw[dec(int(xi),L)]+=<span class="mi">1</span>
+  log.append(name)
+<span class="k">def</span> <span class="nf">join</span>(parts):
+  o=[]
+  <span class="k">for</span> p <span class="ow">in</span> parts:o+=list(p)+[-<span class="mi">1</span>]
+  <span class="k">return</span> np.array(o)
+<span class="k">def</span> <span class="nf">orders</span>():
+  S=[np.where(us==s)[<span class="mi">0</span>] <span class="k">for</span> s <span class="ow">in</span> seasL];A=np.concatenate(S);hue=np.arctan2(<span class="mf">1.732</span>*(rgb[:,<span class="mi">1</span>]-rgb[:,<span class="mi">2</span>]),<span class="mi">2</span>*rgb[:,<span class="mi">0</span>]-rgb[:,<span class="mi">1</span>]-rgb[:,<span class="mi">2</span>])
+  K={<span class="s1">&#39;upload&#39;</span>:np.arange(len(us)),<span class="s1">&#39;title&#39;</span>:un,<span class="s1">&#39;titlestr&#39;</span>:np.argsort(np.argsort([str(x) <span class="k">for</span> x <span class="ow">in</span> un])),<span class="s1">&#39;titlerev&#39;</span>:np.argsort(np.argsort([str(x).zfill(<span class="mi">6</span>)[::-<span class="mi">1</span>] <span class="k">for</span> x <span class="ow">in</span> un])),
+   <span class="s1">&#39;r&#39;</span>:rgb[:,<span class="mi">0</span>]*<span class="mi">10</span>**<span class="mi">6</span>,<span class="s1">&#39;g&#39;</span>:rgb[:,<span class="mi">1</span>]*<span class="mi">10</span>**<span class="mi">6</span>,<span class="s1">&#39;b&#39;</span>:rgb[:,<span class="mi">2</span>]*<span class="mi">10</span>**<span class="mi">6</span>,<span class="s1">&#39;lum&#39;</span>:rgb.sum(<span class="mi">1</span>)*<span class="mi">10</span>**<span class="mi">6</span>,<span class="s1">&#39;hue&#39;</span>:np.round(hue*<span class="mf">1e9</span>),<span class="s1">&#39;rgb&#39;</span>:rgb[:,<span class="mi">0</span>]*<span class="mi">65536</span>+rgb[:,<span class="mi">1</span>]*<span class="mi">256</span>+rgb[:,<span class="mi">2</span>],<span class="s1">&#39;bgr&#39;</span>:rgb[:,<span class="mi">2</span>]*<span class="mi">65536</span>+rgb[:,<span class="mi">1</span>]*<span class="mi">256</span>+rgb[:,<span class="mi">0</span>],
+   <span class="s1">&#39;ytid&#39;</span>:np.argsort(np.argsort([r[<span class="s1">&#39;youtube_id&#39;</span>] <span class="k">for</span> r <span class="ow">in</span> U])),<span class="s1">&#39;num+order&#39;</span>:un%<span class="mi">1000</span>*<span class="mi">10</span>**<span class="mi">6</span>+un//<span class="mi">1000</span>}
+  <span class="k">for</span> k,v <span class="ow">in</span> K.items():
+    <span class="k">yield</span> k+<span class="s1">&#39;/season&#39;</span>,join([uc[s[np.lexsort((np.arange(len(s)),v[s]))]] <span class="k">for</span> s <span class="ow">in</span> S])
+    <span class="k">yield</span> k+<span class="s1">&#39;/all&#39;</span>,uc[A[np.lexsort((np.arange(len(A)),v[A]))]]
+O=list(orders())
+<span class="k">def</span> <span class="nf">tr</span>(kind,a,b):
+  t=np.full(<span class="mi">38</span>,-<span class="mi">1</span>)
+  <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">36</span>):
+    <span class="k">if</span> kind==<span class="s1">&#39;36&#39;</span>:t[i]=(a*i+b)%<span class="mi">36</span>
+    <span class="k">elif</span> kind==<span class="s1">&#39;36n&#39;</span>: j=(i+<span class="mi">10</span>)%<span class="mi">36</span>;k=(a*j+b)%<span class="mi">36</span>;t[i]=(k-<span class="mi">10</span>)%<span class="mi">36</span>
+    <span class="k">elif</span> kind==<span class="s1">&#39;26&#39;</span> <span class="ow">and</span> i&lt;<span class="mi">26</span>:t[i]=(a*i+b)%<span class="mi">26</span>
+    <span class="k">elif</span> kind==<span class="s1">&#39;26&#39;</span> :t[i]=i
+    <span class="k">elif</span> kind==<span class="s1">&#39;37&#39;</span>: k=(a*i+b)%<span class="mi">37</span>;t[i]=k <span class="k">if</span> k&lt;<span class="mi">36</span> <span class="k">else</span> -<span class="mi">1</span>
+  <span class="k">return</span> t
+<span class="k">def</span> <span class="nf">ap</span>(t,s):<span class="k">return</span> t[np.where(s&lt;<span class="mi">0</span>,<span class="mi">37</span>,s)]
+A36=[a <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">36</span>) <span class="k">if</span> math.gcd(a,<span class="mi">36</span>)==<span class="mi">1</span>];A26=[a <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">26</span>) <span class="k">if</span> math.gcd(a,<span class="mi">26</span>)==<span class="mi">1</span>]
+mode=sys.argv[<span class="mi">2</span>]
+<span class="k">if</span> mode==<span class="s1">&#39;orders&#39;</span>:
+  <span class="k">for</span> k,s <span class="ow">in</span> O:
+    <span class="k">for</span> d <span class="ow">in</span>(<span class="mi">1</span>,-<span class="mi">1</span>):
+      test(k+(<span class="s1">&#39;&#39;</span> <span class="k">if</span> d==<span class="mi">1</span> <span class="k">else</span> <span class="s1">&#39; rev&#39;</span>),s[::d]);test(k+<span class="s1">&#39; no37&#39;</span>+str(d),s[s&lt;<span class="mi">36</span>][::d] <span class="k">if</span> <span class="s1">&#39;/all&#39;</span> <span class="ow">in</span> k <span class="k">else</span> s[s!=<span class="mi">36</span>][::d])
+      <span class="k">for</span> a <span class="ow">in</span> A36:
+        <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">36</span>):
+          <span class="k">if</span> (a,b)!=(<span class="mi">1</span>,<span class="mi">0</span>):test(<span class="s1">&#39;</span>%s<span class="s1"> aff36 </span>%d<span class="s1">,</span>%d<span class="s1"> d</span>%d<span class="s1">&#39;</span>%(k,a,b,d),ap(tr(<span class="s1">&#39;36&#39;</span>,a,b),s)[::d])
+      <span class="k">if</span> <span class="s1">&#39;upload&#39;</span> <span class="ow">in</span> k <span class="ow">or</span> k.startswith(<span class="s1">&#39;title/&#39;</span>):
+        <span class="k">for</span> a <span class="ow">in</span> A26:
+          <span class="k">for</span> b <span class="ow">in</span> range(<span class="mi">26</span>):
+            <span class="k">if</span> (a,b)!=(<span class="mi">1</span>,<span class="mi">0</span>):test(<span class="s1">&#39;</span>%s<span class="s1"> aff26 </span>%d<span class="s1">,</span>%d<span class="s1"> d</span>%d<span class="s1">&#39;</span>%(k,a,b,d),ap(tr(<span class="s1">&#39;26&#39;</span>,a,b),s)[::d])
+<span class="k">elif</span> mode==<span class="s1">&#39;dec&#39;</span>:
+  <span class="k">for</span> s <span class="ow">in</span> seasL+[<span class="s1">&#39;all&#39;</span>]:
+    x=uc[us==s] <span class="k">if</span> s!=<span class="s1">&#39;all&#39;</span> <span class="k">else</span> uc[np.isin(us,seasL)]
+    <span class="k">for</span> w <span class="ow">in</span> range(<span class="mi">2</span>,min(<span class="mi">501</span>,len(x)//<span class="mi">5</span>+<span class="mi">1</span>)):
+      y=join([x[i::w] <span class="k">for</span> i <span class="ow">in</span> range(w)])
+      <span class="k">for</span> d <span class="ow">in</span>(<span class="mi">1</span>,-<span class="mi">1</span>):test(<span class="s1">&#39;season </span>%s<span class="s1"> every </span>%d<span class="s1"> d</span>%d<span class="s1">&#39;</span>%(s,w,d),y[::d])
+<span class="k">elif</span> mode==<span class="s1">&#39;key&#39;</span>:
+  KEYS=CUST+[<span class="s1">&#39;H&#39;</span>,<span class="s1">&#39;IAMNOTH&#39;</span>,<span class="s1">&#39;UNFAVORABLESEMICIRCLE&#39;</span>,<span class="s1">&#39;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&#39;</span>,<span class="s1">&#39;0123456789&#39;</span>,<span class="s1">&#39;FREE&#39;</span>,<span class="s1">&#39;BIRD&#39;</span>,<span class="s1">&#39;NOTH&#39;</span>,<span class="s1">&#39;SAGITTARIUS&#39;</span>,<span class="s1">&#39;SEMICIRCLE&#39;</span>]
+  KEYS=sorted(set(KEYS))
+  <span class="k">for</span> s <span class="ow">in</span> seasL+[<span class="s1">&#39;all&#39;</span>]:
+    x=uc[us==s] <span class="k">if</span> s!=<span class="s1">&#39;all&#39;</span> <span class="k">else</span> uc[np.isin(us,seasL)]
+    <span class="k">for</span> key <span class="ow">in</span> KEYS:
+      k=np.array([AL.index(c) <span class="k">for</span> c <span class="ow">in</span> key]);kk=k[np.arange(len(x))%len(k)]
+      <span class="k">for</span> off,nm <span class="ow">in</span>((<span class="mi">0</span>,<span class="s1">&#39;A0&#39;</span>),(<span class="mi">10</span>,<span class="s1">&#39;0A&#39;</span>)):
+        g=x&gt;=<span class="mi">0</span>;X=(x+off)%<span class="mi">36</span>;KK=(kk+off)%<span class="mi">36</span>
+        <span class="k">for</span> op,y <span class="ow">in</span>((<span class="s1">&#39;vig&#39;</span>,X-KK),(<span class="s1">&#39;beau&#39;</span>,KK-X),(<span class="s1">&#39;var&#39;</span>,X+KK)):
+          y=(y-off)%<span class="mi">36</span>;y=np.where((x&lt;<span class="mi">0</span>)|(x==<span class="mi">36</span>),-<span class="mi">1</span>,y);test(<span class="s1">&#39;</span>%s<span class="s1"> </span>%s<span class="s1"> </span>%s<span class="s1"> </span>%s<span class="s1">&#39;</span>%(s,key,nm,op),y);test(<span class="s1">&#39;</span>%s<span class="s1"> </span>%s<span class="s1"> </span>%s<span class="s1"> </span>%s<span class="s1"> rev&#39;</span>%(s,key,nm,op),y[::-<span class="mi">1</span>])
+        <span class="c1"># autokey plaintext</span>
+        <span class="k">if</span> s!=<span class="s1">&#39;all&#39;</span> <span class="ow">and</span> len(x)&gt;<span class="mi">50</span>:
+          p=np.full(len(x),-<span class="mi">1</span>);pr=(k+off)%<span class="mi">36</span>
+          <span class="k">for</span> i <span class="ow">in</span> range(len(x)):
+            kv=pr[i] <span class="k">if</span> i&lt;len(pr) <span class="k">else</span> p[i-len(pr)]
+            <span class="k">if</span> x[i]&lt;<span class="mi">0</span> <span class="ow">or</span> x[i]==<span class="mi">36</span>:p[i]=<span class="mi">0</span>;<span class="k">continue</span>
+            p[i]=(X[i]-kv)%<span class="mi">36</span>
+          y=np.where((x&lt;<span class="mi">0</span>)|(x==<span class="mi">36</span>),-<span class="mi">1</span>,(p-off)%<span class="mi">36</span>);test(<span class="s1">&#39;</span>%s<span class="s1"> </span>%s<span class="s1"> </span>%s<span class="s1"> autokey&#39;</span>%(s,key,nm),y)
+      <span class="c1"># keyed substitution alphabet</span>
+      ka=<span class="s1">&#39;&#39;</span>.join(dict.fromkeys(key+AL)); t=np.array([ka.index(c) <span class="k">for</span> c <span class="ow">in</span> AL]+[-<span class="mi">1</span>,-<span class="mi">1</span>]);t2=np.array([AL.index(c) <span class="k">for</span> c <span class="ow">in</span> ka]+[-<span class="mi">1</span>,-<span class="mi">1</span>])
+      test(<span class="s1">&#39;</span>%s<span class="s1"> </span>%s<span class="s1"> keyed&#39;</span>%(s,key),ap(t,x));test(<span class="s1">&#39;</span>%s<span class="s1"> </span>%s<span class="s1"> keyed inv&#39;</span>%(s,key),ap(t2,x))
+print(<span class="s1">&#39;readings&#39;</span>,len(log))
+<span class="k">for</span> L <span class="ow">in</span> range(<span class="mi">5</span>,<span class="mi">12</span>):print(L,<span class="s1">&#39;hits&#39;</span>,tot[L],<span class="s1">&#39;expected&#39;</span>,round(exp[L],<span class="mi">2</span>))
+best.sort(key=<span class="k">lambda</span> b:(-b[<span class="mi">0</span>],b[<span class="mi">2</span>]))
+<span class="k">for</span> b <span class="ow">in</span> best[:<span class="mi">40</span>]:print(b)
+print(<span class="s1">&#39;custom words hit:&#39;</span>,[(w,lw[w]) <span class="k">for</span> w <span class="ow">in</span> CUST <span class="k">if</span> len(w)&gt;=<span class="mi">5</span> <span class="ow">and</span> lw[w]])
+<span class="k">if</span> mode==<span class="s1">&#39;orders&#39;</span>:
+  print(<span class="s1">&#39;PLAIN ORDER HITS&#39;</span>)
+  <span class="k">for</span> k,s <span class="ow">in</span> O:
+    t=<span class="s1">&#39;&#39;</span>.join(AL[c] <span class="k">if</span> <span class="mi">0</span>&lt;=c&lt;<span class="mi">36</span> <span class="k">else</span> <span class="s1">&#39; &#39;</span> <span class="k">for</span> c <span class="ow">in</span> s);print(k,sorted([w <span class="k">for</span> w <span class="ow">in</span> base <span class="k">if</span> len(w)&gt;=<span class="mi">5</span> <span class="ow">and</span> w <span class="ow">in</span> t]),<span class="s1">&#39;| rev&#39;</span>,sorted([w <span class="k">for</span> w <span class="ow">in</span> base <span class="k">if</span> len(w)&gt;=<span class="mi">5</span> <span class="ow">and</span> w <span class="ow">in</span> t[::-<span class="mi">1</span>]]))
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="transcribe.py"><meta property="og:description" content="Say which of the 36 known characters is spoken in each short video, by matching the sound itself."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/transcribe.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>transcribe.py · Unfavorable Semicircle</title><meta name="description" content="Say which of the 36 known characters is spoken in each short video, by matching the sound itself.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>transcribe.py</h1><p>Say which of the 36 known characters is spoken in each short video, by matching the sound itself.</p><p class="dim">96 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/transcribe.py">Open the plain file</a> · <button type="button" class="site-save" data-save="transcribe.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/april-10.html">The April 10 series</a></li><li><a href="../../../wiki/el.html">EL</a></li><li><a href="../../../wiki/ria.html">RIA</a></li><li><a href="../../../wiki/test-log-letters.html">Test log: letters and numbers</a></li><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../wiki/test-log-letters.html#a-message-in-el-ria-lee-or-april-10">A message in EL, RIA, LEE or April 10</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Say which of the 36 known characters is spoken in each short video, by matching the sound itself.</span>
+
+<span class="sd">    python3 -I tools/transcribe.py FOLDER OUT.csv [--name REGEX] [--workers 6]</span>
+
+<span class="sd">Every spoken character in these videos is a copy of one of 36 clips cut from a single recording</span>
+<span class="sd">(see the wiki page &quot;One recording, 36 characters&quot;), so a true match scores near 1 and nothing else comes close.</span>
+<span class="sd">Columns: file, number (from the name), transcript, score, runner_up, seconds, all_heard.</span>
+<span class="sd">`transcript` is blank unless one character clearly wins. More than one confident hit is written in the order heard.</span>
+<span class="sd">Uses the recording viewer/review/source/, and its cut points in viewer/review/segments.json.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse, collections, csv, json, re, subprocess
+<span class="kn">from</span> concurrent.futures <span class="kn">import</span> ThreadPoolExecutor
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ROOT = Path(__file__).resolve().parent.parent
+RATE, SURE = <span class="mi">4000</span>, <span class="mf">.85</span>   <span class="c1"># 4 kHz is plenty: see BAND</span>
+BAND = (<span class="mi">90</span>, <span class="mi">1700</span>)       <span class="c1"># the voice has almost nothing above this</span>
+MEDIA = {<span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>, <span class="s2">&quot;.m4a&quot;</span>, <span class="s2">&quot;.wav&quot;</span>, <span class="s2">&quot;.mov&quot;</span>, <span class="s2">&quot;.flv&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">sound</span>(path, seconds=<span class="mi">15</span>):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-t&quot;</span>, str(seconds), <span class="s2">&quot;-i&quot;</span>, str(path), <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw[:len(raw) // <span class="mi">4</span> * <span class="mi">4</span>], np.float32).astype(float)
+
+
+SIZE = <span class="mi">1</span> &lt;&lt; <span class="mi">16</span>   <span class="c1"># 16 seconds, longer than any clip</span>
+
+
+<span class="k">def</span> <span class="nf">band</span>(a, size=SIZE):
+    f = np.fft.rfftfreq(size, <span class="mi">1</span> / RATE)
+    <span class="k">return</span> np.fft.irfft(np.fft.rfft(a, size) * ((f &gt; BAND[<span class="mi">0</span>]) &amp; (f &lt; BAND[<span class="mi">1</span>])), size)[:len(a)]
+
+
+<span class="k">def</span> <span class="nf">templates</span>():
+    source = next((ROOT / <span class="s2">&quot;viewer/review/source&quot;</span>).glob(<span class="s2">&quot;♐100453-*&quot;</span>))   <span class="c1"># the full reading, A to Z then 0 to 9</span>
+    x, out = sound(source, <span class="mi">120</span>), {}
+    <span class="k">for</span> s <span class="ow">in</span> json.loads((ROOT / <span class="s2">&quot;viewer/review/segments.json&quot;</span>).read_text()):
+        a = int((s[<span class="s2">&quot;start&quot;</span>] - <span class="mf">.03</span>) * RATE)
+        b = band(x[a:a + int((max(s[<span class="s2">&quot;length&quot;</span>], <span class="mf">.3</span>) + <span class="mf">.08</span>) * RATE)])
+        out[s[<span class="s2">&quot;letter&quot;</span>]] = np.conj(np.fft.rfft(b, SIZE)), np.linalg.norm(b), len(b)
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">hear</span>(path, known):
+    a = sound(path)
+    <span class="k">if</span> len(a) &lt; RATE // <span class="mi">2</span> <span class="ow">or</span> a.std() &lt; <span class="mf">1e-5</span>:
+        <span class="k">return</span> [], len(a) / RATE
+    a = band(a)
+    spectrum, power, found = np.fft.rfft(a, SIZE), np.concatenate([[<span class="mi">0</span>], np.cumsum(a * a)]), []
+    <span class="k">for</span> c, (t, norm, n) <span class="ow">in</span> known.items():
+        <span class="k">if</span> n &gt;= len(a):
+            <span class="k">continue</span>
+        r = np.fft.irfft(spectrum * t, SIZE)[:len(a) - n]
+        r = np.abs(r) / np.maximum(<span class="mf">1e-9</span>, np.sqrt(np.maximum(power[n:n + len(r)] - power[:len(r)], power[-<span class="mi">1</span>] * <span class="mf">1e-3</span>)) * norm)
+        i = int(r.argmax())
+        found.append((float(r[i]), c, i / RATE))
+    <span class="k">return</span> sorted(found, reverse=<span class="kc">True</span>), len(a) / RATE
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument(<span class="s2">&quot;folder&quot;</span>, type=Path); p.add_argument(<span class="s2">&quot;out&quot;</span>, type=Path)
+    p.add_argument(<span class="s2">&quot;--name&quot;</span>, default=<span class="s2">&quot;.&quot;</span>); p.add_argument(<span class="s2">&quot;--workers&quot;</span>, type=int, default=<span class="mi">6</span>)
+    o = p.parse_args()
+    files = [f <span class="k">for</span> f <span class="ow">in</span> o.folder.rglob(<span class="s2">&quot;*&quot;</span>) <span class="k">if</span> f.suffix.lower() <span class="ow">in</span> MEDIA <span class="ow">and</span> f.stat().st_size <span class="ow">and</span> re.search(o.name, f.name)]
+    number = <span class="k">lambda</span> f: int(m[<span class="mi">1</span>]) <span class="k">if</span> (m := re.search(<span class="sa">r</span><span class="s2">&quot;(\d+)(?=\D*$)&quot;</span>, re.sub(<span class="sa">r</span><span class="s2">&quot;-[\w-]</span>{11}<span class="s2">$&quot;</span>, <span class="s2">&quot;&quot;</span>, f.stem))) <span class="k">else</span> -<span class="mi">1</span>
+    files.sort(key=<span class="k">lambda</span> f: (re.sub(<span class="sa">r</span><span class="s2">&quot;\d+&quot;</span>, <span class="s2">&quot;&quot;</span>, f.name[:<span class="mi">8</span>]), number(f), f.name))
+    known, count, scores = templates(), collections.Counter(), []
+    <span class="k">with</span> ThreadPoolExecutor(o.workers) <span class="k">as</span> pool, open(o.out, <span class="s2">&quot;w&quot;</span>, newline=<span class="s2">&quot;&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> out:
+        w = csv.writer(out)
+        w.writerow(<span class="s2">&quot;file number transcript score runner_up seconds all_heard&quot;</span>.split())
+        <span class="k">for</span> f, (hits, seconds) <span class="ow">in</span> zip(files, pool.map(<span class="k">lambda</span> f: hear(f, known), files)):
+            sure = []
+            <span class="k">for</span> r, c, t <span class="ow">in</span> hits:   <span class="c1"># best first; M and N, say, can both match one sound, so keep only the better</span>
+                <span class="k">if</span> r &gt;= SURE <span class="ow">and</span> all(abs(t - u) &gt; <span class="mf">.35</span> <span class="k">for</span> u, _ <span class="ow">in</span> sure):
+                    sure.append((t, c))
+            sure.sort()
+            text = <span class="s2">&quot;&quot;</span>.join(c <span class="k">for</span> _, c <span class="ow">in</span> sure)
+            <span class="k">if</span> text == <span class="s2">&quot;AB&quot;</span>:
+                text = <span class="s2">&quot;ABC&quot;</span>   <span class="c1"># the known &quot;A, B, C&quot; clip; its C is cut short</span>
+            best, second = (hits + [(<span class="mi">0</span>, <span class="s2">&quot;&quot;</span>, <span class="mi">0</span>)] * <span class="mi">2</span>)[:<span class="mi">2</span>]
+            w.writerow([str(f.relative_to(o.folder)), number(f), text, round(best[<span class="mi">0</span>], <span class="mi">3</span>), <span class="sa">f</span><span class="s2">&quot;</span>{second[<span class="mi">1</span>]}<span class="s2"> </span>{second[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>, round(seconds, <span class="mi">2</span>),
+                        <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{c}<span class="s2">@</span>{t:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> t, c <span class="ow">in</span> sure)])
+            count[text <span class="ow">or</span> <span class="s2">&quot;(none)&quot;</span>] += <span class="mi">1</span>
+            scores.append(best[<span class="mi">0</span>])
+    print(len(files), <span class="s2">&quot;files;&quot;</span>, len(count) - (<span class="s2">&quot;(none)&quot;</span> <span class="ow">in</span> count), <span class="s2">&quot;different results;&quot;</span>, count[<span class="s2">&quot;(none)&quot;</span>], <span class="s2">&quot;without a clear character&quot;</span>)
+    <span class="k">if</span> scores:
+        print(<span class="s2">&quot;best-match score, lowest 1%, 5%, middle:&quot;</span>, np.percentile(scores, [<span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">50</span>]).round(<span class="mi">3</span>))
+    print(count.most_common(<span class="mi">45</span>))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="jpeg_labels.py"><meta property="og:description" content="Shows that the noise of the video 970558 of Unfavorable Semicircle is a JPEG picture played as sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/season-15-page/jpeg_labels.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jpeg_labels.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the noise of the video 970558 of Unfavorable Semicircle is a JPEG picture played as sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/season-15-page/">analysis/season-15-page/</a></p><h1>jpeg_labels.py</h1><p>Shows that the noise of the video 970558 of Unfavorable Semicircle is a JPEG picture played as sound.</p><p class="dim">66 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/season-15-page/jpeg_labels.py">Open the plain file</a> · <button type="button" class="site-save" data-save="jpeg_labels.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the noise of the video 970558 of Unfavorable Semicircle is a JPEG picture played as sound. Written to be read.</span>
+
+<span class="sd">    python3 jpeg_labels.py            downloads the video (70 KB)</span>
+<span class="sd">    python3 jpeg_labels.py FILE.mp4   uses a copy already saved</span>
+
+<span class="sd">Needs Python 3, numpy (pip install numpy) and ffmpeg. The video comes from the Internet Archive.</span>
+
+<span class="sd">A JPEG that stores its picture in layers (&quot;progressive&quot;) has a label before each layer. The JPEG standard fixes the bytes of the</span>
+<span class="sd">label. Nothing about this picture is used, only the standard: the five last layers but one, in the order in which the usual</span>
+<span class="sd">JPEG program (libjpeg) writes them, each with a table that has a single entry.</span>
+<span class="sd">ASSUMED: one byte is one height, 44,100 a second, 0 lowest and 255 highest. The place in the noise is NOT assumed.&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib, os, shutil, socket, subprocess, sys, urllib.parse, urllib.request
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>): sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+VIDEO = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span> + urllib.parse.quote(
+    <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/original unnamed series/900000/</span>\u2650<span class="s2">970558-_Rv6XkYkos0.mp4&quot;</span>, safe=<span class="s2">&quot;&quot;</span>))
+PRINT = <span class="s2">&quot;238e7e78c90c02ed8dbbccfd137b1c1c0c9301d2524f08d8222c7672c27ce166&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">video</span>():
+    name = sys.argv[<span class="mi">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;970558.mp4&quot;</span>
+    <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(name): sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> in this folder. Without a file name the program downloads the video.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        <span class="k">try</span>: urllib.request.urlretrieve(VIDEO, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error: sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{VIDEO}\n<span class="s2">It can also be saved in this folder under the name </span>{name}<span class="s2">.&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">if</span> hashlib.sha256(open(name, <span class="s2">&quot;rb&quot;</span>).read()).hexdigest() != PRINT: sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">label</span>(kind, colour, first, last, bits):
+    <span class="sd">&quot;&quot;&quot;FF C4: a table follows, 20 bytes long, with one entry. FF DA: a layer follows, 8 bytes of description.&quot;&quot;&quot;</span>
+    <span class="k">return</span> [0xFF, 0xC4, <span class="mi">0</span>, <span class="mi">20</span>, kind, <span class="mi">1</span>] + [<span class="mi">0</span>] * <span class="mi">15</span> + [<span class="mi">0</span>] + [0xFF, 0xDA, <span class="mi">0</span>, <span class="mi">8</span>, <span class="mi">1</span>, colour, kind &amp; <span class="mi">15</span>, first, last, bits] + [<span class="mi">127</span>, <span class="mi">127</span>]
+
+
+<span class="k">def</span> <span class="nf">as_sound</span>(b):
+    <span class="sd">&quot;&quot;&quot;The bytes as heights from -1 to 1, without the pitches above 15,600 Hz, most of which the coding of the video removes.&quot;&quot;&quot;</span>
+    t = np.arange(-<span class="mi">12</span>, <span class="mi">13</span>); low = np.sinc(<span class="mf">.71</span> * t) * np.hamming(<span class="mi">25</span>); h = np.convolve((np.array(b, float) - <span class="mi">128</span>) / <span class="mi">128</span>, low / low.sum(), <span class="s2">&quot;same&quot;</span>); <span class="k">return</span> h - h.mean()
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(x, h):
+    <span class="sd">&quot;&quot;&quot;1 identical, 0 unrelated, at every place of the noise.&quot;&quot;&quot;</span>
+    X = np.lib.stride_tricks.sliding_window_view(x, len(h)); X = X - X.mean(<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> X @ h / np.sqrt((X ** <span class="mi">2</span>).sum(<span class="mi">1</span>) * (h @ h) + <span class="mf">1e-9</span>)
+
+
+raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video(), <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;0.4&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+x = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float); loud = np.flatnonzero(abs(x) &gt; <span class="mf">.02</span>); print(<span class="sa">f</span><span class="s2">&quot;the noise lasts </span>{(loud[-<span class="mi">1</span>] - loud[<span class="mi">0</span>]) / <span class="mi">44100</span>:<span class="s2">.2f</span>}<span class="s2"> s, </span>{loud[-<span class="mi">1</span>] - loud[<span class="mi">0</span>]}<span class="s2"> heights&quot;</span>); x = x[<span class="mi">1600</span>:loud[-<span class="mi">1</span>]]
+
+five = label(0x10, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">5</span>, <span class="mi">2</span>) + label(0x11, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">63</span>, <span class="mi">1</span>) + label(0x11, <span class="mi">2</span>, <span class="mi">1</span>, <span class="mi">63</span>, <span class="mi">1</span>) + label(0x10, <span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">63</span>, <span class="mi">2</span>) + label(0x10, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">63</span>, 0x21)
+five += [0xFF, 0xDA, <span class="mi">0</span>, <span class="mi">12</span>, <span class="mi">3</span>, <span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">3</span>, <span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>, 0x10]                      <span class="c1"># the label of the one-bit layer: three colours, last bit only</span>
+r = likeness(x, as_sound(five)); k = int(r.argmax()); far = np.r_[r[:max(<span class="mi">0</span>, k - <span class="mi">200</span>)], r[k + <span class="mi">200</span>:]]
+print(<span class="sa">f</span><span class="s2">&quot;the labels, </span>{len(five)}<span class="s2"> bytes, at </span>{len(r)}<span class="s2"> places: best likeness </span>{r[k]:<span class="s2">.2f</span>}<span class="s2"> at </span>{k}<span class="s2">; 34 bytes before and after </span>{r[k - <span class="mi">34</span>]:<span class="s2">.2f</span>}<span class="s2"> and </span>{r[k + <span class="mi">34</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;   more than 200 bytes away: at most </span>{far.max():<span class="s2">.2f</span>}<span class="s2">; half of all places are between -</span>{np.median(abs(r)):<span class="s2">.2f</span>}<span class="s2"> and </span>{np.median(abs(r)):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+rng = np.random.default_rng(<span class="mi">1</span>); print(<span class="sa">f</span><span class="s2">&quot;   the same bytes in shuffled order, best of 20 orders, each at all places: </span>{max(likeness(x, as_sound(rng.permutation(five))).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>)):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+s = k + len(five); left = len(x) - s; print(<span class="sa">f</span><span class="s2">&quot;after the labels </span>{left}<span class="s2"> heights remain. One bit for each of 128 x 128 blocks in three colours takes </span>{<span class="mi">128</span> * <span class="mi">128</span> * <span class="mi">3</span> // <span class="mi">8</span>}<span class="s2"> bytes&quot;</span>)
+bits = x[s:s + <span class="mi">6144</span>] &gt; <span class="mi">0</span>                                                          <span class="c1"># the highest bit of each byte: 1 is above the middle</span>
+print(<span class="s2">&quot;likeness of a bit with the one N bytes later:&quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2">: </span>{(bits[n:] == bits[:-n]).mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> (<span class="mi">45</span>, <span class="mi">47</span>, <span class="mi">48</span>, <span class="mi">49</span>, <span class="mi">51</span>)])
+print(<span class="s2">&quot;the brightness of every eighth block, every fourth row (# is 1):&quot;</span>)
+<span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">128</span>, <span class="mi">4</span>): print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;##&quot;</span> <span class="k">if</span> b <span class="k">else</span> <span class="s2">&quot;. &quot;</span> <span class="k">for</span> b <span class="ow">in</span> bits[row * <span class="mi">48</span>:row * <span class="mi">48</span> + <span class="mi">48</span>:<span class="mi">3</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="breadth_shape.py"><meta property="og:description" content="Makes the 3D shape and the hidden picture of BREADTH from its videos."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/breadth-page/walk/breadth_shape.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>breadth_shape.py · Unfavorable Semicircle</title><meta name="description" content="Makes the 3D shape and the hidden picture of BREADTH from its videos.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/breadth-page/walk/">analysis/breadth-page/walk/</a></p><h1>breadth_shape.py</h1><p>Makes the 3D shape and the hidden picture of BREADTH from its videos.</p><p class="dim">61 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/breadth-page/walk/breadth_shape.py">Open the plain file</a> · <button type="button" class="site-save" data-save="breadth_shape.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/breadth.html">BREADTH</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the 3D shape and the hidden picture of BREADTH from its videos. Needs Python with numpy, and ffmpeg.</span>
+<span class="sd">python3 breadth_shape.py BREADTH-0.webm BREADTH-1.webm      BREADTH 0 has to come first</span>
+<span class="sd">Writes breadth.ply, the shape; breadth-slice.pgm, a cut through its middle; breadth-hues.ppm, the hidden picture.&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+colours = []
+<span class="k">for</span> video <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:                 <span class="c1"># ffmpeg averages each frame to one pixel: red, green, blue</span>
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=1:1:flags=area&quot;</span>,
+                          <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+    colours.append(np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>))
+every = np.concatenate(colours)
+
+<span class="c1"># ---- The shape: red is the position to the side, green in depth, blue the height</span>
+points = np.unique(every, axis=<span class="mi">0</span>)          <span class="c1"># frames of the same colour give the same point</span>
+print(len(every), <span class="s2">&quot;frames,&quot;</span>, len(points), <span class="s2">&quot;different colours&quot;</span>)
+middle = np.median(every, axis=<span class="mi">0</span>)
+distance = np.linalg.norm(every - middle, axis=<span class="mi">1</span>)
+print(<span class="s2">&quot;middle:&quot;</span>, *middle.astype(int), <span class="s2">&quot;| share of the frames by distance from it, in levels:&quot;</span>)
+<span class="k">for</span> low, high <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">30</span>), (<span class="mi">30</span>, <span class="mi">40</span>), (<span class="mi">40</span>, <span class="mi">60</span>), (<span class="mi">60</span>, <span class="mi">78</span>), (<span class="mi">78</span>, <span class="mi">95</span>), (<span class="mi">95</span>, <span class="mi">140</span>)):
+    print(<span class="s2">&quot;  </span>%3d<span class="s2"> to </span>%3d<span class="s2">: </span>%5.1f%%<span class="s2">&quot;</span> % (low, high, <span class="mi">100</span> * np.mean((distance &gt;= low) &amp; (distance &lt; high))))
+<span class="k">with</span> open(<span class="s2">&quot;breadth.ply&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="s2">&quot;ply</span>\n<span class="s2">format ascii 1.0</span>\n<span class="s2">element vertex </span>%d\n<span class="s2">&quot;</span> % len(points))
+    f.write(<span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;property float </span>%s\n<span class="s2">&quot;</span> % c <span class="k">for</span> c <span class="ow">in</span> <span class="s2">&quot;xyz&quot;</span>) + <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;property uchar </span>%s\n<span class="s2">&quot;</span> % c <span class="k">for</span> c <span class="ow">in</span> (<span class="s2">&quot;red&quot;</span>, <span class="s2">&quot;green&quot;</span>, <span class="s2">&quot;blue&quot;</span>)))
+    f.write(<span class="s2">&quot;end_header</span>\n<span class="s2">&quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;</span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (*p, *p) <span class="k">for</span> p <span class="ow">in</span> points))
+cut = points[abs(points[:, <span class="mi">1</span>] - middle[<span class="mi">1</span>]) &lt;= <span class="mi">4</span>]              <span class="c1"># a slice 9 levels thick, seen along green</span>
+picture = np.zeros((<span class="mi">256</span>, <span class="mi">256</span>), np.uint8)
+picture[<span class="mi">255</span> - cut[:, <span class="mi">2</span>], cut[:, <span class="mi">0</span>]] = <span class="mi">255</span>
+<span class="k">with</span> open(<span class="s2">&quot;breadth-slice.pgm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="sa">b</span><span class="s2">&quot;P5 768 768 255</span>\n<span class="s2">&quot;</span> + picture.repeat(<span class="mi">3</span>, <span class="mi">0</span>).repeat(<span class="mi">3</span>, <span class="mi">1</span>).tobytes())
+
+<span class="c1"># ---- The hidden picture: frame n holds entry (102 n + 414) / 90 of the list, less the 6 before the first ring</span>
+frames = colours[<span class="mi">0</span>][:<span class="mi">258609</span>].astype(float)
+entry = (<span class="mi">102</span> * np.arange(len(frames)) + <span class="mi">414</span>) // <span class="mi">90</span> - <span class="mi">6</span>
+low, high = frames.min(axis=<span class="mi">1</span>), frames.max(axis=<span class="mi">1</span>)
+place = (frames - low[:, <span class="kc">None</span>]) / np.maximum(high - low, <span class="mi">1</span>)[:, <span class="kc">None</span>]     <span class="c1"># 0 for the smallest number, 1 for the largest</span>
+clear = (high - low &gt; <span class="mi">20</span>) &amp; (np.minimum(place, <span class="mi">1</span> - place).max(axis=<span class="mi">1</span>) &lt; <span class="mf">0.15</span>) &amp; (entry &gt;= <span class="mi">0</span>)
+hue = np.zeros(<span class="mi">293088</span>, int)                                              <span class="c1"># 0: cannot be read</span>
+hue[entry[clear]] = (place[clear] &gt; <span class="mf">0.5</span>) @ [<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]                     <span class="c1"># 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan</span>
+
+
+<span class="k">def</span> <span class="nf">same</span>(width):                           <span class="c1"># how often an entry has the hue of the one below it, in rows of this length</span>
+    a, b = hue[:-width], hue[width:]
+    <span class="k">return</span> np.mean(a[(a &gt; <span class="mi">0</span>) &amp; (b &gt; <span class="mi">0</span>)] == b[(a &gt; <span class="mi">0</span>) &amp; (b &gt; <span class="mi">0</span>)])
+
+
+score = {width: same(width) <span class="k">for</span> width <span class="ow">in</span> range(<span class="mi">100</span>, <span class="mi">4001</span>)}
+best = sorted(score, key=score.get)[::-<span class="mi">1</span>][:<span class="mi">3</span>]
+print(<span class="s2">&quot;equal hues one above the other, best lengths of the rows:&quot;</span>)
+print(<span class="s2">&quot;  &quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="s2">&quot;</span>%d<span class="s2">: </span>%.1f%%<span class="s2">&quot;</span> % (w, <span class="mi">100</span> * score[w]) <span class="k">for</span> w <span class="ow">in</span> best), <span class="s2">&quot;| typical: </span>%.1f%%<span class="s2">&quot;</span> % (<span class="mi">100</span> * np.median(list(score.values()))))
+
+x, y = entry % <span class="mi">1376</span>, entry // <span class="mi">1376</span>         <span class="c1"># column and row in the list, and from them those of the hidden picture</span>
+x = ((<span class="mi">2</span> * ((<span class="mi">2</span> * x + <span class="mi">1</span>) * <span class="mi">1370</span> // <span class="mi">2752</span>) + <span class="mi">1</span>) * <span class="mi">1024</span>) // <span class="mi">2740</span>              <span class="c1"># 1,024 columns were made 1,370, and those 1,376</span>
+y = (<span class="mi">2</span> * y + <span class="mi">3</span>) * <span class="mi">128</span> // <span class="mi">428</span>                                             <span class="c1"># 128 rows were made 214; the first is missing</span>
+votes = np.zeros((<span class="mi">128</span>, <span class="mi">1024</span>, <span class="mi">7</span>), int)
+np.add.at(votes, (y[clear], x[clear], hue[entry[clear]]), <span class="mi">1</span>)
+found = votes.argmax(axis=<span class="mi">2</span>)
+print(<span class="s2">&quot;pixels of the hidden picture that get a hue: </span>%.1f%%<span class="s2">&quot;</span> % (<span class="mi">100</span> * np.mean(found &gt; <span class="mi">0</span>)))
+paint = np.array([[<span class="mi">12</span>, <span class="mi">12</span>, <span class="mi">12</span>], [<span class="mi">225</span>, <span class="mi">60</span>, <span class="mi">55</span>], [<span class="mi">60</span>, <span class="mi">185</span>, <span class="mi">80</span>], [<span class="mi">225</span>, <span class="mi">205</span>, <span class="mi">60</span>], [<span class="mi">75</span>, <span class="mi">105</span>, <span class="mi">235</span>], [<span class="mi">205</span>, <span class="mi">80</span>, <span class="mi">205</span>], [<span class="mi">70</span>, <span class="mi">200</span>, <span class="mi">215</span>]], np.uint8)
+<span class="k">with</span> open(<span class="s2">&quot;breadth-hues.ppm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="sa">b</span><span class="s2">&quot;P6 1024 512 255</span>\n<span class="s2">&quot;</span> + paint[found].repeat(<span class="mi">4</span>, <span class="mi">0</span>).tobytes())  <span class="c1"># each row drawn four times</span>
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

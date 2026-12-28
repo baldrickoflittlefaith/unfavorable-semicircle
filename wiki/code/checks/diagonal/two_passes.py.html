@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="two_passes.py"><meta property="og:description" content="Shows that the list of triangles in DIAGONAL runs over its surface twice in the same order."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/diagonal/two_passes.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>two_passes.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the list of triangles in DIAGONAL runs over its surface twice in the same order.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/diagonal/">checks/diagonal/</a></p><h1>two_passes.py</h1><p>Shows that the list of triangles in DIAGONAL runs over its surface twice in the same order.</p><p class="dim">200 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/diagonal/two_passes.py">Open the plain file</a> · <button type="button" class="site-save" data-save="two_passes.py" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/diagonal.html">DIAGONAL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the list of triangles in DIAGONAL runs over its surface twice in the same order.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 two_passes.py VIDEO        the video DIAGONAL, if it is in the folder</span>
+<span class="sd">    python3 two_passes.py download     fetches it (5 MB) from the Internet Archive first</span>
+
+<span class="sd">THE IDEA. Three frames are the three corners of a triangle; red, green and blue are places in</span>
+<span class="sd">space. (The program shared_sides.py shows this.) If the list went over the surface once, it would</span>
+<span class="sd">come to each region once. If it goes over it twice, each region is met a second time, much later</span>
+<span class="sd">in the list, and the second time in the same order.</span>
+
+<span class="sd">THE TEST. The list is cut in two at some place. Each triangle of the first part looks for the</span>
+<span class="sd">triangle of the second part that is nearest in space. If the two parts cover the surface in the</span>
+<span class="sd">same order, a triangle at one third of the first part finds its neighbour at one third of the</span>
+<span class="sd">second part. The program counts how often this is true within 3% of the length of the part. It</span>
+<span class="sd">tries 138 places for the cut and is not told which one is right.</span>
+
+<span class="sd">THE CONTROLS. The second part is read backwards; and all cuts far from the best one.</span>
+
+<span class="sd">EXPECTED. The best cut lies after about 2,700 of the 14,700 triangles, with 76%. Backwards: 4%.</span>
+<span class="sd">Cuts far from it: 9% usually and 19% at most. A finer method on the wiki places the cut after</span>
+<span class="sd">2,613.</span>
+
+<span class="sd">WHAT IT MEANS. A 3D program that cuts larger faces into triangles writes such a list: one</span>
+<span class="sd">triangle stays at the place of each face, and the others follow at the end. The test shows the two</span>
+<span class="sd">passes, not the program.</span>
+
+<span class="sd">Writes two-passes.png: across, the place of a triangle in the list; up, the place of the triangle</span>
+<span class="sd">nearest to it among all that come more than 60 places later. The second pass is the slanting line.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+DIAGONAL = <span class="s2">&quot;</span>\u2650<span class="s2">DIAGONAL-9m3XuGbURi4.webm&quot;</span>
+SHA1 = <span class="s2">&quot;b623fa7541adc0552612c5d6395807ab02ace170&quot;</span>  <span class="c1"># the checksum that the Internet Archive states</span>
+NEAR = <span class="mf">0.03</span>  <span class="c1"># &quot;the same place&quot;: within 3% of the length of a part</span>
+NEIGHBOURS = <span class="mi">60</span>  <span class="c1"># the triangles just before and after are near in any list</span>
+
+
+<span class="k">def</span> <span class="nf">middles_of_triangles</span>(video):
+    <span class="sd">&quot;&quot;&quot;One colour for each frame, the average of the whole picture; then the average of every</span>
+<span class="sd">    three frames.&quot;&quot;&quot;</span>
+    pixels = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    ).stdout
+    <span class="k">if</span> <span class="ow">not</span> pixels:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    colours = np.frombuffer(pixels, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>, dtype=np.float32)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames, </span>{len(colours) // <span class="mi">3</span>:<span class="s2">,</span>}<span class="s2"> triangles&quot;</span>)
+    <span class="k">return</span> colours[: len(colours) // <span class="mi">3</span> * <span class="mi">3</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">nearest_later_triangles</span>(middles, begins):
+    <span class="sd">&quot;&quot;&quot;For each triangle and each place in `begins`: which triangle from that place on is nearest</span>
+<span class="sd">    in space? One row for each triangle, one column for each place. -1 if the triangle does not</span>
+<span class="sd">    lie before the place.&quot;&quot;&quot;</span>
+    count = len(middles)
+    nearest = np.full((count, len(begins)), -<span class="mi">1</span>)
+    partner = np.full(count, -<span class="mi">1</span>)  <span class="c1"># nearest of all that come NEIGHBOURS later</span>
+    <span class="k">for</span> k <span class="ow">in</span> range(count - NEIGHBOURS - <span class="mi">1</span>):
+        apart = ((middles - middles[k]) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+        partner[k] = k + NEIGHBOURS + <span class="mi">1</span> + apart[k + NEIGHBOURS + <span class="mi">1</span> :].argmin()
+        <span class="c1"># Going from the end of the list to its start, the best so far is noted at every place</span>
+        from_end = apart[::-<span class="mi">1</span>]
+        best = np.minimum.accumulate(from_end)
+        place_of_best = np.maximum.accumulate(np.where(from_end == best, np.arange(count), <span class="mi">0</span>))
+        later = begins &gt; k + NEIGHBOURS
+        nearest[k, later] = count - <span class="mi">1</span> - place_of_best[count - <span class="mi">1</span> - begins[later]]
+    <span class="k">return</span> nearest, partner
+
+
+<span class="k">def</span> <span class="nf">same_order</span>(nearest, cut, count, backwards=<span class="kc">False</span>):
+    <span class="sd">&quot;&quot;&quot;Share of the triangles of the first part whose neighbour stands at the same place of the</span>
+<span class="sd">    second part.&quot;&quot;&quot;</span>
+    first = np.flatnonzero(nearest &gt;= <span class="mi">0</span>)
+    one = first / cut
+    other = (nearest[first] - cut) / (count - cut)
+    <span class="k">if</span> backwards:
+        other = <span class="mi">1</span> - other
+    <span class="k">return</span> np.mean(np.abs(one - other) &lt; NEAR)
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(partner, size=<span class="mi">700</span>):
+    count = len(partner)
+    known = np.flatnonzero(partner &gt;= <span class="mi">0</span>)
+    picture = np.full((size, size), <span class="mi">12</span>, np.uint8)
+    picture[size - <span class="mi">1</span> - partner[known] * size // count, known * size // count] = <span class="mi">255</span>
+    subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-y&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;gray&quot;</span>,
+            <span class="s2">&quot;-s&quot;</span>,
+            <span class="sa">f</span><span class="s2">&quot;</span>{size}<span class="s2">x</span>{size}<span class="s2">&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+            <span class="s2">&quot;-frames:v&quot;</span>,
+            <span class="s2">&quot;1&quot;</span>,
+            <span class="s2">&quot;two-passes.png&quot;</span>,
+        ],
+        input=picture.tobytes(),
+        check=<span class="kc">True</span>,
+    )
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    middles = middles_of_triangles(video)
+    count = len(middles)
+    cuts = np.arange(<span class="mi">500</span>, count - <span class="mi">400</span>, <span class="mi">100</span>)
+    nearest, partner = nearest_later_triangles(middles, cuts)
+    share = np.array([same_order(nearest[:, i], cut, count) <span class="k">for</span> i, cut <span class="ow">in</span> enumerate(cuts)])
+    best = share.argmax()
+    print(
+        <span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">best cut after </span>{cuts[best]:<span class="s2">,</span>}<span class="s2"> triangles: </span>{share[best]:<span class="s2">.0%</span>}<span class="s2"> find their &quot;</span>
+        <span class="s2">&quot;neighbour at the same place&quot;</span>
+    )
+    print(
+        <span class="s2">&quot;the cuts beside it:&quot;</span>,
+        <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{cuts[i]:<span class="s2">,</span>}<span class="s2">: </span>{share[i]:<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> i <span class="ow">in</span> range(best - <span class="mi">3</span>, best + <span class="mi">4</span>) <span class="k">if</span> i != best),
+    )
+    print(
+        <span class="s2">&quot;CONTROL, second part backwards: &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span>{same_order(nearest[:, best], cuts[best], count, <span class="kc">True</span>):<span class="s2">.0%</span>}<span class="s2">&quot;</span>
+    )
+    far = np.abs(cuts - cuts[best]) &gt; <span class="mi">1000</span>
+    print(
+        <span class="sa">f</span><span class="s2">&quot;CONTROL, cuts more than 1,000 away: </span>{np.median(share[far]):<span class="s2">.0%</span>}<span class="s2"> usually, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span>{share[far].max():<span class="s2">.0%</span>}<span class="s2"> at most&quot;</span>
+    )
+    write_picture(partner)
+    print(<span class="s2">&quot;wrote two-passes.png&quot;</span>)
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">One cut far above all others, and only forwards:</span>\n<span class="s2">&quot;</span>
+        <span class="s2">&quot;the list covers the surface twice in one order.&quot;</span>
+    )
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(DIAGONAL):
+        address = ADDRESS + urllib.parse.quote(DIAGONAL)
+        print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, DIAGONAL + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>)
+        os.rename(DIAGONAL + <span class="s2">&quot;.part&quot;</span>, DIAGONAL)
+    <span class="k">with</span> open(DIAGONAL, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != SHA1:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{DIAGONAL}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> DIAGONAL
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> len(words) != <span class="mi">1</span> <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">if</span> words[<span class="mi">0</span>] != <span class="s2">&quot;download&quot;</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(words[<span class="mi">0</span>]):
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;There is no file </span>{words[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+        )
+    main(download() <span class="k">if</span> words[<span class="mi">0</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> words[<span class="mi">0</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

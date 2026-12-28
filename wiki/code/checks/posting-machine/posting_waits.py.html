@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="posting_waits.py"><meta property="og:description" content="Shows from the numbers of the tweets that one script posted them in a queue."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/posting-machine/posting_waits.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>posting_waits.py · Unfavorable Semicircle</title><meta name="description" content="Shows from the numbers of the tweets that one script posted them in a queue.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/posting-machine/">checks/posting-machine/</a></p><h1>posting_waits.py</h1><p>Shows from the numbers of the tweets that one script posted them in a queue.</p><p class="dim">122 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/posting-machine/posting_waits.py">Open the plain file</a> · <button type="button" class="site-save" data-save="posting_waits.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows from the numbers of the tweets that one script posted them in a queue. Written to be read.</span>
+
+<span class="sd">    python3 posting_waits.py nil.html</span>
+<span class="sd">    python3 posting_waits.py nil.html depth.json</span>
+
+<span class="sd">WHAT IT SHOWS. 1. The clips of the series NIL and DEPTH were posted in the order of their numbers,</span>
+<span class="sd">one at a time. 2. After each post the script waited for a fixed time, which changed only a few</span>
+<span class="sd">times. 3. If a number is missing, its turn passed and it was not tried again.</span>
+
+<span class="sd">HOW. Twitter gives every tweet and every uploaded video a number that contains the time in</span>
+<span class="sd">milliseconds: the number divided by 4,194,304 (2 to the power of 22) counts from November 4, 2010,</span>
+<span class="sd">01:42:54.657 UTC. The number of the video tells when its upload began, that of the tweet when it was</span>
+<span class="sd">posted. The wait is the time from one post to the beginning of the next upload.</span>
+
+<span class="sd">THE FILES. nil.html is a list of the first 6,300 clips of NIL by tomasfra, saved by the Wayback</span>
+<span class="sd">Machine from tomasf.se. It lies in analysis/tweets/ on this wiki. depth.json holds 13,805 tweets of</span>
+<span class="sd">DEPTH as Twitter gave them out. Its size is 52 MB, and it is not offered on this wiki. The Wayback Machine</span>
+<span class="sd">has it as https://web.archive.org/web/20250821112801id_/https://tomasf.se/projects/semi/depth_tweets.json</span>
+
+<span class="sd">GIVEN. A new stretch begins where the middle of five waits differs by more than two seconds from</span>
+<span class="sd">that of the waits before. Pauses of more than 250 seconds are counted as stops.</span>
+
+<span class="sd">CONTROLS. If the posts followed a clock instead, the distance from post to post would be the steady</span>
+<span class="sd">one, and the wait would vary with the duration of the upload. Both are measured. For the missing</span>
+<span class="sd">numbers, clips that do exist are left out in the same way: their turn takes two waits and the time</span>
+<span class="sd">of an upload.</span>
+
+<span class="sd">EXPECTED. The numbers never fall and no number comes twice. Within a stretch the waits lie within</span>
+<span class="sd">0.7 seconds of each other in nine of ten cases, with a middle of 0.6 to 0.8 seconds above a whole</span>
+<span class="sd">number. Across one missing number the time is two waits and a second or so more.</span>
+
+<span class="sd">Needs Python 3 and numpy.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> json
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+FIRST_MOMENT = <span class="mi">1288834974657</span>                              <span class="c1"># milliseconds after 1 January 1970</span>
+STOP = <span class="mi">250</span>                                                <span class="c1"># seconds</span>
+
+
+<span class="k">def</span> <span class="nf">seconds</span>(number):
+    <span class="k">return</span> ((int(number) &gt;&gt; <span class="mi">22</span>) + FIRST_MOMENT) / <span class="mi">1000</span>
+
+
+<span class="k">def</span> <span class="nf">read_nil</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        page = file.read()
+    <span class="c1"># video number, number of the clip, tweet number</span>
+    rows = re.findall(<span class="sa">r</span><span class="s2">&quot;ext_tw_video/(\d+)/[^&lt;]*&lt;div.*?&lt;/td&gt;&lt;td&gt;(\d+)&lt;/td&gt;.*?status/(\d+)&#39;&quot;</span>, page)
+    <span class="k">return</span> [(seconds(tweet), int(clip), seconds(video)) <span class="k">for</span> video, clip, tweet <span class="ow">in</span> rows]
+
+
+<span class="k">def</span> <span class="nf">read_depth</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        tweets = json.load(file)
+    <span class="k">return</span> [(seconds(tweet[<span class="s2">&quot;id&quot;</span>]), int(re.search(<span class="sa">r</span><span class="s2">&quot;(\d+)\s+http&quot;</span>, tweet[<span class="s2">&quot;text&quot;</span>])[<span class="mi">1</span>]),
+             seconds(tweet[<span class="s2">&quot;extended_entities&quot;</span>][<span class="s2">&quot;media&quot;</span>][<span class="mi">0</span>][<span class="s2">&quot;id&quot;</span>])) <span class="k">for</span> tweet <span class="ow">in</span> tweets]
+
+
+<span class="k">def</span> <span class="nf">find_stretches</span>(waits):
+    <span class="sd">&quot;&quot;&quot;Where the wait changes to another value and stays there.&quot;&quot;&quot;</span>
+    begins = [<span class="mi">0</span>]
+    <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">1</span>, len(waits) - <span class="mi">5</span>):
+        middle = np.median(waits[place:place + <span class="mi">5</span>])
+        before = np.median(waits[max(begins[-<span class="mi">1</span>], place - <span class="mi">30</span>):place])
+        <span class="k">if</span> (place - begins[-<span class="mi">1</span>] &gt;= <span class="mi">5</span> <span class="ow">and</span> abs(middle - before) &gt; <span class="mi">2</span>
+                <span class="ow">and</span> abs(waits[place] - middle) &lt; <span class="mf">1.5</span>):
+            begins.append(place)
+    <span class="k">return</span> list(zip(begins, begins[<span class="mi">1</span>:] + [len(waits)]))
+
+
+<span class="k">def</span> <span class="nf">spread</span>(values):
+    low, high = np.percentile(values, [<span class="mi">5</span>, <span class="mi">95</span>])
+    <span class="k">return</span> high - low
+
+
+<span class="k">def</span> <span class="nf">report</span>(name, tweets):
+    posted, clip, begun = (np.array(column) <span class="k">for</span> column <span class="ow">in</span> zip(*sorted(tweets)))
+    step = np.diff(clip)
+    wait = begun[<span class="mi">1</span>:] - posted[:-<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{len(clip):<span class="s2">,</span>}<span class="s2"> clips, numbers </span>{clip[<span class="mi">0</span>]}<span class="s2"> to </span>{clip[-<span class="mi">1</span>]}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;1. times that a number is lower than the one before or the same: </span>{(step &lt;= <span class="mi">0</span>).sum()}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   uploads that began before the last post was finished: </span>{(wait &lt;= <span class="mi">0</span>).sum()}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   an upload and its post took </span>{np.median(posted - begun):<span class="s2">.1f</span>}<span class="s2"> s in the middle&quot;</span>)
+
+    usual = np.flatnonzero((step == <span class="mi">1</span>) &amp; (wait &lt; STOP))
+    distance = np.diff(posted)
+    print(<span class="s2">&quot;2. first number    waits   middle s   nine in ten within   CONTROL, from post to post&quot;</span>)
+    <span class="k">for</span> begin, end <span class="ow">in</span> find_stretches(wait[usual]):
+        part = usual[begin:end]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{clip[part[<span class="mi">0</span>]]:<span class="s2">12,</span>}<span class="s2">   </span>{len(part):<span class="s2">6,</span>}<span class="s2">   </span>{np.median(wait[part]):<span class="s2">8.2f</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{spread(wait[part]):<span class="s2">16.2f</span>}<span class="s2"> s   </span>{spread(distance[part]):<span class="s2">16.2f</span>}<span class="s2"> s&quot;</span>)
+
+    <span class="c1"># The turn of a missing number, against the waits of the ten clips on either side</span>
+    <span class="k">def</span> <span class="nf">extra</span>(place, whole):
+        near = [k <span class="k">for</span> k <span class="ow">in</span> range(max(<span class="mi">0</span>, place - <span class="mi">10</span>), min(len(step), place + <span class="mi">11</span>))
+                <span class="k">if</span> step[k] == <span class="mi">1</span> <span class="ow">and</span> wait[k] &lt; STOP]
+        <span class="k">return</span> whole - <span class="mi">2</span> * np.median(wait[near]) <span class="k">if</span> near <span class="k">else</span> np.nan
+
+    single = [k <span class="k">for</span> k <span class="ow">in</span> np.flatnonzero((step == <span class="mi">2</span>) &amp; (wait &lt; STOP))]
+    gaps = np.array([extra(k, wait[k]) <span class="k">for</span> k <span class="ow">in</span> single])
+    inside = [k <span class="k">for</span> k <span class="ow">in</span> range(len(step) - <span class="mi">1</span>) <span class="k">if</span> step[k] == step[k + <span class="mi">1</span>] == <span class="mi">1</span>
+              <span class="ow">and</span> wait[k] &lt; <span class="mi">120</span> <span class="ow">and</span> wait[k + <span class="mi">1</span>] &lt; <span class="mi">120</span> <span class="ow">and</span> abs(wait[k] - wait[k + <span class="mi">1</span>]) &lt; <span class="mi">2</span>]
+    left_out = np.array([extra(k, begun[k + <span class="mi">2</span>] - posted[k]) <span class="k">for</span> k <span class="ow">in</span> inside])
+    print(<span class="sa">f</span><span class="s2">&quot;3. one number missing, </span>{len(single)}<span class="s2"> times: the time is two waits and &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.nanmedian(gaps):<span class="s2">.1f</span>}<span class="s2"> s in the middle&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, a posted clip left out: two waits and </span>{np.nanmedian(left_out):<span class="s2">.1f</span>}<span class="s2"> s</span>\n<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>):
+        sys.exit(__doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    report(<span class="s2">&quot;NIL&quot;</span>, read_nil(sys.argv[<span class="mi">1</span>]))
+    <span class="k">if</span> len(sys.argv) == <span class="mi">3</span>:
+        report(<span class="s2">&quot;DEPTH&quot;</span>, read_depth(sys.argv[<span class="mi">2</span>]))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

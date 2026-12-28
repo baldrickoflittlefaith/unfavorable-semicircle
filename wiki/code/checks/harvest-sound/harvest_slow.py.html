@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="harvest_slow.py"><meta property="og:description" content="Finds the tones of HARVEST a second time in its soundtrack, 70.56 times slower."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/harvest-sound/harvest_slow.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>harvest_slow.py · Unfavorable Semicircle</title><meta name="description" content="Finds the tones of HARVEST a second time in its soundtrack, 70.56 times slower.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/harvest-sound/">checks/harvest-sound/</a></p><h1>harvest_slow.py</h1><p>Finds the tones of HARVEST a second time in its soundtrack, 70.56 times slower.</p><p class="dim">105 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/harvest-sound/harvest_slow.py">Open the plain file</a> · <button type="button" class="site-save" data-save="harvest_slow.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds the tones of HARVEST a second time in its soundtrack, 70.56 times slower. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 harvest_slow.py ♐HARVEST-Zi0Xvn2AeFc.webm</span>
+
+<span class="sd">WHAT IT SHOWS. Under the other sounds of HARVEST runs a recording that is also played at normal</span>
+<span class="sd">speed. There it is 70.56 times too slow, so that 8 minutes fill 9 hours 24 minutes.</span>
+
+<span class="sd">HOW. 1. The whole soundtrack is played 70.56 times as fast. 2. A play of the first tones at normal</span>
+<span class="sd">speed (2:52:49, 170 seconds) is cut into 17 pieces of 10 seconds. 3. A few loud tones would decide</span>
+<span class="sd">every comparison, so each pitch from 40 to 950 hertz is given the same strength. 4. Each piece is</span>
+<span class="sd">laid on every place of the fast soundtrack. If the play is contained there, the pieces fit best one</span>
+<span class="sd">after the other, 10 seconds apart: all lead to the same starting place. The number that do so</span>
+<span class="sd">within 0.01 second is counted.</span>
+
+<span class="sd">GIVEN. The speed: the slow layer buzzes at 625 hertz, and a sound of 44,100 values a second slowed</span>
+<span class="sd">70.56 times has 625. The time of the play at normal speed. The places in the slow layer are not</span>
+<span class="sd">given.</span>
+
+<span class="sd">CONTROLS. Two wrong speeds, 70.2 and 72. The pieces played backward.</span>
+
+<span class="sd">EXPECTED. 16 of 17 pieces in line at 70.56, and 1 of 17, the least possible, at the two others. The</span>
+<span class="sd">likeness is negative, because the slow layer is upside down, which sounds the same.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. What the tones are, or by which program they were slowed. The format of the</span>
+<span class="sd">slow layer is tested by harvest_vox.py, which the page gives.</span>
+
+<span class="sd">WRITES harvest-fast.wav, the soundtrack 70.56 times as fast, to listen to. Needs Python 3, numpy</span>
+<span class="sd">and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+<span class="kn">import</span> wave
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode
+
+RATE = <span class="mi">2205</span>                                        <span class="c1"># heights a second that are kept</span>
+SPEED, WRONG = <span class="mf">70.56</span>, (<span class="mf">70.2</span>, <span class="mi">72</span>)
+PLAY, PIECES, LENGTH = <span class="mf">10368.906</span>, <span class="mi">17</span>, <span class="mi">10</span>           <span class="c1"># second of the play; pieces; seconds in each</span>
+LOWEST, HIGHEST = <span class="mi">40</span>, <span class="mi">950</span>
+SIZE = <span class="mi">2</span> ** <span class="mi">21</span>
+
+
+<span class="k">def</span> <span class="nf">read</span>(video, speed, start=<span class="mi">0</span>, seconds=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;The sound, played so many times as fast.&quot;&quot;&quot;</span>
+    part = [<span class="s2">&quot;-t&quot;</span>, str(seconds)] <span class="k">if</span> seconds <span class="k">else</span> []
+    data = decode(video, <span class="s2">&quot;-vn&quot;</span>, *part, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+                  <span class="sa">f</span><span class="s2">&quot;asetrate=</span>{round(<span class="mi">44100</span> * speed)}<span class="s2">,aresample=</span>{RATE}<span class="s2">&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, start=start)
+    <span class="k">return</span> np.frombuffer(data, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">equal_pitches</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Divides each pitch by the average strength of those within 5 hertz of it.&quot;&quot;&quot;</span>
+    pitches = np.fft.rfft(heights, SIZE)
+    hertz = np.arange(len(pitches)) * RATE / SIZE
+    width = round(<span class="mi">10</span> * SIZE / RATE) // <span class="mi">2</span> * <span class="mi">2</span>
+    power = np.cumsum(np.pad(np.abs(pitches) ** <span class="mi">2</span>, width // <span class="mi">2</span>))
+    pitches /= np.sqrt((power[width:] - power[:-width]) / width) + <span class="mf">1e-9</span>
+    pitches[(hertz &lt; LOWEST) | (hertz &gt; HIGHEST)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, SIZE)[:len(heights)]
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(whole, piece):
+    <span class="sd">&quot;&quot;&quot;The second at which a piece fits best, and its likeness there.&quot;&quot;&quot;</span>
+    long = len(piece)
+    power = np.cumsum(whole ** <span class="mi">2</span>)
+    strength = np.sqrt(power[long:] - power[:-long] + power[-<span class="mi">1</span>] / len(whole)) * np.linalg.norm(piece)
+    products = np.fft.irfft(np.fft.rfft(whole, SIZE) * np.fft.rfft(piece, SIZE).conj(), SIZE)
+    result = products[:len(strength)] / strength
+    place = np.abs(result).argmax()
+    <span class="k">return</span> place / RATE, result[place]
+
+
+<span class="k">def</span> <span class="nf">save</span>(heights):
+    even = heights - np.convolve(heights, np.ones(<span class="mi">55</span>) / <span class="mi">55</span>, <span class="s2">&quot;same&quot;</span>)
+    even = (even / even.std() / <span class="mi">5</span>).clip(-<span class="mi">1</span>, <span class="mi">1</span>)
+    <span class="k">with</span> wave.open(<span class="s2">&quot;harvest-fast.wav&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> file:
+        file.setnchannels(<span class="mi">1</span>)
+        file.setsampwidth(<span class="mi">2</span>)
+        file.setframerate(RATE)
+        file.writeframes((even * <span class="mi">20000</span>).astype(<span class="s2">&quot;&lt;i2&quot;</span>).tobytes())
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    fast = read(video, SPEED)[:<span class="mi">480</span> * RATE]
+    save(fast)
+    play = read(video, <span class="mi">1</span>, PLAY, PIECES * LENGTH)
+    pieces = [equal_pitches(piece) <span class="k">for</span> piece <span class="ow">in</span>
+              play[:PIECES * LENGTH * RATE].reshape(PIECES, LENGTH * RATE)]
+    <span class="k">for</span> speed <span class="ow">in</span> (SPEED, *WRONG):
+        times = np.arange(<span class="mi">0</span>, len(fast), speed / SPEED)
+        whole = equal_pitches(np.interp(times, np.arange(len(fast)), fast))
+        found = [best_place(whole, piece) <span class="k">for</span> piece <span class="ow">in</span> pieces]
+        start = np.array([place - LENGTH * k <span class="k">for</span> k, (place, _) <span class="ow">in</span> enumerate(found)])
+        in_line = max((np.abs(start - each) &lt; <span class="mf">0.01</span>).sum() <span class="k">for</span> each <span class="ow">in</span> start)
+        backwards = max(abs(best_place(whole, piece[::-<span class="mi">1</span>])[<span class="mi">1</span>]) <span class="k">for</span> piece <span class="ow">in</span> pieces)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;&#39;</span> <span class="k">if</span> speed == SPEED <span class="k">else</span> <span class="s1">&#39;CONTROL, &#39;</span>}{speed}<span class="s2"> times as fast: </span>{in_line}<span class="s2"> of </span>{PIECES}<span class="s2"> pieces &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;in line, likeness </span>{np.median([fit <span class="k">for</span> _, fit <span class="ow">in</span> found]):<span class="s2">.2f</span>}<span class="s2">; played backward &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{backwards:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

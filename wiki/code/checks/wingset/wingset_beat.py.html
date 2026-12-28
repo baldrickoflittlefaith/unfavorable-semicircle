@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="wingset_beat.py"><meta property="og:description" content="Shows that the noise of WINGSET pauses in one beat from the beginning to the end."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/wingset/wingset_beat.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>wingset_beat.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the noise of WINGSET pauses in one beat from the beginning to the end.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/wingset/">checks/wingset/</a></p><h1>wingset_beat.py</h1><p>Shows that the noise of WINGSET pauses in one beat from the beginning to the end.</p><p class="dim">67 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/wingset/wingset_beat.py">Open the plain file</a> · <button type="button" class="site-save" data-save="wingset_beat.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the noise of WINGSET pauses in one beat from the beginning to the end.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 wingset_beat.py WINGSET-AFsdkATR-Jk.webm</span>
+
+<span class="sd">HOW. 1. The loudness between 300 and 3,000 hertz is measured 50 times a second, and its slow</span>
+<span class="sd">changes are taken off. 2. For every beat from 1.5 to 2.4 seconds, in steps of a thousandth, the</span>
+<span class="sd">loudness is folded: all moments that lie at the same place of the beat are averaged. If the sound</span>
+<span class="sd">keeps this beat, the averages differ strongly from place to place; otherwise they are all alike.</span>
+<span class="sd">The score is the spread of the averages, as a share of the spread of the loudness itself.</span>
+
+<span class="sd">GIVEN. The range of beats. The beat is not given.</span>
+
+<span class="sd">CONTROLS. All other beats, and the three parts of the sound read apart, before and after the</span>
+<span class="sd">passage from 0:46 to 1:01, which has a tone instead of the noise.</span>
+
+<span class="sd">EXPECTED. The best beat of the whole sound is 1.911 seconds, at 0.34; of the other beats half stay</span>
+<span class="sd">under 0.01. The three parts give 1.903 to 1.913.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode
+
+A_SECOND = <span class="mi">50</span>
+BEATS = np.arange(<span class="mf">1.5</span>, <span class="mf">2.4</span>, <span class="mf">0.001</span>)
+PARTS = [(<span class="mi">2</span>, <span class="mi">46</span>), (<span class="mi">75</span>, <span class="mi">122</span>), (<span class="mi">122</span>, <span class="kc">None</span>), (<span class="mi">0</span>, <span class="kc">None</span>)]       <span class="c1"># seconds</span>
+
+
+<span class="k">def</span> <span class="nf">loudness</span>(video):
+    <span class="sd">&quot;&quot;&quot;The logarithm of the loudness, less its average over four seconds.&quot;&quot;&quot;</span>
+    heights = np.frombuffer(decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+                                   <span class="s2">&quot;highpass=f=300,highpass=f=300,lowpass=f=3000,lowpass=f=3000&quot;</span>,
+                                   <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>), <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    size = <span class="mi">44100</span> // A_SECOND
+    rows = heights[:len(heights) // size * size].reshape(-<span class="mi">1</span>, size)
+    level = np.log10(np.sqrt((rows ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>)) + <span class="mf">1e-5</span>)
+    slow = np.convolve(np.pad(level, <span class="mi">100</span>, <span class="s2">&quot;edge&quot;</span>), np.ones(<span class="mi">201</span>) / <span class="mi">201</span>, <span class="s2">&quot;valid&quot;</span>)
+    <span class="k">return</span> level - slow
+
+
+<span class="k">def</span> <span class="nf">score</span>(level, times, beat):
+    <span class="sd">&quot;&quot;&quot;How much the loudness depends on the place in the beat, 0 to 1.&quot;&quot;&quot;</span>
+    place = (times % beat / beat * <span class="mi">24</span>).astype(int)
+    count = np.maximum(np.bincount(place, minlength=<span class="mi">24</span>), <span class="mi">1</span>)
+    <span class="k">return</span> (np.bincount(place, level, <span class="mi">24</span>) / count).var() / level.var()
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    level = loudness(video)
+    times = (np.arange(len(level)) + <span class="mf">0.5</span>) / A_SECOND
+    <span class="k">for</span> start, end <span class="ow">in</span> PARTS:
+        inside = (times &gt;= start) &amp; (times &lt; (end <span class="ow">or</span> times[-<span class="mi">1</span>]))
+        scores = np.array([score(level[inside], times[inside], beat) <span class="k">for</span> beat <span class="ow">in</span> BEATS])
+        best = BEATS[scores.argmax()]
+        far = np.abs(BEATS - best) &gt; <span class="mf">0.03</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{start:<span class="s2">4</span>}<span class="s2"> to </span>{end <span class="ow">or</span> times[-<span class="mi">1</span>]:<span class="s2">5.0f</span>}<span class="s2"> s: best beat </span>{best:<span class="s2">.3f</span>}<span class="s2"> s, score &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{scores.max():<span class="s2">.2f</span>}<span class="s2">. CONTROL, the other beats: middle </span>{np.median(scores):<span class="s2">.3f</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;highest </span>{scores[far].max():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

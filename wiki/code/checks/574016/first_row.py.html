@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="first_row.py"><meta property="og:description" content="Shows that the video 574016 is the first row of the picture in JALVINSACH, with one frame in seven left out."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/574016/first_row.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>first_row.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the video 574016 is the first row of the picture in JALVINSACH, with one frame in seven left out.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/574016/">checks/574016/</a></p><h1>first_row.py</h1><p>Shows that the video 574016 is the first row of the picture in JALVINSACH, with one frame in seven left out.</p><p class="dim">107 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/574016/first_row.py">Open the plain file</a> · <button type="button" class="site-save" data-save="first_row.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the video 574016 is the first row of the picture in JALVINSACH, with one frame in</span>
+<span class="sd">seven left out.</span>
+
+<span class="sd">    python3 first_row.py 574016.mp4 JALVINSACH.webm</span>
+
+<span class="sd">HOW. In both videos every frame has one plain color, one pixel of a picture. JALVINSACH, posted 26</span>
+<span class="sd">days later, has 1,000 pixels to a row, and in the first row 900 of them are colored. 574016 has</span>
+<span class="sd">773 frames. The program lays them on these 900 pixels in two ways.</span>
+
+<span class="sd">TEST 1 leaves out every seventh pixel, or every fifth, sixth, eighth or ninth, from every possible</span>
+<span class="sd">beginning, and prints the average difference of the colors on the scale of 0 to 255.</span>
+<span class="sd">TEST 2 is not told any rule. It may leave out any pixels it likes, as long as the order is kept,</span>
+<span class="sd">and looks for the smallest total difference. It then prints how far apart the left out pixels are.</span>
+
+<span class="sd">CONTROLS. Every other distance in test 1; the frames of 574016 backward in test 2.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, ffmpeg and the two videos, whose names may differ. JALVINSACH has 84 MB;</span>
+<span class="sd">only its first 30 seconds are read. Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. Every seventh pixel from number 15 on: 0.90 levels, by either test. Every other</span>
+<span class="sd">rule: 55 or more. The frames backward: 45.7, with the left out pixels scattered.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> collections
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ROW = <span class="mi">900</span>                                                   <span class="c1"># coloured pixels in the first row</span>
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(video, frames):
+    <span class="sd">&quot;&quot;&quot;One color for each frame. The median of the frame ignores its stray dots.&quot;&quot;&quot;</span>
+    size = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                           <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                          stdout=subprocess.PIPE, check=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> size.strip().split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>])
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-frames:v&quot;</span>, str(frames),
+                          <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    pictures = np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, width * height, <span class="mi">3</span>)
+    <span class="k">return</span> np.median(pictures, axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">difference</span>(short, long, first, step):
+    <span class="sd">&quot;&quot;&quot;Average difference when the pixels first, first + step, ... of the long row are left out.&quot;&quot;&quot;</span>
+    kept = np.ones(len(long), bool)
+    kept[first::step] = <span class="kc">False</span>
+    row = long[kept]
+    count = min(len(short), len(row))
+    <span class="k">return</span> np.abs(short[:count] - row[:count]).mean()
+
+
+<span class="k">def</span> <span class="nf">try_the_rules</span>(short, long):
+    print(<span class="s2">&quot;1. A FIXED RULE. Average difference of the colors, of 255 levels&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   nothing left out: </span>{difference(short, long, len(long), <span class="mi">1</span>):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> step <span class="ow">in</span> range(<span class="mi">5</span>, <span class="mi">10</span>):
+        scores = [difference(short, long, first, step) <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">5</span> * step)]
+        first = int(np.argmin(scores))
+        print(<span class="sa">f</span><span class="s2">&quot;   every </span>{step}<span class="s2">th left out, best from number </span>{first}<span class="s2">: </span>{scores[first]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">lay_freely</span>(short, long):
+    <span class="sd">&quot;&quot;&quot;Each frame of the short row gets one pixel of the long one, in order, with the smallest total</span>
+<span class="sd">    difference. Returns the average difference and the pixels left out.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    costs = np.abs(short[:, <span class="kc">None</span>] - long[<span class="kc">None</span>]).mean(axis=<span class="mi">2</span>)
+    best = np.zeros(len(long) + <span class="mi">1</span>)        <span class="c1"># best[k]: total so far, if only k pixels may be used</span>
+    taken = []
+    <span class="k">for</span> frame <span class="ow">in</span> range(len(short)):
+        with_this = np.concatenate([[np.inf], best[:-<span class="mi">1</span>] + costs[frame]])
+        best = np.minimum.accumulate(with_this)
+        taken.append(with_this &lt;= best)                    <span class="c1"># was the last of the k pixels used?</span>
+    used, k = [], len(long)
+    <span class="k">for</span> frame <span class="ow">in</span> range(len(short) - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):            <span class="c1"># follow the choices back to the start</span>
+        <span class="k">while</span> <span class="ow">not</span> taken[frame][k]:
+            k -= <span class="mi">1</span>
+        k -= <span class="mi">1</span>
+        used.append(k)
+    <span class="k">return</span> best[-<span class="mi">1</span>] / len(short), sorted(set(range(max(used) + <span class="mi">1</span>)) - set(used))
+
+
+<span class="k">def</span> <span class="nf">try_freely</span>(short, long):
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. ANY PIXELS LEFT OUT&quot;</span>)
+    <span class="k">for</span> name, row <span class="ow">in</span> ((<span class="s2">&quot;574016&quot;</span>, short), (<span class="s2">&quot;CONTROL, 574016 backward&quot;</span>, short[::-<span class="mi">1</span>])):
+        average, missing = lay_freely(row, long)
+        steps = collections.Counter(np.diff(missing).tolist()).most_common(<span class="mi">3</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: difference </span>{average:<span class="s2">.2f</span>}<span class="s2">, </span>{len(missing)}<span class="s2"> left out; their distances: &quot;</span> +
+              <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{step}<span class="s2"> (</span>{count}<span class="s2"> times)&quot;</span> <span class="k">for</span> step, count <span class="ow">in</span> steps))
+
+
+<span class="k">def</span> <span class="nf">main</span>(short_video, long_video):
+    short = read_colours(short_video, <span class="mi">2000</span>)
+    long = read_colours(long_video, ROW)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(short)}<span class="s2"> frames, laid on the first </span>{len(long)}<span class="s2"> pixels of JALVINSACH</span>\n<span class="s2">&quot;</span>)
+    try_the_rules(short, long)
+    try_freely(short, long)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="sqen_halves.py"><meta property="og:description" content="Shows that the two halves of SQEN&#x27;s picture are exchanged."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/sqen/sqen_halves.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sqen_halves.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the two halves of SQEN&#x27;s picture are exchanged.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/sqen/">checks/sqen/</a></p><h1>sqen_halves.py</h1><p>Shows that the two halves of SQEN&#x27;s picture are exchanged.</p><p class="dim">71 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/sqen/sqen_halves.py">Open the plain file</a> · <button type="button" class="site-save" data-save="sqen_halves.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/sqen.html">SQEN and RESQEN</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the two halves of SQEN&#39;s picture are exchanged. Written to be read.</span>
+
+<span class="sd">    python3 sqen_halves.py SQEN.mp4</span>
+<span class="sd">    python3 sqen_halves.py RESQEN-GG5xjCIIaEE.webm       the video posted later, for comparison</span>
+
+<span class="sd">HOW. SQEN is one still picture. In a picture, neighbouring rows of points are alike. The program</span>
+<span class="sd">takes one frame and compares each row with the next. If the upper and lower half were exchanged,</span>
+<span class="sd">the two rows that meet in the middle are unlike, more so than any others.</span>
+<span class="sd">The likeness (correlation) is 1 for equal rows and 0 for unrelated ones.</span>
+
+<span class="sd">CONTROL. The likeness of all other neighbouring rows.</span>
+
+<span class="sd">WRITES halves.pgm, the picture with its halves exchanged once more, which most viewers open.</span>
+
+<span class="sd">EXPECTED. In SQEN the rows across the middle have a likeness of -0.12, and all others at least 0.57.</span>
+<span class="sd">In RESQEN nothing breaks in the middle (0.80). tomasfra saw this by eye on 4 May 2016.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SECOND = <span class="mi">10</span>                                      <span class="c1"># the frame that is read</span>
+
+
+<span class="k">def</span> <span class="nf">read_frame</span>(video):
+    size = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                           <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                          stdout=subprocess.PIPE, text=<span class="kc">True</span>).stdout
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> size.strip().split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>])
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(SECOND), <span class="s2">&quot;-i&quot;</span>, video,
+                          <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE).stdout
+    <span class="k">if</span> len(raw) != width * height:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read a frame of </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(raw, np.uint8).reshape(height, width).astype(float)
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(row, other):
+    <span class="k">if</span> <span class="ow">not</span> row.std() <span class="ow">or</span> <span class="ow">not</span> other.std():
+        <span class="k">return</span> np.nan                            <span class="c1"># a row of one shade resembles nothing</span>
+    <span class="k">return</span> np.corrcoef(row, other)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    picture = read_frame(video)
+    rows = len(picture)
+    all_pairs = np.array([likeness(picture[k], picture[k + <span class="mi">1</span>]) <span class="k">for</span> k <span class="ow">in</span> range(rows - <span class="mi">1</span>)])
+    middle = rows // <span class="mi">2</span> - <span class="mi">1</span>
+    others = np.delete(all_pairs, middle)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(video)}<span class="s2">: </span>{rows}<span class="s2"> rows&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   rows </span>{middle + <span class="mi">1</span>}<span class="s2"> and </span>{middle + <span class="mi">2</span>}<span class="s2">, across the middle: </span>{all_pairs[middle]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the lowest row and the highest: </span>{likeness(picture[-<span class="mi">1</span>], picture[<span class="mi">0</span>]):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, all other neighbouring rows: </span>{np.nanmedian(others):<span class="s2">.2f</span>}<span class="s2"> in the middle case, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.nanmin(others):<span class="s2">.2f</span>}<span class="s2"> at least&quot;</span>)
+    exchanged = np.concatenate([picture[rows // <span class="mi">2</span>:], picture[:rows // <span class="mi">2</span>]]).astype(np.uint8)
+    <span class="k">with</span> open(<span class="s2">&quot;halves.pgm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> file:
+        file.write(<span class="sa">b</span><span class="s2">&quot;P5 </span>%d<span class="s2"> </span>%d<span class="s2"> 255</span>\n<span class="s2">&quot;</span> % (exchanged.shape[<span class="mi">1</span>], rows) + exchanged.tobytes())
+    print(<span class="s2">&quot;   wrote halves.pgm, with the halves exchanged&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

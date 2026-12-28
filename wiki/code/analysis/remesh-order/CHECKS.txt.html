@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/remesh-order/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/remesh-order/">analysis/remesh-order/</a></p><h1>CHECKS.txt</h1><p class="dim">94 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/remesh-order/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (16 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/locus.html">LOCUS</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>IS LOCUS (THEN DUAL, FEND) A LIST OF FACES MADE BY BLENDER&#39;S REMESH?  23 December 2026.  Written before anything here was measured.
+
+KNOWN BEFORE WRITING, so none of it counts as a new pass: every number on the LOCUS page and in analysis/point-order, blender-remesh, blender-real, slim-order. In particular: cube of 158.1 levels, box order,
+ a tail on the middle planes in the order of the dual contouring table, a repeat of the piece at about 128 boxes to a side, squares with sides of 1.01 levels, corners 1 2 3 3 4 1, mirrored copies the other way round.
+ Also worked out before writing: a cube of 158.1 cut 2^7 times has boxes of 1.235. A surface in every direction equally cuts 1.5 / 1.235^2 grid edges a square level, one face each, so a mean face of 0.667 x 1.235^2, side 1.008.
+
+THE RULE, from the source (octree.cpp; the same file in 2.78 and 2.79b by checksum, other line breaks only in 4.2.23 for the functions and tables that set the order; checked again in source.txt).
+ S1 One face for each grid EDGE whose ends lie one inside, one outside. Its four corners lie in the four boxes round that edge, one corner a box. So faces cross only three kinds of edge.
+ S2 Order: in each box its 8 children in turn (first axis slowest, all low to high), then faces across its middle planes (12 calls, planes of axis 1, 2, 3), then those on its middle lines (6 calls). The same inside each call, by the tables.
+ S3 Corners: the table gives which of the four boxes is corner 1, and which way round, from the edge&#39;s direction and which end is inside. Six kinds of face, each with one fixed list.
+ S4 Grid: a power of two; cube = largest side of the object / scale (0.9 unless changed), centred on the object. Blocks puts corners in the middle of boxes (all sides one step); Smooth and Sharp move them inside the box.
+ S5 A solid has a closed surface: round every small square of the grid an EVEN number of its four edges carry a face. Nothing in the order knows of this.
+
+DATA. Average of the eight copies of LOCUS by analysis/slim-order (262,050 groups, 4 corners each, mirrored copies put the right way round). NOISE: half the difference of two averages of four copies.
+ GRID POSITION: start from the published cube; centre, side and turn are fitted on the share defined in A, on 20 stretches of 1,000 groups spread through the list, at depth 7. Everything is then judged on the other 242,050 groups.
+ Depth: 5, 6, 7, 8 are each fitted and scored in the same way (side free by 2%).
+
+CONTROL. One surface made by the real Blender (4.2.23), Remesh depth 7, Smooth and Blocks, a ball full of holes (&quot;coral&quot;), same size of box in levels; noise added: normal noise with the covariance of LOCUS&#39;s, and
+ the lateness of the video (each frame keeps a share a of the one before; a = 0.1). It goes through the same procedure, grid fit included.
+
+A. PLACED SHARE. Each group may be put on a grid edge whose middle is within 1.0 box of the group&#39;s middle in every direction. The longest chain of groups put on edges that strictly rise in the rule&#39;s order = placed share.
+   It uses only the middles, neither corners nor closure.
+   MARK: LOCUS under the rule at least the control&#39;s share less 0.05; AND the best rival leaves at least 3 times as many groups out as the rule does.
+   RIVALS, all with the same edges and the same tolerance, each with its own grid fit from the same start: (r1) x-y-z sweep of boxes, faces of a box together; (r2) Morton order of boxes, the three edges of a box together (faces not held back
+   for the planes); (r3) marching cubes: boxes in x-y-z order, faces inside boxes: same as r1 with places at box middles; (r4) block exporters: chunks of 16 x 16 x 16 boxes in x-y-z order, x-y-z inside; (r5) one axis at a time (all faces across x, then y, then z),
+   sweeps inside; (r6) the same tables with the three plane axes taken in the 5 other orders; (r7) LOCUS&#39;s groups shuffled within runs of 64 and wholly.
+B. CLOSURE. Edges of the best chain (that with the least total squared distance) under the rule: of all small grid squares touched by at least one placed edge, the share with an even number.
+   MARK: LOCUS at least the control&#39;s less 0.10, and at least 0.15 above every rival&#39;s. If the control itself is under 0.80 the test cannot decide.
+   Rival explanation asked: would any surface sampled by quads give it? A closed surface sampled at other places than grid edges would not: that is what the rivals and a control &quot;same surface, faces at random places in the order of boxes&quot; are for (r8).
+C. CORNERS. From the edges of A, the average of corner minus middle for each of the 6 kinds (direction, which way it faces: taken from the closure&#39;s inside/outside, not from the corners). MARK: corner 1 is the source&#39;s in all 6, and the round is the source&#39;s in all 6.
+   By chance (1/8)^6.
+D. REAL BLENDER. The solid worked out from A and B (inside/outside at each grid corner) is given to Blender&#39;s Remesh in the same grid position; its list is compared with LOCUS face for face.
+   MARKS: number of faces reported against 262,050 plus the 47 groups lost at the end of each video. Place by place in the list, with the videos&#39; two gaps allowed for: middle distance under 1.5 times the noise, and at least 3 times larger when slid by one place... if faces are
+   missing or doubled in the reconstruction, runs between slips are matched instead (at most one slip in 200 faces), and this is said.
+   Circular in part: the solid comes from LOCUS&#39;s list under the rule. What is not circular: that a solid exists (B), the corners (C), and the number of faces with no gap in the list. A rival&#39;s own solid is put through the same to see how it fails.
+E. WHAT THE LIST COVERS. The first and last placed edge against the first and last edge of the whole list; faces missing at 131,025 and at the end.
+F. MODE. Blocks, Smooth or Sharp by the size of sides and the angle of faces. Blocks: sides 1.235 and faces square to the axes. Report only.
+
+VERDICT &quot;LOCUS is a Remesh list&quot;: A, B, C and D&#39;s place-by-place mark. &quot;Remesh or a program with the same tables&quot; is the most it can mean. Three of four: &quot;likely&quot;. Under that: the order is stated and the study stops.
+DUAL and FEND only after a pass, with marks written then.
+ 23 December 2026, before any measurement: the grid fit maximises the chain&#39;s total of 1 - d^2/3 (d = distance to the edge&#39;s middle, in boxes) instead of the plain share, which is too coarse to fit on. A itself is unchanged.
+
+FIRST CHANGE, 23 December 2026, after A was run on LOCUS, both controls and most rivals, and B on the same.
+ Seen: A: LOCUS 0.985, controls 0.9995 and 0.9997; best rival 0.836 (same tables, planes in another order), Morton 0.463, others under 0.11. B: the control itself reaches only 0.69 (needs 0.80), LOCUS 0.46, so B as planned cannot decide:
+ the noise is 0.39 box and middles alone do not say which of several near edges a group is on. Also seen: LOCUS&#39;s faces are smaller than the control&#39;s (side 0.70 box with noise, 0.96 in the control), and its edges lie closer together.
+ C is done next, from A&#39;s edges, before the corners are used for anything else: for each axis, which of the 8 possible lists (4 starts x 2 rounds) fits each face best. The rule allows 2 of the 8 (one for each side being the inside).
+   MARK C (replaces the wording above, same content): the two allowed lists are the two commonest of the 8 on all three axes. The two lists are read from the source and checked on Blender&#39;s own output first.
+ NEW B2, tuned on the control only: S1 says all faces meeting in a box share ONE corner there. So: 1) put each group on an edge by its four corners (each must lie in its own box); 2) average the corners that fall in a box, leaving out the group being placed;
+   3) place the groups again by the distance of their corners to those averages; repeat 6 times. The order must rise throughout. Then two things not used in the placing are measured:
+   a) closure, as in B.   MARK as in B (control 0.80 or more; LOCUS within 0.10 of it; 0.15 above every rival put through the same).
+   b) shared corners: corners of different groups in one box, taken from the two halves of the data (copies 1 to 4, copies 5 to 8): distance between corners of DIFFERENT groups in the same box, against the noise and against corners in neighbouring boxes. Report only.
+   Danger asked: does repeating 1 to 3 close the surface by itself? Closure is never used in it. The rivals and a control with the same middles and corners but no shared mesh (each group moved by a random part of a box, order kept) go through the same.
+ 23 December 2026: settings of B2 fixed on the control &quot;coral, Smooth&quot; (0.865): limits 6,5,4,4,4,4, pull to the middle 1 then 0.5, reach 1.3 boxes. LOCUS not yet run.
+
+SECOND CHANGE, 23 December 2026, after B2 on LOCUS and on &quot;coral&quot;. C: PASSED (allowed two lists 0.69 to 0.74 of faces, the two commonest on all three axes; control 0.85 to 0.94).
+ B2 as fixed: control 0.865, LOCUS 0.473, rivals 0.30 to 0.42, so MISSED. Seen besides: LOCUS&#39;s faces are far more crowded than the control&#39;s: next face typically 0.8 box away against 1.6, sides 0.8 box against 0.95, neighbouring faces not in line. So the coral control is not like LOCUS and
+ cannot say what closure LOCUS should give. A second control, &quot;dense&quot; (dense.py): small blocks thrown at random into cubes of 4 boxes, made by the real Blender in Smooth mode, as crowded as LOCUS. It is chosen to be like LOCUS in number of faces, sides and distance only.
+ The same marks (B2, 0.10 and 0.15) are now applied against the dense control, and only if the dense control itself stands 0.15 above ITS OWN rivals; otherwise B is &quot;cannot decide&quot;. The coral miss stays reported.
+
+THIRD CHANGE, 23 December 2026. Seen: LOCUS under the rule is worse than the dense control (placed 0.985 against 0.999, distance 0.598 against 0.484 box, middles-only closure 0.46 against 0.78). Tried on the control: more noise, more lateness, missing faces. Only lateness of 0.2 to 0.3 a frame
+ (the control had 0.1) gives LOCUS&#39;s numbers together (placed 0.985 to 0.972, distance 0.56 to 0.60, closure 0.58 to 0.49, repeat at one box 0.20/0.17/0.07 against LOCUS&#39;s 0.19/0.17/0.07); missing faces and noise do not.
+ REPAIR (late.py): the lateness is measured in LOCUS itself WITHOUT the rule, from the two corners that each group sends twice (place 1 = place 6, place 3 = place 4), one 3 x 3 table for all sixteen videos, and taken out of every video before the eight copies are averaged.
+ Check that it is right, not using the rule: after it, places 1 and 6 agree as well as 3 and 4 do; places 1 and 3 (different corners) are not drawn together.
+ Then A, B2 and C again with the same marks for LOCUS; the dense control gets the lateness measured in LOCUS and the same repair, with the table measured on the control itself. The unrepaired results stay reported.
+
+RESULT OF THE THIRD CHANGE: lateness measured in LOCUS is 0.12 to 0.17 of a frame, and taking it out changes little (placed 0.990, closure 0.52 after B2). So lateness as modelled is NOT the reason. The repair is kept in late.py, not used further.
+FOURTH CHANGE, 23 December 2026. Found in analysis/slim-order (locus.txt, sizes.txt): squares put in with sides of 1.41 levels come back from a VP8 video of LOCUS&#39;s bit rate with sides of 0.79. The encoder drops small steps. LOCUS&#39;s true sides are 1.01 levels (0.82 box), the averaged ones 0.70 box with noise.
+ Added noise does not do that, so no control so far has been through what LOCUS went through. NEW CONTROLS (video.py): the real Blender&#39;s faces (coral and dense, Smooth) in 10 stretches of 4,000 groups, put in LOCUS&#39;s eight mirrored positions, encoded as VP8 by the slim-order routine
+ at LOCUS&#39;s bit rate, read back, carried back, averaged by the same steps. LOCUS is cut to 10 stretches at the same places. Marks A, B2 and C as they stand, now against these controls, with the control&#39;s own rivals. &quot;loose&quot;: each group moved by up to half a box before encoding.
+ If the controls themselves do not separate the rule from their rivals in B2 by 0.15, B is &quot;cannot decide&quot;.
+ 23 December 2026, before any of these was measured: 10 stretches of 1,500 groups instead of 4,000, because one encoding took over four minutes on the busy machine.
+
+D, HOW THE SOLID IS FOUND (written 23 December 2026 before it was run on anything). solid.py: every grid corner is inside or outside. Start from the edges of the chain. Then in turns: a) corners of the grid are flipped one at a time, at a falling temperature, to agree best with the placed edges
+ (an edge with a face wants its ends to differ, one without wants them equal); b) the groups are placed again by the chain, an edge that the solid gives a face counting more than one it does not. Settings are fixed on the dense control, where the true solid is known.
+ HELD-OUT TEST, not circular: one group in ten, chosen at random, takes no part. After the solid is found: is there a face on an edge between the ranks of its two neighbours in the list, within 1.0 box of the group&#39;s middle? Compared with the same question for a place turned round its neighbours&#39; middle at random.
+ The number that counts is the hit share against that for the wrong place, for LOCUS, the controls and the rivals (their own order, their own solid).
+ 23 December 2026: solid.py settings as first written; on the dense control it finds 97.0% of the true faces with 4.0% false, 259,670 faces for a true 257,002; held out 0.739 against 0.245. Kept. LOCUS not yet run through it.
+
+RESULTS, 23 December 2026, with the video controls. B2: control 0.705, its rivals 0.536 and 0.394; LOCUS (cut) 0.353: MISSED by far, and this control can decide. D, held out: control 0.739 (wrong place 0.245), LOCUS 0.296 (0.139): no closed solid lies behind the list as it stands.
+ So by the marks LOCUS does NOT pass as a complete Remesh list, though A and C pass. A complete list would also have to have 2^18 faces by accident, if the two videos&#39; lost ends are counted (2 x 131,072).
+EXPLORING, NO MARK: could faces be MISSING (a longer list thinned to 2^18), or CORNERS MOVED after Remesh? thin.py thins or moves the video control and measures the same numbers.
+
+E MEASURED, 23 December 2026: the list runs to the end of the whole order: its last group stands on rank 6,193,491 of 6,193,536, on the last of the six middle lines; the third middle plane goes through all four quarters. Between LOCUS 0 and LOCUS 1 the rank moves by 4, where 47 lost groups would move it by 136 (typical).
+ So no groups are lost at the join, nothing is cut at the end, and &quot;thinned to 2^18&quot; loses its reason: 262,050 is simply the whole list, halved. (My premise in E and D that each video lost 47 groups was wrong.)
+ EXPLORING further why no closed solid is found, no mark: Sharp mode and a more crowded control through solid.py, with noise only, against 0.739 (dense) and 0.296 (LOCUS).
+
+LAST RESULTS AND A CORRECTION, 23 December 2026, with all three video controls (video-fit.txt, mesh.txt, solid.txt, instep.txt).
+ A: PASSED. LOCUS 0.985 of 242,050; best rival 0.836 (11 times as many left out). Real Remesh lists through video: 0.998 (dense), 0.977 (coral).
+ B: CANNOT DECIDE, not &quot;missed&quot; as written above. &quot;dense&quot; 0.705, but its own &quot;loose&quot; copy, which has no shared surface, still gives 0.570: 0.135 apart where 0.15 was asked. &quot;coral&quot;, a true Remesh list, falls to 0.579. LOCUS 0.353 is under all of them.
+ C: PASSED on all three axes. The two allowed lists hold 0.69 to 0.74 of the squares (video controls 0.78 to 0.88; even chance 0.25).
+ D: the place-by-place mark is MISSED (0.579 of groups follow on Blender&#39;s next face; 344,618 faces against 262,050), but a true Remesh list sent through video misses it too (coral: 0.425, and 1.89 faces for each group). So the miss says nothing against Remesh. Held out: LOCUS 0.250, coral 0.346, dense 0.506, loose 0.390 (cut lists).
+ E: whole list, nothing missing at the join or at the end.
+ The rival r3 (marching cubes) was not run apart from r1, r8 is &quot;loose&quot;. The coral was meant to be tested first; it was encoded last.
+ VERDICT BY THE RULE ABOVE: two of four, so LOCUS does not pass as &quot;a Remesh list&quot;. What stands is its order and its corner lists. DUAL and FEND were therefore not run.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

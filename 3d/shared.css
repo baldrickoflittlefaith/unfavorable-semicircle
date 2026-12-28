@@ -1,0 +1,67 @@
+/* The looks that the 3D viewer (/3d) and the sound viewer (/wiki/sound-viewer) share with the player. The player's page allows no styles from files, so it has the same rules inside (viewer/web/index.html): change both. */
+:root { --v-side: 300px; }
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* The page: a line for choosing, the picture at the left, and what is said about it at the right. */
+.viewer { display: grid; grid-template-columns: minmax(0, 1fr) var(--v-side); gap: 16px 24px; align-items: start; align-content: start; max-width: 1680px; margin: auto; padding: 16px max(3vw, 16px) 32px; font: 16px/1.5 system-ui, sans-serif; }
+.v-head { grid-column: 1 / -1; display: flex; gap: 8px; }
+.v-head .combo { flex: 0 1 620px; } .v-head > button { flex: none; white-space: nowrap; } .v-head .combo input { font-size: 20px; font-weight: 600; } .v-head .combo input::placeholder { color: var(--dim); font-weight: 400; font-size: 16px; opacity: 1; }
+.viewer button, .viewer select, .v-file { width: auto; max-width: 100%; min-height: 44px; padding: 0 14px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.viewer button:hover, .viewer select:hover, .v-file:hover { border-color: var(--dim); }
+.viewer button:disabled, .viewer select:disabled, .viewer input:disabled { opacity: .45; cursor: default; }
+.viewer [aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.viewer label { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: 15px; }
+.viewer input[type=checkbox] { flex: none; width: 18px; height: 18px; min-height: 0; accent-color: var(--ink); }
+.v-panel { grid-column: 1; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+
+/* The list to choose from */
+.combo { position: relative; flex: 0 1 380px; }
+.combo input { display: block; width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0 34px 0 14px; font: inherit; color: var(--ink); text-overflow: ellipsis; border: 1px solid var(--line); border-radius: 4px; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a5a5a2' stroke-width='1.5'/%3E%3C/svg%3E") right 13px center no-repeat; }
+.combo input:hover { border-color: var(--dim); } .combo input[aria-expanded=true] { border-color: #6a6a70; border-bottom-color: var(--line); border-radius: 4px 4px 0 0; outline: 0; }
+.pop { position: absolute; top: 100%; left: 0; right: 0; z-index: 8; overflow: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid #6a6a70; border-top: 0; border-radius: 0 0 4px 4px; box-shadow: 0 10px 24px #0008; font-size: 16px; line-height: 1.35; }
+.pop .fits, .pop .head { position: sticky; background: var(--panel); padding: 0 14px; font-size: 13px; color: var(--dim); z-index: 1; } .pop .fits { top: 0; line-height: 30px; min-height: 30px; }
+.pop .head { top: 30px; padding: 6px 14px 5px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; } .pop [role=group]:first-child .head { border-top: 0; }
+.pop [role=option] { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; min-height: 44px; padding: 11px 14px; cursor: pointer; scroll-margin: 66px 0 8px; } .pop [role=option]:hover { background: #232326; } .pop [role=option].on { background: #303033; } .pop [aria-selected=true] { box-shadow: inset 3px 0 var(--ink); }
+.pop small { color: var(--dim); font-size: 13px; } .pop .in { padding-left: 32px; } .pop .fold::before { color: var(--dim); content: "+"; width: 12px; margin-right: -4px; } .pop .fold.open::before { content: "\2212"; }
+
+/* The controls under the picture: flat, with white signs and no boxes */
+.v-deck { padding: 0 4px 6px; background: var(--panel); }
+.v-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; } .v-line > * { flex: none; } .v-end { margin-left: auto; }
+.v-line button { min-width: 44px; padding: 0 12px; border: 0; background: none; font-size: 15px; } .v-line button:hover { background: #2c2c30; } .v-line button[aria-pressed=true], .v-line button[aria-pressed=true]:hover { background: var(--ink); color: var(--bg); }
+.v-line .v-sign { width: 44px; padding: 0; font-size: 22px; line-height: 1; display: inline-grid; place-items: center; } .v-sign svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; } .v-sign svg.full { width: 17px; height: 17px; fill: currentColor; stroke: none; }
+.v-time { display: flex; align-items: center; margin-right: auto; white-space: nowrap; color: var(--dim); }
+.viewer .v-when { width: 5.4em; height: 44px; min-height: 0; padding: 0 4px; font: inherit; text-align: center; color: var(--ink); background: linear-gradient(#77777a, #77777a) center calc(100% - 9px) / calc(100% - 8px) 1px no-repeat; border: 0; border-radius: 4px; } .viewer .v-when:focus { background: var(--bg); }
+.viewer .v-seek, .viewer .v-loud { appearance: none; display: block; height: 36px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; } .viewer .v-seek { width: calc(100% - 16px); margin: 0 8px; } .viewer .v-loud { width: 80px; }
+.v-seek::-webkit-slider-runnable-track, .v-loud::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #c9c9c9 var(--at, 0%), #070707 var(--at, 0%)); }
+.v-seek::-moz-range-track, .v-loud::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #c9c9c9 var(--at, 0%), #070707 var(--at, 0%)); }
+.v-seek::-webkit-slider-thumb, .v-loud::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -4px; border: 0; border-radius: 50%; background: #fff; }
+.v-seek::-moz-range-thumb, .v-loud::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; }
+.v-seg { display: flex; } .v-seg button { border: 1px solid var(--line); border-radius: 0; } .v-seg button:first-child { border-radius: 4px 0 0 4px; } .v-seg button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+
+/* What is said about the item, and the ways on */
+.v-facts { grid-column: 2; font-size: 15px; } .v-facts p { margin: 0 0 12px; } .v-facts .v-said { font-size: 16px; } .v-facts .dim { font-size: 14px; }
+.v-said button { display: none; }
+.v-links { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--line); } .v-links li { margin: 0; border-bottom: 1px solid var(--line); } .v-links a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; line-height: 1.35; }
+
+/* Everything that few people need */
+.v-more { grid-column: 1; min-width: 0; } .v-more > summary, .v-facts summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 15px; } .v-more > summary::before, .v-facts summary::before { content: "+"; flex: none; width: 1.2em; } .v-more[open] > summary::before, .v-facts [open] > summary::before { content: "\2212"; }
+.v-more summary::-webkit-details-marker { display: none; }
+.v-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 4px 0; }
+.v-keys { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; max-width: 90ch; margin: 12px 0 0; font-size: 14px; } .v-keys dt { color: var(--ink); } .v-keys dd { margin: 0; color: var(--dim); }
+
+@media (max-width: 1060px) { .viewer { grid-template-columns: minmax(0, 1fr); } .v-facts { grid-column: 1; } .v-more { order: 3; } }
+@media (hover: none) and (pointer: coarse) { .viewer .v-loud { display: none; } .viewer .v-seek { height: 44px; } }
+@media (max-width: 760px) {
+  .viewer { padding: 12px 16px 24px; gap: 12px; } .v-head { position: relative; gap: 6px; scroll-margin-top: 6px; } .v-head .combo { position: static; flex: 1 1 0; } .v-head .combo input { font-size: 18px; } .v-head > button { padding: 0 10px; font-size: 15px; }
+  .pop { max-height: 50dvh; } .v-line { gap: 0; }
+  .v-said.folded span { display: none; } .v-said.folded button { display: block; padding: 0; border: 0; background: none; color: var(--dim); font-size: 15px; text-decoration: underline; text-underline-offset: .18em; }
+}
+
+/* The header of the site. On wiki pages wiki.css has it; there a small screen shows the four tools and, on request, the search and the menu. */
+.top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px max(3vw, 16px); border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.6; } .top a { text-decoration: none; } .top .home { font-weight: 650; }
+.top form { position: relative; flex: 1 1 240px; max-width: 460px; } .top form input { width: 100%; height: 44px; min-height: 0; padding: 0 14px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.top nav { display: flex; gap: 4px; align-items: center; margin-left: auto; } .top nav a { display: grid; place-items: center; min-height: 44px; padding: 0 10px; white-space: nowrap; } .top nav a:hover, .top nav [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+@media (max-width: 820px) {
+  .top { gap: 0 12px; padding-block: 4px; } .top .home { padding: 10px 0; } .top nav, .menu .top nav { display: flex; flex-basis: 100%; justify-content: space-between; order: 2; margin: 0; } .top nav a { padding: 0; font-size: min(14px, 3.7vw); }
+  .top form { display: none; order: 3; flex-basis: 100%; max-width: none; } .menu .top form { display: block; margin: 4px 0 8px; } #menu { font-size: 15px; }
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="count_lost.py"><meta property="og:description" content="Counts how many videos of the first channel are lost, from two lists of February 2016."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/first-channel/count_lost.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>count_lost.py · Unfavorable Semicircle</title><meta name="description" content="Counts how many videos of the first channel are lost, from two lists of February 2016.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/first-channel/">checks/first-channel/</a></p><h1>count_lost.py</h1><p>Counts how many videos of the first channel are lost, from two lists of February 2016.</p><p class="dim">116 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/first-channel/count_lost.py">Open the plain file</a> · <button type="button" class="site-save" data-save="count_lost.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts how many videos of the first channel are lost, from two lists of February 2016.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 count_lost.py database.html list.xlsx videos.csv</span>
+
+<span class="sd">WHAT IT SHOWS. 1. Of the 48,262 videos of the original series that a list of February 23, 2016,</span>
+<span class="sd">names, all but three are held. 2. The series BRILL had reached number 40220 when the channel was</span>
+<span class="sd">closed, and about 10,850 of its videos are lost.</span>
+
+<span class="sd">THE FILES.</span>
+<span class="sd">database.html  The page &quot;Video Database&quot; of a site that followed the channel, as the Internet</span>
+<span class="sd">   Archive saved it on February 26, 2016, hours after the closure:</span>
+<span class="sd">   https://web.archive.org/web/20160226003608/http://unfavorablesemicircle.com/database</span>
+<span class="sd">   It states how many videos the channel had and names the last twenty.</span>
+<span class="sd">list.xlsx      The list of all videos without BRILL, made by its_safer_indoors while the channel was</span>
+<span class="sd">   still open. It is the Google sheet</span>
+<span class="sd">   https://docs.google.com/spreadsheets/d/1v8QMBkjsxCse_YTTr43XZuveiKoI1WFXkir3EXdn5Kk</span>
+<span class="sd">   saved as .xlsx, which is a packed folder of text files.</span>
+<span class="sd">videos.csv     The videos held, from this wiki. A line has the number, the address and the checksum</span>
+<span class="sd">   of the sound of one video.</span>
+
+<span class="sd">HOW. A video on YouTube has an address of eleven characters that no other video has. The addresses</span>
+<span class="sd">of both lists are compared. BRILL is counted as what is left of the database&#39;s total without the</span>
+<span class="sd">original series and the ten videos of other names (OTHERS).</span>
+
+<span class="sd">GIVEN. The ten other names. That the database&#39;s total is complete. The database counted the videos</span>
+<span class="sd">itself, and whether it missed any cannot be tested. The number of lost videos may therefore be a</span>
+<span class="sd">little too low.</span>
+
+<span class="sd">CONTROL. Each address must stand beside the same number in both lists. If the addresses are moved</span>
+<span class="sd">by one line, one in forty does, because many numbers were used more than once.</span>
+
+<span class="sd">EXPECTED. 48,259 of 48,262 held, without 337276, 450261 and 819728; no video held that the list</span>
+<span class="sd">lacks. BRILL: 40,010 posted, 29,158 held, 10,852 not among them. One of these, 37067, survives in</span>
+<span class="sd">a recording. The last video is BRILL 40220.</span>
+
+<span class="sd">Needs Python 3 only. The tables are read as text, and nothing in them is run.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+<span class="kn">import</span> zipfile
+
+<span class="c1"># The videos of the first channel that belong neither to BRILL nor to the original series</span>
+OTHERS = (<span class="s2">&quot;the video without a name&quot;</span>, <span class="s2">&quot;BRILL B&quot;</span>, <span class="s2">&quot;DELOCK&quot;</span>, <span class="s2">&quot;LOCK&quot;</span>, <span class="s2">&quot;OR (four videos)&quot;</span>, <span class="s2">&quot;PER&quot;</span>,
+          <span class="s2">&quot;QUOT&quot;</span>)
+OTHER_VIDEOS = <span class="mi">10</span>
+
+
+<span class="k">def</span> <span class="nf">database_page</span>(name):
+    <span class="sd">&quot;&quot;&quot;The total that the page states, and the titles of the last videos.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>) <span class="k">as</span> file:
+        page = file.read()
+    total = re.search(<span class="sa">r</span><span class="s2">&quot;There are over\D*(\d+)&quot;</span>, page)
+    <span class="k">if</span> <span class="ow">not</span> total:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name!r}<span class="s2"> is not the page of the database.&quot;</span>)
+    titles = re.findall(<span class="sa">r</span><span class="s2">&quot;BRILL\s+(\d+)&quot;</span>, page)
+    <span class="k">return</span> int(total[<span class="mi">1</span>]), sorted({int(number) <span class="k">for</span> number <span class="ow">in</span> titles})
+
+
+<span class="k">def</span> <span class="nf">list_of_2016</span>(name):
+    <span class="sd">&quot;&quot;&quot;Address -&gt; number, from the first two columns of the sheet.&quot;&quot;&quot;</span>
+    <span class="k">with</span> zipfile.ZipFile(name) <span class="k">as</span> folder:
+        words = folder.read(<span class="s2">&quot;xl/sharedStrings.xml&quot;</span>).decode(<span class="s2">&quot;utf-8&quot;</span>)
+        sheet = folder.read(<span class="s2">&quot;xl/worksheets/sheet1.xml&quot;</span>).decode(<span class="s2">&quot;utf-8&quot;</span>)
+    words = [<span class="s2">&quot;&quot;</span>.join(re.findall(<span class="sa">r</span><span class="s2">&quot;&lt;t[^&gt;]*&gt;([^&lt;]*)&lt;/t&gt;&quot;</span>, word))
+             <span class="k">for</span> word <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;&lt;si&gt;(.*?)&lt;/si&gt;&quot;</span>, words, re.S)]
+    found = {}
+    <span class="c1"># Column A holds the number, column B a reference to the table of words</span>
+    <span class="k">for</span> number, word <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s1">&#39;&lt;c r=&quot;A\d+&quot;[^&gt;]*&gt;&lt;v&gt;([\d.]+)&lt;/v&gt;&lt;/c&gt;&#39;</span>
+                                   <span class="sa">r</span><span class="s1">&#39;&lt;c r=&quot;B\d+&quot;[^&gt;]*t=&quot;s&quot;&gt;&lt;v&gt;(\d+)&lt;/v&gt;&#39;</span>, sheet):
+        <span class="k">if</span> re.fullmatch(<span class="sa">r</span><span class="s2">&quot;[\w-]</span>{11}<span class="s2">&quot;</span>, words[int(word)]):
+            found[words[int(word)]] = int(float(number))
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">main</span>(database, sheet, table):
+    total, last = database_page(database)
+    listed = list_of_2016(sheet)
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file))
+    held = {row[<span class="s2">&quot;youtube_id&quot;</span>]: int(row[<span class="s2">&quot;number&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>}
+    brill = {int(row[<span class="s2">&quot;number&quot;</span>]) <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;brill&quot;</span>}
+
+    print(<span class="sa">f</span><span class="s2">&quot;1. the original series: </span>{len(listed):<span class="s2">,</span>}<span class="s2"> videos in the list, </span>{len(held):<span class="s2">,</span>}<span class="s2"> held, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(held.keys() &amp; listed.keys()):<span class="s2">,</span>}<span class="s2"> in both&quot;</span>)
+    missing = sorted(listed[address] <span class="k">for</span> address <span class="ow">in</span> listed.keys() - held.keys())
+    print(<span class="sa">f</span><span class="s2">&quot;   listed but not held: </span>{<span class="s1">&#39;, &#39;</span>.join(map(str, missing))}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   held but not listed: </span>{len(held.keys() - listed.keys())}<span class="s2">&quot;</span>)
+    both = [address <span class="k">for</span> address <span class="ow">in</span> listed <span class="k">if</span> address <span class="ow">in</span> held]
+    same = sum(listed[address] == held[address] <span class="k">for</span> address <span class="ow">in</span> both)
+    moved = sum(listed[address] == held[other] <span class="k">for</span> address, other <span class="ow">in</span> zip(both, both[<span class="mi">1</span>:]))
+    print(<span class="sa">f</span><span class="s2">&quot;   the same number beside the address: </span>{same:<span class="s2">,</span>}<span class="s2"> of </span>{len(both):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, addresses moved by one line: </span>{moved:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. BRILL: the database names </span>{last[<span class="mi">0</span>]}<span class="s2"> to </span>{last[-<span class="mi">1</span>]}<span class="s2"> as the last ones&quot;</span>)
+    posted = total - len(listed) - OTHER_VIDEOS
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{total:<span class="s2">,</span>}<span class="s2"> videos in all - </span>{len(listed):<span class="s2">,</span>}<span class="s2"> - </span>{OTHER_VIDEOS}<span class="s2"> of other names &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;= </span>{posted:<span class="s2">,</span>}<span class="s2"> of BRILL&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(brill):<span class="s2">,</span>}<span class="s2"> are held, from </span>{min(brill)}<span class="s2"> to </span>{max(brill)}<span class="s2">. Not held: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{posted - len(brill):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   Numbers up to </span>{last[-<span class="mi">1</span>]}<span class="s2">: </span>{last[-<span class="mi">1</span>] + <span class="mi">1</span>:<span class="s2">,</span>}<span class="s2">, so </span>{last[-<span class="mi">1</span>] + <span class="mi">1</span> - posted}<span class="s2"> of them &quot;</span>
+          <span class="s2">&quot;never had a video.&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{max(brill) + <span class="mi">1</span> - len(brill)}<span class="s2"> numbers are missing up to </span>{max(brill)}<span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{last[-<span class="mi">1</span>] - max(brill):<span class="s2">,</span>}<span class="s2"> numbers follow it&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span>:
+        sys.exit(__doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder. Run the program without a &quot;</span>
+                     <span class="s2">&quot;file name to read where the files come from.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

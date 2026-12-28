@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="breadth_blender.py"><meta property="og:description" content="Makes the 3D model of the BREADTH videos in Blender, step by step, from an empty scene."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/repeat/breadth_blender.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>breadth_blender.py · Unfavorable Semicircle</title><meta name="description" content="Makes the 3D model of the BREADTH videos in Blender, step by step, from an empty scene.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#tools/repeat/">tools/repeat/</a></p><h1>breadth_blender.py</h1><p>Makes the 3D model of the BREADTH videos in Blender, step by step, from an empty scene.</p><p class="dim">120 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/repeat/breadth_blender.py">Open the plain file</a> · <button type="button" class="site-save" data-save="breadth_blender.py" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/breadth.html">BREADTH</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the 3D model of the BREADTH videos in Blender, step by step, from an empty scene. Written to be read.</span>
+
+<span class="sd">    In the program:       Scripting layout, Text Editor, &quot;New&quot;, paste all of this, &quot;Run Script&quot;. It takes a few seconds.</span>
+<span class="sd">    Without a window:     blender -b -P breadth_blender.py        this also saves breadth.blend, breadth_cube.txt and breadth_mesh.txt in the current folder</span>
+
+<span class="sd">Use Blender 2.79b, in which it was tested. It also runs in 4.2.23, but gives another model there: that version numbers the corners of</span>
+<span class="sd">a subdivided cube in another order, and its Select Random takes exactly half of them. The script says whether the sizes are BREADTH&#39;s.</span>
+<span class="sd">Nothing in the open scene is deleted. Start with an empty one to see only the nine objects.</span>
+
+<span class="sd">Every step stays in the scene as an object of its own, from left to right, 10 units apart. One unit is 20.99 levels of colour.</span>
+<span class="sd">FOUND FROM THE VIDEOS: the order of the steps, the three seeds, and that corner 113 is missing.</span>
+<span class="sd">FITTED TO THE VIDEOS:  LIMIT, SHRINK, UNIT and the sides of the four regions. They are close, not exact: the list is 57 edges too long.&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> bpy, bmesh
+
+SEEDS = (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>)            <span class="c1"># the numbers given to Select Random in steps 2, 6 and 7. Change one to see what it does</span>
+EXTRA = <span class="mi">113</span>                  <span class="c1"># one more corner deleted in step 2. The reason is not known</span>
+LIMIT = <span class="mf">0.16886502</span>           <span class="c1"># &quot;Clamp&quot; of Solidify: no corner moves further than this times its shortest edge</span>
+SHRINK = <span class="mf">0.56570718</span>          <span class="c1"># step 7: the selected corners are scaled by this</span>
+UNIT = <span class="mf">20.99</span>                 <span class="c1"># levels of colour in one unit of Blender</span>
+REGIONS = [(-<span class="mf">1.65262539</span>, <span class="mf">8.59219099</span>, -<span class="mf">10.35761584</span>, <span class="mi">95</span>), (-<span class="mi">95</span>, <span class="mi">95</span>, <span class="mf">2.67386598</span>, <span class="mf">4.98458704</span>),      <span class="c1"># step 8, in levels from the middle:</span>
+           (<span class="mf">38.27259109</span>, <span class="mf">47.69297527</span>, -<span class="mi">78</span>, <span class="mi">78</span>), (-<span class="mi">95</span>, <span class="mi">95</span>, -<span class="mf">22.6</span>, -<span class="mf">21.8</span>)]                        <span class="c1"># red from, to, green from, to</span>
+EXPECTED = [(<span class="mi">386</span>, <span class="mi">768</span>), (<span class="mi">177</span>, <span class="mi">168</span>), (<span class="mi">354</span>, <span class="mi">405</span>), (<span class="mi">5664</span>, <span class="mi">12144</span>), (<span class="mi">90624</span>, <span class="mi">284928</span>), (<span class="mi">45084</span>, <span class="mi">70553</span>), (<span class="mi">45084</span>, <span class="mi">70553</span>), (<span class="mi">17365</span>, <span class="mi">18675</span>), (<span class="mi">277840</span>, <span class="mi">576640</span>)]
+
+NEW = bpy.app.version &gt;= (<span class="mi">2</span>, <span class="mi">80</span>, <span class="mi">0</span>); scene = bpy.context.scene; steps = []
+
+
+<span class="k">def</span> <span class="nf">activate</span>(o):
+    <span class="sd">&quot;&quot;&quot;Selects one object alone and makes it the active one. The commands differ between old and new versions.&quot;&quot;&quot;</span>
+    <span class="k">if</span> NEW:
+        <span class="k">for</span> x <span class="ow">in</span> scene.objects: x.select_set(x == o)
+        bpy.context.view_layer.objects.active = o
+    <span class="k">else</span>:
+        <span class="k">for</span> x <span class="ow">in</span> scene.objects: x.select = (x == o)
+        scene.objects.active = o
+
+
+<span class="k">def</span> <span class="nf">add</span>(name, mesh):
+    o = bpy.data.objects.new(name, mesh)
+    <span class="k">if</span> NEW: scene.collection.objects.link(o)
+    <span class="k">else</span>: scene.objects.link(o)
+    <span class="k">return</span> o
+
+
+<span class="k">def</span> <span class="nf">keep</span>(name):
+    <span class="sd">&quot;&quot;&quot;Leaves a copy of the model as it is now, and prints its size.&quot;&quot;&quot;</span>
+    size = (len(model.data.vertices), len(model.data.edges)); right = size == EXPECTED[len(steps)]; steps.append(right)
+    copy = add(<span class="s2">&quot;</span>%d<span class="s2"> </span>%s<span class="s2">&quot;</span> % (len(steps), name), model.data.copy()); copy.location.x = <span class="mi">10</span> * len(steps)
+    print(<span class="s2">&quot;step </span>%d<span class="s2">  </span>%-34s<span class="s2"> corners </span>%6d<span class="s2">  edges </span>%6d<span class="s2">  faces </span>%6d<span class="s2">  </span>%s<span class="s2">&quot;</span> % (len(steps), name, size[<span class="mi">0</span>], size[<span class="mi">1</span>], len(model.data.polygons), <span class="s2">&quot;as expected&quot;</span> <span class="k">if</span> right <span class="k">else</span> <span class="s2">&quot;NOT as expected&quot;</span>))
+
+
+<span class="k">def</span> <span class="nf">modifier</span>(kind, **settings):
+    <span class="sd">&quot;&quot;&quot;Adds a modifier with Blender&#39;s own settings, except those named here, and applies it.&quot;&quot;&quot;</span>
+    activate(model); m = model.modifiers.new(<span class="s2">&quot;step&quot;</span>, kind)
+    <span class="k">for</span> k, v <span class="ow">in</span> settings.items():
+        <span class="k">if</span> hasattr(m, k): setattr(m, k, v)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+<span class="k">def</span> <span class="nf">select_random</span>(seed):
+    <span class="sd">&quot;&quot;&quot;Edit Mode, vertex select, Select &gt; Select Random with 50% and this seed.&quot;&quot;&quot;</span>
+    activate(model); bpy.ops.object.mode_set(mode=<span class="s2">&quot;EDIT&quot;</span>); bpy.context.tool_settings.mesh_select_mode = (<span class="kc">True</span>, <span class="kc">False</span>, <span class="kc">False</span>)
+    bpy.ops.mesh.select_all(action=<span class="s2">&quot;DESELECT&quot;</span>)
+    <span class="k">if</span> NEW: bpy.ops.mesh.select_random(ratio=<span class="mf">0.5</span>, seed=seed)
+    <span class="k">else</span>: bpy.ops.mesh.select_random(percent=<span class="mi">50</span>, seed=seed)
+    bpy.ops.object.mode_set(mode=<span class="s2">&quot;OBJECT&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">delete_selected</span>():
+    bpy.ops.object.mode_set(mode=<span class="s2">&quot;EDIT&quot;</span>); bpy.ops.mesh.delete(type=<span class="s2">&quot;VERT&quot;</span>); bpy.ops.object.mode_set(mode=<span class="s2">&quot;OBJECT&quot;</span>)
+
+
+<span class="c1"># 1. The cube, side 2, typed in corner by corner and face by face. In Blender 2.74 to 2.77a, Add &gt; Mesh &gt; Cube makes exactly this list.</span>
+<span class="c1">#    In 2.78 and later each face starts at another corner, which changes the numbers of the corners after subdivision.</span>
+bm = bmesh.new(); corners = [bm.verts.new((x, y, z)) <span class="k">for</span> x <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">1</span>) <span class="k">for</span> y <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">1</span>) <span class="k">for</span> z <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">1</span>)]
+<span class="k">for</span> face <span class="ow">in</span> (<span class="s2">&quot;1320&quot;</span>, <span class="s2">&quot;3762&quot;</span>, <span class="s2">&quot;7546&quot;</span>, <span class="s2">&quot;5104&quot;</span>, <span class="s2">&quot;0264&quot;</span>, <span class="s2">&quot;5731&quot;</span>): bm.faces.new([corners[int(k)] <span class="k">for</span> k <span class="ow">in</span> face])
+bm.normal_update(); mesh = bpy.data.meshes.new(<span class="s2">&quot;cube&quot;</span>); bm.to_mesh(mesh); bm.free(); model = add(<span class="s2">&quot;model&quot;</span>, mesh)
+modifier(<span class="s2">&quot;SUBSURF&quot;</span>, levels=<span class="mi">3</span>, use_limit_surface=<span class="kc">False</span>); keep(<span class="s2">&quot;cube, subdivided 3 times&quot;</span>)
+<span class="k">if</span> bpy.app.background:
+    <span class="k">with</span> open(<span class="s2">&quot;breadth_cube.txt&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="s2">&quot;# BREADTH after step 1, from breadth_blender.py: a cube of side 2, subdivided three times. v: a corner, x y z in Blender&#39;s units. e: an edge, two corners counted from 0. f: a face, four corners</span>\n<span class="s2">&quot;</span>)
+        f.writelines(<span class="s2">&quot;v </span>%.6f<span class="s2"> </span>%.6f<span class="s2"> </span>%.6f\n<span class="s2">&quot;</span> % tuple(v.co) <span class="k">for</span> v <span class="ow">in</span> model.data.vertices); f.writelines(<span class="s2">&quot;e </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % tuple(e.vertices) <span class="k">for</span> e <span class="ow">in</span> model.data.edges)
+        f.writelines(<span class="s2">&quot;f </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % tuple(p.vertices) <span class="k">for</span> p <span class="ow">in</span> model.data.polygons)
+
+<span class="c1"># 2. Half of the corners are deleted at random.</span>
+select_random(SEEDS[<span class="mi">0</span>]); model.data.vertices[EXTRA].select = <span class="kc">True</span>; delete_selected(); keep(<span class="s2">&quot;random corners deleted&quot;</span>)
+
+<span class="c1"># 3. Solidify gives every corner a second one, 5 units away through the middle. The clamp keeps that distance small wherever a</span>
+<span class="c1">#    corner still has an edge. A corner without an edge has nothing to limit it and lands on the far side.</span>
+modifier(<span class="s2">&quot;SOLIDIFY&quot;</span>, thickness=<span class="mf">5.0</span>, thickness_clamp=LIMIT); keep(<span class="s2">&quot;Solidify&quot;</span>)
+<span class="k">if</span> bpy.app.background:
+    <span class="k">with</span> open(<span class="s2">&quot;breadth_mesh.txt&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="s2">&quot;# BREADTH after step 3, from breadth_blender.py, seed </span>%d<span class="s2">. v: a corner, x y z in Blender&#39;s units. e: an edge, two corners counted from 0</span>\n<span class="s2">&quot;</span> % SEEDS[<span class="mi">0</span>])
+        f.writelines(<span class="s2">&quot;v </span>%.6f<span class="s2"> </span>%.6f<span class="s2"> </span>%.6f\n<span class="s2">&quot;</span> % tuple(v.co) <span class="k">for</span> v <span class="ow">in</span> model.data.vertices); f.writelines(<span class="s2">&quot;e </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % tuple(e.vertices) <span class="k">for</span> e <span class="ow">in</span> model.data.edges)
+
+<span class="c1"># 4 and 5. Two full turns in 16 steps, which are the modifier&#39;s own settings. The first is about Z, the second about Y.</span>
+modifier(<span class="s2">&quot;SCREW&quot;</span>, axis=<span class="s2">&quot;Z&quot;</span>); keep(<span class="s2">&quot;Screw about Z&quot;</span>)
+modifier(<span class="s2">&quot;SCREW&quot;</span>, axis=<span class="s2">&quot;Y&quot;</span>); keep(<span class="s2">&quot;Screw about Y&quot;</span>)
+
+<span class="c1"># 6. Half of the corners are deleted at random again.</span>
+select_random(SEEDS[<span class="mi">1</span>]); delete_selected(); keep(<span class="s2">&quot;random corners deleted again&quot;</span>)
+
+<span class="c1"># 7. Half of those left are moved towards their common middle, as the Scale command does.</span>
+select_random(SEEDS[<span class="mi">2</span>]); chosen = [v <span class="k">for</span> v <span class="ow">in</span> model.data.vertices <span class="k">if</span> v.select]
+middle = [sum(v.co[i] <span class="k">for</span> v <span class="ow">in</span> chosen) / len(chosen) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>)]
+<span class="k">for</span> v <span class="ow">in</span> chosen: v.co = [middle[i] + (v.co[i] - middle[i]) * SHRINK <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>)]
+keep(<span class="s2">&quot;random corners moved inwards&quot;</span>)
+
+<span class="c1"># 8. Everything inside four upright regions is deleted, as if selected with a rectangle in the view from above.</span>
+<span class="k">for</span> v <span class="ow">in</span> model.data.vertices:
+    x, y = v.co[<span class="mi">0</span>] * UNIT, v.co[<span class="mi">1</span>] * UNIT; v.select = any(a &lt; x &lt; b <span class="ow">and</span> c &lt; y &lt; d <span class="k">for</span> a, b, c, d <span class="ow">in</span> REGIONS)
+<span class="k">for</span> part <span class="ow">in</span> list(model.data.edges) + list(model.data.polygons): part.select = all(model.data.vertices[k].select <span class="k">for</span> k <span class="ow">in</span> part.vertices)
+activate(model); delete_selected(); keep(<span class="s2">&quot;regions deleted&quot;</span>)
+
+<span class="c1"># 9. The last full turn, about Z. Each edge becomes a ring of 16 faces, and the faces are what BREADTH sends.</span>
+modifier(<span class="s2">&quot;SCREW&quot;</span>, axis=<span class="s2">&quot;Z&quot;</span>); keep(<span class="s2">&quot;Screw about Z, the result&quot;</span>)
+
+bpy.data.objects.remove(model, do_unlink=<span class="kc">True</span>)
+print(<span class="s2">&quot;Blender </span>%s<span class="s2">: </span>%s<span class="s2">&quot;</span> % (bpy.app.version_string, <span class="s2">&quot;every step has the size of BREADTH&#39;s&quot;</span> <span class="k">if</span> all(steps) <span class="k">else</span> <span class="s2">&quot;this is NOT BREADTH&#39;s model: another version or other settings&quot;</span>))
+<span class="k">if</span> bpy.app.background: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(<span class="s2">&quot;breadth.blend&quot;</span>))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

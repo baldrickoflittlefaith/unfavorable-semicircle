@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="one_recording.py"><meta property="og:description" content="Shows that all 36 spoken letters and digits were cut from one recording."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/unknown-voice/one_recording.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>one_recording.py · Unfavorable Semicircle</title><meta name="description" content="Shows that all 36 spoken letters and digits were cut from one recording.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/unknown-voice/">checks/unknown-voice/</a></p><h1>one_recording.py</h1><p>Shows that all 36 spoken letters and digits were cut from one recording.</p><p class="dim">380 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/unknown-voice/one_recording.py">Open the plain file</a> · <button type="button" class="site-save" data-save="one_recording.py" hidden>Download</button> (19 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/april-10.html">The April 10 series</a></li><li><a href="../../../../wiki/brill.html">BRILL</a></li><li><a href="../../../../wiki/el.html">EL</a></li><li><a href="../../../../wiki/lee.html">LEE</a></li><li><a href="../../../../wiki/ria.html">RIA</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that all 36 spoken letters and digits were cut from one recording. Written to be read.</span>
+
+<span class="sd">    python3 one_recording.py                       downloads one reading and 36 clips (3 MB)</span>
+<span class="sd">    python3 one_recording.py FOLDER                names the character in every clip of a folder</span>
+<span class="sd">    python3 one_recording.py FOLDER videos.csv     the same, against the transcript</span>
+<span class="sd">    python3 one_recording.py FOLDER nil.txt        the same for clips whose title is a number,</span>
+<span class="sd">                                                   against a list of characters (lee.csv, el.csv)</span>
+
+<span class="sd">WHAT IT SHOWS. In the video 100453 a man reads A to Z and then 0 to 9, in 67 seconds. The clips</span>
+<span class="sd">that say one character hold pieces of this reading, and not the character spoken once more.</span>
+
+<span class="sd">TEST 1, ONE RECORDING. The sound of each clip is slid along the reading. Two waves are compared by</span>
+<span class="sd">their likeness (correlation): 1 is identical, 0 unrelated. A person who says &quot;A&quot; twice makes two</span>
+<span class="sd">waves that differ in detail, so a clip spoken separately would fit no place at nearly 1.</span>
+<span class="sd">   CONTROL: the best other place in the reading.</span>
+<span class="sd">TEST 2, WHICH CAME FIRST. The long reading could also have been joined from 36 separate files. Some</span>
+<span class="sd">clips run on into the pause in which the next clip begins. If both were cut from the reading, they</span>
+<span class="sd">hold the same faint noise there. If the files had been separate, each would have a noise of its</span>
+<span class="sd">own.</span>
+<span class="sd">   CONTROL: the noise of the first clip against that of other pauses in the reading.</span>
+<span class="sd">TEST 3, THE MISSING PITCHES. How loud the reading is between 1,800 and 4,700 hertz, and on either</span>
+<span class="sd">side.</span>
+
+<span class="sd">GIVEN. That he reads A to Z and then 0 to 9, in this order. The words are found by the program,</span>
+<span class="sd">from the pauses between them. After the last word comes a short noise, which gets the sign #.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg. Clips of any season are fetched with get_files.py and clips.tsv.</span>
+
+<span class="sd">EXPECTED. All 36 clips fit their place at 0.99 or more, and any other place at 0.9 or less. 14</span>
+<span class="sd">pairs of clips overlap, and all share their noise: 0.9 or more, against 0.3 or less elsewhere.</span>
+<span class="sd">FOLDER prints * for a clip that plays the whole reading, + for one that plays its first five</span>
+<span class="sd">seconds (&quot;A, B, C&quot;), ? for one that fits nowhere, and . for silence. With a list, the count of</span>
+<span class="sd">agreeing clips stands beside a CONTROL, the same list moved by one place, which luck decides.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+READING = (<span class="s2">&quot;original unnamed series/100000/&quot;</span>, <span class="s2">&quot;100453-9zdcg1wzGYU.mp4&quot;</span>, <span class="s2">&quot;ff809bf3&quot;</span>)
+<span class="c1"># The first clip of each character from BRILL 21002 on, where the better copies begin: its name</span>
+<span class="c1"># without the sign, its checksum (CRC-32), and the character in this wiki&#39;s transcript, used for</span>
+<span class="c1"># comparison only</span>
+CLIPS = [
+    (<span class="s2">&quot;BRILL 21002-oJKWDdUh55E.mp4&quot;</span>, <span class="s2">&quot;c50597c0&quot;</span>, <span class="s2">&quot;L&quot;</span>),
+    (<span class="s2">&quot;BRILL 21003-EFIxdna_gSY.mp4&quot;</span>, <span class="s2">&quot;08c541dd&quot;</span>, <span class="s2">&quot;7&quot;</span>),
+    (<span class="s2">&quot;BRILL 21004-E5_84LxLi-c.mp4&quot;</span>, <span class="s2">&quot;48076d8d&quot;</span>, <span class="s2">&quot;G&quot;</span>),
+    (<span class="s2">&quot;BRILL 21005-0O2EYeeWUeE.mp4&quot;</span>, <span class="s2">&quot;0f17358c&quot;</span>, <span class="s2">&quot;D&quot;</span>),
+    (<span class="s2">&quot;BRILL 21006-6BEuptzkBnc.mp4&quot;</span>, <span class="s2">&quot;122181ba&quot;</span>, <span class="s2">&quot;J&quot;</span>),
+    (<span class="s2">&quot;BRILL 21007-v3UYFxK6DhY.mp4&quot;</span>, <span class="s2">&quot;3350889a&quot;</span>, <span class="s2">&quot;9&quot;</span>),
+    (<span class="s2">&quot;BRILL 21008-QKeMBza7tTU.mp4&quot;</span>, <span class="s2">&quot;5a6ba630&quot;</span>, <span class="s2">&quot;Z&quot;</span>),
+    (<span class="s2">&quot;BRILL 21009-IprN2iQNbZg.mp4&quot;</span>, <span class="s2">&quot;daaec959&quot;</span>, <span class="s2">&quot;Y&quot;</span>),
+    (<span class="s2">&quot;BRILL 21010-V6GuUvjs4q0.mp4&quot;</span>, <span class="s2">&quot;5aec84fe&quot;</span>, <span class="s2">&quot;U&quot;</span>),
+    (<span class="s2">&quot;BRILL 21011-S3O_k8cA-YQ.mp4&quot;</span>, <span class="s2">&quot;95d79e39&quot;</span>, <span class="s2">&quot;I&quot;</span>),
+    (<span class="s2">&quot;BRILL 21012-JdQcFX1BPZc.mp4&quot;</span>, <span class="s2">&quot;684d2e2c&quot;</span>, <span class="s2">&quot;B&quot;</span>),
+    (<span class="s2">&quot;BRILL 21013-kcdYb3tjBrM.mp4&quot;</span>, <span class="s2">&quot;335e03f2&quot;</span>, <span class="s2">&quot;F&quot;</span>),
+    (<span class="s2">&quot;BRILL 21016-fzQkbpANFzA.mp4&quot;</span>, <span class="s2">&quot;f97347f2&quot;</span>, <span class="s2">&quot;O&quot;</span>),
+    (<span class="s2">&quot;BRILL 21017-p8P8mScs414.mp4&quot;</span>, <span class="s2">&quot;e15ad877&quot;</span>, <span class="s2">&quot;K&quot;</span>),
+    (<span class="s2">&quot;BRILL 21021-u-o6CCEkznA.mp4&quot;</span>, <span class="s2">&quot;ea0afdb5&quot;</span>, <span class="s2">&quot;3&quot;</span>),
+    (<span class="s2">&quot;BRILL 21024-tKMVQnm9-ag.mp4&quot;</span>, <span class="s2">&quot;ec410196&quot;</span>, <span class="s2">&quot;S&quot;</span>),
+    (<span class="s2">&quot;BRILL 21027-3sF2g7wkAAc.mp4&quot;</span>, <span class="s2">&quot;4658bef1&quot;</span>, <span class="s2">&quot;R&quot;</span>),
+    (<span class="s2">&quot;BRILL 21029-QuK1mfaHk0Y.mp4&quot;</span>, <span class="s2">&quot;b520152c&quot;</span>, <span class="s2">&quot;6&quot;</span>),
+    (<span class="s2">&quot;BRILL 21031-erM80tJNskU.mp4&quot;</span>, <span class="s2">&quot;ffbd6176&quot;</span>, <span class="s2">&quot;X&quot;</span>),
+    (<span class="s2">&quot;BRILL 21032-Zq7JKVgeqDY.mp4&quot;</span>, <span class="s2">&quot;21706ce0&quot;</span>, <span class="s2">&quot;A&quot;</span>),
+    (<span class="s2">&quot;BRILL 21034-4Mf7Qpc0CI4.mp4&quot;</span>, <span class="s2">&quot;61474d83&quot;</span>, <span class="s2">&quot;N&quot;</span>),
+    (<span class="s2">&quot;BRILL 21035-2nEbnHZFi5U.mp4&quot;</span>, <span class="s2">&quot;944baf2a&quot;</span>, <span class="s2">&quot;E&quot;</span>),
+    (<span class="s2">&quot;BRILL 21036-VcxHAxQRbp8.mp4&quot;</span>, <span class="s2">&quot;f561b4f7&quot;</span>, <span class="s2">&quot;P&quot;</span>),
+    (<span class="s2">&quot;BRILL 21038-N-MUur3vx8A.mp4&quot;</span>, <span class="s2">&quot;bafef197&quot;</span>, <span class="s2">&quot;M&quot;</span>),
+    (<span class="s2">&quot;BRILL 21040-wK6oqom_Dv8.mp4&quot;</span>, <span class="s2">&quot;099e1235&quot;</span>, <span class="s2">&quot;1&quot;</span>),
+    (<span class="s2">&quot;BRILL 21042-GnIfxJKiug0.mp4&quot;</span>, <span class="s2">&quot;30963bdb&quot;</span>, <span class="s2">&quot;H&quot;</span>),
+    (<span class="s2">&quot;BRILL 21048-ncjNu_arvx0.mp4&quot;</span>, <span class="s2">&quot;5c436ca8&quot;</span>, <span class="s2">&quot;8&quot;</span>),
+    (<span class="s2">&quot;BRILL 21051-Uun6D4bB2mM.mp4&quot;</span>, <span class="s2">&quot;b48cba05&quot;</span>, <span class="s2">&quot;2&quot;</span>),
+    (<span class="s2">&quot;BRILL 21062-O8hPaDuVYhk.mp4&quot;</span>, <span class="s2">&quot;c68704d4&quot;</span>, <span class="s2">&quot;5&quot;</span>),
+    (<span class="s2">&quot;BRILL 21072-hgQA8ruZPGE.mp4&quot;</span>, <span class="s2">&quot;16056ef4&quot;</span>, <span class="s2">&quot;T&quot;</span>),
+    (<span class="s2">&quot;BRILL 21085--LstgDa3Ros.mp4&quot;</span>, <span class="s2">&quot;7654e5b0&quot;</span>, <span class="s2">&quot;W&quot;</span>),
+    (<span class="s2">&quot;BRILL 21119-ElUV9zrJIlQ.mp4&quot;</span>, <span class="s2">&quot;180973c4&quot;</span>, <span class="s2">&quot;V&quot;</span>),
+    (<span class="s2">&quot;BRILL 21120-nlNnRVMbKKs.mp4&quot;</span>, <span class="s2">&quot;b1d2c8b3&quot;</span>, <span class="s2">&quot;C&quot;</span>),
+    (<span class="s2">&quot;BRILL 21126-L2aFo-MGNVw.mp4&quot;</span>, <span class="s2">&quot;682620f2&quot;</span>, <span class="s2">&quot;4&quot;</span>),
+    (<span class="s2">&quot;BRILL 21136-g_Vap3MCGeM.mp4&quot;</span>, <span class="s2">&quot;c7d3b1ca&quot;</span>, <span class="s2">&quot;Q&quot;</span>),
+    (<span class="s2">&quot;BRILL 21155-uXfKpnEHW7I.mp4&quot;</span>, <span class="s2">&quot;7a759548&quot;</span>, <span class="s2">&quot;0&quot;</span>),
+]
+CHARACTERS = <span class="s2">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#&quot;</span>
+RATE = <span class="mi">22050</span>                      <span class="c1"># samples a second</span>
+LIMIT = <span class="mf">0.95</span>                      <span class="c1"># a clip that fits less well than this is not named</span>
+
+
+<span class="c1"># ------------------------------------------------------------ Files</span>
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    name = <span class="s2">&quot;</span>\u2650<span class="s2">&quot;</span> + name
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_sound</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>,
+                          <span class="s2">&quot;1&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="c1"># ------------------------------------------------------------ The words of the reading</span>
+
+<span class="k">def</span> <span class="nf">find_words</span>(reading):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The middle of each word, in samples. A word is a loud stretch; pauses under 0.3 seconds are</span>
+<span class="sd">    ignored.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    pitches = np.fft.rfft(reading)                                 <span class="c1"># only the pitches of the voice</span>
+    hertz = np.fft.rfftfreq(len(reading), <span class="mi">1</span> / RATE)
+    pitches[(hertz &lt; <span class="mi">90</span>) | (hertz &gt; <span class="mi">1700</span>)] = <span class="mi">0</span>
+    reading = np.fft.irfft(pitches, len(reading))
+    step = RATE // <span class="mi">50</span>                                              <span class="c1"># 0.02 seconds</span>
+    level = np.sqrt((reading[:len(reading) // step * step].reshape(-<span class="mi">1</span>, step) ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>))
+    loud = np.flatnonzero(level &gt; <span class="mf">0.1</span> * level.max())
+    ends = np.flatnonzero(np.diff(loud) &gt; <span class="mi">15</span>)
+    first, last = loud[np.r_[<span class="mi">0</span>, ends + <span class="mi">1</span>]], loud[np.r_[ends, len(loud) - <span class="mi">1</span>]]
+    <span class="k">return</span> (first + last + <span class="mi">1</span>) / <span class="mi">2</span> * step
+
+
+<span class="c1"># ---------------------------------------- Test 1: sliding a clip along the reading</span>
+
+<span class="k">def</span> <span class="nf">without_silence</span>(clip):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Clips are filled up to their length with silence. Only the part cut from the recording is kept.</span>
+<span class="sd">    Its pauses hold faint noise, so the limit is very low, and is applied to steps of 0.01 seconds.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    step = RATE // <span class="mi">100</span>
+    level = np.sqrt((clip[:len(clip) // step * step].reshape(-<span class="mi">1</span>, step) ** <span class="mi">2</span>).mean(axis=<span class="mi">1</span>))
+    loud = np.flatnonzero(level &gt; <span class="mf">0.00005</span>)
+    <span class="k">return</span> clip[loud[<span class="mi">0</span>] * step:(loud[-<span class="mi">1</span>] + <span class="mi">1</span>) * step] <span class="k">if</span> len(loud) <span class="k">else</span> clip[:<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, reading):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with the reading at every place.&quot;&quot;&quot;</span>
+    length = len(piece)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(reading) + length)))
+    piece = piece - piece.mean()
+    <span class="c1"># The sums of products at all places at once, by the Fourier transform</span>
+    products = np.fft.irfft(np.fft.rfft(reading, size) * np.conj(np.fft.rfft(piece, size)), size)
+    products = products[:len(reading) - length + <span class="mi">1</span>]
+    <span class="c1"># Divided by the strength of both, so that loudness does not matter</span>
+    sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(reading)], np.r_[<span class="mi">0</span>, np.cumsum(reading ** <span class="mi">2</span>)]
+    strength = squares[length:] - squares[:-length] - (sums[length:]
+                                                       - sums[:-length]) ** <span class="mi">2</span> / length
+    <span class="k">return</span> products / np.sqrt(np.maximum(strength, <span class="mf">1e-9</span>) * (piece @ piece))
+
+
+<span class="k">def</span> <span class="nf">locate</span>(clip, reading, words):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns the character, the piece, its place, its likeness, and the best likeness at another</span>
+<span class="sd">    word.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    piece = without_silence(clip)
+    <span class="k">if</span> len(piece) &lt; RATE // <span class="mi">10</span>:
+        <span class="k">return</span> <span class="s2">&quot;.&quot;</span>, piece, <span class="mi">0</span>, <span class="mf">0.0</span>, <span class="mf">0.0</span>
+    <span class="k">if</span> len(piece) &gt; len(reading) - <span class="mi">100</span>:                            <span class="c1"># the whole reading, or more</span>
+        n = min(len(piece), len(reading))
+        whole = max(np.corrcoef(piece[:n - <span class="mi">4000</span>], reading[shift:shift + n - <span class="mi">4000</span>])[<span class="mi">0</span>, <span class="mi">1</span>]
+                    <span class="k">for</span> shift <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">4000</span>)) <span class="k">if</span> n &gt; RATE * <span class="mi">30</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="k">return</span> (<span class="s2">&quot;*&quot;</span> <span class="k">if</span> whole &gt; LIMIT <span class="k">else</span> <span class="s2">&quot;?&quot;</span>), piece, <span class="mi">0</span>, whole, <span class="mf">0.0</span>
+    likeness = slide(piece, reading)
+    place = int(np.argmax(likeness))
+    elsewhere = likeness.copy()
+    elsewhere[max(<span class="mi">0</span>, place - RATE // <span class="mi">5</span>):place + RATE // <span class="mi">5</span>] = <span class="mi">0</span>
+    <span class="k">if</span> likeness[place] &lt; LIMIT:
+        character = <span class="s2">&quot;?&quot;</span>
+    <span class="k">elif</span> len(piece) &gt; <span class="mi">30</span> * RATE:
+        character = <span class="s2">&quot;*&quot;</span>
+    <span class="k">elif</span> len(piece) &gt; <span class="mi">4</span> * RATE:
+        character = <span class="s2">&quot;+&quot;</span>
+    <span class="k">else</span>:
+        character = CHARACTERS[int(np.argmin(np.abs(words - place - len(piece) / <span class="mi">2</span>)))]
+    <span class="k">return</span> character, piece, place, likeness[place], elsewhere.max()
+
+
+<span class="c1"># ---------------------------------------- Test 2: the noise that two clips share</span>
+
+<span class="k">def</span> <span class="nf">finer</span>(wave, times=<span class="mi">8</span>):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The same wave with 8 times as many samples, so that two can be laid on each other exactly.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    pitches = np.fft.rfft(wave)
+    pitches = np.r_[pitches, np.zeros(len(wave) * times // <span class="mi">2</span> + <span class="mi">1</span> - len(pitches))]
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave) * times)
+
+
+<span class="k">def</span> <span class="nf">best_match</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    The highest likeness of two stretches when one is moved by up to 3 samples, in steps of 1/8.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    one, other, edge = finer(one), finer(other), <span class="mi">240</span>
+    middle = one[edge:-edge]
+    <span class="k">return</span> max(np.corrcoef(middle, other[edge + move:len(other) - edge + move])[<span class="mi">0</span>, <span class="mi">1</span>]
+               <span class="k">for</span> move <span class="ow">in</span> range(-<span class="mi">24</span>, <span class="mi">25</span>))
+
+
+<span class="k">def</span> <span class="nf">shared_noise</span>(found, reading):
+    <span class="sd">&quot;&quot;&quot;Compares neighbouring clips directly with each other, in the time that both hold.&quot;&quot;&quot;</span>
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. NEIGHBOURING CLIPS THAT HOLD THE SAME MOMENT, compared with each other&quot;</span>)
+    chance, passed, total, room = np.random.default_rng(<span class="mi">1</span>), <span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">30</span>
+    <span class="k">for</span> one, other <span class="ow">in</span> zip(CHARACTERS[:<span class="mi">35</span>], CHARACTERS[<span class="mi">1</span>:<span class="mi">36</span>]):
+        (piece, start), (next_piece, next_start) = found[one], found[other]
+        first, last = next_start + RATE // <span class="mi">100</span>, start + len(piece) - RATE // <span class="mi">100</span>
+        <span class="k">if</span> last - first &lt; RATE * <span class="mf">0.035</span>:
+            <span class="k">continue</span>
+        a = piece[first - start - room:last - start + room]
+        b = next_piece[first - next_start - room:last - next_start + room]
+        length = min(len(a), len(b))
+        likeness = best_match(a[:length], b[:length])
+        <span class="c1"># Other quiet places: not louder than twice this one</span>
+        quiet = []
+        <span class="k">while</span> len(quiet) &lt; <span class="mi">200</span>:
+            place = int(chance.integers(<span class="mi">0</span>, <span class="mi">62</span> * RATE))
+            stretch = reading[place:place + length]
+            <span class="k">if</span> abs(place - first) &gt; RATE // <span class="mi">2</span> <span class="ow">and</span> stretch.std() &lt; <span class="mi">2</span> * a.std():
+                quiet.append(best_match(a[:length], stretch))
+        limit = np.percentile(quiet, <span class="mi">99</span>)
+        passed, total = passed + (likeness &gt; limit), total + <span class="mi">1</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{one}<span class="s2"> and </span>{other}<span class="s2">: </span>{(last - first) / RATE:<span class="s2">.2f</span>}<span class="s2"> s in both, likeness &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{likeness:<span class="s2">.2f</span>}<span class="s2">. &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, other pauses: under </span>{limit:<span class="s2">.2f</span>}<span class="s2"> in 99 of 100&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{passed}<span class="s2"> of </span>{total}<span class="s2"> pairs share their noise. If that is all of them, the clips of &quot;</span>
+          <span class="s2">&quot;these pairs&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">   were cut from one recording. For characters in no pair this test can say nothing.&quot;</span>)
+
+
+<span class="c1"># ---------------------------------------- Test 3: the missing pitches</span>
+
+<span class="k">def</span> <span class="nf">missing_pitches</span>(reading_file):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, reading_file, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+                          <span class="s2">&quot;-ac&quot;</span>,
+                          <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, <span class="s2">&quot;44100&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    sound = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    windows = np.lib.stride_tricks.sliding_window_view(sound, <span class="mi">4096</span>)[::<span class="mi">2048</span>] * np.hanning(<span class="mi">4096</span>)
+    power = (np.abs(np.fft.rfft(windows)) ** <span class="mi">2</span>).mean(axis=<span class="mi">0</span>)
+    hertz = np.fft.rfftfreq(<span class="mi">4096</span>, <span class="mi">1</span> / <span class="mi">44100</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. LOUDNESS OF THE READING, in decibels below the first range&quot;</span>)
+    reference = <span class="kc">None</span>
+    <span class="k">for</span> low, high <span class="ow">in</span> ((<span class="mi">1000</span>, <span class="mi">1600</span>), (<span class="mi">1800</span>, <span class="mi">4700</span>), (<span class="mi">4900</span>, <span class="mi">8000</span>)):
+        level = <span class="mi">10</span> * np.log10(power[(hertz &gt;= low) &amp; (hertz &lt; high)].mean())
+        reference = level <span class="k">if</span> reference <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> reference
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{low:<span class="s2">,</span>}<span class="s2"> to </span>{high:<span class="s2">,</span>}<span class="s2"> Hz: </span>{level - reference:<span class="s2">6.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   The middle range is weaker than both others. A poor microphone loses pitches &quot;</span>
+          <span class="s2">&quot;gradually and&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">   does not leave a gap.&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------ All together</span>
+
+<span class="k">def</span> <span class="nf">test_36_clips</span>(reading_file, reading, words):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. EACH CLIP AT ITS BEST PLACE IN THE READING&quot;</span>)
+    found, best, others, wrong = {}, [], [], []
+    <span class="k">for</span> name, checksum, listed <span class="ow">in</span> CLIPS:
+        clip = load_sound(fetch(<span class="s2">&quot;BRILL series/&quot;</span>, name, checksum))
+        character, piece, place, likeness, elsewhere = locate(clip, reading, words)
+        found[character] = piece, place
+        best.append(likeness)
+        others.append(elsewhere)
+        wrong += [name] * (character != listed)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name.split(<span class="s1">&#39;-&#39;</span>)[<span class="mi">0</span>]}<span class="s2">: </span>{character}<span class="s2"> at </span>{place / RATE:<span class="s2">5.2f</span>}<span class="s2"> s, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{len(piece) / RATE:<span class="s2">.2f</span>}<span class="s2"> s &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;long, likeness </span>{likeness:<span class="s2">.3f</span>}<span class="s2">. CONTROL, best elsewhere </span>{elsewhere:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   lowest likeness </span>{min(best):<span class="s2">.3f</span>}<span class="s2">; highest at any other place </span>{max(others):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   different characters: </span>{len(found)}<span class="s2"> of 36. Clips that differ from the transcript: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(wrong)}<span class="s2">&quot;</span>)
+    <span class="k">if</span> sorted(found) != sorted(CHARACTERS[:<span class="mi">36</span>]):
+        sys.exit(<span class="s2">&quot;   Not all 36 characters were found, so the next test cannot be made.&quot;</span>)
+    shared_noise(found, reading)
+    missing_pitches(reading_file)
+
+
+<span class="k">def</span> <span class="nf">read_numbered</span>(table):
+    <span class="sd">&quot;&quot;&quot;{number of the clip: character} from a text of characters or a table with the columns</span>
+<span class="sd">    &quot;number&quot; and &quot;transcript&quot;. The character at place 0 belongs to clip 0.&quot;&quot;&quot;</span>
+    <span class="k">if</span> table.endswith(<span class="s2">&quot;.txt&quot;</span>):
+        <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+            <span class="k">return</span> dict(enumerate(file.read().strip()))
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file))
+    <span class="k">return</span> {int(row[<span class="s2">&quot;number&quot;</span>]): row[<span class="s2">&quot;transcript&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> rows} <span class="k">if</span> <span class="s2">&quot;transcript&quot;</span> <span class="ow">in</span> rows[<span class="mi">0</span>] <span class="k">else</span> {}
+
+
+<span class="k">def</span> <span class="nf">compare_numbers</span>(named, numbered):
+    <span class="sd">&quot;&quot;&quot;`named` holds the number in each title and the character that was heard.&quot;&quot;&quot;</span>
+    <span class="k">for</span> step, title <span class="ow">in</span> ((<span class="mi">0</span>, <span class="s2">&quot;the same as in the list&quot;</span>), (<span class="mi">1</span>, <span class="s2">&quot;CONTROL, the list moved by one place&quot;</span>)):
+        pairs = [(heard, numbered[number + step]) <span class="k">for</span> number, heard <span class="ow">in</span> named
+                 <span class="k">if</span> len(numbered.get(number + step, <span class="s2">&quot;&quot;</span>)) == <span class="mi">1</span> <span class="ow">and</span> heard != <span class="s2">&quot;.&quot;</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: </span>{sum(a == b <span class="k">for</span> a, b <span class="ow">in</span> pairs):<span class="s2">,</span>}<span class="s2"> of </span>{len(pairs):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+        <span class="k">if</span> <span class="ow">not</span> step:
+            wrong = [(number, heard, numbered[number]) <span class="k">for</span> number, heard <span class="ow">in</span> named
+                     <span class="k">if</span> number <span class="ow">in</span> numbered <span class="ow">and</span> heard <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;.&quot;</span>, numbered[number])]
+            <span class="k">for</span> number, heard, listed <span class="ow">in</span> wrong[:<span class="mi">10</span>]:
+                print(<span class="sa">f</span><span class="s2">&quot;   clip </span>{number}<span class="s2">: heard </span>{heard}<span class="s2">, listed </span>{listed}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">name_clips</span>(folder, table, reading, words):
+    clips = [name <span class="k">for</span> name <span class="ow">in</span> sorted(os.listdir(folder)) <span class="k">if</span> name.endswith((<span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.webm&quot;</span>,
+                                                                           <span class="s2">&quot;.mkv&quot;</span>))]
+    listed, named = {}, []
+    numbered = read_numbered(table) <span class="k">if</span> table <span class="k">else</span> {}
+    <span class="k">if</span> table <span class="ow">and</span> <span class="ow">not</span> numbered:
+        <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+            listed = {row[<span class="s2">&quot;youtube_id&quot;</span>]: row[<span class="s2">&quot;char&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file)}
+    text, best, others, agree, compared = <span class="s2">&quot;&quot;</span>, [], [], <span class="mi">0</span>, <span class="mi">0</span>
+    <span class="k">for</span> name <span class="ow">in</span> clips:
+        character, _, _, likeness, elsewhere = locate(load_sound(os.path.join(folder, name)),
+                                                      reading, words)
+        text += character
+        number = re.search(<span class="sa">r</span><span class="s2">&quot;(\d+)\.\w+$&quot;</span>, name)              <span class="c1"># the number at the end of the title</span>
+        <span class="k">if</span> number:
+            named.append((int(number.group(<span class="mi">1</span>)), character))
+        <span class="k">if</span> character <span class="ow">not</span> <span class="ow">in</span> <span class="s2">&quot;.?&quot;</span>:
+            best.append(likeness)
+            others.append(elsewhere)
+        address = os.path.splitext(name)[<span class="mi">0</span>][-<span class="mi">11</span>:]
+        <span class="k">if</span> address <span class="ow">in</span> listed:
+            sign = {<span class="s2">&quot;silence&quot;</span>: <span class="s2">&quot;.&quot;</span>, <span class="s2">&quot;ABC&quot;</span>: <span class="s2">&quot;+&quot;</span>, CHARACTERS[:<span class="mi">36</span>]: <span class="s2">&quot;*&quot;</span>}.get(listed[address],
+                                                                          listed[address])
+            compared += <span class="mi">1</span>
+            agree += character == (sign <span class="k">if</span> len(sign) == <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(clips)}<span class="s2"> clips, in the order of their names:&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(text[start:start + <span class="mi">80</span>] <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(text), <span class="mi">80</span>)))
+    <span class="k">if</span> best:
+        print(<span class="sa">f</span><span class="s2">&quot;lowest likeness of a clip that was named </span>{min(best):<span class="s2">.3f</span>}<span class="s2">. CONTROL, highest at &quot;</span>
+              <span class="s2">&quot;any other &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;place </span>{max(others):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    <span class="k">if</span> numbered:
+        compare_numbers(named, numbered)
+    <span class="k">elif</span> table:
+        print(<span class="sa">f</span><span class="s2">&quot;the same as in the transcript: </span>{agree}<span class="s2"> of </span>{compared}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">2</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isdir(arguments[<span class="mi">0</span>]) <span class="ow">or</span> (
+            arguments[<span class="mi">1</span>:] <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">1</span>])):
+        sys.exit(<span class="s2">&quot;There is no such folder or table here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    reading_file = fetch(*READING)
+    reading = load_sound(reading_file)
+    words = find_words(reading)
+    print(<span class="sa">f</span><span class="s2">&quot;the reading: </span>{len(reading) / RATE:<span class="s2">.1f</span>}<span class="s2"> seconds, </span>{len(words)}<span class="s2"> separate sounds&quot;</span>)
+    <span class="k">if</span> len(words) != len(CHARACTERS):
+        sys.exit(<span class="s2">&quot;There should be 37: 36 characters and a noise at the end.&quot;</span>)
+    <span class="k">if</span> arguments:
+        name_clips(arguments[<span class="mi">0</span>], arguments[<span class="mi">1</span>] <span class="k">if</span> arguments[<span class="mi">1</span>:] <span class="k">else</span> <span class="kc">None</span>, reading, words)
+    <span class="k">else</span>:
+        test_36_clips(reading_file, reading, words)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

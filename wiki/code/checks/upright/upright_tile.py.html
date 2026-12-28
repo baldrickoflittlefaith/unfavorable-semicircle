@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="upright_tile.py"><meta property="og:description" content="Shows that the bars of the video UPRIGHT are the grid of the video DELOCK, made smaller and repeated like a tile (step 2), and that the fine pattern between them is the still picture with which DELOCK begins (step 3)."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/upright/upright_tile.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>upright_tile.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the bars of the video UPRIGHT are the grid of the video DELOCK, made smaller and repeated like a tile (step 2), and that the fine pattern between them is the still picture with which DELOCK begins (step 3).">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/upright/">checks/upright/</a></p><h1>upright_tile.py</h1><p>Shows that the bars of the video UPRIGHT are the grid of the video DELOCK, made smaller and repeated like a tile (step 2), and that the fine pattern between them is the still picture with which DELOCK begins (step 3).</p><p class="dim">246 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/upright/upright_tile.py">Open the plain file</a> · <button type="button" class="site-save" data-save="upright_tile.py" hidden>Download</button> (13 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the bars of the video UPRIGHT are the grid of the video DELOCK, made smaller and</span>
+<span class="sd">repeated like a tile (step 2), and that the fine pattern between them is the still picture with</span>
+<span class="sd">which DELOCK begins (step 3). Written to be read.</span>
+
+<span class="sd">    python3 upright_tile.py UPRIGHT.webm DELOCK.webm [other videos ...]</span>
+
+<span class="sd">with the names that the files have. The other videos are controls.</span>
+
+<span class="sd">WHAT IT SHOWS</span>
+<span class="sd">  1. UPRIGHT repeats itself. Its frames move a little from side to side, so they are first moved</span>
+<span class="sd">     back onto one another and averaged. The average is then compared with itself, moved by 30 to</span>
+<span class="sd">     46 points down or across. CONTROL: all distances but the best.</span>
+<span class="sd">  2. The repeated picture has the grid of DELOCK, about 0.39 times as large. DELOCK (100 x 100 points) is made</span>
+<span class="sd">     smaller, repeated and laid under UPRIGHT (50 x 50 points) at every place and in several sizes.</span>
+<span class="sd">     CONTROLS: DELOCK turned and mirrored, places more than 5 points of DELOCK away from the best,</span>
+<span class="sd">     and the other videos. The bars of DELOCK alone, white on black, fit almost as well as DELOCK</span>
+<span class="sd">     itself. So this step shows the grid and says nothing about the pattern between the bars.</span>
+<span class="sd">  3. It is the still picture that opens DELOCK, its first three seconds. Later the grid of DELOCK</span>
+<span class="sd">     stays and the fine pattern behind it changes. So the average of the whole video is taken away,</span>
+<span class="sd">     from DELOCK and from UPRIGHT, and what is left of UPRIGHT between the bars is compared with</span>
+<span class="sd">     what is left of every three seconds of DELOCK. The size and place are those of step 2.</span>
+<span class="sd">     CONTROL: all other seconds; and the two halves of UPRIGHT&#39;s frames, each by itself.</span>
+<span class="sd">  4. How much of UPRIGHT this still explains. A point of UPRIGHT is predicted from the 7 x 7 points</span>
+<span class="sd">     of the small picture around its place; the 49 weights are the same everywhere (such a rule can</span>
+<span class="sd">     sharpen or soften a picture, but not draw one). They are found by least squares on seven</span>
+<span class="sd">     eighths of the picture and tested on the last eighth, in turn. A point and its repeat are</span>
+<span class="sd">     always in the same eighth.</span>
+<span class="sd">  5. What is left is no compression noise. A film is made from the still alone, with the movements</span>
+<span class="sd">     of UPRIGHT, packed as a video of the same kind (VP8), once finely and once coarsely, and</span>
+<span class="sd">     measured in the same way. The pictures of UPRIGHT take up about 36,500 bytes.</span>
+
+<span class="sd">GIVEN. That frames 128 to 169 of UPRIGHT are left out: the picture is lost there and returns bit by</span>
+<span class="sd">bit. That the bars of DELOCK are the points brighter than 100 of 255 on average.</span>
+
+<span class="sd">EXPECTED</span>
+<span class="sd">  1. 39 points, down and across, at 0.95 both times. Other distances 0.7 at most.</span>
+<span class="sd">  2. 0.75, at a size of 0.39; the bars alone 0.72. Other places 0.44 at most, turned or mirrored</span>
+<span class="sd">     0.47, other videos 0.24.</span>
+<span class="sd">  3. The window that begins at second 0, at 0.33 in the first half of the frames and 0.41 in the</span>
+<span class="sd">     second. Windows from second 3 on 0.18 at most. (A finer method on the wiki, which moves the</span>
+<span class="sd">     frames by quarters of a point and applies the weights of step 4, gives 0.5 and 0.6.)</span>
+<span class="sd">  4. 77%. What is left, 23%, has no known origin.</span>
+<span class="sd">  5. The film made from the still alone leaves 0.7% if packed finely and 1.5% if packed coarsely.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg (with the usual encoder libvpx) and video_steps.py in the same</span>
+<span class="sd">folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, pictures
+
+LOST = range(<span class="mi">128</span>, <span class="mi">170</span>)                                 <span class="c1"># frames of UPRIGHT without a whole picture</span>
+SIZES = np.arange(<span class="mf">0.36</span>, <span class="mf">0.4201</span>, <span class="mf">0.005</span>)                 <span class="c1"># how much smaller DELOCK may be</span>
+FARTHEST = <span class="mi">3</span>                                           <span class="c1"># points by which a frame may have moved</span>
+SECOND = <span class="mi">30</span>                                            <span class="c1"># frames</span>
+
+
+<span class="k">def</span> <span class="nf">moved</span>(picture, down, across):
+    <span class="sd">&quot;&quot;&quot;The picture moved by whole points; the edge is continued with its last points.&quot;&quot;&quot;</span>
+    wide = np.pad(picture, FARTHEST, mode=<span class="s2">&quot;edge&quot;</span>)
+    down, across = FARTHEST - down, FARTHEST - across
+    <span class="k">return</span> wide[down:down + len(picture), across:across + len(picture)]
+
+
+<span class="k">def</span> <span class="nf">lined_up</span>(frames):
+    <span class="sd">&quot;&quot;&quot;Moves every frame to where it fits the average of all best, three times over.&quot;&quot;&quot;</span>
+    steps = range(-FARTHEST, FARTHEST + <span class="mi">1</span>)
+    moves = [(down, across) <span class="k">for</span> down <span class="ow">in</span> steps <span class="k">for</span> across <span class="ow">in</span> steps]
+    inner = slice(FARTHEST, -FARTHEST)
+    average = frames.mean(axis=<span class="mi">0</span>)
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):
+        chosen = [max(moves, key=<span class="k">lambda</span> m: likeness(moved(f, *m)[inner, inner],
+                                                    average[inner, inner])) <span class="k">for</span> f <span class="ow">in</span> frames]
+        fitted = np.array([moved(f, *m) <span class="k">for</span> f, m <span class="ow">in</span> zip(frames, chosen)])
+        average = fitted.mean(axis=<span class="mi">0</span>)
+    <span class="k">return</span> fitted, chosen
+
+
+<span class="k">def</span> <span class="nf">cover</span>(start, size, points, first=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;How much of each of the 100 rows of the repeated picture lies under each row of UPRIGHT.</span>
+<span class="sd">    `start` is the row of the picture under UPRIGHT&#39;s row 0; `size` is 0.39 or so.&quot;&quot;&quot;</span>
+    table = np.zeros((points, <span class="mi">100</span>))
+    <span class="k">for</span> row <span class="ow">in</span> range(points):
+        begin = start + (first + row) / size
+        end = begin + <span class="mi">1</span> / size
+        <span class="k">for</span> one <span class="ow">in</span> range(int(np.floor(begin)), int(np.ceil(end))):
+            table[row, one % <span class="mi">100</span>] += (min(one + <span class="mi">1</span>, end) - max(one, begin)) * size
+    <span class="k">return</span> table
+
+
+<span class="k">def</span> <span class="nf">laid_under</span>(picture, place, border=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;The picture, made smaller and repeated, as it lies under the 50 x 50 points of UPRIGHT.&quot;&quot;&quot;</span>
+    down, across, row, column = place
+    points = <span class="mi">50</span> + <span class="mi">2</span> * border
+    <span class="k">return</span> (cover(row, down, points, -border) @ picture
+            @ cover(column, across, points, -border).T)
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(picture, target):
+    <span class="sd">&quot;&quot;&quot;Tries all sizes and every second row and column. Returns the likeness, the place, and the</span>
+<span class="sd">    best likeness at the same size more than 5 rows or columns away.&quot;&quot;&quot;</span>
+    goal = (target - target.mean()) / target.std() / target.size
+    best = (-<span class="mi">1</span>, <span class="kc">None</span>)
+    starts = np.arange(<span class="mi">0</span>, <span class="mi">100</span>, <span class="mi">2</span>)
+    <span class="k">for</span> size <span class="ow">in</span> SIZES:
+        covers = np.array([cover(start, size, <span class="mi">50</span>) <span class="k">for</span> start <span class="ow">in</span> starts])
+        scores = np.zeros((<span class="mi">50</span>, <span class="mi">50</span>))
+        <span class="k">for</span> i, rows <span class="ow">in</span> enumerate(covers):
+            laid = np.einsum(<span class="s2">&quot;jk,ckl-&gt;cjl&quot;</span>, rows @ picture, covers.transpose(<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">1</span>))
+            scores[i] = (laid * goal).sum(axis=(<span class="mi">1</span>, <span class="mi">2</span>)) / laid.std(axis=(<span class="mi">1</span>, <span class="mi">2</span>))
+        i, j = np.unravel_index(scores.argmax(), scores.shape)
+        <span class="k">if</span> scores[i, j] &gt; best[<span class="mi">0</span>]:
+            best, all_scores = (scores[i, j], (size, size, starts[i], starts[j])), scores
+    score, place = best
+    apart = [np.abs((starts - start + <span class="mi">50</span>) % <span class="mi">100</span> - <span class="mi">50</span>) &gt; <span class="mi">5</span> <span class="k">for</span> start <span class="ow">in</span> place[<span class="mi">2</span>:]]
+    <span class="k">return</span> score, place, all_scores[apart[<span class="mi">0</span>][:, <span class="kc">None</span>] | apart[<span class="mi">1</span>][<span class="kc">None</span>, :]].max()
+
+
+<span class="k">def</span> <span class="nf">refined</span>(picture, target, place):
+    <span class="sd">&quot;&quot;&quot;Improves the two sizes and the place in smaller and smaller steps.&quot;&quot;&quot;</span>
+    place, score = list(place), likeness(laid_under(picture, place), target)
+    <span class="k">for</span> step <span class="ow">in</span> (<span class="mi">1</span>, <span class="mf">0.5</span>, <span class="mf">0.25</span>, <span class="mf">0.12</span>, <span class="mf">0.06</span>):
+        better = <span class="kc">True</span>
+        <span class="k">while</span> better:
+            better = <span class="kc">False</span>
+            <span class="k">for</span> i, unit <span class="ow">in</span> enumerate((<span class="mf">0.004</span>, <span class="mf">0.004</span>, <span class="mi">1</span>, <span class="mi">1</span>)):
+                <span class="k">for</span> sign <span class="ow">in</span> (<span class="mi">1</span>, -<span class="mi">1</span>):
+                    trial = place.copy()
+                    trial[i] += sign * step * unit
+                    <span class="k">if</span> (new := likeness(laid_under(picture, trial), target)) &gt; score + <span class="mf">1e-6</span>:
+                        place, score, better = trial, new, <span class="kc">True</span>
+    <span class="k">return</span> place, score
+
+
+<span class="k">def</span> <span class="nf">explained</span>(target, picture, place):
+    <span class="sd">&quot;&quot;&quot;The prediction of every point from the 7 x 7 points around its place, and its share.&quot;&quot;&quot;</span>
+    wide = laid_under(picture, place, border=<span class="mi">3</span>)
+    around = np.stack([wide[i:i + <span class="mi">50</span>, j:j + <span class="mi">50</span>].ravel() <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">7</span>) <span class="k">for</span> j <span class="ow">in</span> range(<span class="mi">7</span>)], <span class="mi">1</span>)
+    rows, columns = np.mgrid[:<span class="mi">50</span>, :<span class="mi">50</span>] % <span class="mi">39</span>
+    group = ((rows // <span class="mi">5</span> * <span class="mi">3</span> + columns // <span class="mi">5</span> * <span class="mi">5</span>) % <span class="mi">8</span>).ravel()       <span class="c1"># eighths, in blocks of 5 x 5</span>
+    values, predicted = target.ravel(), np.zeros(<span class="mi">2500</span>)
+    <span class="k">for</span> eighth <span class="ow">in</span> range(<span class="mi">8</span>):
+        known, asked = group != eighth, group == eighth
+        middle, level = around[known].mean(axis=<span class="mi">0</span>), values[known].mean()
+        a = around[known] - middle
+        weights = np.linalg.solve(a.T @ a + <span class="mi">30</span> * len(a) * np.eye(<span class="mi">49</span>), a.T @ (values[known] - level))
+        predicted[asked] = (around[asked] - middle) @ weights + level
+    share = <span class="mi">1</span> - ((values - predicted) ** <span class="mi">2</span>).sum() / ((values - values.mean()) ** <span class="mi">2</span>).sum()
+    <span class="k">return</span> predicted.reshape(<span class="mi">50</span>, <span class="mi">50</span>), share
+
+
+<span class="k">def</span> <span class="nf">packed</span>(frames, quality):
+    <span class="sd">&quot;&quot;&quot;The frames as a VP8 video, and read back from it. A higher number is a coarser video.&quot;&quot;&quot;</span>
+    name = <span class="sa">f</span><span class="s2">&quot;upright-from-delock-alone-</span>{quality}<span class="s2">.webm&quot;</span>
+    data = frames.round().clip(<span class="mi">0</span>, <span class="mi">255</span>).astype(np.uint8).tobytes()
+    subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span>,
+                    <span class="s2">&quot;-s&quot;</span>, <span class="s2">&quot;50x50&quot;</span>, <span class="s2">&quot;-r&quot;</span>, <span class="s2">&quot;30&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-c:v&quot;</span>, <span class="s2">&quot;libvpx&quot;</span>,
+                    <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-b:v&quot;</span>, <span class="s2">&quot;5M&quot;</span>, <span class="s2">&quot;-qmin&quot;</span>, str(quality), <span class="s2">&quot;-qmax&quot;</span>, str(quality),
+                    name], input=data, check=<span class="kc">True</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{os.path.getsize(name):<span class="s2">,</span>}<span class="s2"> bytes;&quot;</span>, end=<span class="s2">&quot;&quot;</span>)
+    <span class="k">return</span> grey(name, <span class="mi">50</span>)
+
+
+<span class="k">def</span> <span class="nf">grey</span>(video, side):
+    <span class="k">return</span> np.array(list(pictures(video, side, grey=<span class="kc">True</span>)), dtype=float)
+
+
+<span class="k">def</span> <span class="nf">test_repeat</span>(average):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. UPRIGHT COMPARED WITH ITSELF, MOVED&quot;</span>)
+    <span class="k">for</span> name, picture <span class="ow">in</span> ((<span class="s2">&quot;down&quot;</span>, average), (<span class="s2">&quot;across&quot;</span>, average.T)):
+        scores = {k: likeness(picture[k:], picture[:-k]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">30</span>, <span class="mi">47</span>)}
+        best = max(scores, key=scores.get)
+        rest = max(score <span class="k">for</span> k, score <span class="ow">in</span> scores.items() <span class="k">if</span> abs(k - best) &gt; <span class="mi">1</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">6s</span>}<span class="s2"> by </span>{best}<span class="s2"> points: </span>{scores[best]:<span class="s2">.2f</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;other distances </span>{rest:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_delock</span>(average, delock, others):
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. DELOCK, MADE SMALLER AND REPEATED, UNDER UPRIGHT&quot;</span>)
+    score, place, elsewhere = best_place(delock, average)
+    place, score = refined(delock, average, place)
+    print(<span class="sa">f</span><span class="s2">&quot;   DELOCK: likeness </span>{score:<span class="s2">.2f</span>}<span class="s2">, </span>{place[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2"> times as high and </span>{place[<span class="mi">1</span>]:<span class="s2">.3f</span>}<span class="s2"> times &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;as wide</span>\n<span class="s2">   CONTROL, other places: </span>{elsewhere:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    bars = (delock &gt; <span class="mi">100</span>).astype(float)
+    print(<span class="sa">f</span><span class="s2">&quot;   the bars of DELOCK alone, white on black: </span>{refined(bars, average, place)[<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2">. &quot;</span>
+          <span class="s2">&quot;So this shows the grid only&quot;</span>)
+    turned = [best_place(np.rot90(side, k), average)[<span class="mi">0</span>]
+              <span class="k">for</span> side <span class="ow">in</span> (delock, delock[:, ::-<span class="mi">1</span>]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)][<span class="mi">1</span>:]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, DELOCK turned or mirrored, 7 ways: </span>{max(turned):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> others:
+        other = np.mean(list(pictures(video, <span class="mi">100</span>, grey=<span class="kc">True</span>)), axis=<span class="mi">0</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{video}<span class="s2">: </span>{best_place(other, average)[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">return</span> place
+
+
+<span class="k">def</span> <span class="nf">test_seconds</span>(halves, frames, place):
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE PATTERN BETWEEN THE BARS: WHICH THREE SECONDS OF DELOCK&quot;</span>)
+    whole = frames.mean(axis=<span class="mi">0</span>)
+    seconds = len(frames) // SECOND
+    windows = np.array([frames[SECOND * s:SECOND * (s + <span class="mi">3</span>)].mean(axis=<span class="mi">0</span>) - whole
+                        <span class="k">for</span> s <span class="ow">in</span> range(seconds - <span class="mi">2</span>)])
+    bars = laid_under((whole &gt; <span class="mi">100</span>).astype(float), place, border=<span class="mi">1</span>)
+    near = sum(bars[i:i + <span class="mi">50</span>, j:j + <span class="mi">50</span>] <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>) <span class="k">for</span> j <span class="ow">in</span> range(<span class="mi">3</span>)) / <span class="mi">9</span>
+    between = near &lt; <span class="mf">0.02</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{between.sum():<span class="s2">,</span>}<span class="s2"> of 2,500 points of UPRIGHT lie between the bars&quot;</span>)
+    <span class="k">for</span> name, half <span class="ow">in</span> zip((<span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;second&quot;</span>), halves):
+        rest = (half - explained(half, whole, place)[<span class="mi">0</span>])[between]
+        scores = np.array([likeness(laid_under(w, place)[between], rest) <span class="k">for</span> w <span class="ow">in</span> windows])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2"> half of the frames: best from second </span>{scores.argmax()}<span class="s2">, likeness &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{scores.max():<span class="s2">.2f</span>}<span class="s2">; </span>{len(scores) - <span class="mi">3</span>}<span class="s2"> windows from second 3 on: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{scores[<span class="mi">3</span>:].max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(upright, delock, others):
+    film = grey(upright, <span class="mi">50</span>)
+    kept = np.array([k <span class="k">for</span> k <span class="ow">in</span> range(len(film)) <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> LOST])
+    fitted, moves = lined_up(film[kept])
+    average = fitted.mean(axis=<span class="mi">0</span>)
+    halves = fitted[kept &lt; LOST.start].mean(axis=<span class="mi">0</span>), fitted[kept &gt;= LOST.stop].mean(axis=<span class="mi">0</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;UPRIGHT: </span>{len(film)}<span class="s2"> frames, </span>{len(kept)}<span class="s2"> used&quot;</span>)
+    test_repeat(average)
+    frames = grey(delock, <span class="mi">100</span>)
+    place = test_delock(average, frames.mean(axis=<span class="mi">0</span>), others)
+    test_seconds(halves, frames, place)
+
+    still = frames[:<span class="mi">3</span> * SECOND].mean(axis=<span class="mi">0</span>)
+    place, _ = refined(still, average, place)
+    share = explained(average, still, place)[<span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">4. THE STILL EXPLAINS </span>{share:<span class="s2">.0%</span>}<span class="s2"> OF UPRIGHT, and leaves </span>{<span class="mi">1</span> - share:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">5. A FILM MADE FROM THE STILL ALONE&quot;</span>)
+    wide = laid_under(still, place, border=FARTHEST)
+    made = np.array([wide[FARTHEST + d:FARTHEST + d + <span class="mi">50</span>, FARTHEST + a:FARTHEST + a + <span class="mi">50</span>]
+                     <span class="k">for</span> d, a <span class="ow">in</span> moves])
+    <span class="k">for</span> quality <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">40</span>):
+        again = lined_up(packed(made, quality))[<span class="mi">0</span>].mean(axis=<span class="mi">0</span>)
+        share = explained(again, still, refined(still, again, place)[<span class="mi">0</span>])[<span class="mi">1</span>]
+        print(<span class="sa">f</span><span class="s2">&quot; the still explains </span>{share:<span class="s2">.0%</span>}<span class="s2"> of it, and leaves </span>{<span class="mi">1</span> - share:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>], sys.argv[<span class="mi">3</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

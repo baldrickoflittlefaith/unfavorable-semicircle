@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="tiny_text.py"><meta property="og:description" content="Reads the line of tiny marks in GOLDEN as &quot;THERE IS ALWAYS MORE&quot;, drawn in the typeface Verdana."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/golden/tiny_text.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tiny_text.py · Unfavorable Semicircle</title><meta name="description" content="Reads the line of tiny marks in GOLDEN as &quot;THERE IS ALWAYS MORE&quot;, drawn in the typeface Verdana.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/golden/">checks/golden/</a></p><h1>tiny_text.py</h1><p>Reads the line of tiny marks in GOLDEN as &quot;THERE IS ALWAYS MORE&quot;, drawn in the typeface Verdana.</p><p class="dim">173 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/golden/tiny_text.py">Open the plain file</a> · <button type="button" class="site-save" data-save="tiny_text.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the line of tiny marks in GOLDEN as &quot;THERE IS ALWAYS MORE&quot;, drawn in the typeface Verdana.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 tiny_text.py &quot;GOLDEN-c2kTtzjAtf8.webm&quot; VERDANA.TTF</span>
+
+<span class="sd">THE TYPEFACE. Verdana belongs to Microsoft and is not offered here. It is on every computer with</span>
+<span class="sd">Windows (C:/Windows/Fonts/verdana.ttf) or macOS (/System/Library/Fonts/Supplemental/Verdana.ttf),</span>
+<span class="sd">and in Microsoft&#39;s &quot;core fonts for the web&quot;.</span>
+
+<span class="sd">WHAT IS IN THE PICTURE. Gray marks stand in rows 361 to 369 of GOLDEN&#39;s 769, from column 388 on.</span>
+<span class="sd">They repeat every 51 columns. The mean of all repeats is one round of 51 columns.</span>
+
+<span class="sd">HOW. A phrase is drawn 4 pixels high. The width of each letter is rounded to whole pixels, and a</span>
+<span class="sd">pixel that the letter only touches counts as letter. Only the outline is kept: the pixels beside a</span>
+<span class="sd">letter. The phrase must be 51 columns wide with no space after its end, because it follows itself.</span>
+<span class="sd">LIKENESS is 1 for equal and 0 for unrelated patterns; the mean of each row is taken off first, so</span>
+<span class="sd">that the two strong rows alone give nothing. Each phrase may be moved to its best place.</span>
+
+<span class="sd">CONTROLS</span>
+<span class="sd">  1. The length of a round: all lengths from 20 to 100 columns.</span>
+<span class="sd">  2. 1,200 other phrases of four words with the same numbers of letters and the same width, made</span>
+<span class="sd">     from the lists of common words below.</span>
+<span class="sd">  3. Phrases with one word exchanged. Some of them give the same outline.</span>
+
+<span class="sd">EXPECTED. 51 columns are the best length. The phrase reaches 0.922, and the best of 1,200 others</span>
+<span class="sd">0.563. THREE or THEME for THERE, and NONE for MORE, give exactly the same outline.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. At this size some letters look alike. The marks alone cannot tell THERE from</span>
+<span class="sd">THREE or THEME, or MORE from NONE. The words are certain only together with the sound of DUAL, which</span>
+<span class="sd">holds the phrase as text (dual_sentence.py). This program does not search other pictures for such lines.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow, ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image, ImageDraw, ImageFont
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+SIDE = <span class="mi">769</span>
+ROWS, FROM = slice(<span class="mi">361</span>, <span class="mi">370</span>), <span class="mi">388</span>
+ROUND = <span class="mi">51</span>
+HEIGHT = <span class="mi">4</span>
+PHRASE = <span class="s2">&quot;THERE IS ALWAYS MORE&quot;</span>
+OTHERS = <span class="mi">1200</span>
+WORDS = (
+    <span class="s2">&quot;ABOUT ABOVE AFTER AGAIN ALONG BEGIN BELOW BLACK BREAK BRING CARRY CAUSE CHILD CLEAN CLEAR CLOSE &quot;</span>
+    <span class="s2">&quot;COLOR COULD EARLY EARTH EVERY FIELD FINAL FIRST FOUND FRONT GREAT GREEN GROUP HEARD HEART HORSE &quot;</span>
+    <span class="s2">&quot;HOUSE LARGE LATER LEARN LEAVE LIGHT MIGHT MONEY MUSIC NEVER NIGHT NORTH OFTEN ORDER OTHER PAPER &quot;</span>
+    <span class="s2">&quot;PLACE PLANT POINT POWER QUICK RIGHT RIVER ROUND SHORT SMALL SOUND SOUTH SPACE STAND START STATE &quot;</span>
+    <span class="s2">&quot;STILL STORY STUDY TABLE THEIR THESE THING THINK THOSE TODAY UNDER UNTIL VOICE WATCH WATER WHERE &quot;</span>
+    <span class="s2">&quot;WHICH WHITE WHOLE WOMAN WORLD WOULD WRITE YOUNG&quot;</span>,
+    <span class="s2">&quot;AM AN AS AT BE BY DO GO HE IF IN IT ME MY NO OF ON OR SO TO UP US WE&quot;</span>,
+    <span class="s2">&quot;ACROSS ALMOST ANIMAL ANSWER APPEAR BEFORE BEHIND BETTER CANNOT CHANGE CIRCLE COURSE DURING &quot;</span>
+    <span class="s2">&quot;ENOUGH FAMILY FATHER FIGURE FOLLOW FRIEND GROUND HAPPEN ISLAND LETTER LISTEN LITTLE MOTHER &quot;</span>
+    <span class="s2">&quot;NOTICE NUMBER PEOPLE PERSON PLEASE RATHER REALLY RECORD SCHOOL SECOND SHOULD SIMPLE SINGLE &quot;</span>
+    <span class="s2">&quot;SPRING STREET STRONG SUMMER SYSTEM TOWARD TRAVEL VOWELS WINDOW WINTER WONDER YELLOW&quot;</span>,
+    <span class="s2">&quot;ALSO AREA AWAY BACK BASE BEEN BEST BLUE BOOK BOTH CALL CAME CITY COLD COME DARK DEEP DOOR DOWN &quot;</span>
+    <span class="s2">&quot;DRAW EACH EASY EVEN FACE FACT FALL FARM FAST FIND FIRE FISH FIVE FOOD FOOT FOUR FREE FROM GAVE &quot;</span>
+    <span class="s2">&quot;GIRL GIVE GOLD GOOD HAND HARD HAVE HEAR HELP HERE HIGH HOLD HOME IDEA INTO JUST KEEP KING KNOW &quot;</span>
+    <span class="s2">&quot;LAND LAST LEFT LESS LIFE LINE LIST LIVE LONG LOOK MAKE MANY MARK MIND MOON MOST MOVE MUCH NAME &quot;</span>
+    <span class="s2">&quot;NEAR NEXT ONCE ONLY OPEN OVER PAGE PART PLAN REST ROAD ROCK SAME SEEM SHIP SHOW SIDE SNOW SOME &quot;</span>
+    <span class="s2">&quot;SONG SOON STAR STAY STEP STOP SURE TAKE TALK TELL THAT THEM THEN THEY THIS TIME TREE TRUE TURN &quot;</span>
+    <span class="s2">&quot;UNIT VERY WAIT WALK WANT WARM WEEK WELL WENT WERE WHAT WHEN WILL WIND WITH WOOD WORD WORK YEAR&quot;</span>,
+)
+
+
+<span class="k">def</span> <span class="nf">read_marks</span>(video):
+    <span class="sd">&quot;&quot;&quot;1 for a gray mark, 0 for black, and nothing where the second picture stands.&quot;&quot;&quot;</span>
+    picture = colours(video)[:SIDE * SIDE].reshape(SIDE, SIDE, <span class="mi">3</span>)[ROWS, FROM:]
+    high, low = picture.max(axis=<span class="mi">2</span>), picture.min(axis=<span class="mi">2</span>)
+    <span class="k">return</span> np.where(high &lt; <span class="mi">16</span>, <span class="mf">0.0</span>, np.where(high - low &lt; <span class="mi">16</span>, <span class="mf">1.0</span>, np.nan))
+
+
+<span class="k">def</span> <span class="nf">one_round</span>(marks, length):
+    <span class="sd">&quot;&quot;&quot;The mean of all rounds of this length.&quot;&quot;&quot;</span>
+    known = np.isfinite(marks)
+    <span class="k">return</span> np.array([[marks[row, start::length][known[row, start::length]].mean()
+                      <span class="k">if</span> known[row, start::length].any() <span class="k">else</span> <span class="mi">0</span> <span class="k">for</span> start <span class="ow">in</span> range(length)]
+                     <span class="k">for</span> row <span class="ow">in</span> range(len(marks))])
+
+
+<span class="k">def</span> <span class="nf">test_the_length</span>(marks):
+    <span class="sd">&quot;&quot;&quot;How much of the spread of the marks a round of each length explains, on rounds not used for</span>
+<span class="sd">    the mean: the odd rounds are compared with the even ones.&quot;&quot;&quot;</span>
+    scores = {}
+    <span class="k">for</span> length <span class="ow">in</span> range(<span class="mi">20</span>, <span class="mi">101</span>):
+        turn = np.arange(marks.shape[<span class="mi">1</span>]) // length % <span class="mi">2</span>
+        halves = []
+        <span class="k">for</span> which <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+            part = np.where(turn == which, marks, np.nan)
+            halves.append(one_round(part, length))
+        scores[length] = (evened(halves[<span class="mi">0</span>]) * evened(halves[<span class="mi">1</span>])).sum()
+    best = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)[:<span class="mi">3</span>]
+    print(<span class="s2">&quot;1. LENGTH OF A ROUND, likeness of the odd and the even rounds&quot;</span>)
+    print(<span class="s2">&quot;   best: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{length}<span class="s2"> columns (</span>{scores[length]:<span class="s2">.2f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> length <span class="ow">in</span> best))
+
+
+<span class="k">def</span> <span class="nf">evened</span>(pattern):
+    pattern = pattern - pattern.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    <span class="k">return</span> pattern / (np.sqrt((pattern ** <span class="mi">2</span>).sum()) + <span class="mf">1e-9</span>)
+
+
+<span class="k">class</span> <span class="nc">Typeface</span>:
+    <span class="k">def</span> __init__(self, name):
+        self.small, self.large = (
+            ImageFont.truetype(name, size, layout_engine=ImageFont.Layout.BASIC)
+            <span class="k">for</span> size <span class="ow">in</span> (HEIGHT, <span class="mi">1000</span>))
+
+    <span class="k">def</span> <span class="nf">width</span>(self, text):
+        <span class="k">return</span> sum(int(self.large.getlength(c) * HEIGHT / <span class="mi">1000</span> + <span class="mf">0.5</span>) <span class="k">for</span> c <span class="ow">in</span> text)
+
+    <span class="k">def</span> <span class="nf">outline</span>(self, text):
+        <span class="sd">&quot;&quot;&quot;20 rows and one round of columns: what is beside a letter and no letter itself.&quot;&quot;&quot;</span>
+        letters, place = np.zeros((<span class="mi">20</span>, ROUND), bool), <span class="mi">0</span>
+        <span class="k">for</span> c <span class="ow">in</span> text:
+            paper = Image.new(<span class="s2">&quot;L&quot;</span>, (<span class="mi">24</span>, <span class="mi">20</span>))
+            ImageDraw.Draw(paper).text((<span class="mi">8</span>, <span class="mi">6</span>), c, <span class="mi">255</span>, font=self.small)
+            <span class="k">for</span> row, column <span class="ow">in</span> zip(*np.nonzero(np.asarray(paper) &gt; <span class="mi">2</span>)):
+                letters[row, (place + column - <span class="mi">8</span>) % ROUND] = <span class="kc">True</span>
+            place += self.width(c)
+        beside = np.roll(letters, <span class="mi">1</span>, <span class="mi">1</span>) | np.roll(letters, -<span class="mi">1</span>, <span class="mi">1</span>)
+        beside[<span class="mi">1</span>:] |= letters[:-<span class="mi">1</span>]
+        beside[:-<span class="mi">1</span>] |= letters[<span class="mi">1</span>:]
+        <span class="k">return</span> (beside &amp; ~letters).astype(float)
+
+
+<span class="k">def</span> <span class="nf">best_likeness</span>(outline, target):
+    rows = len(target)
+    best = -<span class="mi">1</span>
+    <span class="k">for</span> top <span class="ow">in</span> range(len(outline) - rows + <span class="mi">1</span>):
+        part = evened(outline[top:top + rows])
+        best = max(best, max((np.roll(part, move, axis=<span class="mi">1</span>) * target).sum()
+                             <span class="k">for</span> move <span class="ow">in</span> range(ROUND)))
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, name):
+    marks, typeface = read_marks(video), Typeface(name)
+    test_the_length(marks)
+    mean = one_round(marks, ROUND)
+    print(<span class="s2">&quot;</span>\n<span class="s2">   one round of 51 columns, the mean of all:&quot;</span>)
+    <span class="k">for</span> row <span class="ow">in</span> mean:
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;#&quot;</span> <span class="k">if</span> value &gt; <span class="mf">0.5</span> <span class="k">else</span> <span class="s2">&quot;.&quot;</span> <span class="k">for</span> value <span class="ow">in</span> row))
+    target = evened(mean)
+
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE PHRASE. Its width in this typeface: </span>{typeface.width(PHRASE)}<span class="s2"> columns&quot;</span>)
+    <span class="k">if</span> typeface.width(PHRASE) != ROUND:
+        sys.exit(<span class="s2">&quot;This typeface is not Verdana: the phrase would not repeat after 51 columns.&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{best_likeness(typeface.outline(PHRASE), target):<span class="s2">.3f</span>}<span class="s2">  </span>{PHRASE}<span class="s2">&quot;</span>)
+    chance, lists, others = np.random.default_rng(<span class="mi">1</span>), [part.split() <span class="k">for</span> part <span class="ow">in</span> WORDS], {}
+    <span class="k">while</span> len(others) &lt; OTHERS:
+        text = <span class="s2">&quot; &quot;</span>.join(chance.choice(words) <span class="k">for</span> words <span class="ow">in</span> lists)
+        <span class="k">if</span> text <span class="ow">not</span> <span class="ow">in</span> others <span class="ow">and</span> typeface.width(text) == ROUND:
+            others[text] = best_likeness(typeface.outline(text), target)
+    order = sorted(others, key=others.get, reverse=<span class="kc">True</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{OTHERS:<span class="s2">,</span>}<span class="s2"> other phrases: </span>{others[order[<span class="mi">0</span>]]:<span class="s2">.3f</span>}<span class="s2"> at most (</span>{order[<span class="mi">0</span>]}<span class="s2">), &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(list(others.values())):<span class="s2">.3f</span>}<span class="s2"> in the middle case&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. ONE WORD EXCHANGED&quot;</span>)
+    <span class="k">for</span> text <span class="ow">in</span> (<span class="s2">&quot;THREE IS ALWAYS MORE&quot;</span>, <span class="s2">&quot;THEME IS ALWAYS MORE&quot;</span>, <span class="s2">&quot;THERE IS ALWAYS NONE&quot;</span>,
+                 <span class="s2">&quot;THERE IS ALWAYS LESS&quot;</span>, <span class="s2">&quot;THERE IS NOTHING MORE&quot;</span>):
+        <span class="k">if</span> typeface.width(text) == ROUND:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{best_likeness(typeface.outline(text), target):<span class="s2">.3f</span>}<span class="s2">  </span>{text}<span class="s2">&quot;</span>)
+        <span class="k">else</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   does not fit: </span>{typeface.width(text)}<span class="s2"> columns  </span>{text}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">1</span>:])
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

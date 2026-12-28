@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="common.py"><meta property="og:description" content="Shared by the picture and sound tests here."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/families/lock-links/common.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>common.py · Unfavorable Semicircle</title><meta name="description" content="Shared by the picture and sound tests here.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/families/lock-links/">analysis/families/lock-links/</a></p><h1>common.py</h1><p>Shared by the picture and sound tests here.</p><p class="dim">50 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/families/lock-links/common.py">Open the plain file</a> · <button type="button" class="site-save" data-save="common.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared by the picture and sound tests here. numpy, Pillow and ffmpeg only.&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, os, re, subprocess
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+HERE = os.path.dirname(os.path.abspath(__file__)); P = HERE.rsplit(<span class="s2">&quot;/analysis/&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>]
+find = <span class="k">lambda</span> s: sorted(glob.glob(<span class="sa">f</span><span class="s2">&quot;</span>{P}<span class="s2">/one-offs/*/</span>{s}<span class="s2">&quot;</span>))[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">size</span>(f):
+    r = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, f], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    <span class="k">return</span> tuple(int(x) <span class="k">for</span> x <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;\d+&quot;</span>, r)[:<span class="mi">2</span>])
+
+
+<span class="k">def</span> <span class="nf">frames</span>(f, secs=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;Every stored frame, brightness only.&quot;&quot;&quot;</span>
+    w, h = size(f); t = [<span class="s2">&quot;-t&quot;</span>, str(secs)] <span class="k">if</span> secs <span class="k">else</span> []
+    b = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, f, *t, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(b[:len(b) // (w * h) * w * h], np.uint8).reshape(-<span class="mi">1</span>, h, w)
+
+
+<span class="k">def</span> <span class="nf">sources</span>():
+    <span class="sd">&quot;&quot;&quot;The single videos, and the first of each series, one file per name.&quot;&quot;&quot;</span>
+    out = {}
+    <span class="k">for</span> f <span class="ow">in</span> sorted(glob.glob(<span class="sa">f</span><span class="s2">&quot;</span>{P}<span class="s2">/one-offs/*/*&quot;</span>)) + sorted(glob.glob(<span class="sa">f</span><span class="s2">&quot;</span>{P}<span class="s2">/archive-org/unfavorablesemicircle_201912/youtube2/**/*.*&quot;</span>, recursive=<span class="kc">True</span>), key=<span class="k">lambda</span> f: [int(x) <span class="k">if</span> x.isdigit() <span class="k">else</span> x <span class="k">for</span> x <span class="ow">in</span> re.split(<span class="sa">r</span><span class="s2">&quot;(\d+)&quot;</span>, os.path.basename(f))]):
+        n = os.path.basename(f).replace(<span class="s2">&quot;♐&quot;</span>, <span class="s2">&quot;&quot;</span>).strip(); n = re.sub(<span class="sa">r</span><span class="s2">&quot;(-[\w-]</span>{11}<span class="s2">)?\.\w+$&quot;</span>, <span class="s2">&quot;&quot;</span>, n); n = <span class="s2">&quot;NUMBERED&quot;</span> <span class="k">if</span> n.isdigit() <span class="k">else</span> re.sub(<span class="sa">r</span><span class="s2">&quot;[ _]\d+$&quot;</span>, <span class="s2">&quot;&quot;</span>, n)
+        <span class="k">if</span> f.endswith((<span class="s2">&quot;.mp4&quot;</span>, <span class="s2">&quot;.webm&quot;</span>, <span class="s2">&quot;.mkv&quot;</span>)): out.setdefault(n, f)
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">shrink</span>(a, n=<span class="mi">50</span>):
+    <span class="k">return</span> np.asarray(Image.fromarray(a.astype(np.float32)).resize((n, n), Image.BOX), float)
+
+
+<span class="k">def</span> <span class="nf">other_pictures</span>(n0=<span class="mi">50</span>):
+    <span class="sd">&quot;&quot;&quot;name -&gt; n0 x n0 picture. Kept in work/ after the first run.&quot;&quot;&quot;</span>
+    f = HERE + <span class="sa">f</span><span class="s2">&quot;/work/others</span>{n0}<span class="s2">.npz&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(f):
+        os.makedirs(HERE + <span class="s2">&quot;/work&quot;</span>, exist_ok=<span class="kc">True</span>); o = {}
+        <span class="k">for</span> n, s <span class="ow">in</span> sources().items():
+            <span class="k">if</span> n <span class="ow">in</span> (<span class="s2">&quot;DELOCK&quot;</span>, <span class="s2">&quot;CRIMP&quot;</span>, <span class="s2">&quot;UPRIGHT&quot;</span>) <span class="ow">or</span> max(size(s)) &gt; <span class="mi">128</span>: <span class="k">continue</span>
+            v = frames(s, <span class="mi">120</span>)
+            <span class="k">for</span> k, a <span class="ow">in</span> ((<span class="s2">&quot;brightest&quot;</span>, v.max(<span class="mi">0</span>)), (<span class="s2">&quot;average&quot;</span>, v.mean(<span class="mi">0</span>))):
+                <span class="k">if</span> a.std() &gt; <span class="mi">3</span>: o[<span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2"> </span>{k}<span class="s2">&quot;</span>] = shrink(a, n0)
+        <span class="k">for</span> g <span class="ow">in</span> sorted(glob.glob(P + <span class="s2">&quot;/analysis/pictures-study/gallery/*.png&quot;</span>)):
+            <span class="k">if</span> <span class="s2">&quot;crimp&quot;</span> <span class="ow">not</span> <span class="ow">in</span> g: o[<span class="s2">&quot;composite &quot;</span> + os.path.basename(g)[:-<span class="mi">4</span>]] = shrink(np.asarray(Image.open(g).convert(<span class="s2">&quot;L&quot;</span>), float), n0)
+        np.savez(f, **o)
+    <span class="k">return</span> dict(np.load(f))
+
+
+ways = {<span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;mirrored, &#39;</span> <span class="k">if</span> m <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">turned </span>{<span class="mi">90</span> * k}<span class="s2">&quot;</span>: (<span class="k">lambda</span> a, k=k, m=m: np.rot90(a[:, ::-<span class="mi">1</span>] <span class="k">if</span> m <span class="k">else</span> a, k)) <span class="k">for</span> m <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)}
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

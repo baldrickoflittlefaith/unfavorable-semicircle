@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lines_settle.py"><meta property="og:description" content="Shows that the colors of the upright lines in FOND settle from top to bottom, as if every row had been calculated from the row above it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/fond/lines_settle.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lines_settle.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the colors of the upright lines in FOND settle from top to bottom, as if every row had been calculated from the row above it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/fond/">checks/fond/</a></p><h1>lines_settle.py</h1><p>Shows that the colors of the upright lines in FOND settle from top to bottom, as if every row had been calculated from the row above it.</p><p class="dim">98 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/fond/lines_settle.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lines_settle.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the colors of the upright lines in FOND settle from top to bottom, as if every row had</span>
+<span class="sd">been calculated from the row above it. Written to be read.</span>
+
+<span class="sd">    python3 lines_settle.py FOND-picture.png</span>
+
+<span class="sd">The picture, 200 x 228 pixels, is written by picture_size.py from the eight videos.</span>
+
+<span class="sd">WHAT IS MEASURED. In many lines a pixel has two of the three numbers red, green and blue. Their</span>
+<span class="sd">mixture is given as an angle: 0 degrees if there is only the first, 90 if there is only the second.</span>
+<span class="sd">The brightness, which changes from pixel to pixel, does not matter to it. The resting value of a column is</span>
+<span class="sd">the median of its rows 101 to 228.</span>
+
+<span class="sd">HOW. 1. The distance from the resting value is measured for red and green, row by row. 2. The rule: a</span>
+<span class="sd">pixel keeps the same share of this distance that the pixel above it has. The share is fitted on red</span>
+<span class="sd">and green in columns 1 to 100 only. 3. The rule is applied to pixels that were not used: columns 101</span>
+<span class="sd">to 200, and the two other pairs of colors. Only pixels are counted whose neighbor above is 3 to 30</span>
+<span class="sd">degrees from rest, because elsewhere there is nothing to predict.</span>
+
+<span class="sd">GIVEN. A number counts as present from 12 of 255 on, and as absent below 8. Columns with fewer than 30 such</span>
+<span class="sd">pixels in rows 101 to 228, or whose middle half is wider than 4 degrees, are left out.</span>
+
+<span class="sd">CONTROLS. The error if the color above simply stayed. The error of the same kind of rule, fitted and</span>
+<span class="sd">applied from bottom to top: in a finished picture of lines with noise no direction would be better.</span>
+
+<span class="sd">EXPECTED. Median distances of about 17 degrees in the first five rows and 0.5 in rows 36 to 40. The</span>
+<span class="sd">pixel keeps 0.75. On the unused pixels the rule errs by 0.7 to 1.8 degrees, an unchanged color by</span>
+<span class="sd">2.3 to 3.5, and the rule from bottom to top by 3.2 to 4.7.</span>
+
+<span class="sd">LIMIT. A filter that smears a finished picture downward would do the same. Needs Python 3, numpy and</span>
+<span class="sd">Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+PRESENT, ABSENT = <span class="mi">12</span>, <span class="mi">8</span>
+PAIRS = {<span class="s2">&quot;red and green&quot;</span>: (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>), <span class="s2">&quot;green and blue&quot;</span>: (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">0</span>), <span class="s2">&quot;red and blue&quot;</span>: (<span class="mi">0</span>, <span class="mi">2</span>, <span class="mi">1</span>)}
+
+
+<span class="k">def</span> <span class="nf">distances</span>(picture, pair):
+    <span class="sd">&quot;&quot;&quot;How far each pixel is from the resting mixture of its column, in degrees; empty (NaN) where</span>
+<span class="sd">    the pixel does not hold just these two colors or the column does not rest.&quot;&quot;&quot;</span>
+    first, second, absent = (picture[..., number].astype(float) <span class="k">for</span> number <span class="ow">in</span> pair)
+    angle = np.degrees(np.arctan2(second, first))
+    angle[(first &lt; PRESENT) | (second &lt; PRESENT) | (absent &gt;= ABSENT)] = np.nan
+    <span class="k">for</span> column <span class="ow">in</span> angle.T:
+        rest = column[<span class="mi">100</span>:][~np.isnan(column[<span class="mi">100</span>:])]
+        <span class="k">if</span> len(rest) &lt; <span class="mi">30</span> <span class="ow">or</span> np.subtract(*np.percentile(rest, (<span class="mi">75</span>, <span class="mi">25</span>))) &gt; <span class="mi">4</span>:
+            column[:] = np.nan
+        <span class="k">else</span>:
+            column -= np.median(rest)
+    <span class="k">return</span> angle
+
+
+<span class="k">def</span> <span class="nf">neighbors</span>(away, downwards=<span class="kc">True</span>):
+    <span class="sd">&quot;&quot;&quot;Each pixel that can be predicted, with the pixel from which it is predicted.&quot;&quot;&quot;</span>
+    known, wanted = (away[:-<span class="mi">1</span>], away[<span class="mi">1</span>:]) <span class="k">if</span> downwards <span class="k">else</span> (away[<span class="mi">1</span>:], away[:-<span class="mi">1</span>])
+    used = ~np.isnan(known) &amp; ~np.isnan(wanted) &amp; (np.abs(known) &gt;= <span class="mi">3</span>) &amp; (np.abs(known) &lt;= <span class="mi">30</span>)
+    <span class="k">return</span> known[used], wanted[used]
+
+
+<span class="k">def</span> <span class="nf">fit</span>(known, wanted):
+    <span class="sd">&quot;&quot;&quot;The share with the least squares of the errors, as on the wiki&#39;s page of FOND. The share with</span>
+<span class="sd">    the least median error is lower, 0.65, and predicts about as well.&quot;&quot;&quot;</span>
+    <span class="k">return</span> (known @ wanted) / (known @ known)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>))
+    <span class="k">if</span> picture.shape[:<span class="mi">2</span>] != (<span class="mi">228</span>, <span class="mi">200</span>):
+        sys.exit(<span class="s2">&quot;The picture should have 200 x 228 pixels.&quot;</span>)
+    away = {pair: distances(picture, numbers) <span class="k">for</span> pair, numbers <span class="ow">in</span> PAIRS.items()}
+    first = away[<span class="s2">&quot;red and green&quot;</span>]
+    print(<span class="s2">&quot;1. median distance of red and green from rest, in degrees&quot;</span>)
+    <span class="k">for</span> top <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">11</span>, <span class="mi">16</span>, <span class="mi">21</span>, <span class="mi">36</span>, <span class="mi">101</span>, <span class="mi">201</span>):
+        rows = np.abs(first[top - <span class="mi">1</span>:top + <span class="mi">4</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   rows </span>{top:<span class="s2">3</span>}<span class="s2"> to </span>{top + <span class="mi">4</span>:<span class="s2">3</span>}<span class="s2">: </span>{np.nanmedian(rows):<span class="s2">5.1f</span>}<span class="s2">&quot;</span>)
+    down = fit(*neighbors(first[:, :<span class="mi">100</span>]))
+    up = fit(*neighbors(first[:, :<span class="mi">100</span>], downwards=<span class="kc">False</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;2. a pixel keeps </span>{down:<span class="s2">.2f</span>}<span class="s2"> of the distance of the one above it (from bottom to top: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{up:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+    print(<span class="s2">&quot;3. median error on pixels not used     pixels   rule   CONTROL: unchanged   from below&quot;</span>)
+    <span class="k">for</span> title, part <span class="ow">in</span> ((<span class="s2">&quot;red and green, columns 101 to 200&quot;</span>, first[:, <span class="mi">100</span>:]),
+                        (<span class="s2">&quot;green and blue, all columns&quot;</span>, away[<span class="s2">&quot;green and blue&quot;</span>]),
+                        (<span class="s2">&quot;red and blue, all columns&quot;</span>, away[<span class="s2">&quot;red and blue&quot;</span>])):
+        known, wanted = neighbors(part)
+        below, above = neighbors(part, downwards=<span class="kc">False</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title:<span class="s2">36</span>}{len(known):<span class="s2">5</span>}{np.median(np.abs(wanted - down * known)):<span class="s2">8.1f</span>}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.median(np.abs(wanted - known)):<span class="s2">15.1f</span>}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{np.median(np.abs(above - up * below)):<span class="s2">17.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

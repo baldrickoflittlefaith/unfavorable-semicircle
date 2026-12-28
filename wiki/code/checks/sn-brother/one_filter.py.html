@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="one_filter.py"><meta property="og:description" content="Shows that one filter lies over the sound of all videos of BROTHER of Stabilitory Newing, and that RATE holds the recording of BROTHER 16 without it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/sn-brother/one_filter.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>one_filter.py · Unfavorable Semicircle</title><meta name="description" content="Shows that one filter lies over the sound of all videos of BROTHER of Stabilitory Newing, and that RATE holds the recording of BROTHER 16 without it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/sn-brother/">checks/sn-brother/</a></p><h1>one_filter.py</h1><p>Shows that one filter lies over the sound of all videos of BROTHER of Stabilitory Newing, and that RATE holds the recording of BROTHER 16 without it.</p><p class="dim">95 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/sn-brother/one_filter.py">Open the plain file</a> · <button type="button" class="site-save" data-save="one_filter.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that one filter lies over the sound of all videos of BROTHER of Stabilitory Newing, and</span>
+<span class="sd">that RATE holds the recording of BROTHER 16 without it. Written to be read.</span>
+
+<span class="sd">    python3 one_filter.py FOLDER RATE.webm        FOLDER holds the 56 videos</span>
+
+<span class="sd">A filter makes some pitches weaker, at the same place whatever is played. The notes in these</span>
+<span class="sd">sounds differ, so a gap that all have at the same pitch does not come from the notes.</span>
+
+<span class="sd">HOW. 1. For each video the average loudness is measured at 49 pitches from 200 to 3,200 Hz, a half</span>
+<span class="sd">tone apart. 2. Between 380 and 530 Hz, and between 1,070 and 1,300 Hz, the weakest pitch is looked</span>
+<span class="sd">for, and how far it lies below the pitches around: for the first gap those from 320 to 380 and</span>
+<span class="sd">from 530 to 600 Hz, for the second those from 1,300 to 1,500 Hz. 3. RATE is BROTHER 16&#39;s sound,</span>
+<span class="sd">played 1.132 times slower. Its pitches are therefore multiplied by 1.132, and the difference is</span>
+<span class="sd">taken: what is left is the filter alone.</span>
+
+<span class="sd">GIVEN. The two ranges, and the factor 1.132.</span>
+
+<span class="sd">CONTROL. RATE, measured in the same way as the others.</span>
+
+<span class="sd">EXPECTED. All 56 are weakest at 449 Hz, by 18 to 22 decibels, and at 1,199 Hz, by 4 to 11. RATE has</span>
+<span class="sd">no such gap: 1 decibel in both ranges. BROTHER 16 less RATE leaves 19 decibels at 449 Hz and 9 at</span>
+<span class="sd">1,199. The pitches are measured in half tones, so the true ones may lie 3% beside.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">16000</span>
+SIZE = <span class="mi">8192</span>
+SLOWER = <span class="mf">1.132</span>
+PITCHES = <span class="mi">200</span> * <span class="mi">2</span> ** (np.arange(<span class="mi">49</span>) / <span class="mi">12</span>)
+
+
+<span class="k">def</span> <span class="nf">loudness</span>(video, faster=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;The loudness at each pitch, in decibels.&quot;&quot;&quot;</span>
+    wave = sound(video, RATE, <span class="mi">0</span>)
+    window, power = np.hanning(SIZE), <span class="mi">0</span>
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(wave) - SIZE + <span class="mi">1</span>, SIZE):
+        power = power + np.abs(np.fft.rfft(wave[start:start + SIZE] * window)) ** <span class="mi">2</span>
+    hertz = np.fft.rfftfreq(SIZE, <span class="mi">1</span> / RATE) * faster
+    half = <span class="mi">2</span> ** (<span class="mi">1</span> / <span class="mi">24</span>)
+    <span class="k">return</span> <span class="mi">10</span> * np.log10([power[(hertz &gt;= pitch / half) &amp; (hertz &lt; pitch * half)].mean()
+                          <span class="k">for</span> pitch <span class="ow">in</span> PITCHES])
+
+
+<span class="k">def</span> <span class="nf">between</span>(low, high):
+    <span class="k">return</span> (PITCHES &gt;= low) &amp; (PITCHES &lt;= high)
+
+
+<span class="k">def</span> <span class="nf">gaps</span>(curve):
+    <span class="sd">&quot;&quot;&quot;For both gaps the weakest pitch and how many decibels it lies below its surroundings.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> inside, around <span class="ow">in</span> ((between(<span class="mi">380</span>, <span class="mi">530</span>), between(<span class="mi">320</span>, <span class="mi">380</span>) | between(<span class="mi">530</span>, <span class="mi">600</span>)),
+                           (between(<span class="mi">1070</span>, <span class="mi">1300</span>), between(<span class="mi">1300</span>, <span class="mi">1500</span>))):
+        lowest = curve[inside].min()
+        found += [PITCHES[inside][curve[inside].argmin()], curve[around].mean() - lowest]
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder, rate):
+    names = [name <span class="k">for</span> name <span class="ow">in</span> os.listdir(folder) <span class="k">if</span> re.search(<span class="sa">r</span><span class="s2">&quot;BROTHER \d+[-.]&quot;</span>, name)]
+    names.sort(key=<span class="k">lambda</span> name: int(re.search(<span class="sa">r</span><span class="s2">&quot;BROTHER (\d+)&quot;</span>, name)[<span class="mi">1</span>]))
+    <span class="k">if</span> <span class="ow">not</span> names:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The folder </span>{folder!r}<span class="s2"> holds no videos of BROTHER.&quot;</span>)
+    table = []
+    <span class="k">for</span> name <span class="ow">in</span> names:
+        curve = loudness(os.path.join(folder, name))
+        table.append(gaps(curve))
+        <span class="k">if</span> re.search(<span class="sa">r</span><span class="s2">&quot;BROTHER 16[-.]&quot;</span>, name):
+            sixteen = curve
+    table = np.array(table)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(names)}<span class="s2"> videos of BROTHER&quot;</span>)
+    <span class="k">for</span> words, k <span class="ow">in</span> ((<span class="s2">&quot;first gap &quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;second gap&quot;</span>, <span class="mi">2</span>)):
+        pitches, count = np.unique(np.round(table[:, k]), return_counts=<span class="kc">True</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2">: weakest at &quot;</span>
+              + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{pitch:<span class="s2">.0f</span>}<span class="s2"> Hz (</span>{number}<span class="s2">)&quot;</span> <span class="k">for</span> pitch, number <span class="ow">in</span> zip(pitches, count))
+              + <span class="sa">f</span><span class="s2">&quot;; </span>{table[:, k + <span class="mi">1</span>].min():<span class="s2">.0f</span>}<span class="s2"> to </span>{table[:, k + <span class="mi">1</span>].max():<span class="s2">.0f</span>}<span class="s2"> dB deep&quot;</span>)
+    plain = loudness(rate)
+    first, depth, second, other = gaps(plain)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, RATE itself: </span>{depth:<span class="s2">.0f</span>}<span class="s2"> dB at </span>{first:<span class="s2">.0f</span>}<span class="s2"> Hz, </span>{other:<span class="s2">.0f</span>}<span class="s2"> dB at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{second:<span class="s2">.0f</span>}<span class="s2"> Hz&quot;</span>)
+    first, depth, second, other = gaps(sixteen - loudness(rate, SLOWER))
+    print(<span class="sa">f</span><span class="s2">&quot;BROTHER 16 less RATE at the same pitches: </span>{depth:<span class="s2">.0f</span>}<span class="s2"> dB at </span>{first:<span class="s2">.0f</span>}<span class="s2"> Hz, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{other:<span class="s2">.0f</span>}<span class="s2"> dB at </span>{second:<span class="s2">.0f</span>}<span class="s2"> Hz&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">2</span>:<span class="mi">3</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

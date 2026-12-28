@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="delock_slide.py"><meta property="og:description" content="Shows that the changing picture under the grid of DELOCK is a copy of the still one, which slides by one cell at each of 86 steps and is multiplied by it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/delock/delock_slide.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>delock_slide.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the changing picture under the grid of DELOCK is a copy of the still one, which slides by one cell at each of 86 steps and is multiplied by it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/delock/">checks/delock/</a></p><h1>delock_slide.py</h1><p>Shows that the changing picture under the grid of DELOCK is a copy of the still one, which slides by one cell at each of 86 steps and is multiplied by it.</p><p class="dim">139 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/delock/delock_slide.py">Open the plain file</a> · <button type="button" class="site-save" data-save="delock_slide.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the changing picture under the grid of DELOCK is a copy of the still one, which slides</span>
+<span class="sd">by one cell at each of 86 steps and is multiplied by it. Written to be read.</span>
+
+<span class="sd">    python3 delock_slide.py &quot;♐DELOCK.mp4&quot;</span>
+
+<span class="sd">HOW. The frames between two changes are averaged, which gives 87 states. Pixels near a white line</span>
+<span class="sd">are left out everywhere.</span>
+<span class="sd">1. THE SLIDE. Each state is moved by 0 to 6 pixels to the right or down, or both, and compared with</span>
+<span class="sd">the next state. If a layer slides, a move other than none fits best, the same at every step.</span>
+<span class="sd">2. TIMES OR PLUS. The states are taken apart into a still layer (one color for each pixel) and a</span>
+<span class="sd">sliding layer (one color for each cell). This is done twice: once as if the two were multiplied,</span>
+<span class="sd">once as if they were added. Every fifth state is kept out, calculated from the two layers, and</span>
+<span class="sd">compared with the real one. The way of joining that the video uses has the smaller error.</span>
+<span class="sd">3. THE SAME PICTURE. The still layer is laid on the sliding one at every place.</span>
+<span class="sd">   CONTROL: the same with the sliding layer mirrored or turned, in seven ways. As the original</span>
+<span class="sd">   shares its colors and its softness, a likeness that comes from these would appear here as well.</span>
+
+<span class="sd">GIVEN. The width of a cell, 2.89 pixels, and that the slide goes 51 steps to the right and then</span>
+<span class="sd">35 down. Test 1 shows the directions by itself. In tests 2 and 3 a wrong path would blur the layers.</span>
+
+<span class="sd">EXPECTED. 1: 51 steps to the right and 35 down, by 2 to 4 pixels each. 2: multiplied, a smaller</span>
+<span class="sd">error in 17 of 17 states. 3: a likeness of 0.85, and 0.13 to 0.18 in the seven</span>
+<span class="sd">controls.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode, likeness
+
+STEP, CELL, WIDE = <span class="mf">2.89</span>, <span class="mf">2.90</span>, <span class="mi">160</span>          <span class="c1"># pixels of a step and of a cell; cells in a row</span>
+TOP = <span class="mf">2.175</span>                                 <span class="c1"># pixels: how far the first row of cells is cut off</span>
+RIGHT = <span class="mi">51</span>                                  <span class="c1"># steps to the right before the slide turns down</span>
+
+
+<span class="k">def</span> <span class="nf">states_of</span>(video):
+    <span class="sd">&quot;&quot;&quot;The average picture between two changes, and the pixels far from any white line.&quot;&quot;&quot;</span>
+    frames = np.frombuffer(decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                                  <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>), np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">100</span>, <span class="mi">100</span>, <span class="mi">3</span>)
+    change = [np.abs(a.astype(int) - b).mean() <span class="k">for</span> a, b <span class="ow">in</span> zip(frames[<span class="mi">1</span>:], frames)]
+    cuts = np.r_[<span class="mi">0</span>, np.flatnonzero(np.array(change) &gt;= <span class="mi">8</span>) + <span class="mi">1</span>, len(frames)]
+    states = np.array([frames[a:b].mean(axis=<span class="mi">0</span>) <span class="k">for</span> a, b <span class="ow">in</span> zip(cuts, cuts[<span class="mi">1</span>:])])
+    white = (states.min(axis=<span class="mi">3</span>) &gt; <span class="mi">90</span>).any(axis=<span class="mi">0</span>)
+    near = np.zeros_like(white)
+    <span class="k">for</span> down <span class="ow">in</span> range(-<span class="mi">3</span>, <span class="mi">4</span>):
+        <span class="k">for</span> right <span class="ow">in</span> range(-<span class="mi">3</span>, <span class="mi">4</span>):
+            near |= np.roll(white, (down, right), (<span class="mi">0</span>, <span class="mi">1</span>))
+    near[:<span class="mi">4</span>] = near[-<span class="mi">4</span>:] = near[:, :<span class="mi">4</span>] = near[:, -<span class="mi">4</span>:] = <span class="kc">True</span>
+    <span class="k">return</span> states, ~near
+
+
+<span class="k">def</span> <span class="nf">moved_likeness</span>(one, other, usable, down, right):
+    y, x = np.nonzero(usable[:<span class="mi">100</span> - down, :<span class="mi">100</span> - right] &amp; usable[down:, right:])
+    <span class="k">return</span> likeness(one[y, x], other[y + down, x + right])
+
+
+<span class="k">def</span> <span class="nf">cells_of</span>(step, y, x):
+    <span class="sd">&quot;&quot;&quot;Which cell of the sliding layer lies over each pixel at this step.&quot;&quot;&quot;</span>
+    row = np.floor((y + TOP - max(step - RIGHT, <span class="mi">0</span>) * STEP) / CELL).astype(int) + <span class="mi">50</span>
+    column = np.floor((x - min(step, RIGHT) * STEP) / CELL).astype(int) + <span class="mi">70</span>
+    <span class="k">return</span> row * WIDE + column
+
+
+<span class="k">def</span> <span class="nf">taken_apart</span>(values, cells, times):
+    <span class="sd">&quot;&quot;&quot;The still and the sliding layer that fit best (least squares, one after the other).&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">in_cells</span>(numbers):
+        <span class="k">return</span> np.stack([np.bincount(cells.ravel(), numbers[..., k].ravel(), WIDE * WIDE)
+                         <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)], axis=<span class="mi">1</span>)
+    still, seen = values.mean(axis=<span class="mi">0</span>), in_cells(np.ones(values.shape))
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">30</span>):
+        <span class="k">if</span> times:
+            sliding = (in_cells(values * still) + <span class="mi">100</span>) / (
+                in_cells(np.broadcast_to(still ** <span class="mi">2</span>, values.shape)) + <span class="mi">100</span>)
+            over = sliding[cells]
+            still = (values * over).sum(axis=<span class="mi">0</span>) / ((over ** <span class="mi">2</span>).sum(axis=<span class="mi">0</span>) + <span class="mf">1e-6</span>)
+        <span class="k">else</span>:
+            sliding = in_cells(values - still) / (seen + <span class="mi">2</span>)
+            still = (values - sliding[cells]).mean(axis=<span class="mi">0</span>)
+    <span class="k">return</span> still, sliding, seen[:, <span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    states, usable = states_of(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(states)}<span class="s2"> states, </span>{usable.sum():<span class="s2">,</span>}<span class="s2"> pixels away from the lines&quot;</span>)
+    moves = [(d, r) <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">7</span>) <span class="k">for</span> r <span class="ow">in</span> range(<span class="mi">7</span>)]
+    best = []
+    <span class="k">for</span> one, other <span class="ow">in</span> zip(states, states[<span class="mi">1</span>:]):
+        <span class="c1"># The logarithm turns a product into a sum; the average, which stands still, is taken away</span>
+        one, other = (np.log(s + <span class="mi">6</span>) - np.log(states + <span class="mi">6</span>).mean(axis=<span class="mi">0</span>) <span class="k">for</span> s <span class="ow">in</span> (one, other))
+        best.append(max(moves, key=<span class="k">lambda</span> m: moved_likeness(one, other, usable, *m)))
+    print(<span class="s2">&quot;1. best move from each state to the next (down, right): steps&quot;</span>)
+    print(<span class="s2">&quot;  &quot;</span>, {move: best.count(move) <span class="k">for</span> move <span class="ow">in</span> sorted(set(best))})
+
+    y, x = np.nonzero(usable)
+    values = states[:, y, x]
+    cells = np.array([cells_of(step, y, x) <span class="k">for</span> step <span class="ow">in</span> range(len(states))])
+    kept_out = np.arange(len(states)) % <span class="mi">5</span> == <span class="mi">2</span>
+    error = {}
+    <span class="k">for</span> times <span class="ow">in</span> (<span class="kc">True</span>, <span class="kc">False</span>):
+        still, sliding, seen = taken_apart(values[~kept_out], cells[~kept_out], times)
+        over = sliding[cells[kept_out]]
+        made = still * over <span class="k">if</span> times <span class="k">else</span> still + over
+        known = seen[cells[kept_out]] &gt; <span class="mi">0</span>
+        error[times] = np.array([((m - v)[k] ** <span class="mi">2</span>).mean() <span class="k">for</span> m, v, k <span class="ow">in</span>
+                                 zip(made, values[kept_out], known)])
+    print(<span class="sa">f</span><span class="s2">&quot;2. error in the states kept out: multiplied </span>{error[<span class="kc">True</span>].mean():<span class="s2">.0f</span>}<span class="s2">, added &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{error[<span class="kc">False</span>].mean():<span class="s2">.0f</span>}<span class="s2">; multiplied is better in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(error[<span class="kc">True</span>] &lt; error[<span class="kc">False</span>]).sum()}<span class="s2"> of </span>{kept_out.sum()}<span class="s2">&quot;</span>)
+
+    still, sliding, seen = taken_apart(values, cells, <span class="kc">True</span>)
+    known = (seen &gt;= <span class="mi">5</span>).reshape(WIDE, WIDE)
+    layer = np.log(np.maximum(sliding, <span class="mf">0.02</span>)).reshape(WIDE, WIDE, <span class="mi">3</span>)
+    rows, columns = np.flatnonzero(known.any(axis=<span class="mi">1</span>)), np.flatnonzero(known.any(axis=<span class="mi">0</span>))
+    box = np.s_[rows[<span class="mi">0</span>]:rows[-<span class="mi">1</span>] + <span class="mi">1</span>, columns[<span class="mi">0</span>]:columns[-<span class="mi">1</span>] + <span class="mi">1</span>]
+    layer, known, still = layer[box], known[box], np.log(np.maximum(still, <span class="mi">1</span>))
+    print(<span class="s2">&quot;3. the still layer laid on the sliding one: best likeness, and the place in cells&quot;</span>)
+    <span class="k">for</span> turns <span class="ow">in</span> range(<span class="mi">4</span>):
+        <span class="k">for</span> mirrored <span class="ow">in</span> (<span class="kc">False</span>, <span class="kc">True</span>):
+            a, k = np.rot90(layer, turns), np.rot90(known, turns)
+            a, k = (a[:, ::-<span class="mi">1</span>], k[:, ::-<span class="mi">1</span>]) <span class="k">if</span> mirrored <span class="k">else</span> (a, k)
+            found = []
+            <span class="k">for</span> down <span class="ow">in</span> np.arange(-<span class="mi">10</span>, len(a) - <span class="mi">25</span>, <span class="mf">0.25</span>):
+                <span class="k">for</span> right <span class="ow">in</span> np.arange(-<span class="mi">10</span>, a.shape[<span class="mi">1</span>] - <span class="mi">25</span>, <span class="mf">0.25</span>):
+                    r = np.floor(y / CELL + down).astype(int)
+                    c = np.floor(x / CELL + right).astype(int)
+                    on = (r &gt;= <span class="mi">0</span>) &amp; (c &gt;= <span class="mi">0</span>) &amp; (r &lt; len(a)) &amp; (c &lt; a.shape[<span class="mi">1</span>])
+                    on[on] = k[r[on], c[on]]
+                    <span class="k">if</span> on.sum() &gt;= <span class="mi">1500</span>:
+                        found.append((np.mean([likeness(still[on, i], a[r[on], c[on], i])
+                                               <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>)]), down, right))
+            name = <span class="sa">f</span><span class="s2">&quot;turned by </span>{turns * <span class="mi">90</span>}<span class="s2"> degrees&quot;</span> + (<span class="s2">&quot;, mirrored&quot;</span> <span class="k">if</span> mirrored <span class="k">else</span> <span class="s2">&quot;&quot;</span>)
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, &#39;</span> + name <span class="k">if</span> turns <span class="ow">or</span> mirrored <span class="k">else</span> <span class="s1">&#39;as it is&#39;</span>}<span class="s2">: &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{max(found)[<span class="mi">0</span>]:<span class="s2">.2f</span>}<span class="s2">, </span>{max(found)[<span class="mi">1</span>]:<span class="s2">.2f</span>}<span class="s2"> down and </span>{max(found)[<span class="mi">2</span>]:<span class="s2">.2f</span>}<span class="s2"> right&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

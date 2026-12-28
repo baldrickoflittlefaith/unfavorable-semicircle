@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_dots.py"><meta property="og:description" content="Looks for anything in the frames of the video LOCK besides its picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock/lock_dots.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_dots.py · Unfavorable Semicircle</title><meta name="description" content="Looks for anything in the frames of the video LOCK besides its picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock/">checks/lock/</a></p><h1>lock_dots.py</h1><p>Looks for anything in the frames of the video LOCK besides its picture.</p><p class="dim">128 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock/lock_dots.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_dots.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/lock.html">LOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Looks for anything in the frames of the video LOCK besides its picture. Written to be read.</span>
+
+<span class="sd">    python3 lock_dots.py LOCK.mkv</span>
+
+<span class="sd">with the name that the file has.</span>
+
+<span class="sd">BACKGROUND. Each frame of LOCK has one plain color, which is one pixel of a picture (lock_picture.py</span>
+<span class="sd">shows this), and one stray dark dot. The dots could carry a second message: by their number, their</span>
+<span class="sd">size or their places.</span>
+
+<span class="sd">WHAT IS TESTED</span>
+<span class="sd">  1. Each bright frame is one flat color with one dot. The program counts the points that are at</span>
+<span class="sd">     least half as dark as black, and then looks for any other point that differs from the color</span>
+<span class="sd">     of the frame by 4 levels or more, away from the dot.</span>
+<span class="sd">  2. The places look random. Seven measures are taken of the places of the dots: how evenly they</span>
+<span class="sd">     are spread over the 2,500 points, the rows and the columns; how evenly the steps from the dot</span>
+<span class="sd">     of one frame to that of the next are spread, down and across; and how often a dot stands where</span>
+<span class="sd">     the one 1 to 2,000 frames earlier stood, for the best of these distances and for all together.</span>
+<span class="sd">     Each measure is compared with 300 sets of places drawn by lot.</span>
+<span class="sd">  CONTROL. The same with a planted message: one dot in ten is put five points to the right of the</span>
+<span class="sd">     dot before it. The measures must notice this.</span>
+
+<span class="sd">GIVEN. Nothing but the limits above. Frames darker than 40 of 255 are left out, because a dark dot</span>
+<span class="sd">cannot be found on them.</span>
+
+<span class="sd">WHAT IT CANNOT SHOW. That no message exists. Places that were encrypted, or a message in a few of</span>
+<span class="sd">the dots, would look random too.</span>
+
+<span class="sd">EXPECTED. 6,357 bright frames, each with exactly one point that is at least half dark. In 11 of</span>
+<span class="sd">them another point differs by 4 levels or more, by 14 at most, which the compression of the video</span>
+<span class="sd">explains. All seven measures of the 9,157 clear dots lie within what the lot gives. The planted</span>
+<span class="sd">message is noticed in both steps.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, pictures
+
+SIDE = <span class="mi">50</span>
+POINTS = SIDE * SIDE
+BRIGHT = <span class="mi">60</span>
+LIT = <span class="mi">40</span>
+FARTHEST = <span class="mi">2000</span>                                        <span class="c1"># frames between two dots that are compared</span>
+NAMES = (<span class="s2">&quot;points&quot;</span>, <span class="s2">&quot;rows&quot;</span>, <span class="s2">&quot;columns&quot;</span>, <span class="s2">&quot;steps down&quot;</span>, <span class="s2">&quot;steps across&quot;</span>, <span class="s2">&quot;best distance&quot;</span>,
+         <span class="s2">&quot;all distances&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">unevenness</span>(values, kinds):
+    <span class="sd">&quot;&quot;&quot;1 if the values are spread as evenly as by lot, more if some occur too often.&quot;&quot;&quot;</span>
+    counts = np.bincount(values, minlength=kinds)
+    expected = len(values) / kinds
+    <span class="k">return</span> ((counts - expected) ** <span class="mi">2</span> / expected).sum() / (kinds - <span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">measures</span>(frame, place):
+    <span class="sd">&quot;&quot;&quot;The seven measures for dots with the numbers of their frames and their places.&quot;&quot;&quot;</span>
+    row, column = place // SIDE, place % SIDE
+    next_to = np.flatnonzero(np.diff(frame) == <span class="mi">1</span>)
+    down = (row[next_to + <span class="mi">1</span>] - row[next_to]) % SIDE
+    across = (column[next_to + <span class="mi">1</span>] - column[next_to]) % SIDE
+    by_frame = np.full(frame.max() + <span class="mi">1</span>, -<span class="mi">1</span>)
+    by_frame[frame] = place
+    same = np.zeros(FARTHEST)
+    pairs = np.zeros(FARTHEST)
+    <span class="k">for</span> distance <span class="ow">in</span> range(<span class="mi">1</span>, FARTHEST + <span class="mi">1</span>):
+        early, late = by_frame[:-distance], by_frame[distance:]
+        both = (early &gt;= <span class="mi">0</span>) &amp; (late &gt;= <span class="mi">0</span>)
+        same[distance - <span class="mi">1</span>] = (both &amp; (early == late)).sum()
+        pairs[distance - <span class="mi">1</span>] = both.sum()
+    expected = np.maximum(pairs / POINTS, <span class="mi">1</span>)
+    <span class="k">return</span> np.array([unevenness(place, POINTS), unevenness(row, SIDE), unevenness(column, SIDE),
+                     unevenness(down, SIDE), unevenness(across, SIDE),
+                     ((same - expected) / np.sqrt(expected)).max(), same.sum() / pairs.sum() * POINTS])
+
+
+<span class="k">def</span> <span class="nf">read</span>(video):
+    <span class="sd">&quot;&quot;&quot;Of every frame: its brightness, the place of the darkest point, and what else is there.&quot;&quot;&quot;</span>
+    level, place, half_dark, other = [], [], [], []
+    rows, columns = np.divmod(np.arange(POINTS), SIDE)
+    <span class="k">for</span> picture <span class="ow">in</span> pictures(video, SIDE, grey=<span class="kc">True</span>):
+        points = picture.ravel().astype(int)
+        colour = int(np.median(points))
+        darker = colour - points
+        dot = int(darker.argmax())
+        away = np.maximum(abs(rows - dot // SIDE), abs(columns - dot % SIDE)) &gt; <span class="mi">8</span>
+        level.append(colour)
+        place.append(dot)
+        half_dark.append((darker &gt;= colour / <span class="mi">2</span>).sum() <span class="k">if</span> colour <span class="k">else</span> <span class="mi">0</span>)
+        other.append(np.abs(darker[away]).max() <span class="k">if</span> darker[dot] &gt; <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>)
+    <span class="k">return</span> tuple(np.array(row) <span class="k">for</span> row <span class="ow">in</span> (level, place, half_dark, other))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    level, place, half_dark, other = read(video)
+    bright = level &gt;= BRIGHT
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(level):<span class="s2">,</span>}<span class="s2"> frames, </span>{bright.sum():<span class="s2">,</span>}<span class="s2"> with a brightness of </span>{BRIGHT}<span class="s2"> or more&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. WHAT THE BRIGHT FRAMES HOLD&quot;</span>)
+    counts = np.bincount(half_dark[bright])
+    print(<span class="s2">&quot;   points at least half dark: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{k}<span class="s2"> in </span>{n:<span class="s2">,</span>}<span class="s2"> frames&quot;</span> <span class="k">for</span> k, n <span class="ow">in</span> enumerate(counts) <span class="k">if</span> n))
+    print(<span class="sa">f</span><span class="s2">&quot;   another point that differs by 4 levels or more, over 8 points from the dot: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(other[bright] &gt;= <span class="mi">4</span>).sum()}<span class="s2"> frames, by </span>{other[bright].max()}<span class="s2"> levels at most&quot;</span>)
+
+    clear = np.flatnonzero((level &gt;= LIT) &amp; (half_dark == <span class="mi">1</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. THE PLACES OF </span>{len(clear):<span class="s2">,</span>}<span class="s2"> CLEAR DOTS&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    by_lot = np.array([measures(clear, chance.integers(<span class="mi">0</span>, POINTS, len(clear)))
+                       <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">300</span>)])
+    planted = place[clear].copy()
+    marked = np.flatnonzero(chance.random(len(clear) - <span class="mi">1</span>) &lt; <span class="mf">0.1</span>) + <span class="mi">1</span>
+    planted[marked] = (planted[marked - <span class="mi">1</span>] // SIDE * SIDE
+                       + (planted[marked - <span class="mi">1</span>] % SIDE + <span class="mi">5</span>) % SIDE)
+    true, message = measures(clear, place[clear]), measures(clear, planted)
+    print(<span class="s2">&quot;                      LOCK    by lot (lowest, highest of 300)    CONTROL, planted&quot;</span>)
+    <span class="k">for</span> i, name <span class="ow">in</span> enumerate(NAMES):
+        low, high = by_lot[:, i].min(), by_lot[:, i].max()
+        note = <span class="s2">&quot;  noticed&quot;</span> <span class="k">if</span> message[i] &gt; high <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">15s</span>}{true[i]:<span class="s2">8.2f</span>}{low:<span class="s2">12.2f</span>}{high:<span class="s2">8.2f</span>}{message[i]:<span class="s2">26.2f</span>}{note}<span class="s2">&quot;</span>)
+    inside = ((true &gt;= by_lot.min(axis=<span class="mi">0</span>)) &amp; (true &lt;= by_lot.max(axis=<span class="mi">0</span>))).sum()
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{inside}<span class="s2"> of </span>{len(NAMES)}<span class="s2"> measures of LOCK lie within what the lot gives&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

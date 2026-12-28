@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="sound.py"><meta property="og:description" content="Do REDLOC and DELOCK use the same recording?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/families/lock-links/sound.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sound.py · Unfavorable Semicircle</title><meta name="description" content="Do REDLOC and DELOCK use the same recording?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/families/lock-links/">analysis/families/lock-links/</a></p><h1>sound.py</h1><p>Do REDLOC and DELOCK use the same recording?</p><p class="dim">97 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/families/lock-links/sound.py">Open the plain file</a> · <button type="button" class="site-save" data-save="sound.py" hidden>Download</button> (7 KB)</p><h2>Tests that name it</h2><ul><li><a href="../../../../../wiki/test-log-soundtracks.html#do-redloc-and-delock-use-the-same-recording">Do REDLOC and DELOCK use the same recording?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Do REDLOC and DELOCK use the same recording? See CHECKS.txt. Run: python3 -I analysis/families/lock-links/sound.py [first|second half of the control pairs: 0 or 1]&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys; sys.path.insert(<span class="mi">0</span>, __file__.rpartition(<span class="s2">&quot;/&quot;</span>)[<span class="mi">0</span>])
+<span class="kn">from</span> common <span class="kn">import</span> *
+FS, FPS, NB, SEC = <span class="mi">22050</span>, <span class="mi">10</span>, <span class="mi">80</span>, <span class="mi">15</span>; hz = <span class="mi">250</span> * <span class="mi">2</span> ** (np.arange(NB + <span class="mi">1</span>) / <span class="mi">24</span>)      <span class="c1"># quarter tones, 250 to 2,520 Hz</span>
+RATES = np.exp(np.arange(-<span class="mi">139</span>, <span class="mi">140</span>) * <span class="mf">.01</span>); RATES = RATES[(RATES &gt;= <span class="mf">.2499</span>) &amp; (RATES &lt;= <span class="mf">4.001</span>)]
+
+
+<span class="k">def</span> <span class="nf">wave</span>(f, start=<span class="mi">0</span>, secs=<span class="kc">None</span>):
+    b = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(start), <span class="s2">&quot;-i&quot;</span>, f, *([<span class="s2">&quot;-t&quot;</span>, str(secs)] <span class="k">if</span> secs <span class="k">else</span> []), <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(FS), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(b[:len(b) // <span class="mi">4</span> * <span class="mi">4</span>], np.float32)
+
+
+<span class="k">def</span> <span class="nf">power</span>(x):
+    <span class="sd">&quot;&quot;&quot;Loudness per quarter tone, 80 times a second, added up along time.&quot;&quot;&quot;</span>
+    n = <span class="mi">8192</span>; hop = FS / <span class="mi">80</span>; f = np.fft.rfftfreq(n, <span class="mi">1</span> / FS); win = np.hanning(n).astype(np.float32); m = int((len(x) - n) / hop) + <span class="mi">1</span>; out = []
+    lo = np.searchsorted(f, hz[:-<span class="mi">1</span>]); hi = np.maximum(np.searchsorted(f, hz[<span class="mi">1</span>:]), lo + <span class="mi">1</span>)
+    <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">0</span>, m, <span class="mi">512</span>):
+        i = (np.arange(a, min(m, a + <span class="mi">512</span>)) * hop).astype(int); X = np.abs(np.fft.rfft(np.stack([x[j:j + n] <span class="k">for</span> j <span class="ow">in</span> i]) * win, axis=<span class="mi">1</span>)) ** <span class="mi">2</span>; c = np.concatenate([np.zeros((len(X), <span class="mi">1</span>)), X.cumsum(<span class="mi">1</span>)], <span class="mi">1</span>); out.append((c[:, hi] - c[:, lo]) / (hi - lo))
+    <span class="k">return</span> np.concatenate([np.zeros((<span class="mi">1</span>, NB)), np.concatenate(out).cumsum(<span class="mi">0</span>)])
+
+
+<span class="k">def</span> <span class="nf">features</span>(C, step=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;Pitch by time from power(). One row for every step/10 s, so step 2 squeezes the sound to half its length.&quot;&quot;&quot;</span>
+    w = <span class="mi">8</span> * step; m = int((len(C) - <span class="mi">1</span>) / w); e = np.arange(m + <span class="mi">1</span>) * w; k = np.minimum(e.astype(int), len(C) - <span class="mi">2</span>); E = C[k] + (e - k)[:, <span class="kc">None</span>] * (C[k + <span class="mi">1</span>] - C[k]); Y = np.log(np.diff(E, axis=<span class="mi">0</span>) / w + <span class="mf">1e-9</span>); w = max(<span class="mi">3</span>, int(round(<span class="mi">3</span> * FPS / step)) | <span class="mi">1</span>)
+    c = np.concatenate([np.zeros((<span class="mi">1</span>, NB)), Y.cumsum(<span class="mi">0</span>)]); i = np.arange(len(Y)); a, b = np.maximum(i - w // <span class="mi">2</span>, <span class="mi">0</span>), np.minimum(i + w // <span class="mi">2</span> + <span class="mi">1</span>, len(Y)); Y = Y - (c[b] - c[a]) / (b - a)[:, <span class="kc">None</span>]
+    <span class="k">return</span> np.clip(Y / (Y.std(<span class="mi">0</span>) + <span class="mf">1e-6</span>), -<span class="mi">3</span>, <span class="mi">3</span>)
+
+
+SH = np.arange(-<span class="mi">48</span>, <span class="mi">49</span>); OV = NB - abs(SH); NF = <span class="mi">128</span>
+
+
+<span class="k">def</span> <span class="nf">fft</span>(a, nt): <span class="k">return</span> np.fft.rfft2(a.astype(np.float32), (nt, NF))
+
+
+<span class="k">class</span> <span class="nc">Long</span>:
+    <span class="sd">&quot;&quot;&quot;The longer sound, with the transforms every piece needs.&quot;&quot;&quot;</span>
+    <span class="k">def</span> __init__(s, r, most):
+        s.r = r; s.nt = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(r) + most))); s.R, s.R2 = fft(r, s.nt), fft(r * r, s.nt); s.one = fft(np.ones_like(r), s.nt); s.er = {}
+
+
+<span class="k">def</span> <span class="nf">match</span>(d, L, minpitch=<span class="mi">30</span>, need=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;All places of d (time, pitch) over L. Returns score[start, pitch shift]; d must lie inside L, or overlap by `need` rows.&quot;&quot;&quot;</span>
+    nt = L.nt; g = <span class="k">lambda</span> a, b: np.fft.irfft2(a * np.conj(b), (nt, NF))[:, SH % NF]; o = len(d)
+    <span class="k">if</span> o <span class="ow">not</span> <span class="ow">in</span> L.er: L.er[o] = g(L.R2, fft(np.ones_like(d), nt))
+    num, er = g(L.R, fft(d, nt)), L.er[o]
+    <span class="k">if</span> need <span class="ow">is</span> <span class="kc">None</span>: c = np.concatenate([[<span class="mi">0</span>], (d * d).sum(<span class="mi">0</span>).cumsum()]); ed = c[np.minimum(NB, NB - SH)] - c[np.maximum(<span class="mi">0</span>, -SH)]
+    <span class="k">else</span>: ed = g(L.one, fft(d * d, nt))
+    n = num / np.sqrt(np.maximum(er, <span class="mi">1</span>) * np.maximum(ed, <span class="mi">1</span>)) * np.sqrt(OV / NB); n[:, OV &lt; minpitch] = -<span class="mi">9</span>
+    st = np.arange(len(L.r) - o + <span class="mi">1</span>) <span class="k">if</span> need <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> np.arange(-(o - need), len(L.r) - need + <span class="mi">1</span>); <span class="k">return</span> n[st % nt], st
+
+
+<span class="k">def</span> <span class="nf">compare</span>(dx, rx):
+    <span class="sd">&quot;&quot;&quot;dx, rx: sounds. Returns votes, the pieces&#39; own bests and the best of the whole stretch.&quot;&quot;&quot;</span>
+    dF = features(power(dx)); rp = [power(rx), power(rx[::-<span class="mi">1</span>])]; pieces = [dF[i * SEC * FPS:(i + <span class="mi">1</span>) * SEC * FPS] <span class="k">for</span> i <span class="ow">in</span> range(min(<span class="mi">8</span>, len(dF) // (SEC * FPS)))]; best = [(-<span class="mi">9</span>,)] * len(pieces); whole = []
+    <span class="k">for</span> back <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        <span class="k">for</span> q <span class="ow">in</span> RATES:
+            r = features(rp[back], q)
+            L = Long(r, len(dF))
+            <span class="k">if</span> len(r) &gt;= SEC * FPS:
+                <span class="k">for</span> i, p <span class="ow">in</span> enumerate(pieces):
+                    m, st = match(p, L); j = np.unravel_index(m.argmax(), m.shape); best[i] = max(best[i], (float(m[j]), back, float(q), int(j[<span class="mi">1</span>]) - <span class="mi">48</span>, float(st[j[<span class="mi">0</span>]] / FPS * q)))
+            need = <span class="mi">60</span> * FPS
+            <span class="k">if</span> len(r) &gt;= need <span class="ow">and</span> len(dF) &gt;= need:
+                m, st = match(dF, L, need=need); j = np.unravel_index(m.argmax(), m.shape); whole.append((float(m[j]), back, float(q), int(j[<span class="mi">1</span>]) - <span class="mi">48</span>, float(st[j[<span class="mi">0</span>]] / FPS * q)))
+    whole.sort(reverse=<span class="kc">True</span>); votes = []
+    <span class="k">for</span> i, a <span class="ow">in</span> enumerate(best):
+        v = [k <span class="k">for</span> k, b <span class="ow">in</span> enumerate(best) <span class="k">if</span> b[<span class="mi">1</span>] == a[<span class="mi">1</span>] <span class="ow">and</span> abs(b[<span class="mi">2</span>] / a[<span class="mi">2</span>] - <span class="mi">1</span>) &lt;= <span class="mf">.02</span> <span class="ow">and</span> abs(b[<span class="mi">3</span>] - a[<span class="mi">3</span>]) &lt;= <span class="mi">1</span> <span class="ow">and</span> abs(b[<span class="mi">4</span>] - a[<span class="mi">4</span>] - (k - i) * SEC * a[<span class="mi">2</span>]) &lt;= <span class="mf">.5</span> * max(<span class="mi">1</span>, a[<span class="mi">2</span>]) + <span class="mf">.02</span> * abs(k - i) * SEC * a[<span class="mi">2</span>]]
+        votes = max(votes, v, key=len)
+    <span class="k">return</span> votes, best, whole
+
+
+<span class="k">def</span> <span class="nf">show</span>(name, res):
+    v, b, w = res; print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: pieces agreeing </span>{len(v)}<span class="s2"> </span>{v}<span class="s2">; whole stretch &quot;</span> + (<span class="s2">&quot;score </span>%.3f<span class="s2">, </span>%s<span class="s2">, speed </span>%.3f<span class="s2">, pitch </span>%+.1f<span class="s2"> semitones, start </span>%.1f<span class="s2"> s&quot;</span> % (w[<span class="mi">0</span>][<span class="mi">0</span>], <span class="s2">&quot;backwards&quot;</span> <span class="k">if</span> w[<span class="mi">0</span>][<span class="mi">1</span>] <span class="k">else</span> <span class="s2">&quot;forwards&quot;</span>, w[<span class="mi">0</span>][<span class="mi">2</span>], w[<span class="mi">0</span>][<span class="mi">3</span>] / <span class="mi">2</span>, w[<span class="mi">0</span>][<span class="mi">4</span>]) <span class="k">if</span> w <span class="k">else</span> <span class="s2">&quot;too short&quot;</span>))
+    <span class="k">return</span> v, b, w
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    half = sys.argv[<span class="mi">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>; dl = wave(find(<span class="s2">&quot;*DELOCK*&quot;</span>), <span class="mi">40</span>); rd = wave(find(<span class="s2">&quot;REDLOC*&quot;</span>), <span class="mi">42</span>)
+    <span class="k">if</span> half <span class="ow">in</span> (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;0&quot;</span>):
+        ff = wave(P + <span class="s2">&quot;/sources/community-wiki/docs/REDLOC_homesick.mp4&quot;</span>, <span class="mf">1.4</span>, <span class="mf">2.8</span>); rf = wave(find(<span class="s2">&quot;REDLOC*&quot;</span>)); print(<span class="s2">&quot;Can the method find FFW&#39;s cleaned REDLOC clip in REDLOC? (first 2.8 s of it, whole clip as one piece)&quot;</span>)
+        d = features(power(ff)); top = []; rp = [power(rf), power(rf[::-<span class="mi">1</span>])]
+        <span class="k">for</span> back <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+            <span class="k">for</span> q <span class="ow">in</span> np.concatenate([RATES, np.exp(np.arange(<span class="mi">139</span>, <span class="mi">300</span>) * <span class="mf">.01</span>)]):
+                r = features(rp[back], q)
+                <span class="k">if</span> len(r) &gt; len(d): m, st = match(d, Long(r, len(d))); j = np.unravel_index(m.argmax(), m.shape); top.append((float(m[j]), back, round(float(q), <span class="mi">3</span>), (int(j[<span class="mi">1</span>]) - <span class="mi">48</span>) / <span class="mi">2</span>, round(float(st[j[<span class="mi">0</span>]] / FPS * q), <span class="mi">1</span>)))
+        print(<span class="s2">&quot;   score, backwards, speed, semitones, seconds:&quot;</span>, sorted(top, reverse=<span class="kc">True</span>)[:<span class="mi">6</span>])
+        v, b, w = show(<span class="s2">&quot;DELOCK in REDLOC&quot;</span>, compare(dl, rd))
+        <span class="k">for</span> i, x <span class="ow">in</span> enumerate(b): print(<span class="s2">&quot;   piece </span>%d<span class="s2"> (DELOCK </span>%d<span class="s2"> s): score </span>%.3f<span class="s2">, </span>%s<span class="s2">, speed </span>%.3f<span class="s2">, </span>%+.1f<span class="s2"> semitones, REDLOC </span>%.1f<span class="s2"> s&quot;</span> % (i, <span class="mi">40</span> + i * SEC, x[<span class="mi">0</span>], <span class="s2">&quot;backwards&quot;</span> <span class="k">if</span> x[<span class="mi">1</span>] <span class="k">else</span> <span class="s2">&quot;forwards&quot;</span>, x[<span class="mi">2</span>], x[<span class="mi">3</span>] / <span class="mi">2</span>, x[<span class="mi">4</span>] + <span class="mi">42</span> <span class="k">if</span> <span class="ow">not</span> x[<span class="mi">1</span>] <span class="k">else</span> len(rd) / FS - x[<span class="mi">4</span>] + <span class="mi">42</span>))
+        print(<span class="s2">&quot;   next best whole-stretch lines:&quot;</span>, [tuple(round(y, <span class="mi">3</span>) <span class="k">for</span> y <span class="ow">in</span> x) <span class="k">for</span> x <span class="ow">in</span> w[<span class="mi">1</span>:<span class="mi">6</span>]], flush=<span class="kc">True</span>)
+    s = {}; [s.__setitem__(n, f) <span class="k">for</span> n, f <span class="ow">in</span> sources().items() <span class="k">if</span> n <span class="ow">not</span> <span class="ow">in</span> (<span class="s2">&quot;DELOCK&quot;</span>, <span class="s2">&quot;REDLOC&quot;</span>, <span class="s2">&quot;RELOCK&quot;</span>)]; got = []
+    <span class="k">for</span> n, f <span class="ow">in</span> s.items():
+        x = wave(f, <span class="mi">30</span>, <span class="mi">272</span>)
+        <span class="k">if</span> len(x) &lt; <span class="mi">60</span> * FS: x = wave(f, <span class="mi">0</span>, <span class="mi">272</span>)
+        <span class="k">if</span> len(x) &gt;= <span class="mi">60</span> * FS <span class="ow">and</span> (np.abs(x[:len(x) // FS * FS].reshape(-<span class="mi">1</span>, FS)).max(<span class="mi">1</span>) &gt; <span class="mf">.003</span>).sum() &gt;= <span class="mi">60</span>: got.append((n, x))
+    jobs = [(<span class="s2">&quot;DELOCK in &quot;</span> + n, dl, x) <span class="k">for</span> n, x <span class="ow">in</span> got] + [(<span class="s2">&quot;REDLOC in &quot;</span> + n, rd, x) <span class="k">for</span> n, x <span class="ow">in</span> got <span class="k">if</span> n <span class="ow">in</span> (<span class="s2">&quot;RETIO&quot;</span>, <span class="s2">&quot;LOYAL&quot;</span>)]
+    <span class="k">for</span> k, (n, a, b) <span class="ow">in</span> enumerate(jobs):
+        <span class="k">if</span> half <span class="ow">in</span> (<span class="s2">&quot;&quot;</span>, str(k % <span class="mi">2</span>)): show(n, compare(a, b)); sys.stdout.flush()
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="slanted_lines.py"><meta property="og:description" content="Measures the slanted lines in the picture of BROTHER."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brother/slanted_lines.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>slanted_lines.py · Unfavorable Semicircle</title><meta name="description" content="Measures the slanted lines in the picture of BROTHER.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brother/">checks/brother/</a></p><h1>slanted_lines.py</h1><p>Measures the slanted lines in the picture of BROTHER.</p><p class="dim">171 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brother/slanted_lines.py">Open the plain file</a> · <button type="button" class="site-save" data-save="slanted_lines.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Measures the slanted lines in the picture of BROTHER. Written to be read.</span>
+
+<span class="sd">    python3 slanted_lines.py BROTHER-picture.png</span>
+
+<span class="sd">The picture, 512 x 512 pixels, is written by picture_size.py from the 32 videos of BROTHER.</span>
+
+<span class="sd">WHAT IT SHOWS.</span>
+<span class="sd">1. The lines of the picture have two directions, 45 and 135 degrees. Turned by 45 degrees, they are</span>
+<span class="sd">   level and upright.</span>
+<span class="sd">2. The four corners of the picture are copies of a square in its middle. Without them an octagon is</span>
+<span class="sd">   left, which covers 83% of the picture.</span>
+<span class="sd">3. Some lines stand upright if the picture is laid out 511 pixels wide. They are no separate layer</span>
+<span class="sd">   of that width, but lines at 45 degrees in the square picture.</span>
+<span class="sd">4. The left and the right edge join only in part.</span>
+
+<span class="sd">HOW. 1. The picture is cut into overlapping tiles of 64 pixels, and the strength of the detail along</span>
+<span class="sd">each of 180 directions is measured in each tile (with a Fourier transform). Details finer than 4</span>
+<span class="sd">pixels are left out, because a pattern of single dots has slants of its own.</span>
+<span class="sd">2. Each pixel is compared with the one 256 rows and 256 columns further, in stripes that lie</span>
+<span class="sd">parallel to the cut corner. Where the copy ends, the likeness falls.</span>
+<span class="sd">3. A line that leaves the picture at the left edge comes in again at the right edge. If it belongs</span>
+<span class="sd">to a layer 511 wide it does so in the same row, otherwise one row lower. The ten pixels along the</span>
+<span class="sd">line on either side of the edge are compared, for several distances in rows.</span>
+<span class="sd">4. The same is done for four parts of the edge.</span>
+
+<span class="sd">GIVEN. The move by half the picture each way in 2; copied_parts.py finds it by itself. The slant of</span>
+<span class="sd">one pixel a row in 3 and 4.</span>
+
+<span class="sd">CONTROLS. 1. The tiles are turned at random against each other, 1,000 times. A direction counts if</span>
+<span class="sd">it is stronger than in 99% of these cases. For the second direction the first is taken out before.</span>
+<span class="sd">2. The stripes beyond the end of the copy, further from the corner.</span>
+<span class="sd">3. The same step at 58 cuts inside the picture, where a line simply goes on one row lower.</span>
+
+<span class="sd">EXPECTED. 1. 45 and 136 degrees, each above its control, the second much weaker. 2. The likeness</span>
+<span class="sd">falls from 0.6 to 0 about 150 pixels from each corner. 3. 0.31 one row lower and 0.07 in the same</span>
+<span class="sd">row; inside 0.33 and 0.12. 4. No likeness in rows 256 to 319, and 0.34 to 0.37 in the others.</span>
+<span class="sd">That a level picture was turned to make BROTHER is possible, but not shown here: a drawing made with</span>
+<span class="sd">slanted lines looks the same.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+SIZE, TILE, STEP, LONG = <span class="mi">512</span>, <span class="mi">64</span>, <span class="mi">32</span>, <span class="mi">10</span>
+TURNS = <span class="mi">1000</span>
+
+
+<span class="k">def</span> <span class="nf">smooth</span>(picture, width):
+    <span class="sd">&quot;&quot;&quot;The average of the square of `width` pixels around each pixel.&quot;&quot;&quot;</span>
+    <span class="k">for</span> axis <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        picture = sum(np.roll(picture, move, axis)
+                      <span class="k">for</span> move <span class="ow">in</span> range(-(width // <span class="mi">2</span>), width // <span class="mi">2</span> + <span class="mi">1</span>)) / width
+    <span class="k">return</span> picture
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, two):
+    <span class="k">return</span> np.corrcoef(one.ravel(), two.ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="c1"># ------------------------------------------------------------------ 1: directions</span>
+
+<span class="k">def</span> <span class="nf">strength_by_direction</span>(grey):
+    <span class="sd">&quot;&quot;&quot;A row of 180 numbers for each tile: how strong the lines along each direction are.&quot;&quot;&quot;</span>
+    down, right = np.meshgrid(np.fft.fftfreq(TILE), np.fft.fftfreq(TILE), indexing=<span class="s2">&quot;ij&quot;</span>)
+    <span class="c1"># Waves that change along one direction are lines across it. Rows count downwards</span>
+    direction = (np.degrees(np.arctan2(-down, right)) + <span class="mi">90</span>) % <span class="mi">180</span>
+    waves = np.hypot(down, right)
+    window = np.outer(np.hanning(TILE), np.hanning(TILE))
+    used = (waves &lt; <span class="mi">1</span> / <span class="mi">4</span>) &amp; (waves &gt; <span class="mi">3</span> / TILE)
+    <span class="c1"># Each wave is counted for the directions within a few degrees of its own</span>
+    away = np.abs((direction[used][:, <span class="kc">None</span>] - np.arange(<span class="mi">180</span>) + <span class="mi">90</span>) % <span class="mi">180</span> - <span class="mi">90</span>)
+    weight = np.exp(-(away / <span class="mi">4</span>) ** <span class="mi">2</span>)
+    rows = []
+    <span class="k">for</span> top <span class="ow">in</span> range(<span class="mi">0</span>, SIZE - TILE + <span class="mi">1</span>, STEP):
+        <span class="k">for</span> left <span class="ow">in</span> range(<span class="mi">0</span>, SIZE - TILE + <span class="mi">1</span>, STEP):
+            tile = grey[top:top + TILE, left:left + TILE]
+            power = np.abs(np.fft.fft2((tile - tile.mean()) * window))[used] ** <span class="mi">2</span>
+            power *= waves[used] ** <span class="mi">2</span>                     <span class="c1"># coarse waves are always stronger</span>
+            row = power @ weight / weight.sum(axis=<span class="mi">0</span>)
+            rows.append(row / row.mean())
+    <span class="k">return</span> np.array(rows)
+
+
+<span class="k">def</span> <span class="nf">strongest</span>(rows, block):
+    <span class="sd">&quot;&quot;&quot;The strongest direction, its strength, and what tiles turned at random reach.&quot;&quot;&quot;</span>
+    random = np.random.default_rng(<span class="mi">1</span>)
+    highest = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(TURNS):
+        turn = random.integers(<span class="mi">0</span>, <span class="mi">180</span>, block.max() + <span class="mi">1</span>)[block]
+        place = (np.arange(<span class="mi">180</span>) + turn[:, <span class="kc">None</span>]) % <span class="mi">180</span>
+        highest.append(np.take_along_axis(rows, place, axis=<span class="mi">1</span>).mean(axis=<span class="mi">0</span>).max())
+    found = rows.mean(axis=<span class="mi">0</span>)
+    <span class="k">return</span> found.argmax(), found.max(), np.percentile(highest, <span class="mi">99</span>)
+
+
+<span class="k">def</span> <span class="nf">directions</span>(grey):
+    rows = strength_by_direction(grey)
+    side = int(np.sqrt(len(rows)))
+    <span class="c1"># Tiles overlap, so blocks of 4 x 4 neighbouring tiles are turned together</span>
+    block = (np.arange(side)[:, <span class="kc">None</span>] // <span class="mi">4</span> * <span class="mi">4</span> + np.arange(side) // <span class="mi">4</span>).ravel()
+    print(<span class="s2">&quot;1. directions, strength 1 on average&quot;</span>)
+    first, strength, limit = strongest(rows, block)
+    print(<span class="sa">f</span><span class="s2">&quot;   strongest: </span>{first}<span class="s2"> degrees, </span>{strength:<span class="s2">.2f</span>}<span class="s2">. CONTROL, tiles turned at random: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{limit:<span class="s2">.2f</span>}<span class="s2"> in 99 of 100 cases&quot;</span>)
+    <span class="c1"># The first direction would raise the limit for all others, so it is taken out</span>
+    near = np.abs((np.arange(<span class="mi">180</span>) - first + <span class="mi">90</span>) % <span class="mi">180</span> - <span class="mi">90</span>) &lt;= <span class="mi">15</span>
+    rest = rows / rows[:, ~near].mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    rest[:, near] = <span class="mi">1</span>
+    second, strength, limit = strongest(rest, block)
+    print(<span class="sa">f</span><span class="s2">&quot;   without it: </span>{second}<span class="s2"> degrees, </span>{strength:<span class="s2">.2f</span>}<span class="s2">. CONTROL </span>{limit:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ 2: corners</span>
+
+<span class="k">def</span> <span class="nf">corners</span>(detail):
+    other = np.roll(detail, (-SIZE // <span class="mi">2</span>, -SIZE // <span class="mi">2</span>), (<span class="mi">0</span>, <span class="mi">1</span>))
+    rows, columns = np.indices(detail.shape)
+    down, right = np.minimum(rows, SIZE - <span class="mi">1</span> - rows), np.minimum(columns, SIZE - <span class="mi">1</span> - columns)
+    distance = down + right                               <span class="c1"># 0 at each corner</span>
+    print(<span class="s2">&quot;2. likeness with the pixel half the picture further, by the distance from the corner&quot;</span>)
+    found = []
+    <span class="k">for</span> begin <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">250</span>, <span class="mi">10</span>):
+        stripe = (distance &gt;= begin) &amp; (distance &lt; begin + <span class="mi">10</span>)
+        found.append(likeness(detail[stripe], other[stripe]))
+    print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot;  &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="mi">10</span> * k}<span class="s2">: </span>{value:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> k, value <span class="ow">in</span> enumerate(found)))
+    inside, outside = np.median(found[:<span class="mi">12</span>]), np.median(found[<span class="mi">18</span>:])
+    end = next(k <span class="k">for</span> k, value <span class="ow">in</span> enumerate(found) <span class="k">if</span> value &lt; (inside + outside) / <span class="mi">2</span>) * <span class="mi">10</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   it falls at about </span>{end}<span class="s2">. Without the four corners &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(distance &gt;= end).mean():<span class="s2">.0%</span>}<span class="s2"> of the picture are left&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ 3 and 4: the edge</span>
+
+<span class="k">def</span> <span class="nf">along_line</span>(detail, rows, column, step):
+    <span class="sd">&quot;&quot;&quot;The average of the pixels along the lines on either side of a cut left of `column`.&quot;&quot;&quot;</span>
+    right = np.mean([detail[(rows - k) % SIZE, (column + k) % SIZE] <span class="k">for</span> k <span class="ow">in</span> range(LONG)], axis=<span class="mi">0</span>)
+    left = np.mean([detail[(rows + step + k) % SIZE, (column - <span class="mi">1</span> - k) % SIZE]
+                    <span class="k">for</span> k <span class="ow">in</span> range(LONG)], axis=<span class="mi">0</span>)
+    <span class="k">return</span> likeness(right, left)
+
+
+<span class="k">def</span> <span class="nf">edge</span>(detail):
+    rows, steps = np.arange(<span class="mi">20</span>, <span class="mi">480</span>), range(-<span class="mi">3</span>, <span class="mi">5</span>)
+    print(<span class="s2">&quot;3. likeness of the lines on both sides, by how many rows lower they go on&quot;</span>)
+    print(<span class="s2">&quot;   left and right edge:  &quot;</span> + <span class="s2">&quot;  &quot;</span>.join(
+        <span class="sa">f</span><span class="s2">&quot;</span>{step}<span class="s2">: </span>{along_line(detail, rows, <span class="mi">0</span>, step):<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> step <span class="ow">in</span> steps))
+    inner = np.array([[along_line(detail, rows, column, step) <span class="k">for</span> step <span class="ow">in</span> steps]
+                      <span class="k">for</span> column <span class="ow">in</span> range(<span class="mi">30</span>, <span class="mi">490</span>, <span class="mi">8</span>)])
+    print(<span class="s2">&quot;   CONTROL, cuts inside: &quot;</span> + <span class="s2">&quot;  &quot;</span>.join(
+        <span class="sa">f</span><span class="s2">&quot;</span>{step}<span class="s2">: </span>{value:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> step, value <span class="ow">in</span> zip(steps, inner.mean(axis=<span class="mi">0</span>))))
+    print(<span class="sa">f</span><span class="s2">&quot;   one row lower is best at </span>{(inner.argmax(axis=<span class="mi">1</span>) == <span class="mi">4</span>).sum()}<span class="s2"> of </span>{len(inner)}<span class="s2"> cuts&quot;</span>)
+    print(<span class="s2">&quot;4. the same at the edge, one row lower, by parts&quot;</span>)
+    <span class="k">for</span> begin, end <span class="ow">in</span> ((<span class="mi">20</span>, <span class="mi">180</span>), (<span class="mi">180</span>, <span class="mi">256</span>), (<span class="mi">256</span>, <span class="mi">320</span>), (<span class="mi">320</span>, <span class="mi">480</span>)):
+        found = along_line(detail, np.arange(begin, end), <span class="mi">0</span>, <span class="mi">1</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   rows </span>{begin}<span class="s2"> to </span>{end - <span class="mi">1</span>}<span class="s2">: </span>{found:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    whole = np.asarray(Image.open(sys.argv[<span class="mi">1</span>]).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float).mean(axis=<span class="mi">2</span>)
+    <span class="k">if</span> whole.shape != (SIZE, SIZE):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;This picture is not </span>{SIZE}<span class="s2"> x </span>{SIZE}<span class="s2"> pixels. picture_size.py writes it.&quot;</span>)
+    directions(whole)
+    fine = whole - smooth(whole, <span class="mi">9</span>)
+    corners(fine)
+    edge(fine)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="read_one.py"><meta property="og:description" content="read_one.py VIDEO [START]: print the page of text in one soundtrack, and the poem on it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/poem-page/read_one.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>read_one.py · Unfavorable Semicircle</title><meta name="description" content="read_one.py VIDEO [START]: print the page of text in one soundtrack, and the poem on it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/poem-page/">analysis/poem-page/</a></p><h1>read_one.py</h1><p>read_one.py VIDEO [START]: print the page of text in one soundtrack, and the poem on it.</p><p class="dim">89 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/poem-page/read_one.py">Open the plain file</a> · <button type="button" class="site-save" data-save="read_one.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/decoding.html">Decoding, step by step</a></li><li><a href="../../../../wiki/poem-extraction.html">Extracting the poem</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-sound.html#how-exactly-can-the-poem-be-measured">How exactly can the poem be measured?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;read_one.py VIDEO [START]: print the page of text in one soundtrack, and the poem on it.   Needs only numpy and ffmpeg.</span>
+<span class="sd">  python3 analysis/poem-page/read_one.py &quot;FEND 12-aHdHjDQxbOo.webm&quot;          (or FEND 5, 7, 9, 14: the page starts at once)</span>
+<span class="sd">  python3 analysis/poem-page/read_one.py &quot;FOND 0-3a9LSIXuKNc.webm&quot; 87.31     (last channel; the page starts at 87.31 s)</span>
+<span class="sd">  python3 analysis/poem-page/read_one.py &quot;♐MAX_TEND MALFORM-rc__oa08k4Q.webm&quot; 87.35</span>
+<span class="sd">Known in advance: the first line of the poem (for the scale), and 100 characters a second in rows of 236 (from the alphabet page).&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess, sys, numpy <span class="k">as</span> np
+RATE, SR, WIDTH = <span class="mi">100</span>, <span class="mi">4410</span>, <span class="mi">236</span>                      <span class="c1"># characters a second; samples a second to decode to; characters in a row</span>
+PAD = <span class="mi">3</span>                                               <span class="c1"># places before the first one measured: one on the first sample, one cut off, one added for display</span>
+KNOWN = <span class="s2">&quot;By the swing of the square man&quot;</span>              <span class="c1"># used only to fit the straight line from level to byte</span>
+
+<span class="k">def</span> <span class="nf">sound</span>(video, start):
+    <span class="sd">&quot;&quot;&quot;step 1 and 2: the last channel on the scale of an 8-bit sound file (silence = 128), without anything above 50 Hz&quot;&quot;&quot;</span>
+    out = <span class="k">lambda</span> *a: subprocess.run(a, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    ch = int(out(<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;a:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=channels&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video).split(<span class="sa">b</span><span class="s2">&quot;,&quot;</span>)[<span class="mi">0</span>])
+    raw = out(<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(SR), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>)
+    w = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, ch)[:, -<span class="mi">1</span>].astype(float) * <span class="mi">128</span> + <span class="mi">128</span>
+    F = np.fft.rfft(w); F[np.fft.rfftfreq(len(w), <span class="mi">1</span> / SR) &gt; RATE / <span class="mi">2</span>] = <span class="mi">0</span>; w = np.fft.irfft(F, len(w))[int(start * SR):]
+    silent = np.convolve(np.abs(w - <span class="mi">128</span>) &lt; <span class="mi">8</span>, np.ones(SR // <span class="mi">5</span>), <span class="s2">&quot;valid&quot;</span>) &gt;= SR // <span class="mi">5</span>                <span class="c1"># 0.2 s of silence ends the page</span>
+    <span class="k">return</span> w, int(np.argmax(silent) * RATE / SR) - <span class="mi">1</span>
+
+k = np.arange(-<span class="mi">100</span>, <span class="mi">101</span>); SMEAR = <span class="mf">.944</span> * np.sinc(<span class="mf">.944</span> * k) * np.kaiser(<span class="mi">201</span>, <span class="mi">4</span>)     <span class="c1"># what one character comes back as: the top 5.6% of the band is missing</span>
+<span class="k">def</span> <span class="nf">solve</span>(w, shift, n, smear=SMEAR):
+    <span class="sd">&quot;&quot;&quot;step 3 and 4: one level a character, scaled so that a blank is 32 and silence is 128, with the smear undone&quot;&quot;&quot;</span>
+    v = np.interp((np.arange(n) + shift) * SR / RATE, np.arange(len(w)), w); blank = np.median(v)
+    v = (v - blank) * <span class="mi">96</span> / (<span class="mi">128</span> - blank); left = np.pad(v, <span class="mi">100</span>); x = np.zeros(len(left))
+    <span class="k">for</span> limit <span class="ow">in</span> (<span class="mi">60</span>, <span class="mi">40</span>, <span class="mi">25</span>, <span class="mi">15</span>, <span class="mi">8</span>, <span class="mi">6</span>):              <span class="c1"># find the marks: take away the largest first, then smaller ones</span>
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">60</span>):
+            a = np.abs(left); a[:<span class="mi">100</span>] = a[-<span class="mi">100</span>:] = <span class="mi">0</span>; peak = np.flatnonzero((a &gt;= limit) &amp; (a &gt;= np.roll(a, <span class="mi">1</span>)) &amp; (a &gt;= np.roll(a, -<span class="mi">1</span>)))
+            <span class="k">if</span> <span class="ow">not</span> len(peak): <span class="k">break</span>
+            <span class="k">for</span> p <span class="ow">in</span> peak: q = left[p] / smear[<span class="mi">100</span>]; x[p] += q; left[p - <span class="mi">100</span>:p + <span class="mi">101</span>] -= q * smear
+    on = x != <span class="mi">0</span>; back = <span class="k">lambda</span> z: on * np.convolve(z, smear[::-<span class="mi">1</span>], <span class="s2">&quot;same&quot;</span>)            <span class="c1"># then their exact sizes, all together (least squares)</span>
+    g = back(left); d = g; size = g @ g
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">100</span>):
+        e = np.convolve(d, smear, <span class="s2">&quot;same&quot;</span>); t = size / (e @ e + <span class="mf">1e-9</span>); x += t * d; left -= t * e; g = back(left); size, old = g @ g, size; d = g + size / old * d
+        <span class="k">if</span> size &lt; <span class="mf">1e-4</span>: <span class="k">break</span>
+    <span class="k">return</span> <span class="mi">32</span> + x[<span class="mi">100</span>:-<span class="mi">100</span>], left.std(), blank, v
+
+<span class="k">def</span> <span class="nf">learn</span>(level, v):
+    <span class="sd">&quot;&quot;&quot;the smear as this copy really has it: the 201 weights that best rebuild the wave from the marks found so far (least squares)&quot;&quot;&quot;</span>
+    near = np.flatnonzero(np.convolve(level != <span class="mi">32</span>, np.ones(<span class="mi">5</span>), <span class="s2">&quot;same&quot;</span>))
+    <span class="k">return</span> np.linalg.lstsq(np.lib.stride_tricks.sliding_window_view(np.pad(level - <span class="mi">32</span>, <span class="mi">100</span>), <span class="mi">201</span>)[near][:, ::-<span class="mi">1</span>], v[near], rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+
+<span class="k">def</span> <span class="nf">measure</span>(w, count):
+    <span class="sd">&quot;&quot;&quot;steps 3 and 4 in full: find the instant, solve, learn the smear, solve again&quot;&quot;&quot;</span>
+    s = instant(w); level, _, _, v = solve(w, s, count); <span class="k">return</span> (s, *solve(w, s, count, learn(level, v)))
+
+<span class="k">def</span> <span class="nf">instant</span>(w):
+    <span class="sd">&quot;&quot;&quot;the sampling instant, in characters after the start, that leaves the least unexplained&quot;&quot;&quot;</span>
+    s = min(np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mf">.02</span>), key=<span class="k">lambda</span> s: solve(w, s, <span class="mi">5000</span>)[<span class="mi">1</span>])
+    <span class="k">return</span> min(s + np.arange(-<span class="mf">.02</span>, <span class="mf">.021</span>, <span class="mf">.0025</span>), key=<span class="k">lambda</span> s: solve(w, s, <span class="mi">20000</span>)[<span class="mi">1</span>])
+
+<span class="k">def</span> <span class="nf">characters</span>(level):
+    <span class="sd">&quot;&quot;&quot;step 5, UTF-8: a level near 194 begins a symbol of two bytes, one near 226 a symbol of three. {place on the page: byte number}&quot;&quot;&quot;</span>
+    page = {}; i = place = <span class="mi">0</span>
+    <span class="k">while</span> i &lt; len(level):
+        <span class="k">if</span> level[i] != <span class="mi">32</span>: page[place] = i
+        i += <span class="mi">1</span> <span class="k">if</span> level[i] &lt; <span class="mi">150</span> <span class="k">else</span> <span class="mi">2</span> <span class="k">if</span> level[i] &lt; <span class="mi">212</span> <span class="k">else</span> <span class="mi">3</span>; place += <span class="mi">1</span>
+    <span class="k">return</span> page
+
+<span class="k">def</span> <span class="nf">track</span>(page):
+    <span class="sd">&quot;&quot;&quot;step 7: the longest chain in which each character is one place down or right of the last; a skipped place is a space&quot;&quot;&quot;</span>
+    best = {}
+    <span class="k">for</span> c <span class="ow">in</span> sorted(page):
+        best[c] = (<span class="mf">1.</span>, <span class="kc">None</span>, <span class="mi">1</span>)
+        <span class="k">for</span> n <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">11</span>):
+            <span class="k">for</span> down <span class="ow">in</span> range(n + <span class="mi">1</span>):
+                <span class="k">for</span> p <span class="ow">in</span> {c - down * WIDTH - (n - down), c - down * WIDTH + (n - down) * (down &gt; n - down)}:
+                    <span class="k">if</span> p <span class="ow">in</span> best <span class="ow">and</span> p &lt; c:
+                        s = best[p][<span class="mi">0</span>] + <span class="mi">1</span> - <span class="mf">.45</span> * (n - <span class="mi">1</span>) - <span class="mf">.02</span> * (down == <span class="mi">0</span>) - <span class="mf">.25</span> * (p &gt; c - down * WIDTH)
+                        <span class="k">if</span> s &gt; best[c][<span class="mi">0</span>]: best[c] = (s, p, n)
+    c = max(best, key=<span class="k">lambda</span> c: best[c][<span class="mi">0</span>]); path = []
+    <span class="k">while</span> c <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>: path.append((c, page[c], best[c][<span class="mi">2</span>])); c = best[c][<span class="mi">1</span>]
+    <span class="k">return</span> path[::-<span class="mi">1</span>]                                 <span class="c1"># (place on the page, byte number, places moved)</span>
+
+<span class="k">def</span> <span class="nf">char</span>(b): b = round(float(b)); <span class="k">return</span> chr(b) <span class="k">if</span> <span class="mi">32</span> &lt; b &lt; <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;</span>\n<span class="s2">&quot;</span> <span class="k">if</span> <span class="mi">8</span> &lt; b &lt; <span class="mi">16</span> <span class="k">else</span> <span class="s2">&quot;</span>\ufffd<span class="s2">&quot;</span>
+<span class="k">def</span> <span class="nf">text</span>(path, byte): <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot; &quot;</span> * (n - <span class="mi">1</span>) * (j &gt; <span class="mi">0</span>) + char(byte[i]) <span class="k">for</span> j, (_, i, n) <span class="ow">in</span> enumerate(path)).replace(<span class="s2">&quot;</span>\n\n<span class="s2">&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    w, count = sound(sys.argv[<span class="mi">1</span>], float(sys.argv[<span class="mi">2</span>]) <span class="k">if</span> len(sys.argv) &gt; <span class="mi">2</span> <span class="k">else</span> <span class="mf">0.</span>); shift, level, left, blank, _ = measure(w, count)
+    print(<span class="s2">&quot;</span>%d<span class="s2"> bytes; sampled </span>%.4f<span class="s2"> of a character in; a blank rests at </span>%.2f<span class="s2">; </span>%d<span class="s2"> marks; left over </span>%.3f<span class="s2">&quot;</span> % (count, shift, blank, (level != <span class="mi">32</span>).sum(), left))
+    page = characters(level); path = track(page); known = [ord(q) <span class="k">for</span> q <span class="ow">in</span> KNOWN <span class="k">if</span> q != <span class="s2">&quot; &quot;</span>]
+    slope, offset = np.polyfit(level[[i <span class="k">for</span> _, i, _ <span class="ow">in</span> path[:len(known)]]], known, <span class="mi">1</span>); byte = slope * level + offset      <span class="c1"># step 6</span>
+    print(<span class="s2">&quot;byte = </span>%.4f<span class="s2"> x level </span>%+.3f<span class="s2">&quot;</span> % (slope, offset))
+    <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">40</span>): print(<span class="s2">&quot;</span>%3d<span class="s2"> |</span>%s<span class="s2">&quot;</span> % (row + <span class="mi">1</span>, <span class="s2">&quot;&quot;</span>.join(char(byte[page[q]]).replace(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;|&quot;</span>) <span class="k">if</span> q <span class="ow">in</span> page <span class="k">else</span> <span class="s2">&quot; &quot;</span> <span class="k">for</span> q <span class="ow">in</span> range(row * WIDTH - PAD, (row + <span class="mi">1</span>) * WIDTH - PAD)).rstrip()))
+    print(text(path, byte))
+    <span class="k">try</span>: table = [l.rstrip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>).split(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>) <span class="k">for</span> l <span class="ow">in</span> open(<span class="s2">&quot;analysis/poem/letters.tsv&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>)][<span class="mi">1</span>:]
+    <span class="k">except</span> OSError: sys.exit()
+    got = {i: char(byte[i]).replace(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;&lt;line end&gt;&quot;</span>) <span class="k">for</span> _, i, _ <span class="ow">in</span> path}
+    print(<span class="s2">&quot;agrees with letters.tsv in </span>%d<span class="s2"> of </span>%d<span class="s2"> characters; </span>%d<span class="s2"> of those places are on the path&quot;</span> % (sum(got.get(int(r[<span class="mi">6</span>])) == r[<span class="mi">5</span>] <span class="k">for</span> r <span class="ow">in</span> table), len(table), sum(int(r[<span class="mi">6</span>]) <span class="ow">in</span> got <span class="k">for</span> r <span class="ow">in</span> table)))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

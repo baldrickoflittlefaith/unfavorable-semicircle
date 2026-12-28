@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="orders.py"><meta property="og:description" content="Which order are a shape&#x27;s points in?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/point-order/orders.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>orders.py · Unfavorable Semicircle</title><meta name="description" content="Which order are a shape&#x27;s points in?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/point-order/">analysis/point-order/</a></p><h1>orders.py</h1><p>Which order are a shape&#x27;s points in?</p><p class="dim">110 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/point-order/orders.py">Open the plain file</a> · <button type="button" class="site-save" data-save="orders.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Which order are a shape&#39;s points in? Scores the list in CHECKS.txt.  Usage: orders.py OUT.tsv [NAME ... | main | others]&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys,itertools,time; sys.path.insert(<span class="mi">0</span>,<span class="s2">&quot;analysis/point-order&quot;</span>)
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> shapes_in_order <span class="kn">import</span> *
+<span class="kn">from</span> scipy.spatial <span class="kn">import</span> ConvexHull,cKDTree
+<span class="kn">from</span> scipy.sparse <span class="kn">import</span> csr_matrix
+<span class="kn">from</span> scipy.sparse.csgraph <span class="kn">import</span> dijkstra
+W48=[(fl,o) <span class="k">for</span> fl <span class="ow">in</span> itertools.product((<span class="mi">1</span>,-<span class="mi">1</span>),repeat=<span class="mi">3</span>) <span class="k">for</span> o <span class="ow">in</span> itertools.permutations(range(<span class="mi">3</span>))]
+nm=<span class="k">lambda</span> fl,o:<span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;+-&quot;</span>[fl[c]&lt;<span class="mi">0</span>]+<span class="s2">&quot;abc&quot;</span>[c] <span class="k">for</span> c <span class="ow">in</span> o)
+<span class="k">def</span> <span class="nf">pairs</span>(n,m=<span class="mi">200000</span>):
+    r=np.random.default_rng(<span class="mi">0</span>); i,j=np.sort(r.integers(<span class="mi">0</span>,n,(<span class="mi">2</span>,m)),<span class="mi">0</span>); k=i!=j; <span class="k">return</span> i[k],j[k]
+<span class="k">def</span> <span class="nf">bad</span>(k,I): i,j=I; a,b=k[i],k[j]; <span class="k">return</span> float(((a&gt;b)+<span class="mf">.5</span>*(a==b)).mean())
+<span class="k">def</span> <span class="nf">two</span>(k,I): b=bad(k,I); <span class="k">return</span> min(b,<span class="mi">1</span>-b)
+<span class="k">def</span> <span class="nf">spread</span>(x):
+    x=x.astype(np.int64); x=(x|x&lt;&lt;<span class="mi">16</span>)&amp;0x30000FF; x=(x|x&lt;&lt;<span class="mi">8</span>)&amp;0x300F00F; x=(x|x&lt;&lt;<span class="mi">4</span>)&amp;0x30C30C3; <span class="k">return</span> (x|x&lt;&lt;<span class="mi">2</span>)&amp;0x9249249
+<span class="k">def</span> <span class="nf">q5</span>(U,lev=<span class="mi">5</span>): <span class="k">return</span> (U*<span class="mi">2</span>**lev).astype(np.int64).clip(<span class="mi">0</span>,<span class="mi">2</span>**lev-<span class="mi">1</span>)
+<span class="k">def</span> <span class="nf">morton</span>(U,lev=<span class="mi">5</span>): q=q5(U,lev); <span class="k">return</span> spread(q[:,<span class="mi">0</span>])&lt;&lt;<span class="mi">2</span>|spread(q[:,<span class="mi">1</span>])&lt;&lt;<span class="mi">1</span>|spread(q[:,<span class="mi">2</span>])
+<span class="k">def</span> <span class="nf">rows</span>(U): q=q5(U); <span class="k">return</span> (q[:,<span class="mi">0</span>]&lt;&lt;<span class="mi">5</span>|q[:,<span class="mi">1</span>]).astype(float)+U[:,<span class="mi">2</span>].clip(<span class="mi">0</span>,<span class="mf">.9999</span>)
+<span class="k">def</span> <span class="nf">hilbert</span>(U,b=<span class="mi">5</span>):
+    X=q5(U,b).T.copy(); Q=<span class="mi">1</span>&lt;&lt;b-<span class="mi">1</span>
+    <span class="k">while</span> Q&gt;<span class="mi">1</span>:
+        P=Q-<span class="mi">1</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>): m=(X[i]&amp;Q)&gt;<span class="mi">0</span>; t=(X[<span class="mi">0</span>]^X[i])&amp;P; X[<span class="mi">0</span>]=np.where(m,X[<span class="mi">0</span>]^P,X[<span class="mi">0</span>]^t); X[i]=np.where(m,X[i],X[i]^t)
+        Q&gt;&gt;=<span class="mi">1</span>
+    X[<span class="mi">1</span>]^=X[<span class="mi">0</span>]; X[<span class="mi">2</span>]^=X[<span class="mi">1</span>]; t=np.zeros_like(X[<span class="mi">0</span>]); Q=<span class="mi">1</span>&lt;&lt;b-<span class="mi">1</span>
+    <span class="k">while</span> Q&gt;<span class="mi">1</span>: t=np.where(X[<span class="mi">2</span>]&amp;Q,t^(Q-<span class="mi">1</span>),t); Q&gt;&gt;=<span class="mi">1</span>
+    X^=t; <span class="k">return</span> spread(X[<span class="mi">0</span>])&lt;&lt;<span class="mi">2</span>|spread(X[<span class="mi">1</span>])&lt;&lt;<span class="mi">1</span>|spread(X[<span class="mi">2</span>])
+<span class="k">def</span> <span class="nf">orient</span>(U,fl,o): <span class="k">return</span> np.where(np.array(fl)&gt;<span class="mi">0</span>,U,<span class="mi">1</span>-U)[:,list(o)]
+<span class="k">def</span> <span class="nf">kd</span>(Q,o=<span class="kc">None</span>,lev=<span class="mi">15</span>):
+    <span class="sd">&quot;&quot;&quot;k-d tree place of every point. Q already turned and flipped; o None = widest axis each time&quot;&quot;&quot;</span>
+    n=len(Q); Q=Q+np.random.default_rng(<span class="mi">5</span>).uniform(-<span class="mf">1e-6</span>,<span class="mf">1e-6</span>,Q.shape); g=np.zeros(n,np.int64); R=np.argsort(np.argsort(Q,<span class="mi">0</span>),<span class="mi">0</span>)
+    <span class="k">for</span> l <span class="ow">in</span> range(lev):
+        G=<span class="mi">1</span>&lt;&lt;l; c=np.bincount(g,minlength=G)
+        <span class="k">if</span> o <span class="ow">is</span> <span class="kc">None</span>:
+            w=np.zeros((G,<span class="mi">3</span>))
+            <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">3</span>):
+                hi=np.full(G,-<span class="mf">1e9</span>); lo=np.full(G,<span class="mf">1e9</span>); np.maximum.at(hi,g,Q[:,a]); np.minimum.at(lo,g,Q[:,a]); w[:,a]=hi-lo
+            ax=w.argmax(<span class="mi">1</span>)[g]; v=R[np.arange(n),ax]
+        <span class="k">else</span>: v=R[:,o[l%<span class="mi">3</span>]]
+        s=np.argsort(g*n+v); st=np.r_[<span class="mi">0</span>,np.cumsum(c)][:-<span class="mi">1</span>]; pos=np.empty(n,np.int64); pos[s]=np.arange(n)-st[g[s]]; g=g*<span class="mi">2</span>+(pos&gt;=(c[g]+<span class="mi">1</span>)//<span class="mi">2</span>)
+    <span class="k">return</span> g
+<span class="k">def</span> <span class="nf">rot</span>(v):
+    t=np.linalg.norm(v); 
+    <span class="k">if</span> t&lt;<span class="mf">1e-12</span>: <span class="k">return</span> np.eye(<span class="mi">3</span>)
+    k=v/t; K=np.array([[<span class="mi">0</span>,-k[<span class="mi">2</span>],k[<span class="mi">1</span>]],[k[<span class="mi">2</span>],<span class="mi">0</span>,-k[<span class="mi">0</span>]],[-k[<span class="mi">1</span>],k[<span class="mi">0</span>],<span class="mi">0</span>]]); <span class="k">return</span> np.eye(<span class="mi">3</span>)+np.sin(t)*K+(<span class="mi">1</span>-np.cos(t))*K@K
+<span class="k">def</span> <span class="nf">smallbox</span>(P):
+    r=np.random.default_rng(<span class="mi">1</span>); c=np.median(P,<span class="mi">0</span>); lo,hi=np.percentile(P,[<span class="mf">.1</span>,<span class="mf">99.9</span>],<span class="mi">0</span>); T=P[((P&gt;=lo)&amp;(P&lt;=hi)).all(<span class="mi">1</span>)]
+    <span class="k">try</span>: H=T[ConvexHull(T).vertices]
+    <span class="k">except</span> Exception: H=T
+    vol=<span class="k">lambda</span> R:np.prod(np.maximum(np.ptp(H@R.T,<span class="mi">0</span>),<span class="mf">.5</span>)); C=[]
+    <span class="k">for</span> t <span class="ow">in</span> range(<span class="mi">400</span>): R=np.linalg.qr(r.normal(size=(<span class="mi">3</span>,<span class="mi">3</span>)))[<span class="mi">0</span>] <span class="k">if</span> t <span class="k">else</span> np.eye(<span class="mi">3</span>); C.append((vol(R),t,R))
+    C.sort(key=<span class="k">lambda</span> x:x[:<span class="mi">2</span>]); out=[]
+    <span class="k">for</span> v,_,R <span class="ow">in</span> C[:<span class="mi">5</span>]:
+        w=<span class="mf">.2</span>
+        <span class="k">for</span> t <span class="ow">in</span> range(<span class="mi">400</span>):
+            R2=rot(r.normal(<span class="mi">0</span>,w,<span class="mi">3</span>))@R; v2=vol(R2); w*=<span class="mf">.99</span>
+            <span class="k">if</span> v2&lt;v: v,R=v2,R2
+        out.append((v,R))
+    <span class="k">return</span> min(out,key=<span class="k">lambda</span> x:x[<span class="mi">0</span>])[<span class="mi">1</span>]
+<span class="k">def</span> <span class="nf">tune</span>(P,R,lo,s,fl,o,f,I,turn,n=<span class="mi">400</span>):
+    r=np.random.default_rng(<span class="mi">0</span>); L=s.max(); lo,s=lo.copy(),s.copy(); g=<span class="k">lambda</span> R,lo,s:bad(f(orient((P@R.T-lo)/s,fl,o)),I); b=g(R,lo,s)
+    <span class="k">for</span> t <span class="ow">in</span> range(n):
+        w=<span class="mf">.06</span>*L*<span class="mf">.99</span>**t+<span class="mf">.001</span>*L; l2,s2=lo+r.normal(<span class="mi">0</span>,w,<span class="mi">3</span>)*(r.random(<span class="mi">3</span>)&lt;<span class="mf">.5</span>),s+r.normal(<span class="mi">0</span>,w,<span class="mi">3</span>)*(r.random(<span class="mi">3</span>)&lt;<span class="mf">.5</span>); R2=rot(r.normal(<span class="mi">0</span>,w/L*<span class="mi">2</span>,<span class="mi">3</span>))@R <span class="k">if</span> turn <span class="ow">and</span> r.random()&lt;<span class="mf">.5</span> <span class="k">else</span> R
+        <span class="k">if</span> (s2&lt;<span class="mf">.3</span>*s).any(): <span class="k">continue</span>
+        <span class="k">if</span> R2 <span class="ow">is</span> <span class="ow">not</span> R: c=lo+s/<span class="mi">2</span>; l2=l2+(R2@R.T@c-c)
+        v=g(R2,l2,s2)
+        <span class="k">if</span> v&lt;b: b,R,lo,s=v,R2,l2,s2
+    <span class="k">return</span> b,R,lo,s
+<span class="k">def</span> <span class="nf">light</span>(P):
+    r,g,b=P.T; mx,mn=P.max(<span class="mi">1</span>),P.min(<span class="mi">1</span>); d=np.maximum(mx-mn,<span class="mf">1e-9</span>); h=np.where(mx==r,((g-b)/d)%<span class="mi">6</span>,np.where(mx==g,(b-r)/d+<span class="mi">2</span>,(r-g)/d+<span class="mi">4</span>))
+    <span class="k">return</span> {<span class="s2">&quot;brightness&quot;</span>:<span class="mf">.299</span>*r+<span class="mf">.587</span>*g+<span class="mf">.114</span>*b,<span class="s2">&quot;sum&quot;</span>:r+g+b,<span class="s2">&quot;hue&quot;</span>:h,<span class="s2">&quot;hue, half turned&quot;</span>:(h+<span class="mi">3</span>)%<span class="mi">6</span>,<span class="s2">&quot;saturation&quot;</span>:d/np.maximum(mx,<span class="mi">1</span>)}
+<span class="k">def</span> <span class="nf">mesh</span>(P):
+    p=P[np.linspace(<span class="mi">0</span>,len(P)-<span class="mi">1</span>,min(<span class="mi">8000</span>,len(P))).astype(int)]; rng=np.random.default_rng(<span class="mi">0</span>); _,j=cKDTree(p+rng.normal(<span class="mi">0</span>,<span class="mf">1e-3</span>,p.shape)).query(p,<span class="mi">7</span>); n=len(p)
+    A=csr_matrix((np.ones(n*<span class="mi">7</span>),(np.repeat(np.arange(n),<span class="mi">7</span>),j.ravel())),shape=(n,n)); d=dijkstra(A,directed=<span class="kc">False</span>,indices=<span class="mi">0</span>,unweighted=<span class="kc">True</span>); d[np.isinf(d)]=<span class="mf">1e9</span>; <span class="k">return</span> two(d,pairs(n))
+<span class="k">def</span> <span class="nf">test</span>(P0,full=<span class="kc">True</span>,frames={}):
+    <span class="sd">&quot;&quot;&quot;returns list of (kind, version, box, score, setting)&quot;&quot;&quot;</span>
+    n0=len(P0); P=P0[np.linspace(<span class="mi">0</span>,n0-<span class="mi">1</span>,min(<span class="mi">60000</span>,n0)).astype(int)]; I=pairs(len(P)); out=[]
+    F={<span class="s2">&quot;straight&quot;</span>:np.eye(<span class="mi">3</span>)}
+    <span class="k">if</span> full: F[<span class="s2">&quot;tilted&quot;</span>]=smallbox(P); F.update(frames)
+    <span class="k">for</span> bn,R <span class="ow">in</span> F.items():
+        Q=P@R.T; a,b=np.percentile(Q,[<span class="mf">.1</span>,<span class="mf">99.9</span>],<span class="mi">0</span>); s=np.maximum(b-a,<span class="mf">1.</span>); U=(Q-a)/s
+        <span class="k">for</span> kn,ff <span class="ow">in</span> ((<span class="s2">&quot;1a middle of box&quot;</span>,morton),(<span class="s2">&quot;2 hilbert&quot;</span>,hilbert),(<span class="s2">&quot;3 rows&quot;</span>,rows)):
+            v,fl,o=min((bad(ff(orient(U,fl,o)),I),fl,o) <span class="k">for</span> fl,o <span class="ow">in</span> W48); out.append((kn,nm(fl,o)+<span class="s2">&quot; plain&quot;</span>,bn,v,<span class="s2">&quot;&quot;</span>))
+            <span class="k">if</span> full: v,R2,l,s2=tune(P,R,a,s,fl,o,ff,I,bn!=<span class="s2">&quot;straight&quot;</span>); out.append((kn,nm(fl,o)+<span class="s2">&quot; tuned&quot;</span>,bn,v,<span class="s2">&quot;corner </span>%s<span class="s2"> size </span>%s<span class="s2"> turn </span>%s<span class="s2">&quot;</span>%(l.round(<span class="mi">1</span>).tolist(),s2.round(<span class="mi">1</span>).tolist(),R2.round(<span class="mi">3</span>).tolist() <span class="k">if</span> bn!=<span class="s2">&quot;straight&quot;</span> <span class="k">else</span> <span class="s2">&quot;none&quot;</span>)))
+        Z=(Q-a)/s.max()
+        L=[(bad(kd(Z*np.array(fl),o),I),nm(fl,o)) <span class="k">for</span> fl,o <span class="ow">in</span> W48] <span class="k">if</span> full <span class="k">else</span> [(bad(kd(Z*np.array(fl),o,<span class="mi">9</span>),I),nm(fl,o)) <span class="k">for</span> fl,o <span class="ow">in</span> W48]
+        v,n=min(L); out.append((<span class="s2">&quot;1c middle point&quot;</span>,n+<span class="s2">&quot; in turn&quot;</span>,bn,v,<span class="s2">&quot;&quot;</span>))
+        v,fl=min((bad(kd(Z*np.array(fl),<span class="kc">None</span>,<span class="mi">15</span> <span class="k">if</span> full <span class="k">else</span> <span class="mi">9</span>),I),fl) <span class="k">for</span> fl <span class="ow">in</span> itertools.product((<span class="mi">1</span>,-<span class="mi">1</span>),repeat=<span class="mi">3</span>)); out.append((<span class="s2">&quot;1c middle point&quot;</span>,nm(fl,(<span class="mi">0</span>,<span class="mi">1</span>,<span class="mi">2</span>))+<span class="s2">&quot; widest&quot;</span>,bn,v,<span class="s2">&quot;&quot;</span>))
+    U=P/<span class="mi">256</span>; v,fl,o=min((bad(morton(orient(U,fl,o)),I),fl,o) <span class="k">for</span> fl,o <span class="ow">in</span> W48); out.append((<span class="s2">&quot;1b middle of 0-255&quot;</span>,nm(fl,o),<span class="s2">&quot;cube&quot;</span>,v,<span class="s2">&quot;&quot;</span>))
+    <span class="k">for</span> k,x <span class="ow">in</span> light(P).items(): out.append((<span class="s2">&quot;4 light&quot;</span>,k,<span class="s2">&quot;&quot;</span>,two(x,I),<span class="s2">&quot;&quot;</span>))
+    a,b=np.percentile(P,[<span class="mf">.1</span>,<span class="mf">99.9</span>],<span class="mi">0</span>); C={<span class="s2">&quot;centre&quot;</span>:(a+b)/<span class="mi">2</span>,<span class="s2">&quot;first point&quot;</span>:P[<span class="mi">0</span>]}
+    <span class="k">for</span> c <span class="ow">in</span> itertools.product((<span class="mi">0</span>,<span class="mi">1</span>),repeat=<span class="mi">3</span>): C[<span class="s2">&quot;corner &quot;</span>+<span class="s2">&quot;&quot;</span>.join(map(str,c))]=np.where(c,b,a)
+    <span class="k">for</span> k,c <span class="ow">in</span> C.items(): out.append((<span class="s2">&quot;5 distance&quot;</span>,k,<span class="s2">&quot;&quot;</span>,two(((P-c)**<span class="mi">2</span>).sum(<span class="mi">1</span>),I),<span class="s2">&quot;&quot;</span>))
+    out.append((<span class="s2">&quot;6 mesh&quot;</span>,<span class="s2">&quot;from first point&quot;</span>,<span class="s2">&quot;&quot;</span>,mesh(P),<span class="s2">&quot;&quot;</span>))
+    i,j=I; <span class="k">return</span> out,float(np.linalg.norm(np.diff(P0,axis=<span class="mi">0</span>),axis=<span class="mi">1</span>).mean()/np.linalg.norm(P[i]-P[j],axis=<span class="mi">1</span>).mean()),n0
+<span class="k">if</span> __name__==<span class="s2">&quot;__main__&quot;</span>:
+    out=sys.argv[<span class="mi">1</span>]; A=sys.argv[<span class="mi">2</span>:]; O=others()
+    full=A!=[<span class="s2">&quot;others&quot;</span>]; names=MAIN <span class="k">if</span> A==[<span class="s2">&quot;main&quot;</span>] <span class="k">else</span> list(O) <span class="k">if</span> A==[<span class="s2">&quot;others&quot;</span>] <span class="k">else</span> A
+    f=open(out,<span class="s2">&quot;w&quot;</span>); f.write(<span class="s2">&quot;shape</span>\t<span class="s2">points</span>\t<span class="s2">step</span>\t<span class="s2">kind</span>\t<span class="s2">version</span>\t<span class="s2">box</span>\t<span class="s2">score</span>\t<span class="s2">setting</span>\n<span class="s2">&quot;</span>)
+    <span class="k">for</span> n <span class="ow">in</span> names:
+        t=time.time(); P=load(n); fr={}
+        <span class="k">if</span> len(P)&lt;<span class="mi">1000</span>: print(n,<span class="s2">&quot;skipped: only&quot;</span>,len(P),<span class="s2">&quot;points that are not near-black&quot;</span>,flush=<span class="kc">True</span>); <span class="k">continue</span>
+        <span class="k">if</span> n==<span class="s2">&quot;locus-piece&quot;</span> <span class="ow">or</span> n.startswith(<span class="s2">&quot;locus-copy&quot;</span>): G=np.load(<span class="s2">&quot;analysis/locus-grid/work/G.npy&quot;</span>); G=G/np.linalg.norm(G,axis=<span class="mi">1</span>)[:,<span class="kc">None</span>]; u,_,v=np.linalg.svd(G); fr={<span class="s2">&quot;grid axes&quot;</span>:u@v}
+        T,st,m=test(P,full,fr)
+        <span class="k">for</span> x <span class="ow">in</span> T: f.write(<span class="s2">&quot;</span>%s\t%d\t%.4f\t%s\t%s\t%s\t%.4f\t%s\n<span class="s2">&quot;</span>%(n,m,st,*x))
+        f.flush(); best={}
+        <span class="k">for</span> x <span class="ow">in</span> T:
+            k=x[<span class="mi">0</span>][<span class="mi">0</span>]
+            <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> best <span class="ow">or</span> x[<span class="mi">3</span>]&lt;best[k][<span class="mi">3</span>]: best[k]=x
+        B=sorted(best.values(),key=<span class="k">lambda</span> x:x[<span class="mi">3</span>]); print(<span class="s2">&quot;</span>%-22s<span class="s2"> </span>%7d<span class="s2"> step </span>%.3f<span class="s2"> | &quot;</span>%(n,m,st)+<span class="s2">&quot; | &quot;</span>.join(<span class="s2">&quot;</span>%s<span class="s2"> </span>%s<span class="s2"> </span>%s<span class="s2"> </span>%.3f<span class="s2">&quot;</span>%(x[<span class="mi">0</span>],x[<span class="mi">1</span>],x[<span class="mi">2</span>],x[<span class="mi">3</span>]) <span class="k">for</span> x <span class="ow">in</span> B[:<span class="mi">3</span>]),<span class="s2">&quot;| </span>%.0f<span class="s2">s&quot;</span>%(time.time()-t),flush=<span class="kc">True</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="crem_order.py"><meta property="og:description" content="Tests whether the voice in CREM reads lines 7 to 12 of the poem in their order."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/crem/crem_order.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>crem_order.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the voice in CREM reads lines 7 to 12 of the poem in their order.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/crem/">checks/crem/</a></p><h1>crem_order.py</h1><p>Tests whether the voice in CREM reads lines 7 to 12 of the poem in their order.</p><p class="dim">139 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/crem/crem_order.py">Open the plain file</a> · <button type="button" class="site-save" data-save="crem_order.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/crem.html">CREM</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the voice in CREM reads lines 7 to 12 of the poem in their order. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 crem_order.py VIDEO        VIDEO is CREM from the Internet Archive (WebM or MP4)</span>
+
+<span class="sd">WHY NOT BY EAR. The speech is too distorted to be written down. But a program for recognizing</span>
+<span class="sd">speech can also be given a sound and a text, and then returns how probable that text is for that</span>
+<span class="sd">sound. Two texts can be compared in this way.</span>
+
+<span class="sd">HOW. The six lines are put into 100 wrong orders. All texts then have the same words, so the</span>
+<span class="sd">program cannot prefer one because of its words. If the voice reads the lines in their order, the</span>
+<span class="sd">right order fits the sound better than the wrong ones.</span>
+
+<span class="sd">CONTROL. The program might prefer the right order as better English, whatever is said. So the</span>
+<span class="sd">same 101 texts are also tested on the first 19.5 seconds, where other words are spoken. There</span>
+<span class="sd">the right order should not stand out.</span>
+
+<span class="sd">EXPECTED. From 19.5 s on none of 100 wrong orders fits as well as the right one. From 0 to 19.5 s</span>
+<span class="sd">about 25 of 100 do. The last digits differ from computer to computer.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. That these words are spoken, rather than others of the same rhythm: this</span>
+<span class="sd">rests on longer tests, which the page on CREM describes, and on listening. Nothing here concerns</span>
+<span class="sd">lines 1 to 6 or a line 13.</span>
+
+<span class="sd">NEEDS. Python 3, numpy, ffmpeg, and the packages torch and transformers. The first run DOWNLOADS</span>
+<span class="sd">the speech program Whisper large-v3 (3 GB) from huggingface.co. It needs 8 GB of memory, and on a</span>
+<span class="sd">computer without a graphics card about 20 minutes. This program is the exception among the</span>
+<span class="sd">checks: no smaller tool can read this voice. A warning about &quot;torch_dtype&quot; can be ignored.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> random
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+LINES = [<span class="s2">&quot;a day in a drop is an ocean in a monsoon&quot;</span>,
+         <span class="s2">&quot;to generate clouds a storm becomes frightened&quot;</span>,
+         <span class="s2">&quot;a synchronized system is well distilled&quot;</span>,
+         <span class="s2">&quot;while truth is carefully allocated&quot;</span>,
+         <span class="s2">&quot;such is a message of a simple thing&quot;</span>,
+         <span class="s2">&quot;a source of lost ancient wishes&quot;</span>]
+<span class="c1"># name, first second, length in seconds</span>
+TESTS = [(<span class="s2">&quot;The voice from 19.5 to 40.7 s&quot;</span>, <span class="mf">19.5</span>, <span class="mf">21.2</span>),
+         (<span class="s2">&quot;CONTROL, the voice from 0 to 19.5 s&quot;</span>, <span class="mi">0</span>, <span class="mf">19.5</span>)]
+MODEL = <span class="s2">&quot;openai/whisper-large-v3&quot;</span>
+SAMPLES_A_SECOND = <span class="mi">16000</span>                  <span class="c1"># what Whisper expects</span>
+WRONG_ORDERS = <span class="mi">100</span>
+
+
+<span class="k">def</span> <span class="nf">read_sound</span>(video, start, length):
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(start), <span class="s2">&quot;-t&quot;</span>, str(length),
+               <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_A_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    sound = np.frombuffer(result.stdout, np.float32)
+    <span class="k">return</span> sound / np.abs(sound).max() * <span class="mf">0.7</span>        <span class="c1"># every sound is made equally loud</span>
+
+
+<span class="k">def</span> <span class="nf">make_wrong_orders</span>():
+    chance = random.Random(<span class="mi">1</span>)
+    orders = set()
+    <span class="k">while</span> len(orders) &lt; WRONG_ORDERS:
+        order = tuple(chance.sample(LINES, len(LINES)))
+        <span class="k">if</span> order != tuple(LINES):
+            orders.add(order)
+    <span class="k">return</span> sorted(orders)
+
+
+<span class="k">class</span> <span class="nc">Listener</span>:
+    <span class="sd">&quot;&quot;&quot;Whisper, used only to say how probable a given text is for a given sound.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> __init__(self):
+        self.device = <span class="s2">&quot;cuda&quot;</span> <span class="k">if</span> torch.cuda.is_available() <span class="k">else</span> <span class="s2">&quot;cpu&quot;</span>
+        self.precision = torch.float16 <span class="k">if</span> self.device == <span class="s2">&quot;cuda&quot;</span> <span class="k">else</span> torch.float32
+        self.reader = WhisperProcessor.from_pretrained(MODEL)
+        self.model = WhisperForConditionalGeneration.from_pretrained(
+            MODEL, torch_dtype=self.precision).to(self.device).eval()
+        <span class="c1"># Whisper begins every text with these marks: English, written down as spoken, no times</span>
+        self.opening = self.reader.tokenizer.convert_tokens_to_ids(
+            [<span class="s2">&quot;&lt;|startoftranscript|&gt;&quot;</span>, <span class="s2">&quot;&lt;|en|&gt;&quot;</span>, <span class="s2">&quot;&lt;|transcribe|&gt;&quot;</span>, <span class="s2">&quot;&lt;|notimestamps|&gt;&quot;</span>])
+
+    <span class="k">def</span> <span class="nf">hear</span>(self, sound):
+        <span class="sd">&quot;&quot;&quot;Whisper&#39;s inner description of the sound. It is calculated once for all texts.&quot;&quot;&quot;</span>
+        features = self.reader(sound, sampling_rate=SAMPLES_A_SECOND, return_tensors=<span class="s2">&quot;pt&quot;</span>)
+        <span class="k">with</span> torch.inference_mode():
+            <span class="k">return</span> self.model.model.encoder(
+                features.input_features.to(self.device, self.precision))
+
+    <span class="k">def</span> <span class="nf">score</span>(self, heard, lines):
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Whisper goes through the text from piece to piece (a piece is a word or a part of one)</span>
+<span class="sd">        and says how probable each next piece is, given the sound and the text before it. The</span>
+<span class="sd">        logarithms of these probabilities are added. Nearer to zero is better.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        text = <span class="s2">&quot; &quot;</span> + <span class="s2">&quot; &quot;</span>.join(lines)
+        pieces = self.reader.tokenizer(text, add_special_tokens=<span class="kc">False</span>).input_ids
+        whole = torch.tensor([self.opening + pieces], device=self.device)
+        <span class="k">with</span> torch.inference_mode():
+            guesses = self.model(encoder_outputs=heard, decoder_input_ids=whole).logits[<span class="mi">0</span>]
+        chances = guesses.float().log_softmax(dim=-<span class="mi">1</span>)
+        first = len(self.opening)
+        <span class="c1"># the guess for a piece stands at the place before it</span>
+        <span class="k">return</span> sum(chances[first + i - <span class="mi">1</span>, piece].item() <span class="k">for</span> i, piece <span class="ow">in</span> enumerate(pieces))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    listener = Listener()
+    wrong_orders = make_wrong_orders()
+    <span class="k">for</span> name, start, length <span class="ow">in</span> TESTS:
+        heard = listener.hear(read_sound(video, start, length))
+        right = listener.score(heard, LINES)
+        wrong = [listener.score(heard, order) <span class="k">for</span> order <span class="ow">in</span> wrong_orders]
+        as_good = sum(score &gt;= right <span class="k">for</span> score <span class="ow">in</span> wrong)
+        print(name)
+        print(<span class="sa">f</span><span class="s2">&quot;   the right order scores </span>{right:<span class="s2">.1f</span>}<span class="s2">; wrong orders at best </span>{max(wrong):<span class="s2">.1f</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;on average </span>{np.mean(wrong):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   wrong orders that fit as well as the right one: </span>{as_good}<span class="s2"> of </span>{len(wrong)}<span class="s2">&quot;</span>,
+              flush=<span class="kc">True</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">Only the first of the two counts should be 0 or nearly 0. If both were, the&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">program would prefer the right order whatever is said, and the test would be void.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. Run the program without a file for help.&quot;</span>)
+    <span class="k">try</span>:
+        <span class="kn">import</span> torch
+        <span class="kn">from</span> transformers <span class="kn">import</span> WhisperForConditionalGeneration, WhisperProcessor
+    <span class="k">except</span> ImportError:
+        sys.exit(<span class="s2">&quot;This program needs two more packages: python3 -m pip install torch transformers&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

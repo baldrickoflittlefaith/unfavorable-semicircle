@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="first_frames.py"><meta property="og:description" content="Tests whether each video of SLIM and FEND begins with two frames too many."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/slim/first_frames.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>first_frames.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether each video of SLIM and FEND begins with two frames too many.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/slim/">checks/slim/</a></p><h1>first_frames.py</h1><p>Tests whether each video of SLIM and FEND begins with two frames too many.</p><p class="dim">129 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/slim/first_frames.py">Open the plain file</a> · <button type="button" class="site-save" data-save="first_frames.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether each video of SLIM and FEND begins with two frames too many. Written to be read.</span>
+
+<span class="sd">    python3 first_frames.py SLIM &quot;SLIM 0&quot; &quot;SLIM 1&quot; &quot;SLIM 2&quot; &quot;SLIM 3&quot;</span>
+<span class="sd">    python3 first_frames.py FEND &quot;FEND 0&quot; &quot;FEND 1&quot; ... &quot;FEND 19&quot;</span>
+
+<span class="sd">with the full names that the files have. A question mark is printed for a corner that no other frame</span>
+<span class="sd">of the passage shows. SLIM also needs slim_surface.obj from the same page.</span>
+
+<span class="sd">THE BACKGROUND. Every frame is one plain color, a corner of a small square. Three frames in a row</span>
+<span class="sd">are three corners of one square, here called a, b and c. SLIM holds one list of 14,130 frames about</span>
+<span class="sd">six times, FEND a list that runs through all twenty videos.</span>
+
+<span class="sd">SLIM. By slim_surface.obj it is known which frames show the same corner. slim_surface.py tests this</span>
+<span class="sd">file. So the program can say which corner each of the first five frames shows: it compares the frame</span>
+<span class="sd">with all others of the corners a, b and c of the square that the list requires, within the same</span>
+<span class="sd">passage through the list. Expected by the finding: c, a, b, b, c. A list without additional frames</span>
+<span class="sd">would give a, b, c and then the corners of the next square. CONTROL: the frames are compared with</span>
+<span class="sd">the corners of 4,000 other squares in the same way.</span>
+
+<span class="sd">FEND. In its list the next square is often far away, and the color jumps. Jumps must then fall on</span>
+<span class="sd">every third frame. The program counts them by their place in the list, once with two frames left</span>
+<span class="sd">out at the start of each video and once with none, one, three or four. Only the right number makes</span>
+<span class="sd">the jumps of all videos fall on the same place of the three. Each video holds 50,000 frames of the</span>
+<span class="sd">list, which is no multiple of three, so the place would change from video to video otherwise.</span>
+
+<span class="sd">EXPECTED. SLIM: c, a, b, b, c in all four videos (in SLIM 0 the a cannot be checked). The frames 0</span>
+<span class="sd">to 2 lie 3 levels from the required corners in the middle case, 13 at most; other squares 33, the</span>
+<span class="sd">best of 3,995 5.0. FEND: with two frames left out, the first of the three places is the commonest</span>
+<span class="sd">in all 13 videos that have jumps, and with none, one, three or four in no video.</span>
+
+<span class="sd">LIMIT. For FEND the places say that the number of additional frames is two, or two and a multiple of</span>
+<span class="sd">three. Most jumps lie in the videos FEND 0 and 1; many of the others have one or none.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+SURFACE = <span class="s2">&quot;slim_surface.obj&quot;</span>
+ROUND = <span class="mi">14130</span>                                          <span class="c1"># frames of SLIM&#39;s list</span>
+IN_A_VIDEO = {<span class="s2">&quot;SLIM&quot;</span>: <span class="mi">21600</span>, <span class="s2">&quot;FEND&quot;</span>: <span class="mi">50000</span>}            <span class="c1"># frames of the list</span>
+JUMP = <span class="mi">60</span>                                              <span class="c1"># levels</span>
+SENT = [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">3</span>]                                       <span class="c1"># corners of a square in SURFACE that are sent</span>
+
+
+<span class="k">def</span> <span class="nf">read_corners</span>():
+    <span class="sd">&quot;&quot;&quot;Which corner of the surface each of the 14,130 frames shows.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(SURFACE):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{SURFACE}<span class="s2"> is not in this folder. It is on the page SLIM of the wiki.&quot;</span>)
+    <span class="k">with</span> open(SURFACE, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        faces = [line.split()[<span class="mi">1</span>:] <span class="k">for</span> line <span class="ow">in</span> file <span class="k">if</span> line.startswith(<span class="s2">&quot;f &quot;</span>)]
+    <span class="k">return</span> (np.array(faces, int) - <span class="mi">1</span>)[:, SENT].ravel()
+
+
+<span class="k">def</span> <span class="nf">test_slim</span>(videos):
+    corner_at = read_corners()
+    films = [colours(name) <span class="k">for</span> name <span class="ow">in</span> videos]
+    count = IN_A_VIDEO[<span class="s2">&quot;SLIM&quot;</span>]
+    listed = np.concatenate([film[<span class="mi">2</span>:<span class="mi">2</span> + count] <span class="k">for</span> film <span class="ow">in</span> films])
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    print(<span class="s2">&quot;            which corner of the first square, and how far from its other frames&quot;</span>)
+    read, apart, others = [], [], []
+    <span class="k">for</span> number, film <span class="ow">in</span> enumerate(films):
+        begin = number * count
+        lap = begin // ROUND
+        places = np.arange(lap * ROUND, min((lap + <span class="mi">1</span>) * ROUND, len(listed)))
+        <span class="c1"># The list&#39;s own frames of the start are left out, so that no frame is compared with itself</span>
+        places = places[(places &lt; begin) | (places &gt;= begin + <span class="mi">3</span>)]
+        shown = corner_at[places % ROUND]
+
+        <span class="k">def</span> <span class="nf">distance</span>(colour, corner):
+            same = places[shown == corner]
+            <span class="k">return</span> np.abs(listed[same] - colour).max(axis=<span class="mi">1</span>).min() <span class="k">if</span> len(same) <span class="k">else</span> np.nan
+
+        first = corner_at[(begin + np.arange(<span class="mi">3</span>)) % ROUND]
+        word = <span class="s2">&quot;&quot;</span>
+        <span class="k">for</span> frame <span class="ow">in</span> range(<span class="mi">5</span>):
+            three = [distance(film[frame], corner) <span class="k">for</span> corner <span class="ow">in</span> first]
+            required = three[<span class="s2">&quot;abc&quot;</span>.index(<span class="s2">&quot;cabbc&quot;</span>[frame])]
+            word += <span class="s2">&quot;?&quot;</span> <span class="k">if</span> np.isnan(required) <span class="k">else</span> <span class="s2">&quot;abc&quot;</span>[int(np.nanargmin(three))]
+            <span class="k">if</span> frame &lt; <span class="mi">3</span> <span class="ow">and</span> np.isfinite(required):
+                apart.append(required)
+        <span class="k">for</span> square <span class="ow">in</span> chance.integers(<span class="mi">0</span>, ROUND // <span class="mi">3</span>, <span class="mi">1000</span>):
+            <span class="k">if</span> np.isin(corner_at[<span class="mi">3</span> * square:<span class="mi">3</span> * square + <span class="mi">3</span>], first).any():
+                <span class="k">continue</span>                               <span class="c1"># it touches the first square</span>
+            three = [distance(film[frame], corner_at[<span class="mi">3</span> * square + k])
+                     <span class="k">for</span> frame, k <span class="ow">in</span> enumerate((<span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">1</span>))]
+            <span class="k">if</span> np.all(np.isfinite(three)):
+                others.append(np.mean(three))
+        read.append(word)
+        print(<span class="sa">f</span><span class="s2">&quot;   SLIM </span>{number}<span class="s2">   </span>{word[<span class="mi">0</span>]}<span class="s2">, </span>{<span class="s1">&#39;, &#39;</span>.join(word[<span class="mi">1</span>:])}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   frames 0 to 2 lie </span>{np.median(apart):<span class="s2">.1f</span>}<span class="s2"> levels from the required corner in the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;middle case, </span>{max(apart):<span class="s2">.0f</span>}<span class="s2"> at most (</span>{len(apart)}<span class="s2"> of 12 can be compared)&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{len(others):<span class="s2">,</span>}<span class="s2"> other squares: </span>{np.median(others):<span class="s2">.0f</span>}<span class="s2"> levels on average in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;the middle case; best </span>{min(others):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">test_fend</span>(videos):
+    count = IN_A_VIDEO[<span class="s2">&quot;FEND&quot;</span>]
+    films = [colours(name) <span class="k">for</span> name <span class="ow">in</span> videos]
+    jumps = [np.flatnonzero(np.abs(np.diff(film, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) &gt; JUMP) + <span class="mi">1</span>
+             <span class="k">for</span> film <span class="ow">in</span> films]
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{sum(map(len, jumps)):<span class="s2">,</span>}<span class="s2"> jumps of more than </span>{JUMP}<span class="s2"> levels; in the videos 0 to 19: &quot;</span>
+          + <span class="s2">&quot; &quot;</span>.join(str(len(places)) <span class="k">for</span> places <span class="ow">in</span> jumps))
+    print(<span class="s2">&quot;   frames left out   jumps at the three places    videos with a jump whose commonest &quot;</span>
+          <span class="s2">&quot;place is</span>\n<span class="s2">   at each start                                  the first of the three&quot;</span>)
+    <span class="k">for</span> extra <span class="ow">in</span> range(<span class="mi">5</span>):
+        total, agree, some = Counter(), <span class="mi">0</span>, <span class="mi">0</span>
+        <span class="k">for</span> number, places <span class="ow">in</span> enumerate(jumps):
+            place = Counter(((count * number + places - extra) % <span class="mi">3</span>).tolist())
+            total += place
+            <span class="k">if</span> place:
+                some += <span class="mi">1</span>
+                agree += place[<span class="mi">0</span>] == max(place.values())
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{extra}<span class="s2">                 </span>{<span class="s1">&#39; &#39;</span>.join(<span class="sa">f</span><span class="s1">&#39;</span>{total[k]:<span class="s1">5d</span>}<span class="s1">&#39;</span> <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>))}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;            </span>{agree}<span class="s2"> of </span>{some}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    kind, names = (sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>:]) <span class="k">if</span> len(sys.argv) &gt; <span class="mi">2</span> <span class="k">else</span> (<span class="s2">&quot;&quot;</span>, [])
+    <span class="k">if</span> (kind, len(names)) <span class="ow">not</span> <span class="ow">in</span> ((<span class="s2">&quot;SLIM&quot;</span>, <span class="mi">4</span>), (<span class="s2">&quot;FEND&quot;</span>, <span class="mi">20</span>)):
+        sys.exit(__doc__)
+    check_files(names)
+    (test_slim <span class="k">if</span> kind == <span class="s2">&quot;SLIM&quot;</span> <span class="k">else</span> test_fend)(names)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="read_holdout.py"><meta property="og:description" content="Reads the text spelled by the noise in HOLDOUT, or in RESET STRANGE YD."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/holdout-page/read_holdout.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>read_holdout.py · Unfavorable Semicircle</title><meta name="description" content="Reads the text spelled by the noise in HOLDOUT, or in RESET STRANGE YD.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/holdout-page/">analysis/holdout-page/</a></p><h1>read_holdout.py</h1><p>Reads the text spelled by the noise in HOLDOUT, or in RESET STRANGE YD.</p><p class="dim">115 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/holdout-page/read_holdout.py">Open the plain file</a> · <button type="button" class="site-save" data-save="read_holdout.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/decoding.html">Decoding, step by step</a></li><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/holdout.html">HOLDOUT</a></li><li><a href="../../../../wiki/reset-strange-yd.html">RESET STRANGE YD</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the text spelled by the noise in HOLDOUT, or in RESET STRANGE YD.</span>
+
+<span class="sd">    python3 read_holdout.py                          downloads HOLDOUT (62 MB) and reads it</span>
+<span class="sd">    python3 read_holdout.py HOLDOUT.webm             the same, with a file you already have</span>
+<span class="sd">    python3 read_holdout.py HOLDOUT.webm text.txt    also saves the bare text in text.txt</span>
+<span class="sd">    python3 read_holdout.py -h                       shows this help</span>
+
+<span class="sd">It needs Python 3, numpy (pip install numpy) and ffmpeg (ffmpeg.org), and takes about a minute.</span>
+
+<span class="sd">What the program is GIVEN:</span>
+<span class="sd">  - the length of a piece of noise, 1.000139 seconds (measured by analysis/holdout-file/edges.py);</span>
+<span class="sd">  - the first 100 characters of the poem as read from FEND, FOND and MAX TEND, without line ends;</span>
+<span class="sd">  - ten further words or phrases of that poem, used only in step 4.</span>
+<span class="sd">Everything else it prints comes from the sound.&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib, os, re, shutil, subprocess, sys, urllib.request
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]: sys.exit(print(__doc__))
+<span class="k">try</span>: <span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="k">except</span> ImportError: sys.exit(<span class="s2">&quot;This program needs numpy. Install it with: python3 -m pip install numpy&quot;</span>)
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>): sys.exit(<span class="s2">&quot;This program needs ffmpeg, which decodes the sound. It is at https://ffmpeg.org&quot;</span>)
+
+<span class="c1"># The video as YouTube served it, saved at the Internet Archive, with the SHA-1 it lists.</span>
+ARCHIVE = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+NAME, SHA1 = <span class="s2">&quot;HOLDOUT.webm&quot;</span>, <span class="s2">&quot;1042d866120bdc72ca72c98c40ce6a7b75210ee7&quot;</span>
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(NAME):
+        print(<span class="s2">&quot;downloading&quot;</span>, NAME, <span class="s2">&quot;(62 MB)&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">try</span>: urllib.request.urlretrieve(ARCHIVE + NAME, NAME + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error: sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file is at </span>{ARCHIVE + NAME}\n<span class="s2">Once you have it, run: python3 read_holdout.py HOLDOUT.webm&quot;</span>)
+        os.rename(NAME + <span class="s2">&quot;.part&quot;</span>, NAME)
+    <span class="k">with</span> open(NAME, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != SHA1: sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{NAME}<span class="s2"> is not the file this program was written for. Delete it and try again, or name your file after the command.&quot;</span>)
+    <span class="k">return</span> NAME
+
+video = sys.argv[<span class="mi">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="k">else</span> download()
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(video): sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{video!r}<span class="s2">. Run the program without a file name to download HOLDOUT, or with -h for help.&quot;</span>)
+print(<span class="s2">&quot;reading&quot;</span>, os.path.basename(video), flush=<span class="kc">True</span>)
+
+RATE = <span class="mi">11025</span>                 <span class="c1"># samples a second. A quarter of HOLDOUT&#39;s own rate is enough to tell the noises apart</span>
+PIECE = <span class="mf">1.000139</span> * RATE      <span class="c1"># samples in one piece of noise</span>
+OPENING = (<span class="s2">&quot;By the swing of the square man&quot;</span> <span class="s2">&quot;the tide of the seawater&quot;</span> <span class="s2">&quot;seeps beneath the hidden rock&quot;</span> <span class="s2">&quot;In the murkiness &quot;</span>)
+WORDS = [<span class="s2">&quot;will soon&quot;</span>, <span class="s2">&quot;arrive&quot;</span>, <span class="s2">&quot;Violet&quot;</span>, <span class="s2">&quot;A day in&quot;</span>, <span class="s2">&quot;To generate&quot;</span>, <span class="s2">&quot;synchronized&quot;</span>, <span class="s2">&quot;While truth&quot;</span>, <span class="s2">&quot;Such is&quot;</span>, <span class="s2">&quot;Hidden best&quot;</span>, <span class="s2">&quot;For the lost&quot;</span>]
+<span class="k">assert</span> len(OPENING) == <span class="mi">100</span>
+
+<span class="c1"># STEP 1. Decode the sound: one number for each sample. Find where it begins and where it ends.</span>
+decoded = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+<span class="k">if</span> decoded.returncode: sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">. Its own message is above.&quot;</span>)
+sound = np.frombuffer(decoded.stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+loud = np.flatnonzero(np.abs(sound) &gt; <span class="mf">0.2</span>)
+<span class="k">if</span> len(loud) &lt; <span class="mi">100</span> * PIECE / <span class="mi">10</span>: sys.exit(<span class="s2">&quot;This sound is too short or too quiet to be HOLDOUT or RESET STRANGE YD.&quot;</span>)
+start, end = loud[<span class="mi">0</span>], loud[-<span class="mi">1</span>]
+pieces = round((end - start) / PIECE)
+print(<span class="sa">f</span><span class="s2">&quot;The sound runs from </span>{start / RATE:<span class="s2">.3f</span>}<span class="s2"> to </span>{end / RATE:<span class="s2">.3f</span>}<span class="s2"> seconds: </span>{pieces}<span class="s2"> pieces of </span>{PIECE / RATE:<span class="s2">.6f</span>}<span class="s2"> seconds.&quot;</span>)
+
+<span class="c1"># STEP 2. Group the pieces. The middle 0.9 seconds of each is compared with one example of every kind met so far,</span>
+<span class="c1"># moved by up to 20 samples either way. &quot;Likeness&quot; is the correlation: 1 is identical, 0 is unrelated.</span>
+<span class="c1"># Under 0.8 with every example, the piece is a new kind. No text is used here.</span>
+SIZE, MIDDLE = <span class="mi">16384</span>, int(<span class="mf">0.9</span> * RATE)
+examples, kinds, first, own, other = [], [], [], [], []
+<span class="k">for</span> k <span class="ow">in</span> range(pieces):
+    a = start + round(k * PIECE + <span class="mf">0.05</span> * RATE)
+    p = sound[a:a + MIDDLE].astype(float)
+    p = p - p.mean()
+    p = p / max(np.sqrt((p ** <span class="mi">2</span>).sum()), <span class="mf">1e-9</span>)
+    spectrum = np.fft.rfft(p, SIZE)
+    likeness = np.array([])
+    <span class="k">if</span> examples:
+        c = np.fft.irfft(np.conj(examples) * spectrum, SIZE)
+        likeness = np.maximum(c[:, :<span class="mi">21</span>].max(<span class="mi">1</span>), c[:, -<span class="mi">20</span>:].max(<span class="mi">1</span>))
+    <span class="k">if</span> likeness.size <span class="ow">and</span> likeness.max() &gt;= <span class="mf">0.8</span>:
+        kinds.append(int(likeness.argmax()))
+        s = np.sort(likeness)
+        own.append(s[-<span class="mi">1</span>])
+        other.append(s[-<span class="mi">2</span>] <span class="k">if</span> len(s) &gt; <span class="mi">1</span> <span class="k">else</span> <span class="mi">0</span>)
+    <span class="k">else</span>:
+        examples.append(spectrum); first.append(k); kinds.append(len(examples) - <span class="mi">1</span>)
+        <span class="k">if</span> len(examples) &gt; <span class="mi">100</span>: sys.exit(<span class="sa">f</span><span class="s2">&quot;The first </span>{k + <span class="mi">1</span>}<span class="s2"> pieces hold more than 100 different noises, and a text needs far fewer. This is not HOLDOUT or RESET STRANGE YD.&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;They are copies of </span>{len(examples)}<span class="s2"> different noises. Likeness to the own kind: </span>{min(own):<span class="s2">.3f</span>}<span class="s2"> or more. To the next kind: </span>{max(other):<span class="s2">.3f</span>}<span class="s2"> or less.&quot;</span>)
+
+<span class="c1"># STEP 3. The key. Piece 1 is the first character of the opening, piece 2 the second, up to piece 100.</span>
+key, clashes = {}, <span class="mi">0</span>
+<span class="k">for</span> kind, letter <span class="ow">in</span> zip(kinds, OPENING):
+    <span class="k">if</span> key.setdefault(kind, letter) != letter: clashes += <span class="mi">1</span>
+twice = len(key) - len(set(key.values()))
+print(<span class="sa">f</span><span class="s2">&quot;Key from pieces 1 to 100: </span>{len(key)}<span class="s2"> noises for </span>{len(set(key.values()))}<span class="s2"> characters. Noises that would need two characters: </span>{clashes}<span class="s2">. Characters that would need two noises: </span>{twice}<span class="s2">.&quot;</span>)
+
+<span class="k">if</span> clashes: sys.exit(<span class="s2">&quot;The noises do not fit the opening of the poem. This program reads only HOLDOUT and RESET STRANGE YD.&quot;</span>)
+
+<span class="k">def</span> <span class="nf">as_text</span>(): <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(key.get(k, <span class="s2">&quot;?&quot;</span>) <span class="k">for</span> k <span class="ow">in</span> kinds)
+<span class="k">def</span> <span class="nf">show</span>(t):
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">0</span>, len(t), <span class="mi">100</span>): print(<span class="sa">f</span><span class="s2">&quot;</span>{i + <span class="mi">1</span>:<span class="s2">5d</span>}<span class="s2">  </span>{t[i:i + <span class="mi">100</span>]}<span class="s2">&quot;</span>)
+before = as_text()
+print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">THE TEXT WITH THAT KEY ALONE. ? is one of the </span>{len(examples) - len(key)}<span class="s2"> noises that do not occur in the first 100 pieces (</span>{before.count(<span class="s1">&#39;?&#39;</span>)}<span class="s2"> pieces).&quot;</span>)
+show(before)
+
+<span class="c1"># STEP 4. The other noises. Each phrase is looked up in the text above, where ? fits any letter that has no noise yet.</span>
+print(<span class="s2">&quot;</span>\n<span class="s2">The other noises:&quot;</span>)
+<span class="k">for</span> phrase <span class="ow">in</span> WORDS:
+    t = as_text()
+    places = [i <span class="k">for</span> i <span class="ow">in</span> range(len(t) - len(phrase)) <span class="k">if</span> all(c == w <span class="ow">or</span> (c == <span class="s2">&quot;?&quot;</span> <span class="ow">and</span> w <span class="ow">not</span> <span class="ow">in</span> key.values()) <span class="k">for</span> c, w <span class="ow">in</span> zip(t[i:i + len(phrase)], phrase))]
+    readings = {tuple((kinds[i + j], w) <span class="k">for</span> j, w <span class="ow">in</span> enumerate(phrase) <span class="k">if</span> kinds[i + j] <span class="ow">not</span> <span class="ow">in</span> key) <span class="k">for</span> i <span class="ow">in</span> places}
+    <span class="k">assert</span> len(readings) == <span class="mi">1</span>, (phrase, readings)
+    <span class="k">for</span> kind, letter <span class="ow">in</span> sorted(set(readings.pop())):
+        key[kind] = letter
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{letter}<span class="s2">  first in piece </span>{first[kind] + <span class="mi">1</span>:<span class="s2">3d</span>}<span class="s2">, from </span>{t[places[<span class="mi">0</span>]:places[<span class="mi">0</span>] + len(phrase)]!r}<span class="s2"> = </span>{phrase!r}<span class="s2">, found </span>{len(places)}<span class="s2"> times; the noise occurs </span>{kinds.count(kind)}<span class="s2"> times&quot;</span>)
+<span class="k">assert</span> len(key) == len(examples) == len(set(key.values()))
+
+text = as_text()
+print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">THE WHOLE TEXT, uncorrected, </span>{len(text)}<span class="s2"> characters:&quot;</span>)
+show(text)
+
+print(<span class="s2">&quot;</span>\n<span class="s2">How often each noise occurs:&quot;</span>)
+<span class="k">for</span> c <span class="ow">in</span> sorted(set(text), key=<span class="k">lambda</span> c: (-text.count(c), c)): print(<span class="sa">f</span><span class="s2">&quot;   </span>{c <span class="k">if</span> c != <span class="s1">&#39; &#39;</span> <span class="k">else</span> <span class="s1">&#39;space&#39;</span>}<span class="s2"> </span>{text.count(c)}<span class="s2">&quot;</span>)
+<span class="k">if</span> len(sys.argv) &gt; <span class="mi">2</span>: open(sys.argv[<span class="mi">2</span>], <span class="s2">&quot;w&quot;</span>).write(text)      <span class="c1"># the bare text, for comparing two files</span>
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

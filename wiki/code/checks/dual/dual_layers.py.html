@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dual_layers.py"><meta property="og:description" content="Shows that the surface of DUAL has flat sheets in one direction only."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/dual/dual_layers.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dual_layers.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the surface of DUAL has flat sheets in one direction only.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/dual/">checks/dual/</a></p><h1>dual_layers.py</h1><p>Shows that the surface of DUAL has flat sheets in one direction only.</p><p class="dim">78 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/dual/dual_layers.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dual_layers.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the surface of DUAL has flat sheets in one direction only. Written to be read.</span>
+
+<span class="sd">    python3 dual_layers.py DUAL.obj</span>
+
+<span class="sd">DUAL.obj is written by dual_shape.py from the ten videos.</span>
+
+<span class="sd">HOW. A surface that is built in layers has many patches that face straight along one direction. The</span>
+<span class="sd">program takes 6,000 points of the surface at random. For each it collects the points of the surface</span>
+<span class="sd">within a ball that measures 3.5% of the longest side of the shape, and finds the direction in which</span>
+<span class="sd">they are spread least. If the patch is clearly flat, this is the direction in which it faces. Then</span>
+<span class="sd">the program counts the patches that face within 15 degrees of each of the three axes, and those</span>
+<span class="sd">that stand upright to it, as the walls of a drawing that is simply given thickness would.</span>
+
+<span class="sd">CONTROLS. The two other directions. A shape without a preferred direction has 3.4% of its patches</span>
+<span class="sd">within 15 degrees of any axis, and 25.9% within 15 degrees of upright to it.</span>
+
+<span class="sd">EXPECTED. 14.8% of the flat patches face along the depth, against 1.3 and 2.2% in the two other</span>
+<span class="sd">directions: these are the flat sheets. 24.0% stand upright to the depth, no more than in a shape</span>
+<span class="sd">without a preferred direction, so there are no straight walls.</span>
+
+<span class="sd">NOT SHOWN. That the shape is closed, and where one layer ends (analysis/dual-raw). The numbers are</span>
+<span class="sd">used as the videos hold them; a depth that was squeezed before would change both shares.</span>
+
+<span class="sd">Needs Python 3 and numpy.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+AXES = (<span class="s2">&quot;across (red)&quot;</span>, <span class="s2">&quot;up (green)&quot;</span>, <span class="s2">&quot;depth (blue)&quot;</span>)
+PATCHES, WIDTH = <span class="mi">6000</span>, <span class="mf">0.035</span>
+NEAR_AXIS = np.cos(np.radians(<span class="mi">15</span>))
+UPRIGHT = np.sin(np.radians(<span class="mi">15</span>))
+
+
+<span class="k">def</span> <span class="nf">read_points</span>(name):
+    <span class="sd">&quot;&quot;&quot;All different corners of the triangles.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name) <span class="k">as</span> file:
+        corners = [line.split()[<span class="mi">1</span>:<span class="mi">4</span>] <span class="k">for</span> line <span class="ow">in</span> file <span class="k">if</span> line.startswith(<span class="s2">&quot;v &quot;</span>)]
+    <span class="k">return</span> np.unique(np.array(corners, float), axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">directions</span>(points, radius):
+    <span class="sd">&quot;&quot;&quot;For each patch that is clearly flat: the direction in which it faces, without its sign.&quot;&quot;&quot;</span>
+    <span class="c1"># The numbers are whole or half. A small random move keeps this grid from making flat patches</span>
+    random = np.random.default_rng(<span class="mi">1</span>)
+    points = points + random.uniform(-<span class="mf">0.5</span>, <span class="mf">0.5</span>, points.shape)
+    faces = []
+    <span class="k">for</span> middle <span class="ow">in</span> points[random.choice(len(points), PATCHES, replace=<span class="kc">False</span>)]:
+        near = points[(np.abs(points - middle) &lt;= radius).all(axis=<span class="mi">1</span>)]
+        near = near[((near - middle) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>) &lt;= radius ** <span class="mi">2</span>]
+        <span class="k">if</span> len(near) &lt; <span class="mi">25</span>:
+            <span class="k">continue</span>
+        spreads, axes = np.linalg.eigh(np.cov(near.T))       <span class="c1"># from the smallest spread upwards</span>
+        <span class="k">if</span> spreads[<span class="mi">0</span>] &lt; spreads[<span class="mi">1</span>] / <span class="mi">4</span>:
+            faces.append(np.abs(axes[:, <span class="mi">0</span>]))
+    <span class="k">return</span> np.array(faces)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    points = read_points(name)
+    longest = np.ptp(points, axis=<span class="mi">0</span>).max()
+    faces = directions(points, WIDTH * longest)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(points):<span class="s2">,</span>}<span class="s2"> different points; </span>{len(faces):<span class="s2">,</span>}<span class="s2"> of </span>{PATCHES:<span class="s2">,</span>}<span class="s2"> patches are &quot;</span>
+          <span class="s2">&quot;clearly flat&quot;</span>)
+    <span class="k">for</span> axis, title <span class="ow">in</span> enumerate(AXES):
+        print(<span class="sa">f</span><span class="s2">&quot;   facing along </span>{title:<span class="s2">13s</span>}<span class="s2"> </span>{(faces[:, axis] &gt; NEAR_AXIS).mean():<span class="s2">6.1%</span>}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;upright to it </span>{(faces[:, axis] &lt; UPRIGHT).mean():<span class="s2">6.1%</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   a shape without a preferred direction: </span>{<span class="mi">1</span> - NEAR_AXIS:<span class="s2">.1%</span>}<span class="s2"> and </span>{UPRIGHT:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. DUAL.obj is written by dual_shape.py.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

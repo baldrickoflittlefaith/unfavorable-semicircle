@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="common.py"><meta property="og:description" content="Shared by the scripts here."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/widths-and-delock/common.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>common.py · Unfavorable Semicircle</title><meta name="description" content="Shared by the scripts here.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/widths-and-delock/">analysis/widths-and-delock/</a></p><h1>common.py</h1><p>Shared by the scripts here.</p><p class="dim">43 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/widths-and-delock/common.py">Open the plain file</a> · <button type="button" class="site-save" data-save="common.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared by the scripts here. Run everything from the project folder with python3 -I.&quot;&quot;&quot;</span>
+<span class="kn">import</span> json, os, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = P + <span class="s2">&quot;/analysis/widths-and-delock&quot;</span>; DATA = HERE + <span class="s2">&quot;/data&quot;</span>; ONE = P + <span class="s2">&quot;/viewer/composites/one-offs&quot;</span>
+ARCH = P + <span class="s2">&quot;/archive-org/unfavorable-semicircle-archive/extracted/Unfavorable Semicircle Archive/Third YouTube/&quot;</span>
+LIVE = P + <span class="s2">&quot;/sources/web-finds/third-channel-live/AZO 0 - gZ5qUx1h9m8.mp4&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">rgb</span>(name):
+    <span class="sd">&quot;&quot;&quot;The project&#39;s own one-colour-per-frame file.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.fromfile(name <span class="k">if</span> <span class="s2">&quot;/&quot;</span> <span class="ow">in</span> name <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{ONE}<span class="s2">/</span>{name}<span class="s2">.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(np.float32)
+
+
+<span class="k">def</span> <span class="nf">raw601</span>(src, name, w=<span class="mi">50</span>, h=<span class="mi">50</span>):
+    <span class="sd">&quot;&quot;&quot;Mean Y, U, V of every frame, read before any colour conversion, then turned to RGB by the BT.601 rule. Some of YouTube&#39;s</span>
+<span class="sd">    copies are labelled BT.709 though the colours were stored by the 601 rule; following the label tints them. Kept in data/.&quot;&quot;&quot;</span>
+    out = <span class="sa">f</span><span class="s2">&quot;</span>{DATA}<span class="s2">/</span>{name}<span class="s2">.yuv.npy&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(out):
+        n = w * h * <span class="mi">3</span> // <span class="mi">2</span>; p = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, src, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE); L = []
+        <span class="k">while</span> b := p.stdout.read(n * <span class="mi">4096</span>):
+            a = np.frombuffer(b, np.uint8).reshape(-<span class="mi">1</span>, n); L.append(np.stack([a[:, :w * h].mean(<span class="mi">1</span>), a[:, w * h:w * h * <span class="mi">5</span> // <span class="mi">4</span>].mean(<span class="mi">1</span>), a[:, w * h * <span class="mi">5</span> // <span class="mi">4</span>:].mean(<span class="mi">1</span>)], <span class="mi">1</span>).astype(np.float16))
+        <span class="k">assert</span> p.wait() == <span class="mi">0</span>; np.save(out, np.concatenate(L))
+    y, u, v = np.load(out).astype(np.float32).T; y = (y - <span class="mi">16</span>) * <span class="mi">255</span> / <span class="mi">219</span>; u = (u - <span class="mi">128</span>) * <span class="mi">255</span> / <span class="mi">224</span>; v = (v - <span class="mi">128</span>) * <span class="mi">255</span> / <span class="mi">224</span>
+    <span class="k">return</span> np.stack([y + <span class="mf">1.402</span> * v, y - <span class="mf">.344136</span> * u - <span class="mf">.714136</span> * v, y + <span class="mf">1.772</span> * u], <span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">undo_rate</span>(a, f=<span class="mi">25</span>, g=<span class="mi">30</span>):
+    <span class="sd">&quot;&quot;&quot;One colour per original frame, for a video made at f frames a second and saved at g. Returns colours, the share of the</span>
+<span class="sd">    supposed repeats that do change colour, and the share of all other steps that change.&quot;&quot;&quot;</span>
+    n = len(a); d = np.abs(np.diff(a, axis=<span class="mi">0</span>)).max(<span class="mi">1</span>) &gt; <span class="mi">6</span>; best = <span class="kc">None</span>
+    <span class="k">for</span> ph <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span> / (<span class="mi">2</span> * f)):
+        s = np.floor(np.arange(n) * f / g + ph + <span class="mf">1e-9</span>).astype(int); rep = np.diff(s) == <span class="mi">0</span>; w = d[rep].mean()
+        <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> w &lt; best[<span class="mi">0</span>]: best = (w, d[~rep].mean(), s - s[<span class="mi">0</span>])
+    s = best[<span class="mi">2</span>]; m = s[-<span class="mi">1</span>] + <span class="mi">1</span>; c = np.bincount(s, minlength=m); <span class="k">return</span> np.stack([np.bincount(s, a[:, k], m) / c <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)], <span class="mi">1</span>).astype(np.float32), float(best[<span class="mi">0</span>]), float(best[<span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">autocorr</span>(y, longest):
+    <span class="sd">&quot;&quot;&quot;Likeness of the colours to themselves at every shift 0..longest (mean of the channels, corrected for overlap).&quot;&quot;&quot;</span>
+    y = np.asarray(y, np.float64); y = y[:, y.std(<span class="mi">0</span>) &gt; <span class="mi">2</span>]; y = y - y.mean(<span class="mi">0</span>); n = len(y); m = <span class="mi">1</span> &lt;&lt; int(n + longest).bit_length()
+    a = sum(np.fft.irfft(np.abs(np.fft.rfft(y[:, c], m)) ** <span class="mi">2</span>, m)[:longest + <span class="mi">1</span>] / (y[:, c] ** <span class="mi">2</span>).sum() <span class="k">for</span> c <span class="ow">in</span> range(y.shape[<span class="mi">1</span>]))
+    <span class="k">return</span> a / y.shape[<span class="mi">1</span>] * n / np.arange(n, n - longest - <span class="mi">1</span>, -<span class="mi">1</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

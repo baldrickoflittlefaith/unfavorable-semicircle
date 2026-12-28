@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="strand_clips.py"><meta property="og:description" content="Shows that the clips of STRAND were cut from longer clips, and that its second half belongs to the picture of SECOND."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/strand/strand_clips.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>strand_clips.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the clips of STRAND were cut from longer clips, and that its second half belongs to the picture of SECOND.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/strand/">checks/strand/</a></p><h1>strand_clips.py</h1><p>Shows that the clips of STRAND were cut from longer clips, and that its second half belongs to the picture of SECOND.</p><p class="dim">151 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/strand/strand_clips.py">Open the plain file</a> · <button type="button" class="site-save" data-save="strand_clips.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the clips of STRAND were cut from longer clips, and that its second half belongs to</span>
+<span class="sd">the picture of SECOND.</span>
+
+<span class="sd">    python3 strand_clips.py Strand_599.full.png SECOND.composite.reduced.full.jpg</span>
+
+<span class="sd">Both pictures were put together by extra, a member of the community, from the clips while they were</span>
+<span class="sd">online, and are kept by the community&#39;s wiki. The clips themselves are lost but for a few. The</span>
+<span class="sd">program needs Python 3, numpy and Pillow. It downloads nothing.</span>
+
+<span class="sd">STEP 1. Every pixel was one frame of a clip. The clips were made at 25 frames a second and saved at</span>
+<span class="sd">30, so every sixth pixel repeats the one before. These repeats are taken out, and 1,500 pixels</span>
+<span class="sd">for each of the 199 numbers are left.</span>
+<span class="sd">STEP 2. If a picture is cut into clips of 1,800 pixels and only the first 1,500 of each are posted,</span>
+<span class="sd">its rows fit only when the clips are put 1,800 pixels apart again. For the clips 0 to 49 and 50 to</span>
+<span class="sd">99 every distance from 1,500 to 2,399 is tried. The LIKENESS of the pixels one row of 599 apart</span>
+<span class="sd">is 1 for identical colors and about 0 for unrelated ones. Only pairs of pixels from different</span>
+<span class="sd">clips count, because a pair inside one clip does not depend on the distance.</span>
+<span class="sd">STEP 3. The clips 118 to 198 are put 1,800 apart, and every row length from 500 to 4,499 is tried.</span>
+<span class="sd">STEP 4. Each clip is looked for in the picture of SECOND, in which every clip fills 2,159.5 places</span>
+<span class="sd">because its repeats are still in it.</span>
+
+<span class="sd">CONTROLS. Step 2 and 3 with the clips as posted, 1,500 apart. Step 4 with the clips backward, and</span>
+<span class="sd">with the clips 0 to 99, which should not be found.</span>
+
+<span class="sd">EXPECTED. Step 2: 1,800 for both halves, at 0.33; as posted 0.00 and -0.04. Step 3: 2,999 at 0.46.</span>
+<span class="sd">Step 4: clips 100 to 198 at their own numbers in 98 of 99 cases, with a likeness of 0.97. The</span>
+<span class="sd">other is 117, a number that SECOND skipped.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+Image.MAX_IMAGE_PIXELS = <span class="kc">None</span>
+CLIPS, PIXELS = <span class="mi">199</span>, <span class="mi">1500</span>                      <span class="c1"># numbers 0 to 198, and what was posted of each</span>
+WHOLE = <span class="mi">1800</span>                                   <span class="c1"># 72 seconds at 25 a second</span>
+EMPTY = <span class="mi">63</span>                                     <span class="c1"># STRAND skipped this number</span>
+SKIPPED_BY_SECOND = (<span class="mi">38</span>, <span class="mi">48</span>, <span class="mi">117</span>)              <span class="c1"># extra&#39;s picture of SECOND has no gap there</span>
+SECOND_CLIP = <span class="mf">2159.5</span>                           <span class="c1"># places of one clip in the picture of SECOND</span>
+
+
+<span class="k">def</span> <span class="nf">read_clips</span>(name):
+    <span class="sd">&quot;&quot;&quot;Step 1. The picture as 199 clips of 1,500 colors. The last few are not in the picture.&quot;&quot;&quot;</span>
+    pixels = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+    same = np.abs(np.diff(pixels, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) == <span class="mi">0</span>
+    places = np.arange(<span class="mi">1</span>, len(pixels)) % <span class="mi">6</span>
+    shares = [same[places == place].mean() <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">6</span>)]
+    repeat = int(np.argmax(shares))
+    print(<span class="s2">&quot;1. Pixels equal to the one before, by place in a group of six:&quot;</span>,
+          <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{share:<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> share <span class="ow">in</span> shares))
+    pixels = pixels[np.arange(len(pixels)) % <span class="mi">6</span> != repeat]
+    result = np.full((CLIPS * PIXELS, <span class="mi">3</span>), np.nan)
+    count = min(len(pixels), len(result))
+    result[:count] = pixels[:count]
+    clips = result.reshape(CLIPS, PIXELS, <span class="mi">3</span>)
+    clips[EMPTY] = np.nan
+    <span class="k">return</span> clips
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    known = ~np.isnan(one[:, <span class="mi">0</span>]) &amp; ~np.isnan(other[:, <span class="mi">0</span>])
+    one, other = one[known], other[known]
+    <span class="k">if</span> len(one) &lt; <span class="mi">2000</span>:
+        <span class="k">return</span> <span class="mf">0.0</span>
+    one, other = one - one.mean(axis=<span class="mi">0</span>), other - other.mean(axis=<span class="mi">0</span>)
+    <span class="k">return</span> (one * other).sum() / np.sqrt((one ** <span class="mi">2</span>).sum() * (other ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">put_apart</span>(clips, distance):
+    <span class="sd">&quot;&quot;&quot;The clips in one long row, each beginning `distance` pixels after the one before.&quot;&quot;&quot;</span>
+    row = np.full((len(clips) * distance, <span class="mi">3</span>), np.nan)
+    owner = np.full(len(row), -<span class="mi">1</span>)
+    <span class="k">for</span> k, clip <span class="ow">in</span> enumerate(clips):
+        row[k * distance:k * distance + PIXELS] = clip
+        owner[k * distance:k * distance + PIXELS] = k
+    <span class="k">return</span> row, owner
+
+
+<span class="k">def</span> <span class="nf">find_distance</span>(clips, width):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. HOW FAR APART do the clips stand in a picture </span>{width}<span class="s2"> wide?&quot;</span>)
+    <span class="k">for</span> first, last <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">49</span>), (<span class="mi">50</span>, <span class="mi">99</span>)):
+        scores = {}
+        <span class="k">for</span> distance <span class="ow">in</span> range(PIXELS, <span class="mi">2400</span>):
+            row, owner = put_apart(clips[first:last + <span class="mi">1</span>], distance)
+            different = owner[width:] != owner[:-width]
+            scores[distance] = likeness(row[width:][different], row[:-width][different])
+        best = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)[:<span class="mi">3</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;   clips </span>{first}<span class="s2"> to </span>{last}<span class="s2">: best&quot;</span>,
+              <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{d:<span class="s2">,</span>}<span class="s2"> (</span>{scores[d]:<span class="s2">.2f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> d <span class="ow">in</span> best),
+              <span class="sa">f</span><span class="s2">&quot;| CONTROL, 1,500 as posted: </span>{scores[PIXELS]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">find_width</span>(clips):
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. HOW WIDE is the picture of the clips 118 to 198?&quot;</span>)
+    <span class="k">for</span> title, distance <span class="ow">in</span> ((<span class="s2">&quot;1,800 apart&quot;</span>, WHOLE), (<span class="s2">&quot;CONTROL, 1,500 as posted&quot;</span>, PIXELS)):
+        row, _ = put_apart(clips[<span class="mi">118</span>:], distance)
+        scores = {width: likeness(row[width:], row[:-width]) <span class="k">for</span> width <span class="ow">in</span> range(<span class="mi">500</span>, <span class="mi">4500</span>)}
+        best = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)[:<span class="mi">3</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: best&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{w:<span class="s2">,</span>}<span class="s2"> (</span>{scores[w]:<span class="s2">.2f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> w <span class="ow">in</span> best))
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(piece, row):
+    <span class="sd">&quot;&quot;&quot;Lays the piece on every place of the row: (highest likeness, its place).&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(row) + len(piece))))
+    piece = piece - piece.mean()
+    products = np.fft.irfft(np.fft.rfft(row, size) * np.conj(np.fft.rfft(piece, size)), size)
+    count = len(row) - len(piece) + <span class="mi">1</span>
+    sums = np.concatenate([[<span class="mi">0</span>], np.cumsum(row)])
+    squares = np.concatenate([[<span class="mi">0</span>], np.cumsum(row ** <span class="mi">2</span>)])
+    n = len(piece)
+    spread = squares[n:] - squares[:-n] - (sums[n:] - sums[:-n]) ** <span class="mi">2</span> / n
+    values = products[:count] / np.sqrt(np.maximum(spread, <span class="mi">1</span>) * (piece @ piece))
+    <span class="k">return</span> float(values.max()), int(values.argmax())
+
+
+<span class="k">def</span> <span class="nf">look_in_second</span>(clips, name):
+    print(<span class="s2">&quot;</span>\n<span class="s2">4. THE CLIPS IN THE PICTURE OF SECOND&quot;</span>)
+    image = Image.open(name).convert(<span class="s2">&quot;L&quot;</span>)
+    row = np.asarray(image.crop((<span class="mi">0</span>, <span class="mi">0</span>, image.width, <span class="mi">200</span>))).astype(float).ravel()
+    grey = clips @ [<span class="mf">0.299</span>, <span class="mf">0.587</span>, <span class="mf">0.114</span>]
+    repeats = [<span class="mi">2</span> <span class="k">if</span> k % <span class="mi">5</span> == <span class="mi">3</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">for</span> k <span class="ow">in</span> range(PIXELS)]          <span class="c1"># as in SECOND&#39;s picture</span>
+    <span class="k">for</span> first, last <span class="ow">in</span> ((<span class="mi">0</span>, <span class="mi">99</span>), (<span class="mi">100</span>, <span class="mi">198</span>)):
+        found, backwards, right = [], [], <span class="mi">0</span>
+        <span class="k">for</span> k <span class="ow">in</span> range(first, last + <span class="mi">1</span>):
+            <span class="k">if</span> np.isnan(grey[k]).any():
+                <span class="k">continue</span>
+            piece = np.repeat(grey[k], repeats)
+            value, place = best_place(piece, row)
+            found.append(value)
+            backwards.append(best_place(piece[::-<span class="mi">1</span>], row)[<span class="mi">0</span>])
+            number = place / SECOND_CLIP + sum(skipped &lt; k <span class="k">for</span> skipped <span class="ow">in</span> SKIPPED_BY_SECOND)
+            right += abs(number - k) &lt; <span class="mf">0.1</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   STRAND </span>{first}<span class="s2"> to </span>{last}<span class="s2">: </span>{right}<span class="s2"> of </span>{len(found)}<span class="s2"> at their own number, middle &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;likeness </span>{np.median(found):<span class="s2">.2f</span>}<span class="s2"> | CONTROL, backward </span>{max(backwards):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(strand, second):
+    clips = read_clips(strand)
+    find_distance(clips, <span class="mi">599</span>)
+    find_width(clips)
+    look_in_second(clips, second)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

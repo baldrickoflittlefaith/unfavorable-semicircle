@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="inputs.py"><meta property="og:description" content="Record exactly which files a test used, so it can be repeated."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/inputs.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>inputs.py · Unfavorable Semicircle</title><meta name="description" content="Record exactly which files a test used, so it can be repeated.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>inputs.py</h1><p>Record exactly which files a test used, so it can be repeated.</p><p class="dim">53 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/inputs.py">Open the plain file</a> · <button type="button" class="site-save" data-save="inputs.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Record exactly which files a test used, so it can be repeated.</span>
+
+<span class="sd">    python3 tools/inputs.py NAME LIST...     save analysis/inputs/NAME.tsv from text files that name the inputs (any column)</span>
+<span class="sd">    python3 tools/inputs.py --check NAME     say whether the same files are still here, unchanged</span>
+
+<span class="sd">Each row is: path in the project, size in bytes, first 16 letters of the SHA-256 of its first and last megabyte.</span>
+<span class="sd">Give the saved file in the test&#39;s entry on the wiki page &quot;Test log&quot;.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib, sys
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KEPT = ROOT / <span class="s2">&quot;analysis/inputs&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">mark</span>(p):
+    size = p.stat().st_size
+    <span class="k">with</span> open(p, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> f:
+        h = hashlib.sha256(f.read(<span class="mi">1</span> &lt;&lt; <span class="mi">20</span>))
+        f.seek(max(<span class="mi">0</span>, size - (<span class="mi">1</span> &lt;&lt; <span class="mi">20</span>)))
+        h.update(f.read())
+    <span class="k">return</span> size, h.hexdigest()[:<span class="mi">16</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> sys.argv[<span class="mi">1</span>] == <span class="s2">&quot;--check&quot;</span>:
+        rows = [r.split(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>) <span class="k">for</span> r <span class="ow">in</span> (KEPT / <span class="sa">f</span><span class="s2">&quot;</span>{sys.argv[<span class="mi">2</span>]}<span class="s2">.tsv&quot;</span>).read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>).splitlines()[<span class="mi">1</span>:]]
+        bad = [r[<span class="mi">0</span>] <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> <span class="ow">not</span> (ROOT / r[<span class="mi">0</span>]).is_file() <span class="ow">or</span> mark(ROOT / r[<span class="mi">0</span>]) != (int(r[<span class="mi">1</span>]), r[<span class="mi">2</span>])]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{len(rows) - len(bad)}<span class="s2"> of </span>{len(rows)}<span class="s2"> files present and unchanged&quot;</span>, *bad, sep=<span class="s2">&quot;</span>\n<span class="s2">  &quot;</span>)
+        <span class="k">return</span> bool(bad)
+    found = {}
+    <span class="k">for</span> source <span class="ow">in</span> sys.argv[<span class="mi">2</span>:]:
+        <span class="k">for</span> line <span class="ow">in</span> Path(source).read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>, errors=<span class="s2">&quot;replace&quot;</span>).splitlines():
+            <span class="k">for</span> cell <span class="ow">in</span> line.split(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>):
+                p = Path(cell.strip()) <span class="k">if</span> cell.strip() <span class="k">else</span> <span class="kc">None</span>
+                <span class="k">if</span> p <span class="ow">and</span> <span class="s2">&quot;/&quot;</span> <span class="ow">in</span> cell <span class="ow">and</span> (p <span class="k">if</span> p.is_absolute() <span class="k">else</span> ROOT / p).is_file():
+                    found[(p <span class="k">if</span> p.is_absolute() <span class="k">else</span> ROOT / p).absolute()] = <span class="mi">1</span>
+    KEPT.mkdir(exist_ok=<span class="kc">True</span>)
+    <span class="k">with</span> open(KEPT / <span class="sa">f</span><span class="s2">&quot;</span>{sys.argv[<span class="mi">1</span>]}<span class="s2">.tsv&quot;</span>, <span class="s2">&quot;w&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> out:
+        print(<span class="s2">&quot;path&quot;</span>, <span class="s2">&quot;bytes&quot;</span>, <span class="s2">&quot;mark&quot;</span>, sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=out)
+        <span class="k">for</span> p <span class="ow">in</span> sorted(found):
+            inside = p.is_relative_to(ROOT)
+            print(p.relative_to(ROOT) <span class="k">if</span> inside <span class="k">else</span> p, *mark(p), sep=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, file=out)
+            <span class="k">if</span> <span class="ow">not</span> inside:
+                print(<span class="s2">&quot;OUTSIDE THE PROJECT&quot;</span>, p, file=sys.stderr)
+    print(len(found), <span class="s2">&quot;files listed in&quot;</span>, (KEPT / <span class="sa">f</span><span class="s2">&quot;</span>{sys.argv[<span class="mi">1</span>]}<span class="s2">.tsv&quot;</span>).relative_to(ROOT))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    sys.exit(main())
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

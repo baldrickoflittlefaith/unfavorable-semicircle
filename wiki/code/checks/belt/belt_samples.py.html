@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="belt_samples.py"><meta property="og:description" content="Shows that a sound of the video BELT 5 comes back much lower and slower: it is one recording, played at several speeds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/belt/belt_samples.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>belt_samples.py · Unfavorable Semicircle</title><meta name="description" content="Shows that a sound of the video BELT 5 comes back much lower and slower: it is one recording, played at several speeds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/belt/">checks/belt/</a></p><h1>belt_samples.py</h1><p>Shows that a sound of the video BELT 5 comes back much lower and slower: it is one recording, played at several speeds.</p><p class="dim">89 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/belt/belt_samples.py">Open the plain file</a> · <button type="button" class="site-save" data-save="belt_samples.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that a sound of the video BELT 5 comes back much lower and slower: it is one recording,</span>
+<span class="sd">played at several speeds.</span>
+
+<span class="sd">    python3 belt_samples.py &quot;BELT 5.mp4&quot;</span>
+
+<span class="sd">HOW. The sound at 6:02.83 lasts a fifth of a second. The program plays it faster, which also makes</span>
+<span class="sd">it higher, and lays it as a wave on every place of the whole left side. The LIKENESS is 1 for</span>
+<span class="sd">identical waves and about 0 for unrelated ones. 26 semitones are the distance of 26 neighboring</span>
+<span class="sd">keys on a piano, or 4.49 times the speed. All steps from 23 to 29 semitones are tried, in halves.</span>
+
+<span class="sd">CONTROLS. The half semitones, and the same sound backward. An instrument that plays a recording at</span>
+<span class="sd">other pitches usually does so in whole semitones, so other WHOLE steps may fit as well.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, ffmpeg and BELT 5 (6 MB). Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. 26 semitones at 4:38.28, with a likeness of 0.98, as mnat reported on December 25, 2026.</span>
+<span class="sd">The same recording also stands 28 semitones higher at 4:14.83 (0.97) and 29 at 5:08.56 (0.87).</span>
+<span class="sd">The piece is short, so chance reaches high values: 0.63 for the half steps and the sound</span>
+<span class="sd">backward, and 0.68 at 27 semitones.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+RATE = <span class="mi">44100</span>
+PLACE, LENGTH = <span class="mf">362.83</span>, <span class="mf">0.2</span>                    <span class="c1"># seconds</span>
+LOWEST, HIGHEST = <span class="mi">300</span>, <span class="mi">12000</span>                   <span class="c1"># pitches that are compared, in hertz</span>
+
+
+<span class="k">def</span> <span class="nf">load_left_side</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE,
+                         check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)[:, <span class="mi">0</span>].astype(float)
+
+
+<span class="k">def</span> <span class="nf">keep_pitches</span>(wave):
+    pitches = np.fft.rfft(wave)
+    height = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / RATE)
+    pitches[(height &lt; LOWEST) | (height &gt; HIGHEST)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave))
+
+
+<span class="k">def</span> <span class="nf">play_faster</span>(wave, semitones):
+    length = round(len(wave) / <span class="mi">2</span> ** (semitones / <span class="mi">12</span>))
+    places = np.linspace(<span class="mi">0</span>, len(wave) - <span class="mi">1</span>, length)
+    <span class="k">return</span> keep_pitches(np.interp(places, np.arange(len(wave)), wave))
+
+
+<span class="k">class</span> <span class="nc">LongSound</span>:
+    <span class="sd">&quot;&quot;&quot;The whole sound, with what is needed to lay many pieces on it quickly.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> __init__(self, wave):
+        self.size = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(wave) + RATE)))
+        self.pitches = np.fft.rfft(wave, self.size)
+        self.energy = np.concatenate([[<span class="mi">0</span>], np.cumsum(wave ** <span class="mi">2</span>)])
+
+    <span class="k">def</span> <span class="nf">best_place</span>(self, piece):
+        <span class="sd">&quot;&quot;&quot;(highest likeness, its place in seconds)&quot;&quot;&quot;</span>
+        products = np.fft.irfft(self.pitches * np.conj(np.fft.rfft(piece, self.size)), self.size)
+        loudness = self.energy[len(piece):] - self.energy[:-len(piece)]
+        floor = <span class="mf">1e-3</span> * loudness.max()          <span class="c1"># near silence nothing is alike</span>
+        likeness = np.abs(products[:len(loudness)])
+        likeness /= np.sqrt(np.maximum(loudness, floor) * (piece @ piece))
+        <span class="k">return</span> float(likeness.max()), int(likeness.argmax()) / RATE
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    whole = load_left_side(video)
+    low = whole[round(PLACE * RATE):round((PLACE + LENGTH) * RATE)]
+    sound = LongSound(keep_pitches(whole))
+    print(<span class="s2">&quot;The sound at 6:02.83, played faster and laid on the whole left side&quot;</span>)
+    print(<span class="s2">&quot;semitones   likeness   place      CONTROL, backward&quot;</span>)
+    <span class="k">for</span> semitones <span class="ow">in</span> np.arange(<span class="mi">23</span>, <span class="mf">29.5</span>, <span class="mf">0.5</span>):
+        piece = play_faster(low, semitones)
+        likeness, place = sound.best_place(piece)
+        backwards, _ = sound.best_place(piece[::-<span class="mi">1</span>])
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{semitones:<span class="s2">4.1f</span>}<span class="s2">       </span>{likeness:<span class="s2">.3f</span>}<span class="s2">     </span>{int(place // <span class="mi">60</span>)}<span class="s2">:</span>{place % <span class="mi">60</span>:<span class="s2">05.2f</span>}<span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;    </span>{backwards:<span class="s2">.3f</span>}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

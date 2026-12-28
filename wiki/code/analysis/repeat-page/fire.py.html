@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fire.py"><meta property="og:description" content="Shows that one short noise of Unfavorable Semicircle is a file of the game engine Unreal, played as sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/fire.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fire.py · Unfavorable Semicircle</title><meta name="description" content="Shows that one short noise of Unfavorable Semicircle is a file of the game engine Unreal, played as sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>fire.py</h1><p>Shows that one short noise of Unfavorable Semicircle is a file of the game engine Unreal, played as sound.</p><p class="dim">143 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/fire.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fire.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/audio-composites.html">Files and pictures in sound</a></li><li><a href="../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that one short noise of Unfavorable Semicircle is a file of the game engine Unreal, played as sound.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 fire.py       downloads the video 917263 (70 KB) and Blueprint_Effect_Fire.uasset (8 KB)</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. The video comes from the Internet Archive. The Unreal file comes from the</span>
+<span class="sd">Software Heritage archive, which keeps public source code and gives out a file by its fingerprint (SHA-256),</span>
+<span class="sd">so that it cannot be a different version. The file is only read as numbers.</span>
+
+<span class="sd">ASSUMED: 5,000 numbers a second, left and right in turn. That is the limit seen in the noise, which has</span>
+<span class="sd">almost nothing above 2,500 Hz. NOT assumed: where in the file the noise begins, where in the sound the file</span>
+<span class="sd">begins, and how loud it was played.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)      <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+PACKED = <span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span>
+PATH = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/original unnamed series/900000/</span>\u2650<span class="s2">917263-4kixnzQ9wFQ.mp4&quot;</span>
+VIDEO_PRINT = <span class="s2">&quot;483c8222d619159ae44a625383dc2252b4df097ced24229f51d9c4c3f1b831ca&quot;</span>
+UNREAL_PRINT = <span class="s2">&quot;c99bd79d86e4469eb1f3a335fcb784b9b06267365a63e2343e86a242a4cef813&quot;</span>
+UNREAL = <span class="sa">f</span><span class="s2">&quot;https://archive.softwareheritage.org/api/1/content/sha256:</span>{UNREAL_PRINT}<span class="s2">/raw/&quot;</span>
+NUMBERS_A_SECOND = <span class="mi">5000</span>
+SAMPLES_A_SECOND = <span class="mi">44100</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder under the name </span>{name}<span class="s2">.&quot;</span>)
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>(address, name, sha256):
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        fetch(address, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        data = file.read()
+    <span class="k">if</span> hashlib.sha256(data).hexdigest() != sha256:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> data
+
+
+<span class="k">def</span> <span class="nf">load_wave</span>(video):
+    <span class="sd">&quot;&quot;&quot;Step 1. The sound, left and right, without the pitches that 5,000 numbers a second cannot make.&quot;&quot;&quot;</span>
+    raw = subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-t&quot;</span>, <span class="s2">&quot;1.2&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;2&quot;</span>,
+         <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_A_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    wave = np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).reshape(-<span class="mi">1</span>, <span class="mi">2</span>).astype(float)
+    pitches = np.fft.rfft(wave, axis=<span class="mi">0</span>)
+    too_high = np.fft.rfftfreq(len(wave), <span class="mi">1</span> / SAMPLES_A_SECOND) &gt;= NUMBERS_A_SECOND / <span class="mi">2</span>
+    share = (abs(pitches[too_high]) ** <span class="mi">2</span>).sum() / (abs(pitches) ** <span class="mi">2</span>).sum()
+    print(<span class="sa">f</span><span class="s2">&quot;share of the energy above </span>{NUMBERS_A_SECOND // <span class="mi">2</span>}<span class="s2"> Hz: </span>{share:<span class="s2">.2%</span>}<span class="s2">&quot;</span>)
+    pitches[too_high] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(pitches, len(wave), axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">read_numbers</span>(wave, first):
+    <span class="sd">&quot;&quot;&quot;Step 2. Read the height of the wave 5,000 times a second, from sample `first` on, on both sides. The</span>
+<span class="sd">    moment wanted mostly lies between two samples, so its height is worked out from the 49 samples around it</span>
+<span class="sd">    (the usual formula, a windowed sinc).&quot;&quot;&quot;</span>
+    moments = np.arange(first + <span class="mi">30</span>, len(wave) - <span class="mi">30</span>, SAMPLES_A_SECOND / NUMBERS_A_SECOND)
+    nearest = np.floor(moments).astype(int)
+    heights = <span class="mi">0</span>
+    <span class="k">for</span> j <span class="ow">in</span> range(-<span class="mi">24</span>, <span class="mi">25</span>):
+        away = moments - (nearest + j)
+        weight = np.sinc(away) * np.cos(np.pi * away / <span class="mi">50</span>) ** <span class="mi">2</span>
+        heights = heights + weight[:, <span class="kc">None</span>] * wave[nearest + j]
+    <span class="k">return</span> heights.reshape(-<span class="mi">1</span>)                             <span class="c1"># left 1, right 1, left 2, right 2 ...</span>
+
+
+<span class="k">def</span> <span class="nf">slide</span>(noise, file):
+    <span class="sd">&quot;&quot;&quot;Step 3. The likeness of the file with the noise at every place: 1 is identical, 0 unrelated. The noise</span>
+<span class="sd">    may lack the start of the file, so 0, 2, 4 ... bytes are left out, and a longer gap is only accepted if</span>
+<span class="sd">    it raises the likeness by more than 0.0005. Returns the likeness, the bytes left out and the place.&quot;&quot;&quot;</span>
+    best = (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">0</span>)
+    <span class="k">for</span> skip <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">200</span>, <span class="mi">2</span>):
+        part = file[skip:] - file[skip:].mean()
+        n = len(part)
+        <span class="k">if</span> n &gt; len(noise):
+            <span class="k">continue</span>
+        <span class="c1"># The sums of products at every place at once, by the Fourier transform</span>
+        size = <span class="mi">2</span> ** <span class="mi">15</span>
+        products = np.fft.irfft(np.fft.rfft(noise, size) * np.conj(np.fft.rfft(part, size)), size)
+        products = products[:len(noise) - n + <span class="mi">1</span>]
+        <span class="c1"># Divided by the strength of both, so that loudness does not matter</span>
+        sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(noise)], np.r_[<span class="mi">0</span>, np.cumsum(noise * noise)]
+        spread = squares[n:] - squares[:-n] - (sums[n:] - sums[:-n]) ** <span class="mi">2</span> / n
+        likeness = products / np.sqrt(np.maximum(spread, spread.max() * <span class="mf">1e-3</span>) * (part @ part))
+        place = int(likeness.argmax())
+        <span class="k">if</span> likeness[place] &gt; best[<span class="mi">0</span>] + <span class="mf">0.0005</span>:
+            best = (float(likeness[place]), skip, place)
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">best_likeness</span>(wave, file):
+    <span class="sd">&quot;&quot;&quot;The best likeness of any contents with the noise, for the rivals in step 5.&quot;&quot;&quot;</span>
+    <span class="k">return</span> max(slide(read_numbers(wave, first), file)[<span class="mi">0</span>] <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">9</span>, <span class="mi">2</span>))
+
+
+packed_address = PACKED + urllib.parse.quote(PATH, safe=<span class="s2">&quot;&quot;</span>)
+download(packed_address, <span class="s2">&quot;917263.mp4&quot;</span>, VIDEO_PRINT)
+file = np.frombuffer(download(UNREAL, <span class="s2">&quot;Blueprint_Effect_Fire.uasset&quot;</span>, UNREAL_PRINT), np.uint8).astype(float)
+wave = load_wave(<span class="s2">&quot;917263.mp4&quot;</span>)
+<span class="c1"># One number lasts 8.82 samples, so nine first samples cover every possible start</span>
+likeness, skip, place, first = max((*slide(read_numbers(wave, k), file), k) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">9</span>))
+start = ((first + <span class="mi">30</span>) + place / <span class="mi">2</span> * SAMPLES_A_SECOND / NUMBERS_A_SECOND) / SAMPLES_A_SECOND
+print(<span class="sa">f</span><span class="s2">&quot;the file has </span>{len(file)}<span class="s2"> bytes. Best likeness </span>{likeness:<span class="s2">.3f</span>}<span class="s2">,&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;   with its first </span>{skip}<span class="s2"> bytes left out, </span>{start:<span class="s2">.3f</span>}<span class="s2"> s into the sound&quot;</span>)
+
+<span class="c1"># Step 4. Set the volume, one for the whole noise, and compare number with number</span>
+noise = read_numbers(wave, first)[place:place + len(file) - skip]
+read = np.polyval(np.polyfit(noise, file[skip:], <span class="mi">1</span>), noise)
+off = np.abs(read - file[skip:]).mean()
+print(<span class="sa">f</span><span class="s2">&quot;with the volume set, a number read from the noise is </span>{off:<span class="s2">.1f</span>}<span class="s2"> off on average, of 255&quot;</span>)
+print(<span class="s2">&quot;bytes 81 to 96 of the file, its serial number, random when it was saved:&quot;</span>)
+print(<span class="s2">&quot;  file &quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{v:<span class="s2">4.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> v <span class="ow">in</span> file[<span class="mi">81</span>:<span class="mi">97</span>]])
+print(<span class="s2">&quot;  noise&quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{v:<span class="s2">4.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> v <span class="ow">in</span> read[<span class="mi">81</span> - skip:<span class="mi">97</span> - skip]])
+
+<span class="c1"># Step 5. Rivals: the same search with contents that are not this file</span>
+chance = np.random.default_rng(<span class="mi">1</span>)
+blocks = file[:len(file) // <span class="mi">64</span> * <span class="mi">64</span>].reshape(-<span class="mi">1</span>, <span class="mi">64</span>)
+shuffled = max(slide(read_numbers(wave, k), chance.permutation(blocks).ravel())[<span class="mi">0</span>] <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">9</span>, <span class="mi">2</span>))
+print(<span class="s2">&quot;the same search with other contents:&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;   the file backwards </span>{best_likeness(wave, file[::-<span class="mi">1</span>]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+print(<span class="sa">f</span><span class="s2">&quot;   its blocks of 64 bytes shuffled, best of 5, </span>{shuffled:<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

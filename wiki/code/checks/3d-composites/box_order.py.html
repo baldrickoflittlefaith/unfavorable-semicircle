@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="box_order.py"><meta property="og:description" content="Tests whether the squares of SLIM and POINT are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/3d-composites/box_order.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>box_order.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the squares of SLIM and POINT are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/3d-composites/">checks/3d-composites/</a></p><h1>box_order.py</h1><p>Tests whether the squares of SLIM and POINT are listed box by box, as the tool &quot;Remesh&quot; of the 3D program Blender lists them.</p><p class="dim">211 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/3d-composites/box_order.py">Open the plain file</a> · <button type="button" class="site-save" data-save="box_order.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/point.html">POINT</a></li><li><a href="../../../../wiki/slim.html">SLIM</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the squares of SLIM and POINT are listed box by box, as the tool &quot;Remesh&quot; of the</span>
+<span class="sd">3D program Blender lists them. Written to be read.</span>
+
+<span class="sd">    python3 box_order.py slim_surface.obj            SLIM. The file is on the wiki&#39;s page SLIM</span>
+<span class="sd">    python3 box_order.py POINT_composite.full.png    POINT, from the community&#39;s picture</span>
+
+<span class="sd">THE IDEA. Remesh builds a surface anew from squares of about one size. It puts the object into a</span>
+<span class="sd">cube and halves the cube in all three directions, which gives eight boxes. It halves each of these</span>
+<span class="sd">again, and so on. Then it writes the list of squares:</span>
+
+<span class="sd">    first the squares of box 1, then those of box 2, and so on to box 8,</span>
+<span class="sd">    and last the squares on the cuts, which belong to no single box.</span>
+
+<span class="sd">Inside a box the rule is the same again: its eight smaller boxes, one after the other. The boxes</span>
+<span class="sd">are counted with the first direction changing slowest and the third fastest, each from low to</span>
+<span class="sd">high.</span>
+
+<span class="sd">THE TEST. At each halving, pairs of squares are taken that share the larger box and lie in two</span>
+<span class="sd">different smaller ones. In what share of the pairs was the square of the earlier box also sent</span>
+<span class="sd">earlier? All 48 ways to count eight boxes along three directions are tried, and the best two are</span>
+<span class="sd">printed. Luck gives 50%.</span>
+
+<span class="sd">THE CONTROLS. The same squares in random order; and, for POINT, the cube turned to a wrong</span>
+<span class="sd">position.</span>
+
+<span class="sd">GIVEN. For SLIM the surface, which the wiki read from the connections (slim_surface.py tests it</span>
+<span class="sd">against the videos). For POINT the position of the cube, seven numbers that this project fitted on</span>
+<span class="sd">every second stretch of 50 squares; the model was turned after Remesh, so the cube is tilted.</span>
+<span class="sd">POINT&#39;s squares were divided into 16 smaller ones afterwards. Their average is taken as the middle</span>
+<span class="sd">of the square.</span>
+
+<span class="sd">EXPECTED. The same way of counting is best at every halving, with 100.0%. The last 480 squares of</span>
+<span class="sd">SLIM are exactly those on the first cuts. In random order the best way reaches 51 to 53%. The</span>
+<span class="sd">fourth halving of POINT is an exception, with 77%: there only few squares are far enough from all</span>
+<span class="sd">cuts to be used. Another program with the method of Remesh would give the same order.</span>
+
+<span class="sd">Needs Python 3 and numpy, and for POINT ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> itertools
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+CUBE = <span class="mi">32</span>  <span class="c1"># the cube is 32 small boxes wide, which are five halvings</span>
+
+<span class="c1"># POINT: the middle of the cube and its width in steps of a colour, and its three directions. Each</span>
+<span class="c1"># line is one colour (red, green, blue), each column one direction of the cube.</span>
+POINT_MIDDLE = np.array([<span class="mf">107.845</span>, <span class="mf">119.207</span>, <span class="mf">73.860</span>])
+POINT_WIDTH = <span class="mf">285.048</span>
+POINT_DIRECTIONS = np.array(
+    [[<span class="mf">0.27054</span>, <span class="mf">0.74044</span>, -<span class="mf">0.61527</span>], [-<span class="mf">0.96271</span>, <span class="mf">0.20689</span>, -<span class="mf">0.17433</span>], [-<span class="mf">0.00179</span>, <span class="mf">0.63948</span>, <span class="mf">0.76880</span>]]
+)
+
+
+<span class="c1"># ------------------------------------------------ Reading the squares</span>
+
+
+<span class="k">def</span> <span class="nf">read_slim</span>(name):
+    <span class="sd">&quot;&quot;&quot;Returns the middle of each square, in small boxes. The file gives a corner as the number of</span>
+<span class="sd">    the box in which it lies, so half a box is added to get to the middle of the box.&quot;&quot;&quot;</span>
+    corners, squares = [], []
+    <span class="k">with</span> open(name) <span class="k">as</span> file:
+        <span class="k">for</span> line <span class="ow">in</span> file:
+            <span class="k">if</span> line.startswith(<span class="s2">&quot;v &quot;</span>):
+                corners.append([float(word) <span class="k">for</span> word <span class="ow">in</span> line.split()[<span class="mi">1</span>:]])
+            <span class="k">elif</span> line.startswith(<span class="s2">&quot;f &quot;</span>):
+                squares.append([int(word) - <span class="mi">1</span> <span class="k">for</span> word <span class="ow">in</span> line.split()[<span class="mi">1</span>:]])
+    <span class="k">return</span> np.array(corners)[np.array(squares)].mean(axis=<span class="mi">1</span>) + <span class="mf">0.5</span>
+
+
+<span class="k">def</span> <span class="nf">read_point</span>(picture):
+    <span class="sd">&quot;&quot;&quot;Returns the middle of each square in steps of a colour. 16 small faces of 6 colours are one</span>
+<span class="sd">    square. A few colours are missing, and the average is taken over the others.&quot;&quot;&quot;</span>
+    pixels = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            picture,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgba&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+        check=<span class="kc">True</span>,
+    ).stdout
+    pixels = np.frombuffer(pixels, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[: <span class="mi">5819</span> * <span class="mi">44</span>]
+    colours = pixels[:, :<span class="mi">3</span>].astype(float)
+    colours[pixels[:, <span class="mi">3</span>] == <span class="mi">0</span>] = np.nan
+    <span class="k">return</span> np.nanmean(colours[: len(colours) // <span class="mi">96</span> * <span class="mi">96</span>].reshape(-<span class="mi">1</span>, <span class="mi">96</span>, <span class="mi">3</span>), axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">into_the_cube</span>(points, directions):
+    <span class="sd">&quot;&quot;&quot;Turns the points so that the cube stands straight, and measures them in small boxes from</span>
+<span class="sd">    its corner.&quot;&quot;&quot;</span>
+    <span class="k">return</span> ((points - POINT_MIDDLE) @ directions / POINT_WIDTH + <span class="mf">0.5</span>) * CUBE
+
+
+<span class="c1"># ------------------------------------------------ The test</span>
+
+
+<span class="k">def</span> <span class="nf">ways_to_count</span>():
+    <span class="sd">&quot;&quot;&quot;The 48 ways: which direction changes slowest, which next, which fastest, and which run</span>
+<span class="sd">    backwards.&quot;&quot;&quot;</span>
+    <span class="k">for</span> directions <span class="ow">in</span> itertools.permutations(range(<span class="mi">3</span>)):
+        <span class="k">for</span> backwards <span class="ow">in</span> itertools.product((<span class="kc">False</span>, <span class="kc">True</span>), repeat=<span class="mi">3</span>):
+            <span class="k">yield</span> directions, backwards
+
+
+<span class="k">def</span> <span class="nf">name_of</span>(way):
+    <span class="k">return</span> <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;-&#39;</span> <span class="k">if</span> back <span class="k">else</span> <span class="s1">&#39;+&#39;</span>}{direction + <span class="mi">1</span>}<span class="s2">&quot;</span> <span class="k">for</span> direction, back <span class="ow">in</span> zip(*way))
+
+
+<span class="k">def</span> <span class="nf">pairs_to_compare</span>(large_box, usable, how_many=<span class="mi">100000</span>):
+    <span class="sd">&quot;&quot;&quot;Pairs of squares in the same large box; the first of a pair was sent first.&quot;&quot;&quot;</span>
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    squares = np.flatnonzero(usable)
+    squares = squares[
+        np.argsort(large_box[squares], kind=<span class="s2">&quot;stable&quot;</span>)
+    ]  <span class="c1"># one large box after the other</span>
+    begin = np.searchsorted(large_box[squares], large_box[squares], <span class="s2">&quot;left&quot;</span>)
+    end = np.searchsorted(large_box[squares], large_box[squares], <span class="s2">&quot;right&quot;</span>)
+    one = chance.integers(<span class="mi">0</span>, len(squares), how_many)
+    other = chance.integers(begin[one], end[one])
+    one, other = squares[one], squares[other]
+    <span class="k">return</span> np.minimum(one, other), np.maximum(one, other)
+
+
+<span class="k">def</span> <span class="nf">test_the_order</span>(middles, unsure):
+    <span class="sd">&quot;&quot;&quot;`unsure` is the distance from a cut, in small boxes, at which it is not certain on which</span>
+<span class="sd">    side of the cut a square lies. Such squares are left out.&quot;&quot;&quot;</span>
+    print(<span class="s2">&quot;   halving   squares   best way to count   sent in this order   next best way&quot;</span>)
+    sure = np.ones(len(middles), bool)
+    <span class="k">for</span> halving <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">5</span>):
+        small, large = CUBE / <span class="mi">2</span>**halving, CUBE / <span class="mi">2</span> ** (halving - <span class="mi">1</span>)
+        in_large = np.floor(middles / large).astype(int)
+        from_cut = middles - (in_large * large + small)
+        sure &amp;= (np.abs(from_cut) &gt; unsure).all(axis=<span class="mi">1</span>)
+        half = (from_cut &gt; <span class="mi">0</span>).astype(int)  <span class="c1"># 0 is the lower half of the large box, 1 the upper</span>
+        first, second = pairs_to_compare(in_large @ [CUBE**<span class="mi">2</span>, CUBE, <span class="mi">1</span>], sure)
+        differ = (half[first] != half[second]).any(axis=<span class="mi">1</span>)
+        first, second = first[differ], second[differ]
+        shares = {}
+        <span class="k">for</span> way <span class="ow">in</span> ways_to_count():
+            number = sum((half[:, d] ^ back) * factor <span class="k">for</span> d, back, factor <span class="ow">in</span> zip(*way, (<span class="mi">4</span>, <span class="mi">2</span>, <span class="mi">1</span>)))
+            shares[way] = np.mean(number[first] &lt; number[second])
+        best, next_best = sorted(shares, key=shares.get, reverse=<span class="kc">True</span>)[:<span class="mi">2</span>]
+        print(
+            <span class="sa">f</span><span class="s2">&quot;   </span>{halving:<span class="s2">4</span>}<span class="s2">   </span>{len(np.unique([first, second])):<span class="s2">9,</span>}<span class="s2">        &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;</span>{name_of(best):<span class="s2">12</span>}{shares[best]:<span class="s2">15.1%</span>}<span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;</span>{shares[next_best]:<span class="s2">17.1%</span>}<span class="s2">&quot;</span>
+        )
+
+
+<span class="k">def</span> <span class="nf">test_the_end</span>(middles, near):
+    <span class="sd">&quot;&quot;&quot;The squares on the first cuts should be the last of the list.&quot;&quot;&quot;</span>
+    on_a_cut = (np.abs(middles - CUBE / <span class="mi">2</span>) &lt; near).any(axis=<span class="mi">1</span>)
+    last = on_a_cut.sum()
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   </span>{last}<span class="s2"> squares lie within </span>{near}<span class="s2"> of a box of the first cuts. &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;Of the last </span>{last}<span class="s2"> squares of the &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;list </span>{on_a_cut[-last:].mean():<span class="s2">.0%</span>}<span class="s2"> do,</span>\n<span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;   of all earlier ones </span>{on_a_cut[:-last].mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span>
+    )
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    <span class="k">if</span> name.lower().endswith(<span class="s2">&quot;.obj&quot;</span>):
+        middles, unsure = read_slim(name), <span class="mf">0.25</span>
+        print(<span class="sa">f</span><span class="s2">&quot;SLIM, </span>{len(middles):<span class="s2">,</span>}<span class="s2"> squares&quot;</span>)
+    <span class="k">else</span>:
+        points, unsure = read_point(name), <span class="mf">0.75</span>
+        middles = into_the_cube(points, POINT_DIRECTIONS)
+        print(<span class="sa">f</span><span class="s2">&quot;POINT, </span>{len(middles):<span class="s2">,</span>}<span class="s2"> squares&quot;</span>)
+    test_the_order(middles, unsure)
+    test_the_end(middles, unsure)
+    print(<span class="s2">&quot;CONTROL, the same squares in random order&quot;</span>)
+    shuffled = np.random.default_rng(<span class="mi">1</span>).permutation(middles)
+    test_the_order(shuffled, unsure)
+    test_the_end(shuffled, unsure)
+    <span class="k">if</span> unsure &gt; <span class="mf">0.5</span>:
+        print(<span class="s2">&quot;CONTROL, the cube turned by 45 degrees about its first direction&quot;</span>)
+        c = np.sqrt(<span class="mf">0.5</span>)
+        turned = POINT_DIRECTIONS @ np.array([[<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">0</span>], [<span class="mi">0</span>, c, -c], [<span class="mi">0</span>, c, c]])
+        test_the_order(into_the_cube(points, turned), unsure)
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">+1 +2 +3 means: the first direction changes slowest, the third fastest, &quot;</span>
+        <span class="s2">&quot;all from low to high. If&quot;</span>
+        <span class="s2">&quot;</span>\n<span class="s2">this way of counting is best at every halving, the list was made box by box.&quot;</span>
+    )
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> len(words) != <span class="mi">1</span> <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(words[<span class="mi">0</span>]):
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;There is no file </span>{words[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+        )
+    <span class="k">if</span> <span class="ow">not</span> words[<span class="mi">0</span>].lower().endswith(<span class="s2">&quot;.obj&quot;</span>) <span class="ow">and</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;For POINT this program needs ffmpeg, a free program: https://ffmpeg.org&quot;</span>)
+    main(words[<span class="mi">0</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

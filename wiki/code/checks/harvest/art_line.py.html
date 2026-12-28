@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="art_line.py"><meta property="og:description" content="Compares the small line of text in HARVEST with the versions of a Wikipedia article."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/harvest/art_line.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>art_line.py · Unfavorable Semicircle</title><meta name="description" content="Compares the small line of text in HARVEST with the versions of a Wikipedia article.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/harvest/">checks/harvest/</a></p><h1>art_line.py</h1><p>Compares the small line of text in HARVEST with the versions of a Wikipedia article.</p><p class="dim">153 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/harvest/art_line.py">Open the plain file</a> · <button type="button" class="site-save" data-save="art_line.py" hidden>Download</button> (8 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Compares the small line of text in HARVEST with the versions of a Wikipedia article.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 art_line.py HARVEST-picture.png DejaVuSans.ttf versions.tsv</span>
+
+<span class="sd">WHAT IT SHOWS. The line begins like the article &quot;Art&quot; of the English Wikipedia: &quot;Art is a diverse</span>
+<span class="sd">range of human activities in creating visual, auditory or performing artifacts - artworks,</span>
+<span class="sd">expressing the author&#39;s imaginative or technical skill, intended to be&quot;. This wording, with a dash</span>
+<span class="sd">and a comma, stood there from December 25, 2015, to June 21, 2016. The line is therefore not older.</span>
+
+<span class="sd">HOW. The letters are about five pixels high, and only their outlines are drawn. Each wording is</span>
+<span class="sd">drawn by the program in the same way, letter by letter as a computer writes it, and laid on the</span>
+<span class="sd">picture. LIKENESS is 1 for equal and about 0 for unrelated pictures. Every wording may be moved by</span>
+<span class="sd">up to four pixels each way, and the best place counts.</span>
+
+<span class="sd">THE FILES. HARVEST-picture.png is written by picture_size.py from the video. DejaVuSans.ttf is a</span>
+<span class="sd">free typeface (dejavu-fonts.github.io), downloaded by tools/get_fonts.py. versions.tsv lists the 127 versions of the article from</span>
+<span class="sd">2014 to October 2016 with the first sentence of each, read by this project from Wikipedia. It can</span>
+<span class="sd">be checked there: the program prints the addresses of the versions at each change.</span>
+
+<span class="sd">GIVEN. The place of the line, rows 288 to 299 and columns 378 to 699. The size of 5 pixels, and</span>
+<span class="sd">DejaVu Sans. Verdana, a typeface of nearly the same shapes, fits better, but is not free.</span>
+
+<span class="sd">CONTROLS. 1. The program draws the line itself with a dash and with parentheses, spoils a tenth of</span>
+<span class="sd">the pixels, and must name each one correctly. 2. What any English text reaches: 150 pieces of the</span>
+<span class="sd">same length from the manual that comes with Python, drawn and laid on the picture in the same way.</span>
+<span class="sd">Their likeness is not 0, because all small writing has its marks in the same rows.</span>
+
+<span class="sd">EXPECTED. The wording of the first half of 2016 fits best, at 0.77. The same words with parentheses,</span>
+<span class="sd">which came after it, reach 0.66, and the older wordings 0.51 at most. Other English reaches about</span>
+<span class="sd">0.4. The older wordings have the first 43 characters in common with the line and lie above that.</span>
+<span class="sd">The picture alone does not settle the comma: a semicolon reaches nearly the same. But no version of</span>
+<span class="sd">the article has a semicolon there.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+<span class="kn">from</span> pydoc_data.topics <span class="kn">import</span> topics
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image, ImageDraw, ImageFont
+
+ROWS, COLUMNS = (<span class="mi">288</span>, <span class="mi">300</span>), (<span class="mi">378</span>, <span class="mi">700</span>)
+SIZE, MOVES, BRIGHT = <span class="mi">5</span>, range(-<span class="mi">4</span>, <span class="mi">5</span>), <span class="mi">25</span>
+
+OPENING = <span class="s2">&quot;Art is a diverse range of human activities &quot;</span>
+CREATING = OPENING + <span class="s2">&quot;in creating visual, auditory or performing artifacts&quot;</span>
+SKILL = <span class="s2">&quot; expressing the author&#39;s imaginative or technical skill, intended to be&quot;</span>
+PRODUCTS = OPENING + <span class="s2">&quot;and the products of those activities&quot;</span>
+WORDINGS = {
+    <span class="s2">&quot;A&quot;</span>: (<span class="s2">&quot;to November 2014&quot;</span>, PRODUCTS + <span class="s2">&quot;; this article focuses primarily on the visual arts, &quot;</span>
+          <span class="s2">&quot;which includes the creation of images&quot;</span>),
+    <span class="s2">&quot;B&quot;</span>: (<span class="s2">&quot;to February 2015&quot;</span>, PRODUCTS + <span class="s2">&quot;. In their most general form these activities include &quot;</span>
+          <span class="s2">&quot;the production of works of art, the&quot;</span>),
+    <span class="s2">&quot;C&quot;</span>: (<span class="s2">&quot;to December 2015&quot;</span>, PRODUCTS + <span class="s2">&quot;, usually involving imaginative or technical skill. In their &quot;</span>
+          <span class="s2">&quot;most general form these activities&quot;</span>),
+    <span class="s2">&quot;D&quot;</span>: (<span class="s2">&quot;dash and comma&quot;</span>, CREATING + <span class="s2">&quot; </span>\u2013<span class="s2"> artworks,&quot;</span> + SKILL),
+    <span class="s2">&quot;E&quot;</span>: (<span class="s2">&quot;brackets&quot;</span>, CREATING + <span class="s2">&quot; (artworks),&quot;</span> + SKILL),
+    <span class="s2">&quot;-&quot;</span>: (<span class="s2">&quot;dash and semicolon, in no version&quot;</span>, CREATING + <span class="s2">&quot; </span>\u2013<span class="s2"> artworks;&quot;</span> + SKILL),
+}
+
+
+<span class="k">def</span> <span class="nf">drawn</span>(text, font, limit):
+    <span class="sd">&quot;&quot;&quot;The outlines of the letters: the pixels that touch a letter but do not belong to it.&quot;&quot;&quot;</span>
+    paper = Image.new(<span class="s2">&quot;L&quot;</span>, (<span class="mi">900</span>, <span class="mi">40</span>), <span class="mi">0</span>)
+    ImageDraw.Draw(paper).text((<span class="mi">20</span>, <span class="mi">14</span>), text, <span class="mi">255</span>, font)
+    ink = np.asarray(paper) &gt; limit
+    near = np.zeros_like(ink)
+    <span class="k">for</span> axis <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+        <span class="k">for</span> move <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">1</span>):
+            near |= np.roll(ink, move, axis)
+    top = <span class="mi">14</span> + font.getbbox(<span class="s2">&quot;d&quot;</span>)[<span class="mi">1</span>]
+    <span class="k">return</span> (near &amp; ~ink).astype(float), top
+
+
+<span class="k">def</span> <span class="nf">best_likeness</span>(text, font, line):
+    best = -<span class="mi">1</span>
+    <span class="k">for</span> limit <span class="ow">in</span> (<span class="mi">60</span>, <span class="mi">110</span>, <span class="mi">160</span>):
+        outlines, top = drawn(text, font, limit)
+        <span class="k">for</span> down <span class="ow">in</span> MOVES:
+            <span class="k">for</span> right <span class="ow">in</span> MOVES:
+                part = outlines[top - <span class="mi">2</span> + down:top - <span class="mi">2</span> + down + line.shape[<span class="mi">0</span>],
+                                <span class="mi">20</span> + right:<span class="mi">20</span> + right + line.shape[<span class="mi">1</span>]]
+                best = max(best, np.corrcoef(part.ravel(), line.ravel())[<span class="mi">0</span>, <span class="mi">1</span>])
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">history</span>(name):
+    <span class="sd">&quot;&quot;&quot;The changes of the first sentence, from the list of versions.&quot;&quot;&quot;</span>
+    before = <span class="kc">None</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        next(file)
+        <span class="k">for</span> row <span class="ow">in</span> file:
+            number, date, _, sentence = row.rstrip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>).split(<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>)
+            <span class="k">if</span> sentence != before:
+                shown = WORDINGS.get(sentence, (<span class="s2">&quot;not read&quot;</span>,))[<span class="mi">0</span>]
+                print(<span class="sa">f</span><span class="s2">&quot;   from </span>{date}<span class="s2">: </span>{sentence}<span class="s2">, </span>{shown}<span class="s2">&quot;</span>)
+                print(<span class="sa">f</span><span class="s2">&quot;      en.wikipedia.org/w/index.php?title=Art&amp;oldid=</span>{number}<span class="s2">&quot;</span>)
+                before = sentence
+
+
+<span class="k">def</span> <span class="nf">other_english</span>(font, line, tries=<span class="mi">150</span>):
+    <span class="sd">&quot;&quot;&quot;The likeness of the line with pieces of another English text, as long as the true wording.&quot;&quot;&quot;</span>
+    manual = re.sub(<span class="sa">r</span><span class="s2">&quot;[^A-Za-z,.() ]+&quot;</span>, <span class="s2">&quot; &quot;</span>, <span class="s2">&quot; &quot;</span>.join(topics.values()))
+    manual = re.sub(<span class="s2">&quot; +&quot;</span>, <span class="s2">&quot; &quot;</span>, manual)
+    length = len(WORDINGS[<span class="s2">&quot;D&quot;</span>][<span class="mi">1</span>])
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    <span class="k">return</span> [best_likeness(manual[start:start + length], font, line)
+            <span class="k">for</span> start <span class="ow">in</span> chance.integers(<span class="mi">0</span>, len(manual) - length, tries)]
+
+
+<span class="k">def</span> <span class="nf">is_harvest</span>(whole):
+    <span class="sd">&quot;&quot;&quot;In HARVEST the marks of the first row return, turned and with black and white exchanged, in</span>
+<span class="sd">    the last row. A wrong picture of the same size does not have this.&quot;&quot;&quot;</span>
+    first = whole[<span class="mi">0</span>].mean(axis=<span class="mi">1</span>) &gt; <span class="mi">128</span>
+    last = whole[-<span class="mi">1</span>][::-<span class="mi">1</span>].max(axis=<span class="mi">1</span>) &lt; <span class="mi">40</span>
+    <span class="k">return</span> first.any() <span class="ow">and</span> <span class="ow">not</span> first.all() <span class="ow">and</span> np.mean(first == last) &gt; <span class="mf">0.98</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(picture, typeface, versions):
+    whole = np.asarray(Image.open(picture).convert(<span class="s2">&quot;RGB&quot;</span>))
+    <span class="k">if</span> whole.shape != (<span class="mi">700</span>, <span class="mi">700</span>, <span class="mi">3</span>):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{picture!r}<span class="s2"> is not 700 x 700 pixels. picture_size.py writes it.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> is_harvest(whole):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{picture!r}<span class="s2"> has the right size but is not the picture of HARVEST: the marks of &quot;</span>
+                 <span class="s2">&quot;its first row</span>\n<span class="s2">do not return in the last. picture_size.py can write it again.&quot;</span>)
+    line = (whole[slice(*ROWS), slice(*COLUMNS)].max(axis=<span class="mi">2</span>) &gt; BRIGHT).astype(float)
+    font = ImageFont.truetype(typeface, SIZE, layout_engine=ImageFont.Layout.BASIC)
+    print(<span class="s2">&quot;likeness of the line in HARVEST with each wording&quot;</span>)
+    found = {key: best_likeness(text, font, line) <span class="k">for</span> key, (_, text) <span class="ow">in</span> WORDINGS.items()}
+    <span class="k">for</span> key <span class="ow">in</span> sorted(found, key=<span class="k">lambda</span> key: -found[key]):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{found[key]:<span class="s2">.3f</span>}<span class="s2">  </span>{key}<span class="s2"> </span>{WORDINGS[key][<span class="mi">0</span>]}<span class="s2">&quot;</span>)
+    values = other_english(font, line)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{len(values)}<span class="s2"> other pieces of English of the same length: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(values):<span class="s2">.3f</span>}<span class="s2"> in the middle, </span>{max(values):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="s2">&quot;CONTROL, lines drawn here with a tenth of the pixels spoiled&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    <span class="k">for</span> key <span class="ow">in</span> (<span class="s2">&quot;D&quot;</span>, <span class="s2">&quot;E&quot;</span>):
+        outlines, top = drawn(WORDINGS[key][<span class="mi">1</span>], font, <span class="mi">110</span>)
+        made = outlines[top - <span class="mi">2</span>:top - <span class="mi">2</span> + line.shape[<span class="mi">0</span>], <span class="mi">20</span>:<span class="mi">20</span> + line.shape[<span class="mi">1</span>]]
+        made = np.where(random.random(made.shape) &lt; <span class="mf">0.1</span>, <span class="mi">1</span> - made, made)
+        scores = {other: best_likeness(text, font, made) <span class="k">for</span> other, (_, text) <span class="ow">in</span> WORDINGS.items()}
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{WORDINGS[key][<span class="mi">0</span>]}<span class="s2">: best is </span>{WORDINGS[max(scores, key=scores.get)][<span class="mi">0</span>]}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;first sentence of the article&quot;</span>)
+    history(versions)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span> <span class="ow">or</span> <span class="ow">not</span> all(os.path.isfile(name) <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]):
+        sys.exit(__doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

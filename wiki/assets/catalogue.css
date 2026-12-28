@@ -1,0 +1,40 @@
+/* The table on "The soundtracks". catalogue.js adds the controls; without it this is a plain table */
+main.wide article > :is(p, ul, ol, h2, h3, figure, details, .stack) { max-width: 720px; }
+.catalogue { margin: 0 0 24px; }
+.catalogue .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; margin: 0 0 8px; }
+.catalogue .bar label { display: block; color: var(--dim); font-size: 14px; }
+.catalogue .bar label.tick { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: 16px; color: var(--ink); }
+.catalogue .bar :is(input[type=search], select) { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.catalogue .bar label:first-child { flex: 1 1 220px; }
+.catalogue .bar button { width: auto; }
+.catalogue table { font-size: 15px; margin: 0; width: 100%; }
+.catalogue.ready table { display: block; max-height: 85vh; overflow: auto; border: 1px solid var(--line); }
+.catalogue :is(th, td) { padding: 8px 10px; vertical-align: top; text-align: left; font-weight: 400; overflow-wrap: break-word; }
+.catalogue thead th { background: var(--panel); font-weight: 600; vertical-align: bottom; }
+.catalogue.ready thead th { position: sticky; top: 0; z-index: 2; padding: 0; }
+.catalogue thead button { width: 100%; padding: 0 10px; font: inherit; font-weight: 600; text-align: left; background: none; border: 0; border-radius: 0; cursor: pointer; }
+.catalogue th[aria-sort=ascending] button::after { content: " \2191"; }
+.catalogue th[aria-sort=descending] button::after { content: " \2193"; }
+.catalogue tbody th { min-width: 110px; max-width: 170px; }
+.catalogue td:is([data-k=heard], [data-k=is]) { min-width: 180px; max-width: 280px; }
+.catalogue td:is([data-k=sure], [data-k=same], [data-k=loop]) { min-width: 110px; max-width: 170px; }
+.catalogue td[data-k=play] { white-space: nowrap; }
+.catalogue td[data-k=play] button { width: auto; min-width: 64px; min-height: 36px; padding: 0 10px; margin: 0 6px 0 0; cursor: pointer; }
+.catalogue.ready td[data-k=play] a { display: table; padding: 6px 0; }
+.catalogue:not(.ready) td button { display: none; }
+.catalogue td span[class^=k] { white-space: nowrap; padding-left: 9px; border-left: 4px solid var(--line); }
+.catalogue .kE { border-color: #6fbf73 !important; } .catalogue .kP { border-color: #e0b04c !important; } .catalogue .kU { border-color: #e0704c !important; }
+.catalogue:not(.more) [data-more], .catalogue [hidden] { display: none; }
+@media (max-width: 760px) {
+  .catalogue, .catalogue table, .catalogue tbody, .catalogue tr, .catalogue tbody :is(th, td) { display: block; }
+  .catalogue.ready table { max-height: none; border: 0; }
+  .catalogue thead { display: none; }
+  .catalogue tbody tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .catalogue tbody :is(th, td), .catalogue tbody td[data-k] { padding: 2px 0; border: 0; min-width: 0; max-width: none; }
+  .catalogue tbody th { font-weight: 600; font-size: 17px; }
+  .catalogue td::before { content: attr(data-h) ": "; color: var(--dim); }
+  .catalogue td:empty { display: none; }
+  .catalogue td[data-k=play] button { min-height: 44px; }
+  .catalogue.ready td[data-k=play] a { display: inline-block; padding: 10px 4px; }
+  .catalogue .bar label:not(.tick) { flex: 1 1 140px; } .catalogue .bar label:first-child { flex-basis: 100%; }
+}

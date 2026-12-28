@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="shape.py"><meta property="og:description" content="Turns a video whose colors are points in space into a 3D model, and tests how the points are joined."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/shape.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>shape.py · Unfavorable Semicircle</title><meta name="description" content="Turns a video whose colors are points in space into a 3D model, and tests how the points are joined.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>shape.py</h1><p>Turns a video whose colors are points in space into a 3D model, and tests how the points are joined.</p><p class="dim">293 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/shape.py">Open the plain file</a> · <button type="button" class="site-save" data-save="shape.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Turns a video whose colours are points in space into a 3D model, and tests how the points are</span>
+<span class="sd">joined. Written to be read.</span>
+
+<span class="sd">    python3 shape.py               downloads STEM (73 MB), writes STEM.obj and tests its order</span>
+<span class="sd">    python3 shape.py CULLET        the same for CULLET (236 MB)</span>
+<span class="sd">    python3 shape.py FILE          the same for another video of the kind, such as one of LOCUS</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. The .obj file opens in Blender, MeshLab and most 3D programs.</span>
+<span class="sd">For STEM one more file, STEM-one-round.png, shows the shape as a picture.</span>
+
+<span class="sd">ASSUMED: red, green and blue are the three positions of a point, and the frames come in groups of</span>
+<span class="sd">six that draw one four-cornered face as two triangles, corners 1 2 3 and 3 4 1. Tests 1 and 2</span>
+<span class="sd">check the groups of six. Tests 3 and 4 look at the order of the faces. One thing is taken from the</span>
+<span class="sd">wiki and not found here: the first seven faces of STEM are not part of the shape that is sent</span>
+<span class="sd">again, and are left out of the average.</span>
+
+<span class="sd">EXPECTED for STEM: the shape comes back 49,032 squares later with a likeness of 0.974 to 0.976.</span>
+<span class="sd">CONTROL: at other places 0.683 at most. For CULLET: the faces join in fours, 100.0, 99.9, 100.0</span>
+<span class="sd">and 0.1%.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)  <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+ITEM = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/&quot;</span>
+VIDEOS = {  <span class="c1"># name: (path, checksum SHA-1 stated by the archive, size)</span>
+    <span class="s2">&quot;STEM&quot;</span>: (
+        <span class="s2">&quot;youtube2/</span>\u2650<span class="s2">STEM-rlb7_ofpoSY.webm&quot;</span>,
+        <span class="s2">&quot;405856398598686530877c2f94aee8f8fcc38a30&quot;</span>,
+        <span class="s2">&quot;73 MB&quot;</span>,
+    ),
+    <span class="s2">&quot;CULLET&quot;</span>: (
+        <span class="s2">&quot;other/</span>\u2650\u2650<span class="s2">CULLET.mp4&quot;</span>,
+        <span class="s2">&quot;b249089549110e02c22bde0154951cce45cacd2f&quot;</span>,
+        <span class="s2">&quot;236 MB&quot;</span>,
+    ),
+}
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by</span>
+<span class="sd">    hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;under the name </span>{name}<span class="s2">.&quot;</span>
+        )
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>(name):
+    path, checksum, size = VIDEOS[name]
+    file_name = name + os.path.splitext(path)[<span class="mi">1</span>]
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(file_name):
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{file_name}<span class="s2">, </span>{size}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+        fetch(ITEM + urllib.parse.quote(path), file_name)
+    <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{file_name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> file_name
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;The mean colour of each frame. The frames are plain, and the mean removes some of the noise</span>
+<span class="sd">    of the compression.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=50:50&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">50</span> * <span class="mi">50</span> * <span class="mi">3</span> * <span class="mi">1000</span>):  <span class="c1"># 1,000 frames at a time</span>
+        colours.append(np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">2500</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>))
+    <span class="k">return</span> np.concatenate(colours)
+
+
+<span class="k">def</span> <span class="nf">distance</span>(a, b):
+    <span class="k">return</span> np.linalg.norm(a - b, axis=-<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">groups_of_six</span>(colours):
+    <span class="sd">&quot;&quot;&quot;Test 1. If a face is sent as corners 1 2 3 3 4 1, then frames 3 and 4 of a group are the</span>
+<span class="sd">    same point, and so are frames 1 and 6. Returns the four corners of each face.&quot;&quot;&quot;</span>
+    count = len(colours) // <span class="mi">6</span>
+    group = colours[: count * <span class="mi">6</span>].reshape(count, <span class="mi">6</span>, <span class="mi">3</span>)
+    steps = [np.median(distance(group[:, i], group[:, i + <span class="mi">1</span>])) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">5</span>)]
+    steps.append(np.median(distance(group[:-<span class="mi">1</span>, <span class="mi">5</span>], group[<span class="mi">1</span>:, <span class="mi">0</span>])))
+    print(<span class="s2">&quot;1. typical distance from each frame of six to the next:&quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{s:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> s <span class="ow">in</span> steps])
+    print(<span class="sa">f</span><span class="s2">&quot;   from frame 6 back to frame 1: </span>{np.median(distance(group[:, <span class="mi">0</span>], group[:, <span class="mi">5</span>])):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+    <span class="c1"># Test 2. The same groups begun at another frame. Only one of the six beginnings should close</span>
+    <span class="c1"># its faces</span>
+    sums = []
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">6</span>):
+        moved = colours[start : start + (len(colours) - start) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+        sums.append(
+            (distance(moved[:, <span class="mi">2</span>], moved[:, <span class="mi">3</span>]) + distance(moved[:, <span class="mi">0</span>], moved[:, <span class="mi">5</span>])).mean()
+        )
+    print(
+        <span class="s2">&quot;2. frame 3 to 4 plus frame 6 to 1, with the groups begun at frame 0 to 5:</span>\n<span class="s2">  &quot;</span>,
+        *[<span class="sa">f</span><span class="s2">&quot;</span>{s:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> s <span class="ow">in</span> sums],
+    )
+    <span class="k">return</span> np.stack(
+        [
+            (group[:, <span class="mi">0</span>] + group[:, <span class="mi">5</span>]) / <span class="mi">2</span>,
+            group[:, <span class="mi">1</span>],
+            (group[:, <span class="mi">2</span>] + group[:, <span class="mi">3</span>]) / <span class="mi">2</span>,
+            group[:, <span class="mi">4</span>],
+        ],
+        axis=<span class="mi">1</span>,
+    )
+
+
+<span class="k">def</span> <span class="nf">write_obj</span>(faces, name):
+    <span class="k">with</span> open(name, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> file:
+        file.writelines(<span class="s2">&quot;v </span>%.2f<span class="s2"> </span>%.2f<span class="s2"> </span>%.2f\n<span class="s2">&quot;</span> % tuple(point) <span class="k">for</span> point <span class="ow">in</span> faces.reshape(-<span class="mi">1</span>, <span class="mi">3</span>))
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, len(faces) * <span class="mi">4</span>, <span class="mi">4</span>):  <span class="c1"># two triangles: corners 1 2 3 and 3 4 1</span>
+            file.write(<span class="sa">f</span><span class="s2">&quot;f </span>{i}<span class="s2"> </span>{i + <span class="mi">1</span>}<span class="s2"> </span>{i + <span class="mi">2</span>}\n<span class="s2">f </span>{i + <span class="mi">2</span>}<span class="s2"> </span>{i + <span class="mi">3</span>}<span class="s2"> </span>{i}\n<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   wrote </span>{name}<span class="s2">: </span>{len(faces)}<span class="s2"> faces, </span>{<span class="mi">2</span> * len(faces)}<span class="s2"> triangles&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">neighbours</span>(faces):
+    <span class="sd">&quot;&quot;&quot;Test 3. Does each face share a side with the next one in the list? A subdivided surface is</span>
+<span class="sd">    listed in small rows, so the joins should stop at regular places. Only faces larger than the</span>
+<span class="sd">    noise can be tested.&quot;&quot;&quot;</span>
+    size = distance(faces, faces.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)).mean(axis=<span class="mi">1</span>)
+    large = np.flatnonzero((size[:-<span class="mi">1</span>] &gt; <span class="mi">2</span>) &amp; (size[<span class="mi">1</span>:] &gt; <span class="mi">2</span>))
+    <span class="k">if</span> len(large) &lt; <span class="mi">2000</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;3. only </span>{len(large)}<span class="s2"> pairs of faces are large enough: not tested&quot;</span>)
+        <span class="k">return</span>
+    joined = (distance(faces[large, <span class="mi">3</span>], faces[large + <span class="mi">1</span>, <span class="mi">0</span>]) &lt; <span class="mi">3</span>) &amp; (
+        distance(faces[large, <span class="mi">2</span>], faces[large + <span class="mi">1</span>, <span class="mi">1</span>]) &lt; <span class="mi">3</span>
+    )
+    print(
+        <span class="s2">&quot;3. share of faces that join the next one, by place in a row of four:</span>\n<span class="s2">  &quot;</span>,
+        *[<span class="sa">f</span><span class="s2">&quot;</span>{joined[large % <span class="mi">4</span> == place].mean():<span class="s2">.1%</span>}<span class="s2">&quot;</span> <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">4</span>)],
+    )
+    print(
+        <span class="s2">&quot;   the same in a row of five:&quot;</span>,
+        *[<span class="sa">f</span><span class="s2">&quot;</span>{joined[large % <span class="mi">5</span> == place].mean():<span class="s2">.0%</span>}<span class="s2">&quot;</span> <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">5</span>)],
+    )
+
+
+<span class="k">def</span> <span class="nf">find_rounds</span>(faces):
+    <span class="sd">&quot;&quot;&quot;Test 4. Is the same shape sent again, turned? A turn changes every colour but no distance</span>
+<span class="sd">    between two points. So: take 100,000 pairs of faces, and compare their distances with those of</span>
+<span class="sd">    the pairs `shift` faces later, for every shift in steps of 8. Returns the shift, or None.&quot;&quot;&quot;</span>
+    middle = faces.mean(axis=<span class="mi">1</span>)
+    count, part = len(middle), len(middle) // <span class="mi">5</span>
+    i, j = np.random.default_rng(<span class="mi">0</span>).integers(<span class="mi">100</span>, part, (<span class="mi">2</span>, <span class="mi">100000</span>))
+    first = distance(middle[i], middle[j])
+
+    <span class="k">def</span> <span class="nf">agreement</span>(shift, pairs=<span class="mi">100000</span>):
+        later = distance(middle[i[:pairs] + shift], middle[j[:pairs] + shift])
+        <span class="k">return</span> np.corrcoef(first[:pairs], later)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+    shifts = np.arange(part // <span class="mi">2</span>, count - part, <span class="mi">8</span>)
+    rough = np.array([agreement(shift, <span class="mi">10000</span>) <span class="k">for</span> shift <span class="ow">in</span> shifts])
+    near = int(
+        shifts[np.flatnonzero(rough &gt; rough.max() - <span class="mf">0.05</span>)[<span class="mi">0</span>]]
+    )  <span class="c1"># the first of the best places</span>
+    shift = max(range(near - <span class="mi">8</span>, near + <span class="mi">80</span>), key=agreement)
+    elsewhere = rough[np.minimum(shifts % shift, shift - shifts % shift) &gt; <span class="mi">1000</span>]
+    print(
+        <span class="sa">f</span><span class="s2">&quot;4. the distances first agree </span>{shift}<span class="s2"> faces later, at </span>{agreement(shift):<span class="s2">.3f</span>}<span class="s2">&quot;</span>,
+        *[
+            <span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">   and again </span>{k * shift}<span class="s2"> later, at </span>{agreement(k * shift):<span class="s2">.3f</span>}<span class="s2">&quot;</span>
+            <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">2</span>, (count - part) // shift + <span class="mi">1</span>)
+        ],
+    )
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   more than 1,000 faces from there </span>{elsewhere.max():<span class="s2">.3f</span>}<span class="s2"> at best, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span>{np.median(elsewhere):<span class="s2">.3f</span>}<span class="s2"> in the middle&quot;</span>
+    )
+    <span class="k">return</span> shift <span class="k">if</span> agreement(shift) &gt; <span class="mf">0.95</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span> <span class="nf">average_rounds</span>(faces, shift):
+    <span class="sd">&quot;&quot;&quot;The later rounds are turned back onto the first (one turn, one scale and one move, chosen</span>
+<span class="sd">    for the least squared error) and averaged, which lowers the noise.&quot;&quot;&quot;</span>
+    skip = <span class="mi">7</span>  <span class="c1"># the first seven faces are sent once only</span>
+    rounds = [faces[:shift]]
+    first = faces[:shift][skip:]
+    first_middle = first.mean(axis=(<span class="mi">0</span>, <span class="mi">1</span>))
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, len(faces) // shift):
+        whole = faces[k * shift : (k + <span class="mi">1</span>) * shift]
+        later = whole[skip:]
+        later_middle = later.mean(axis=(<span class="mi">0</span>, <span class="mi">1</span>))
+        a, b = (first - first_middle).reshape(-<span class="mi">1</span>, <span class="mi">3</span>), (later - later_middle).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+        u, strengths, vt = np.linalg.svd(b.T @ a)  <span class="c1"># the best turn, by the Procrustes method</span>
+        turn, scale = u @ vt, strengths.sum() / (b**<span class="mi">2</span>).sum()
+        fitted = (whole - later_middle) @ turn * scale + first_middle
+        unexplained = ((fitted[skip:] - first) ** <span class="mi">2</span>).sum() / (a**<span class="mi">2</span>).sum()
+        angle = np.degrees(np.arccos((np.trace(turn) - <span class="mi">1</span>) / <span class="mi">2</span>))
+        mirrored = <span class="s2">&quot; and MIRRORED&quot;</span> <span class="k">if</span> np.linalg.det(turn) &lt; <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+        print(
+            <span class="sa">f</span><span class="s2">&quot;   round </span>{k + <span class="mi">1</span>}<span class="s2"> is turned by </span>{angle:<span class="s2">.0f</span>}<span class="s2"> degrees</span>{mirrored}<span class="s2">, scale </span>{scale:<span class="s2">.3f</span>}<span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;explains </span>{<span class="mi">1</span> - unexplained:<span class="s2">.1%</span>}<span class="s2"> of positions&quot;</span>
+        )
+        rounds.append(fitted)
+    <span class="k">return</span> np.mean(rounds, axis=<span class="mi">0</span>)[skip:]
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(faces, name, side=<span class="mi">800</span>):
+    <span class="sd">&quot;&quot;&quot;The faces as dots, seen from two sides, from dark violet (first in the list) to yellow</span>
+<span class="sd">    (last).&quot;&quot;&quot;</span>
+    points = faces.mean(axis=<span class="mi">1</span>) - faces.mean(axis=(<span class="mi">0</span>, <span class="mi">1</span>))
+    points *= <span class="mf">0.46</span> * side / np.abs(points).max()
+    age = np.linspace(<span class="mi">0</span>, <span class="mi">1</span>, len(points))
+    tints = np.stack([<span class="mi">70</span> + <span class="mi">185</span> * age, <span class="mi">40</span> + <span class="mi">180</span> * age, <span class="mi">150</span> - <span class="mi">110</span> * age], axis=<span class="mi">1</span>)
+    picture = np.full((side, <span class="mi">2</span> * side, <span class="mi">3</span>), <span class="mf">12.0</span>)
+    <span class="k">for</span> left, (across, up) <span class="ow">in</span> ((<span class="mi">0</span>, (<span class="mi">0</span>, <span class="mi">1</span>)), (side, (<span class="mi">2</span>, <span class="mi">1</span>))):
+        x = (points[:, across] + side / <span class="mi">2</span>).astype(int) + left
+        y = (side / <span class="mi">2</span> - points[:, up]).astype(int)
+        picture[y, x] = picture[y + <span class="mi">1</span>, x] = picture[y, x + <span class="mi">1</span>] = tints
+    subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-y&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-s&quot;</span>,
+            <span class="sa">f</span><span class="s2">&quot;</span>{<span class="mi">2</span> * side}<span class="s2">x</span>{side}<span class="s2">&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+            <span class="s2">&quot;-frames:v&quot;</span>,
+            <span class="s2">&quot;1&quot;</span>,
+            <span class="s2">&quot;file:&quot;</span> + name,
+        ],
+        input=picture.astype(np.uint8).tobytes(),
+        check=<span class="kc">True</span>,
+    )
+    print(<span class="s2">&quot;   wrote&quot;</span>, name)
+
+
+<span class="k">for</span> wanted <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> [<span class="s2">&quot;STEM&quot;</span>]:
+    <span class="k">if</span> wanted <span class="ow">not</span> <span class="ow">in</span> VIDEOS <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(wanted):
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;There is no file </span>{wanted!r}<span class="s2"> in this folder. &quot;</span>
+            <span class="s2">&quot;The names STEM and CULLET are downloaded.&quot;</span>
+        )
+    video = download(wanted) <span class="k">if</span> wanted <span class="ow">in</span> VIDEOS <span class="k">else</span> wanted
+    name = os.path.splitext(os.path.basename(video))[<span class="mi">0</span>]
+    colours = frame_colours(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{len(colours)}<span class="s2"> frames, </span>{len(colours) / <span class="mi">6</span>:<span class="s2">.2f</span>}<span class="s2"> groups of six&quot;</span>, flush=<span class="kc">True</span>)
+    faces = groups_of_six(colours)
+    write_obj(faces, name + <span class="s2">&quot;.obj&quot;</span>)
+    neighbours(faces)
+    shift = find_rounds(faces)
+    <span class="k">if</span> shift:
+        one_round = average_rounds(faces, shift)
+        write_obj(one_round, name + <span class="s2">&quot;-one-round.obj&quot;</span>)
+        write_picture(one_round, name + <span class="s2">&quot;-one-round.png&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brill_rhythm.py"><meta property="og:description" content="Tests whether the 840 lower rows of the BRILL picture were enlarged together with the upper 160."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/had-the-originals/brill_rhythm.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brill_rhythm.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the 840 lower rows of the BRILL picture were enlarged together with the upper 160.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/had-the-originals/">checks/had-the-originals/</a></p><h1>brill_rhythm.py</h1><p>Tests whether the 840 lower rows of the BRILL picture were enlarged together with the upper 160.</p><p class="dim">99 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/had-the-originals/brill_rhythm.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brill_rhythm.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the 840 lower rows of the BRILL picture were enlarged together with the upper 160.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 brill_rhythm.py june_22_brill_composite.jpg OUR-RECONSTRUCTION-brill-not-original.png</span>
+
+<span class="sd">BACKGROUND. The videos of BRILL show pixels of the top 160 rows only. The copy posted in June 2022</span>
+<span class="sd">has 1,000 rows. The second file is a forgery made by this project from the public rows. Two lines</span>
+<span class="sd">of words are written across it, so that nobody takes it for an original; they are left out here.</span>
+
+<span class="sd">WHAT IT SHOWS. In the top 160 rows the brightness changes most often at places that return every</span>
+<span class="sd">4.411 columns, and from top to bottom every 4.419 rows. In the copy the lower rows have the same</span>
+<span class="sd">rhythm at the same places. In the forgery the places are wrong.</span>
+
+<span class="sd">HOW. 1. For each pair of neighboring columns the share of rows is counted in which the brightness</span>
+<span class="sd">changes by more than 12 of 255 levels, and in the same way for pairs of rows. 2. The running mean</span>
+<span class="sd">of 31 values is taken away. 3. The rest is multiplied by a wave with the period to be tested and</span>
+<span class="sd">added up (one term of a Fourier transform). The size of the sum is the strength, about 1 for a</span>
+<span class="sd">random order, and its angle the position: 360 degrees are one period.</span>
+
+<span class="sd">GIVEN. The two periods for the comparison of the positions. The program also tries all periods from</span>
+<span class="sd">3 to 8 on the lower rows and prints the strongest, which was not given.</span>
+
+<span class="sd">CONTROLS. The strongest period that is not the one in question. The forgery.</span>
+
+<span class="sd">EXPECTED. Columns: strength 11.2 in the lower rows, 2 degrees from the upper ones; rows: 7.2, 2 or</span>
+<span class="sd">3 degrees. Forgery: 47 and 71 degrees off.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. When the lower rows were painted, or by whom. The upper rows are read from</span>
+<span class="sd">the copy here; that they agree with the videos is shown by brill_picture.py on the page of BRILL.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+PUBLIC = <span class="mi">160</span>                                       <span class="c1"># rows that the videos show</span>
+PERIODS = {<span class="s2">&quot;columns&quot;</span>: <span class="mf">4.411</span>, <span class="s2">&quot;rows&quot;</span>: <span class="mf">4.419</span>}
+WORDS = ((<span class="mi">234</span>, <span class="mi">270</span>, <span class="mi">220</span>, <span class="mi">780</span>), (<span class="mi">734</span>, <span class="mi">770</span>, <span class="mi">220</span>, <span class="mi">780</span>))   <span class="c1"># rows and columns with words on the forgery</span>
+
+
+<span class="k">def</span> <span class="nf">brightness</span>(name):
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)[-<span class="mi">1000</span>:]
+    <span class="k">return</span> picture @ [<span class="mf">0.299</span>, <span class="mf">0.587</span>, <span class="mf">0.114</span>]
+
+
+<span class="k">def</span> <span class="nf">changes</span>(bright, free, way, first, last):
+    <span class="sd">&quot;&quot;&quot;The share of large changes at each place, in the rows from first to last. Only places that are</span>
+<span class="sd">    free of words are counted.&quot;&quot;&quot;</span>
+    <span class="k">if</span> way == <span class="s2">&quot;columns&quot;</span>:
+        large = (np.abs(np.diff(bright, axis=<span class="mi">1</span>)) &gt; <span class="mi">12</span>)[first:last]
+        counted = free[first:last, <span class="mi">1</span>:]
+        <span class="k">return</span> (large &amp; counted).sum(axis=<span class="mi">0</span>) / counted.sum(axis=<span class="mi">0</span>)
+    large, counted = (np.abs(np.diff(bright, axis=<span class="mi">0</span>)) &gt; <span class="mi">12</span>), free[<span class="mi">1</span>:]
+    <span class="k">return</span> ((large &amp; counted).sum(axis=<span class="mi">1</span>) / counted.sum(axis=<span class="mi">1</span>))[first:last]
+
+
+<span class="k">def</span> <span class="nf">rhythm</span>(shares, period, begin):
+    <span class="sd">&quot;&quot;&quot;Strength and position (degrees) of a period. `begin` is the number of the first place.&quot;&quot;&quot;</span>
+    smooth = np.convolve(np.pad(shares, <span class="mi">15</span>, <span class="s2">&quot;reflect&quot;</span>), np.ones(<span class="mi">31</span>) / <span class="mi">31</span>, <span class="s2">&quot;valid&quot;</span>)
+    rest = shares - smooth
+    places = begin + np.arange(len(rest))
+    total = (rest / rest.std() * np.exp(-<span class="mi">2</span>j * np.pi * places / period)).sum() / len(rest) ** <span class="mf">0.5</span>
+    <span class="k">return</span> abs(total), np.degrees(np.angle(total)) % <span class="mi">360</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(copy_name, forgery_name):
+    <span class="k">for</span> title, name <span class="ow">in</span> ((<span class="s2">&quot;copy of 2022&quot;</span>, copy_name), (<span class="s2">&quot;forgery&quot;</span>, forgery_name)):
+        bright = brightness(name)
+        free = np.ones(bright.shape, bool)
+        <span class="k">for</span> top, bottom, left, right <span class="ow">in</span> WORDS <span class="k">if</span> title == <span class="s2">&quot;forgery&quot;</span> <span class="k">else</span> ():
+            free[top:bottom, left:right] = <span class="kc">False</span>
+        print(title)
+        <span class="k">for</span> way, period <span class="ow">in</span> PERIODS.items():
+            upper = rhythm(changes(bright, free, way, <span class="mi">0</span>, PUBLIC), period, <span class="mi">0</span>)
+            begin = PUBLIC <span class="k">if</span> way == <span class="s2">&quot;rows&quot;</span> <span class="k">else</span> <span class="mi">0</span>
+            shares = changes(bright, free, way, PUBLIC, <span class="mi">1000</span>)
+            lower = rhythm(shares, period, begin)
+            apart = abs((upper[<span class="mi">1</span>] - lower[<span class="mi">1</span>] + <span class="mi">180</span>) % <span class="mi">360</span> - <span class="mi">180</span>)
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{way:<span class="s2">7</span>}<span class="s2"> period </span>{period}<span class="s2">: strength above </span>{upper[<span class="mi">0</span>]:<span class="s2">.1f</span>}<span class="s2">, below </span>{lower[<span class="mi">0</span>]:<span class="s2">.1f</span>}<span class="s2">; &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;positions </span>{apart:<span class="s2">.0f</span>}<span class="s2"> degrees apart&quot;</span>)
+            <span class="k">if</span> title == <span class="s2">&quot;copy of 2022&quot;</span>:
+                tried = np.arange(<span class="mi">3</span>, <span class="mi">8</span>, <span class="mf">0.001</span>)
+                strength = np.array([rhythm(shares, each, begin)[<span class="mi">0</span>] <span class="k">for</span> each <span class="ow">in</span> tried])
+                others = strength[np.abs(tried - period) &gt; <span class="mf">0.05</span>]
+                print(<span class="sa">f</span><span class="s2">&quot;           strongest of all periods from 3 to 8 below: &quot;</span>
+                      <span class="sa">f</span><span class="s2">&quot;</span>{tried[strength.argmax()]:<span class="s2">.3f</span>}<span class="s2">. CONTROL, the strongest farther than 0.05 &quot;</span>
+                      <span class="sa">f</span><span class="s2">&quot;away: </span>{others.max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

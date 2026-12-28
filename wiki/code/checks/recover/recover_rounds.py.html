@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="recover_rounds.py"><meta property="og:description" content="Shows that the left side of RECOVER&#x27;s sound is one round of 1.73 seconds, played four times, and that each of the two tones on the right begins together with a round."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/recover/recover_rounds.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>recover_rounds.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the left side of RECOVER&#x27;s sound is one round of 1.73 seconds, played four times, and that each of the two tones on the right begins together with a round.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/recover/">checks/recover/</a></p><h1>recover_rounds.py</h1><p>Shows that the left side of RECOVER&#x27;s sound is one round of 1.73 seconds, played four times, and that each of the two tones on the right begins together with a round.</p><p class="dim">64 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/recover/recover_rounds.py">Open the plain file</a> · <button type="button" class="site-save" data-save="recover_rounds.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the left side of RECOVER&#39;s sound is one round of 1.73 seconds, played four times, and that</span>
+<span class="sd">each of the two tones on the right begins together with a round. Written to be read.</span>
+
+<span class="sd">    python3 recover_rounds.py &quot;♐RECOVER-On5s_K6u104.webm&quot;</span>
+
+<span class="sd">HOW. 1. The left side is laid on itself, displaced by every time from 0.1 to 3.5 seconds. The</span>
+<span class="sd">displacement at which it agrees best is the length of a round. 2. Each round begins with a jump, the</span>
+<span class="sd">largest step of the wave within 8 heights. The program finds it in the first round and adds the length</span>
+<span class="sd">of the round for the others. 3. On the right, a tone begins where silence ends.</span>
+
+<span class="sd">CONTROLS. 1. The best displacement that is not a round. 2. How often would a tone that begins at a</span>
+<span class="sd">random time come as near to the beginning of a round?</span>
+
+<span class="sd">EXPECTED. 1: a round lasts 1.7294 seconds, with a likeness of 0.9966; the best other displacement</span>
+<span class="sd">reaches 0.968, because the left side hums. The rounds agree at 0.9999 or more. 2: the tones begin</span>
+<span class="sd">2.4 and 1.8 milliseconds before a round. By chance 0.28% and 0.21% of random times come as near.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, sound
+
+RATE = <span class="mi">44100</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    left, right = sound(video, RATE, <span class="mi">0</span>), sound(video, RATE, <span class="mi">1</span>)
+    size = <span class="mi">2</span> ** <span class="mi">20</span>
+    products = np.fft.irfft(np.abs(np.fft.rfft(left, size)) ** <span class="mi">2</span>, size)
+    energy = np.r_[<span class="mi">0</span>, np.cumsum(left ** <span class="mi">2</span>)]
+    moves = np.arange(RATE // <span class="mi">10</span>, int(<span class="mf">3.5</span> * RATE))
+    fits = products[moves] / np.sqrt(energy[len(left) - moves] * (energy[-<span class="mi">1</span>] - energy[moves]))
+    length = int(moves[fits.argmax()])
+    print(<span class="sa">f</span><span class="s2">&quot;left: </span>{len(left) / RATE:<span class="s2">.3f</span>}<span class="s2"> seconds. It agrees best with itself </span>{length / RATE:<span class="s2">.4f</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;seconds later, at </span>{fits.max():<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    off = np.abs((moves + length / <span class="mi">2</span>) % length - length / <span class="mi">2</span>) &gt; RATE // <span class="mi">100</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, best displacement that is not a round: </span>{fits[off].max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    step = np.abs(left[<span class="mi">8</span>:] - left[:-<span class="mi">8</span>])
+    jump = int(step[:RATE // <span class="mi">5</span>].argmax()) + <span class="mi">4</span>
+    rounds = [jump + k * length <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">5</span>) <span class="k">if</span> jump + k * length &lt; len(left) - RATE // <span class="mi">10</span>]
+    <span class="k">for</span> one, other <span class="ow">in</span> zip(rounds, rounds[<span class="mi">1</span>:]):
+        long = min(length, len(left) - other)
+        print(<span class="sa">f</span><span class="s2">&quot;   round at </span>{one / RATE:<span class="s2">.4f</span>}<span class="s2"> s and the next: likeness &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{likeness(left[one:one + long], left[other:other + long]):<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+
+    loud = np.abs(right) &gt; <span class="mf">0.02</span>
+    quiet_before = np.r_[<span class="mi">0</span>, np.cumsum(loud)]
+    begins = [k <span class="k">for</span> k <span class="ow">in</span> np.flatnonzero(loud)
+              <span class="k">if</span> quiet_before[k] - quiet_before[max(<span class="mi">0</span>, k - RATE // <span class="mi">4</span>)] == <span class="mi">0</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;right: </span>{len(begins)}<span class="s2"> tones&quot;</span>)
+    chance = <span class="mf">1.0</span>
+    <span class="k">for</span> begin <span class="ow">in</span> begins:
+        apart = min((begin - r <span class="k">for</span> r <span class="ow">in</span> rounds), key=abs)
+        share = min(<span class="mf">1.0</span>, (<span class="mi">2</span> * abs(apart) + <span class="mi">1</span>) / length)
+        chance *= share
+        print(<span class="sa">f</span><span class="s2">&quot;   a tone begins at </span>{begin / RATE:<span class="s2">.4f</span>}<span class="s2"> s, </span>{apart / RATE * <span class="mi">1000</span>:<span class="s2">+.1f</span>}<span class="s2"> thousandths of a &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;second from the beginning of a round. CONTROL, so near at a random time: </span>{share:<span class="s2">.2%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

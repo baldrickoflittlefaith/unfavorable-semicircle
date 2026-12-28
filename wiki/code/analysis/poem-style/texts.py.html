@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="texts.py"><meta property="og:description" content="Books -&gt; clean lines; classes and excerpts."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/poem-style/texts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>texts.py · Unfavorable Semicircle</title><meta name="description" content="Books -&gt; clean lines; classes and excerpts.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/poem-style/">analysis/poem-style/</a></p><h1>texts.py</h1><p>Books -&gt; clean lines; classes and excerpts.</p><p class="dim">98 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/poem-style/texts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="texts.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Books -&gt; clean lines; classes and excerpts. Every other program imports this. Folder of the downloaded books: argument --books or POEM_BOOKS.&quot;&quot;&quot;</span>
+<span class="kn">import</span> os,re,random,glob
+BOOKS=os.environ.get(<span class="s1">&#39;POEM_BOOKS&#39;</span>,<span class="s1">&#39;books&#39;</span>)          <span class="c1"># one folder per book, NUMBER/NUMBER.txt</span>
+HELD=os.environ.get(<span class="s1">&#39;POEM_HELD&#39;</span>,<span class="s1">&#39;../widths-and-delock/public&#39;</span>)   <span class="c1"># six books held by the project</span>
+OUT=os.environ.get(<span class="s1">&#39;POEM_OUT&#39;</span>,<span class="s1">&#39;work&#39;</span>)
+POEM=<span class="s2">&quot;&quot;&quot;By the swing of the square man</span>
+<span class="s2">the tide of the seawater</span>
+<span class="s2">seeps beneath the hidden rock</span>
+<span class="s2">In the murkiness a generation will soon arrive</span>
+<span class="s2">Violet orange often</span>
+<span class="s2">gives rise to the the blue moon of yesteryear</span>
+<span class="s2">A day in a drop, is an ocean in a monsoon</span>
+<span class="s2">To generate clouds a storm becomes frightened.</span>
+<span class="s2">A synchronized system is well distilled.</span>
+<span class="s2">While, truth is carefully allocated</span>
+<span class="s2">Such is a message of a simple thing.</span>
+<span class="s2">A source of lost ancient wishes.</span>
+<span class="s2">The time of tommorow is the bed of tracks</span>
+<span class="s2">Hidden best of all is the distortion in flesh</span>
+<span class="s2">The aggregate is abrasive, the</span>
+<span class="s2">A time for new ages, comes wind of silence</span>
+<span class="s2">For the lost past, is a answer to hope</span>
+<span class="s2">The future has penmanship,</span>
+<span class="s2">Ink of its work has already been split.&quot;&quot;&quot;</span>.split(<span class="s1">&#39;</span>\n<span class="s1">&#39;</span>)
+LONG=list(POEM); LONG[<span class="mi">14</span>]=<span class="s1">&#39;The aggregate is abrasive the bureaucracy belated&#39;</span>; LONG[<span class="mi">15</span>]=<span class="s1">&#39;A time for new ages comes at a cost and wind of silence&#39;</span>
+HV={<span class="s1">&#39;Kipling&#39;</span>:<span class="mi">7846</span>,<span class="s1">&#39;Hardy&#39;</span>:<span class="mi">3167</span>,<span class="s1">&#39;Emerson&#39;</span>:<span class="mi">12843</span>,<span class="s1">&#39;Wilde&#39;</span>:<span class="mi">1057</span>,<span class="s1">&#39;Chesterton&#39;</span>:<span class="mi">12037</span>}
+HF={<span class="s1">&#39;Crane1&#39;</span>:<span class="mi">40786</span>,<span class="s1">&#39;Crane2&#39;</span>:<span class="mi">9870</span>,<span class="s1">&#39;Imag15&#39;</span>:<span class="mi">30276</span>,<span class="s1">&#39;Imag16&#39;</span>:<span class="mi">37469</span>,<span class="s1">&#39;Stevens&#39;</span>:<span class="mi">78743</span>,<span class="s1">&#39;Cummings&#39;</span>:<span class="mi">77021</span>,<span class="s1">&#39;Fletcher&#39;</span>:<span class="mi">38857</span>,<span class="s1">&#39;Amer22&#39;</span>:<span class="mi">25880</span>}
+HA={<span class="s1">&#39;child&#39;</span>:<span class="mi">1612</span>,<span class="s1">&#39;students&#39;</span>:<span class="mi">10596</span>,<span class="s1">&#39;prison&#39;</span>:<span class="mi">45674</span>,<span class="s1">&#39;soldier1&#39;</span>:<span class="mi">40379</span>,<span class="s1">&#39;soldier2&#39;</span>:<span class="mi">66362</span>,<span class="s1">&#39;soldier3&#39;</span>:<span class="mi">13886</span>,<span class="s1">&#39;students2&#39;</span>:<span class="mi">36508</span>}
+GENA=[<span class="mi">2619</span>,<span class="mi">2620</span>]; GENB=[<span class="mi">1322</span>,<span class="mi">1280</span>,<span class="mi">1246</span>,<span class="mi">60337</span>]
+STEIN=<span class="mi">15396</span>
+REFVERSE=[<span class="mi">2621</span>,<span class="mi">2622</span>]; REFPROSE=[<span class="mi">8813</span>,<span class="mi">1858</span>,<span class="mi">3047</span>,<span class="mi">2944</span>,<span class="mi">887</span>,<span class="mi">470</span>,<span class="mi">73</span>,<span class="mi">9497</span>]
+PAIRS={<span class="s1">&#39;Whitman&#39;</span>:(<span class="mi">1322</span>,<span class="mi">8813</span>),<span class="s1">&#39;Kipling&#39;</span>:(<span class="mi">7846</span>,<span class="mi">1858</span>),<span class="s1">&#39;Hardy&#39;</span>:(<span class="mi">3167</span>,<span class="mi">3047</span>),<span class="s1">&#39;Emerson&#39;</span>:(<span class="mi">12843</span>,<span class="mi">2944</span>),<span class="s1">&#39;Wilde&#39;</span>:(<span class="mi">1057</span>,<span class="mi">887</span>),<span class="s1">&#39;Chesterton&#39;</span>:(<span class="mi">12037</span>,<span class="mi">470</span>),<span class="s1">&#39;Crane&#39;</span>:(<span class="mi">40786</span>,<span class="mi">73</span>),<span class="s1">&#39;Lawrence&#39;</span>:(<span class="mi">60337</span>,<span class="mi">9497</span>)}
+<span class="k">def</span> <span class="nf">raw</span>(n): <span class="k">return</span> strip(open(<span class="sa">f</span><span class="s1">&#39;</span>{BOOKS}<span class="s1">/</span>{n}<span class="s1">/</span>{n}<span class="s1">.txt&#39;</span>,encoding=<span class="s1">&#39;utf-8&#39;</span>,errors=<span class="s1">&#39;replace&#39;</span>).read())
+<span class="k">def</span> <span class="nf">strip</span>(t):
+    t=t.replace(<span class="s1">&#39;</span>\r<span class="s1">&#39;</span>,<span class="s1">&#39;&#39;</span>)
+    a=re.search(<span class="sa">r</span><span class="s1">&#39;\*\*\* ?START OF TH.*?\*\*\*&#39;</span>,t,re.S); b=re.search(<span class="sa">r</span><span class="s1">&#39;\*\*\* ?END OF TH&#39;</span>,t)
+    <span class="k">return</span> t[a.end() <span class="k">if</span> a <span class="k">else</span> <span class="mi">0</span>:b.start() <span class="k">if</span> b <span class="k">else</span> len(t)]
+<span class="k">def</span> <span class="nf">toks</span>(s):
+    s=s.lower().replace(<span class="s1">&#39;</span>\u2019<span class="s1">&#39;</span>,<span class="s2">&quot;&#39;&quot;</span>).replace(<span class="s1">&#39;</span>\u2018<span class="s1">&#39;</span>,<span class="s2">&quot;&#39;&quot;</span>).replace(<span class="s1">&#39;_&#39;</span>,<span class="s1">&#39;&#39;</span>)
+    <span class="k">return</span> [w <span class="k">for</span> w <span class="ow">in</span> (x.strip(<span class="s2">&quot;&#39;&quot;</span>) <span class="k">for</span> x <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;[^\W\d_]+(?:&#39;[^\W\d_]+)*&quot;</span>,s)) <span class="k">if</span> w]
+<span class="k">def</span> <span class="nf">paras</span>(n):
+    <span class="k">return</span> [p.split(<span class="s1">&#39;</span>\n<span class="s1">&#39;</span>) <span class="k">for</span> p <span class="ow">in</span> re.split(<span class="sa">r</span><span class="s1">&#39;\n\s*\n&#39;</span>,raw(n))]
+FRONT=re.compile(<span class="sa">r</span><span class="s1">&#39;transcriber|copyright|contents|publish|printed|edition|preface|introduc|illustrat|footnote|note:|project gutenberg|reprint&#39;</span>,re.I)
+<span class="k">def</span> <span class="nf">isverse</span>(p):
+    L=[x.rstrip() <span class="k">for</span> x <span class="ow">in</span> p <span class="k">if</span> x.strip()]
+    <span class="k">if</span> len(L)&lt;<span class="mi">3</span>: <span class="k">return</span> <span class="kc">False</span>
+    s=<span class="s1">&#39; &#39;</span>.join(L)
+    <span class="k">if</span> FRONT.search(s) <span class="ow">or</span> re.search(<span class="sa">r</span><span class="s1">&#39;\.\s*\.\s*\.\s*\d|\s{3,}\d+$|\[|\d{2,}&#39;</span>,s,re.M): <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> sum(c.isupper() <span class="k">for</span> c <span class="ow">in</span> s)&gt;<span class="mf">0.25</span>*sum(c.isalpha() <span class="k">for</span> c <span class="ow">in</span> s): <span class="k">return</span> <span class="kc">False</span>
+    n=sorted(len(x.strip()) <span class="k">for</span> x <span class="ow">in</span> L[:-<span class="mi">1</span>])
+    <span class="k">if</span> n[len(n)//<span class="mi">2</span>]&gt;<span class="mi">62</span>: <span class="k">return</span> <span class="kc">False</span>                      <span class="c1"># wrapped prose</span>
+    <span class="k">if</span> sum(<span class="mi">1</span> <span class="k">for</span> x <span class="ow">in</span> L <span class="k">if</span> x.strip()[:<span class="mi">1</span>].isupper())&lt;<span class="mf">0.2</span>*len(L): <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> re.search(<span class="sa">r</span><span class="s1">&#39;\s\d+$&#39;</span>,L[<span class="mi">0</span>]): <span class="k">return</span> <span class="kc">False</span>            <span class="c1"># lists of contents</span>
+    <span class="k">return</span> <span class="kc">True</span>
+<span class="k">def</span> <span class="nf">poems</span>(n):
+    <span class="sd">&quot;&quot;&quot;runs of consecutive verse paragraphs, as lists of lines; line numbers and headings dropped&quot;&quot;&quot;</span>
+    ps=paras(n); k=len(ps); out=[]; cur=[]
+    <span class="k">for</span> i,p <span class="ow">in</span> enumerate(ps):
+        <span class="k">if</span> i&lt;<span class="mf">0.02</span>*k: <span class="k">continue</span>
+        <span class="k">if</span> isverse(p): cur+= [re.sub(<span class="sa">r</span><span class="s1">&#39;\s+\d+$&#39;</span>,<span class="s1">&#39;&#39;</span>,x.strip()) <span class="k">for</span> x <span class="ow">in</span> p <span class="k">if</span> x.strip()]
+        <span class="k">elif</span> len([x <span class="k">for</span> x <span class="ow">in</span> p <span class="k">if</span> x.strip()])&gt;<span class="mi">0</span>:
+            <span class="k">if</span> cur: out.append(cur); cur=[]
+    <span class="k">if</span> cur: out.append(cur)
+    <span class="k">return</span> out
+<span class="k">def</span> <span class="nf">excerpts</span>(n,k,seed,nw=<span class="mi">133</span>):
+    <span class="sd">&quot;&quot;&quot;k non-overlapping stretches of nw words, from the start of a line; a poem boundary may be crossed only when poems are short&quot;&quot;&quot;</span>
+    rnd=random.Random(seed*<span class="mi">100003</span>+n)
+    lines=[]
+    <span class="k">for</span> p <span class="ow">in</span> poems(n): lines+=[(<span class="s1">&#39;S&#39;</span> <span class="k">if</span> i==<span class="mi">0</span> <span class="k">else</span> <span class="s1">&#39;&#39;</span>,toks(x)) <span class="k">for</span> i,x <span class="ow">in</span> enumerate(p) <span class="k">if</span> toks(x)]
+    starts=[i <span class="k">for</span> i,(s,_) <span class="ow">in</span> enumerate(lines) <span class="k">if</span> s]
+    rnd.shuffle(starts); used=set(); out=[]
+    allst=starts+rnd.sample(range(len(lines)),len(lines))
+    <span class="k">for</span> s <span class="ow">in</span> allst:
+        e=[];c=<span class="mi">0</span>;j=s
+        <span class="k">while</span> j&lt;len(lines) <span class="ow">and</span> c&lt;nw:
+            <span class="k">if</span> j <span class="ow">in</span> used: <span class="k">break</span>
+            w=lines[j][<span class="mi">1</span>][:nw-c]; e.append(w); c+=len(w); j+=<span class="mi">1</span>
+        <span class="k">if</span> c==nw:
+            used.update(range(s,j)); out.append(e)
+            <span class="k">if</span> len(out)==k: <span class="k">break</span>
+    <span class="k">return</span> out
+<span class="k">def</span> <span class="nf">cut</span>(lines,nw=<span class="mi">133</span>):
+    e=[];c=<span class="mi">0</span>
+    <span class="k">for</span> l <span class="ow">in</span> lines:
+        <span class="k">if</span> c&gt;=nw: <span class="k">break</span>
+        w=l[:nw-c]
+        <span class="k">if</span> w: e.append(w); c+=len(w)
+    <span class="k">return</span> e <span class="k">if</span> c==nw <span class="k">else</span> <span class="kc">None</span>
+<span class="k">def</span> <span class="nf">held</span>():
+    <span class="k">return</span> {os.path.basename(f)[:-<span class="mi">4</span>]:strip(open(f,encoding=<span class="s1">&#39;utf-8&#39;</span>,errors=<span class="s1">&#39;replace&#39;</span>).read()) <span class="k">for</span> f <span class="ow">in</span> sorted(glob.glob(HELD+<span class="s1">&#39;/*.txt&#39;</span>))}
+<span class="k">if</span> __name__==<span class="s1">&#39;__main__&#39;</span>:
+    <span class="k">for</span> d <span class="ow">in</span> (HV,HF,HA,{<span class="s1">&#39;stein&#39;</span>:STEIN,<span class="s1">&#39;A1&#39;</span>:<span class="mi">2619</span>,<span class="s1">&#39;A2&#39;</span>:<span class="mi">2620</span>,<span class="s1">&#39;B1&#39;</span>:<span class="mi">1322</span>,<span class="s1">&#39;B2&#39;</span>:<span class="mi">1280</span>,<span class="s1">&#39;B3&#39;</span>:<span class="mi">1246</span>,<span class="s1">&#39;B4&#39;</span>:<span class="mi">60337</span>}):
+        <span class="k">for</span> k,n <span class="ow">in</span> d.items():
+            ps=poems(n); L=[x <span class="k">for</span> p <span class="ow">in</span> ps <span class="k">for</span> x <span class="ow">in</span> p]
+            e=excerpts(n,<span class="mi">30</span>,<span class="mi">1</span>)
+            print(k,n,<span class="s1">&#39;poems&#39;</span>,len(ps),<span class="s1">&#39;lines&#39;</span>,len(L),<span class="s1">&#39;words&#39;</span>,sum(len(toks(x)) <span class="k">for</span> x <span class="ow">in</span> L),<span class="s1">&#39;excerpts&#39;</span>,len(e))
+            <span class="k">for</span> x <span class="ow">in</span> e[:<span class="mi">2</span>]: print(<span class="s1">&#39;   &#39;</span>,<span class="s1">&#39; / &#39;</span>.join(<span class="s1">&#39; &#39;</span>.join(l) <span class="k">for</span> l <span class="ow">in</span> x)[:<span class="mi">330</span>])
+    print(sum(map(len,map(toks,POEM))),sum(map(len,map(toks,LONG))))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

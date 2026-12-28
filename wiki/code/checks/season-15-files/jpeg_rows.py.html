@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="jpeg_rows.py"><meta property="og:description" content="Shows that six noises of season 15 are JPEG pictures played as sound."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/jpeg_rows.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jpeg_rows.py · Unfavorable Semicircle</title><meta name="description" content="Shows that six noises of season 15 are JPEG pictures played as sound.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>jpeg_rows.py</h1><p>Shows that six noises of season 15 are JPEG pictures played as sound.</p><p class="dim">96 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/jpeg_rows.py">Open the plain file</a> · <button type="button" class="site-save" data-save="jpeg_rows.py" hidden>Download</button> (5 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that six noises of season 15 are JPEG pictures played as sound. Written to be read.</span>
+
+<span class="sd">    python3 jpeg_rows.py NOISE.mp4 [NOISE.mp4 ...]</span>
+
+<span class="sd">HOW. jpeg_labels.py explains the labels that a JPEG file has before each layer of its picture. One</span>
+<span class="sd">kind of layer holds a single bit for each block of 8 x 8 points and each of three colors. A picture</span>
+<span class="sd">of 128 x 128 blocks then has rows of 48 bytes, 6,144 bytes in all, directly after a label of 14 bytes</span>
+<span class="sd">that the standard fixes.</span>
+<span class="sd">SMALL PICTURES, about 13,000 bytes. The five labels before that layer, 184 bytes, are turned into</span>
+<span class="sd">sound and laid on every place of the noise. The likeness (correlation) is 1 for equal waves.</span>
+<span class="sd">   CONTROL: the 184 bytes in random order, 20 times, each at its best place.</span>
+<span class="sd">LARGE PICTURES, over 100,000 bytes. There other labels stand before the layer, so it is found by its</span>
+<span class="sd">rows. The program reads only the highest bit of each byte (is the height above the middle?) and</span>
+<span class="sd">counts, for every stretch of 6,144 bytes, how many bits equal the one 48 bytes later. For unrelated</span>
+<span class="sd">bits this is one half. Then it looks for the label of 14 bytes near the beginning of the best stretch.</span>
+<span class="sd">DISTANCE is the mean difference between the wave and the heights expected, on a scale from -1 to 1.</span>
+<span class="sd">   CONTROLS: the best stretch elsewhere, and the label with its bytes in 1,000 random orders. The</span>
+<span class="sd">   label alone would not decide, because 14 bytes fit by chance somewhere in a long noise.</span>
+
+<span class="sd">GIVEN. The rule by which each noise turned bytes into heights, which number_formats.py shows.</span>
+
+<span class="sd">EXPECTED. Small pictures (970558, 192733, 958540, 86016): a likeness of 0.72 to 0.85, and 0.46 at</span>
+<span class="sd">most in random order; 88 to 98% of the bits equal those 48 bytes later, and 66 to 78% those 47 or</span>
+<span class="sd">49 later. Large pictures (657683 and 183263): 74% and 66%, against 55% and 52% elsewhere; the label</span>
+<span class="sd">lies at a distance of 0.09 and 0.10, and 2 and 1 of 1,000 random orders do as well.</span>
+<span class="sd">What the pictures show is unknown.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py, jpeg_labels.py and number_formats.py in the</span>
+<span class="sd">same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> jpeg_labels <span class="kn">import</span> all_labels, slide
+<span class="kn">from</span> number_formats <span class="kn">import</span> ONE_BYTE, RATE, as_heard
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RULES = {<span class="s2">&quot;970558&quot;</span>: <span class="s2">&quot;unsigned 8 bit&quot;</span>, <span class="s2">&quot;192733&quot;</span>: <span class="s2">&quot;unsigned 8 bit&quot;</span>, <span class="s2">&quot;958540&quot;</span>: <span class="s2">&quot;A-law&quot;</span>, <span class="s2">&quot;86016&quot;</span>: <span class="s2">&quot;A-law&quot;</span>,
+         <span class="s2">&quot;183263&quot;</span>: <span class="s2">&quot;mu-law&quot;</span>, <span class="s2">&quot;657683&quot;</span>: <span class="s2">&quot;mu-law&quot;</span>}
+LAYER = <span class="mi">128</span> * <span class="mi">128</span> * <span class="mi">3</span> // <span class="mi">8</span>                                      <span class="c1"># bytes</span>
+
+
+<span class="k">def</span> <span class="nf">distance</span>(noise, content, table):
+    <span class="sd">&quot;&quot;&quot;The mean difference between the noise and these bytes as sound, at every place.&quot;&quot;&quot;</span>
+    piece = as_heard(np.r_[np.zeros(<span class="mi">12</span>), table[content], np.zeros(<span class="mi">12</span>)])[<span class="mi">12</span>:-<span class="mi">12</span>]
+    windows = np.lib.stride_tricks.sliding_window_view(noise, len(piece))
+    <span class="k">return</span> np.abs(windows - piece)[:, <span class="mi">1</span>:-<span class="mi">1</span>].mean(axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">small</span>(noise, table, chance):
+    labels = np.array(all_labels())
+    wave = <span class="k">lambda</span> content: as_heard(table[content]) - as_heard(table[content]).mean()
+    fits = slide(noise, wave(labels))
+    end = int(fits.argmax()) + len(labels)
+    mixed = [slide(noise, wave(chance.permutation(labels))).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">20</span>)]
+    high = noise[end:end + LAYER] &gt; <span class="mi">0</span>
+    alike = {k: np.mean(high[k:] == high[:-k]) <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">47</span>, <span class="mi">48</span>, <span class="mi">49</span>)}
+    print(<span class="sa">f</span><span class="s2">&quot;   five labels, 184 bytes: likeness </span>{fits.max():<span class="s2">.2f</span>}<span class="s2">. CONTROL, 20 random orders: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(mixed):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   behind them </span>{alike[<span class="mi">48</span>]:<span class="s2">.0%</span>}<span class="s2"> of the bits equal the one 48 bytes later. CONTROL, 47 &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;and 49 bytes: </span>{alike[<span class="mi">47</span>]:<span class="s2">.0%</span>}<span class="s2"> and </span>{alike[<span class="mi">49</span>]:<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">large</span>(noise, table, chance):
+    high = noise &gt; <span class="mi">0</span>
+    same = np.r_[<span class="mi">0</span>, np.cumsum(high[<span class="mi">48</span>:] == high[:-<span class="mi">48</span>])]
+    alike = (same[LAYER - <span class="mi">48</span>:] - same[:-(LAYER - <span class="mi">48</span>)]) / (LAYER - <span class="mi">48</span>)
+    start = int(alike.argmax())
+    far = np.abs(np.arange(len(alike)) - start) &gt; LAYER
+    print(<span class="sa">f</span><span class="s2">&quot;   best stretch of rows of 48: </span>{alike[start]:<span class="s2">.0%</span>}<span class="s2"> equal. CONTROL, the best stretch &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;elsewhere: </span>{alike[far].max():<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+    label = all_labels()[-<span class="mi">14</span>:]
+    part = slice(start - <span class="mi">134</span>, start + <span class="mi">120</span>)
+    apart = distance(noise[part], np.array(label), table)
+    mixed = [distance(noise[part], chance.permutation(label), table).min() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   label within 120 bytes of its beginning: distance </span>{apart.min():<span class="s2">.2f</span>}<span class="s2">. CONTROL, 1,000 &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;random orders: </span>{np.median(mixed):<span class="s2">.2f</span>}<span class="s2"> in the middle; </span>{np.mean(mixed &lt;= apart.min()):<span class="s2">.1%</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;do as well&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    chance = np.random.default_rng(<span class="mi">0</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        number = re.search(<span class="sa">r</span><span class="s2">&quot;(\d+)-&quot;</span>, video)[<span class="mi">1</span>]
+        <span class="k">if</span> number <span class="ow">not</span> <span class="ow">in</span> RULES:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2"> is not one of the noises </span>{<span class="s1">&#39;, &#39;</span>.join(RULES)}<span class="s2">.&quot;</span>)
+        noise = sound(video, RATE)
+        noise = noise[<span class="mi">1600</span>:np.flatnonzero(np.abs(noise) &gt; <span class="mf">0.02</span>)[-<span class="mi">1</span>]]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{number}<span class="s2">, </span>{len(noise):<span class="s2">,</span>}<span class="s2"> bytes, </span>{RULES[number]}<span class="s2">&quot;</span>)
+        (small <span class="k">if</span> len(noise) &lt; <span class="mi">20000</span> <span class="k">else</span> large)(noise, ONE_BYTE[RULES[number]], chance)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

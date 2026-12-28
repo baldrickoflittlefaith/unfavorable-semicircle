@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lib7.py"><meta property="og:description" content="lib7.py : a sound as a row of bytes through a pulse that is FITTED on known bytes (part 3 of CHECKS.txt)."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/mnat-round7/lib7.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lib7.py · Unfavorable Semicircle</title><meta name="description" content="lib7.py : a sound as a row of bytes through a pulse that is FITTED on known bytes (part 3 of CHECKS.txt).">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/mnat-round7/">analysis/mnat-round7/</a></p><h1>lib7.py</h1><p>lib7.py : a sound as a row of bytes through a pulse that is FITTED on known bytes (part 3 of CHECKS.txt).</p><p class="dim">47 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/mnat-round7/lib7.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lib7.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;lib7.py : a sound as a row of bytes through a pulse that is FITTED on known bytes (part 3 of CHECKS.txt). Used by the other programs here.&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys, os, numpy <span class="k">as</span> np; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(<span class="mi">0</span>, os.path.join(H_, <span class="s2">&quot;..&quot;</span>, <span class="s2">&quot;clean-left&quot;</span>))
+<span class="kn">from</span> lib <span class="kn">import</span> left, video, FS
+PH = <span class="mi">8</span>; LAG = <span class="mi">90</span>; FLOOR = <span class="mf">1.2</span>                                                <span class="c1"># clean-left: 0.8; 7 for the sounds at 200 a second (CHECKS.txt)</span>
+B = np.loadtxt(os.path.join(H_, <span class="s2">&quot;..&quot;</span>, <span class="s2">&quot;clean-left&quot;</span>, <span class="s2">&quot;bytes.txt&quot;</span>))
+ODD = np.array([(p - <span class="mi">701</span>) % <span class="mi">767</span> <span class="k">for</span> p <span class="ow">in</span> [*range(<span class="mi">27</span>, <span class="mi">28</span>), <span class="mi">30</span>, <span class="mi">33</span>, <span class="mi">36</span>, <span class="mi">39</span>, <span class="mi">40</span>, <span class="mi">41</span>, <span class="mi">42</span>, <span class="mi">43</span>, <span class="mi">46</span>, <span class="mi">694</span>, <span class="mi">697</span>, <span class="mi">700</span>]])   <span class="c1"># places of the unexplained bytes, counted from character 1</span>
+<span class="k">def</span> <span class="nf">grid</span>(x, s, rate, n, first=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;heights + 128 at PH places a value, n values from value `first`; s = second of value 0&quot;&quot;&quot;</span>
+    t = (s + (first + np.arange(n)[:, <span class="kc">None</span>] + np.arange(PH)[<span class="kc">None</span>] / PH) / rate) * FS; i = np.arange(len(x)); <span class="k">return</span> np.interp(t, i, x) + <span class="mi">128</span>
+<span class="k">def</span> <span class="nf">rows</span>(v, L=LAG):
+    <span class="sd">&quot;&quot;&quot;v with L values of context on both sides -&gt; design rows, one for each inner value&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.lib.stride_tricks.sliding_window_view(v, <span class="mi">2</span> * L + <span class="mi">1</span>)[:, ::-<span class="mi">1</span>]
+<span class="k">def</span> <span class="nf">fit</span>(vs, ys, L=LAG, ridge=<span class="mf">1e-3</span>, base=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;pulse from known bytes: vs with L context on both sides, ys (n x PH). Samples at the floor count only if the model rises over it.</span>
+<span class="sd">    The pulse is base + a correction, and the ridge pulls the correction to 0.&quot;&quot;&quot;</span>
+    X = np.concatenate([rows(v, L) <span class="k">for</span> v <span class="ow">in</span> vs]); X = np.c_[X, np.ones(len(X))]; Y = np.concatenate(ys); P = np.zeros((PH, <span class="mi">2</span> * L + <span class="mi">2</span>)); res = <span class="mi">0</span>; cnt = <span class="mi">0</span>; base = ideal(L=L) <span class="k">if</span> base <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> base
+    <span class="k">for</span> p <span class="ow">in</span> range(PH):
+        y = Y[:, p]; use = y &gt; FLOOR
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">6</span>):
+            A = X[use]; h = base[p] + np.linalg.solve(A.T @ A + ridge * len(A) * np.diag(np.r_[np.ones(<span class="mi">2</span> * L + <span class="mi">1</span>), <span class="mi">0</span>]), A.T @ (y[use] - A @ base[p])); m = X @ h; new = (y &gt; FLOOR) | (m &gt; FLOOR + <span class="mf">.3</span>)
+            <span class="k">if</span> (new == use).all(): <span class="k">break</span>
+            use = new
+        P[p] = h; e = np.where(y &gt; FLOOR, m - y, np.maximum(m - FLOOR, <span class="mi">0</span>)); res += (e ** <span class="mi">2</span>).sum(); cnt += len(e)
+    <span class="k">return</span> P, np.sqrt(res / cnt)
+<span class="k">def</span> <span class="nf">ideal</span>(cut=<span class="mf">.9545</span>, L=LAG):
+    k = np.arange(-L, L + <span class="mi">1</span>); <span class="k">return</span> np.array([np.r_[cut * np.sinc(cut * (k + p / PH)), <span class="mf">0.</span>] <span class="k">for</span> p <span class="ow">in</span> range(PH)])
+<span class="k">def</span> <span class="nf">system</span>(P, n, loop=<span class="kc">False</span>, ctx=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;matrix from n unknown bytes to n x PH samples, and the part made by known context (L before, L after)&quot;&quot;&quot;</span>
+    L = (P.shape[<span class="mi">1</span>] - <span class="mi">2</span>) // <span class="mi">2</span>; A = np.zeros((PH, n, n)); c = np.zeros((PH, n)) + P[:, -<span class="mi">1</span>:]
+    <span class="k">for</span> p <span class="ow">in</span> range(PH):
+        <span class="k">for</span> j <span class="ow">in</span> range(-L, L + <span class="mi">1</span>):
+            h = P[p, j + L]; k = np.arange(n) - j; ok = (k &gt;= <span class="mi">0</span>) &amp; (k &lt; n)
+            <span class="k">if</span> loop: np.add.at(A[p], (np.arange(n), k % n), h)
+            <span class="k">else</span>:
+                A[p, np.arange(n)[ok], k[ok]] += h
+                <span class="k">if</span> ctx <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>: a, b = ctx; full = np.r_[a, np.zeros(n), b]; c[p] += h * full[k + L]
+    <span class="k">return</span> A, c
+<span class="k">def</span> <span class="nf">solve</span>(P, Y, held={}, loop=<span class="kc">False</span>, ctx=<span class="kc">None</span>, ridge=<span class="mf">1e-5</span>, prior=<span class="mf">60.</span>):
+    <span class="sd">&quot;&quot;&quot;Y: n x PH. Free bytes by least squares, floor one-sided. Returns bytes, spread for unit noise, misfit&quot;&quot;&quot;</span>
+    n = len(Y); A, c = system(P, n, loop, ctx); A = A.reshape(PH * n, n); y = (Y.T - c).reshape(-<span class="mi">1</span>); q = np.zeros(n); F = np.ones(n, bool)
+    <span class="k">for</span> i, t <span class="ow">in</span> held.items(): q[i] = t; F[i] = <span class="kc">False</span>
+    y0 = Y.T.reshape(-<span class="mi">1</span>); r = y - A @ q; Bm = A[:, F]; use = y0 &gt; FLOOR
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10</span>):
+        G = Bm[use].T @ Bm[use] + ridge * np.eye(F.sum()); w = np.linalg.solve(G, Bm[use].T @ r[use] + ridge * prior); m = Bm @ w - r; new = (y0 &gt; FLOOR) | (m + y0 &gt; FLOOR + <span class="mf">.3</span>)
+        <span class="k">if</span> (new == use).all(): <span class="k">break</span>
+        use = new
+    q[F] = w; sd = np.zeros(n); sd[F] = np.sqrt(np.diag(np.linalg.inv(G))); e = np.where(y0 &gt; FLOOR, m, np.maximum(m + y0 - FLOOR, <span class="mi">0</span>)); <span class="k">return</span> q, sd, np.sqrt((e ** <span class="mi">2</span>).mean())
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="gsm_same_file.py"><meta property="og:description" content="Shows that two noises of season 15 hold the same computer file, played in two ways."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/gsm_same_file.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>gsm_same_file.py · Unfavorable Semicircle</title><meta name="description" content="Shows that two noises of season 15 hold the same computer file, played in two ways.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>gsm_same_file.py</h1><p>Shows that two noises of season 15 hold the same computer file, played in two ways.</p><p class="dim">80 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/gsm_same_file.py">Open the plain file</a> · <button type="button" class="site-save" data-save="gsm_same_file.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that two noises of season 15 hold the same computer file, played in two ways.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 gsm_same_file.py &quot;♐621998-5frOlBM1_7I.mp4&quot; &quot;♐318834-gWahXWKTkoY.mp4&quot;</span>
+
+<span class="sd">WHAT IS COMPARED. 621998 plays its file as GSM, a telephone format that takes 33 bytes for each</span>
+<span class="sd">block of 160 heights. A block is valid only if its first byte lies between 208 and 223. For any</span>
+<span class="sd">other, the player repeats the last valid one. So the sound of 621998 shows which 33-byte pieces of</span>
+<span class="sd">its file begin with such a byte. 318834 plays one byte as one height. If it is the same file, it</span>
+<span class="sd">must stand at nearly one height at just those places, and at any height at the other places that</span>
+<span class="sd">are multiples of 33.</span>
+
+<span class="sd">HOW. 1. In 621998 the blocks are found that differ from the block before. 2. Their numbers times</span>
+<span class="sd">33 are places in the file. These places are laid on 318834 at every displacement of up to 2,000</span>
+<span class="sd">bytes. For each, the program tells how often the height there is greater than at another multiple</span>
+<span class="sd">of 33: 0.5 is luck.</span>
+
+<span class="sd">GIVEN. The sizes 160 and 33, from the standard, and one byte for each height.</span>
+
+<span class="sd">CONTROLS. The other 4,000 displacements, and the two halves of the places, each on its own.</span>
+
+<span class="sd">EXPECTED. 621998 has 4,492 blocks, which is a file of about 148,000 bytes, and 284 of them are new.</span>
+<span class="sd">At one displacement the height is the greater one in 0.804 of the cases, and each half of the</span>
+<span class="sd">places gives the same displacement. At the 4,000 others: 0.430 to 0.572.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+BLOCK, BYTES = <span class="mi">160</span>, <span class="mi">33</span>
+REACH = <span class="mi">2000</span>
+
+
+<span class="k">def</span> <span class="nf">new_blocks</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The numbers of the blocks that differ from the one before, and how many blocks there are.&quot;&quot;&quot;</span>
+    best = <span class="kc">None</span>
+    <span class="k">for</span> offset <span class="ow">in</span> range(BLOCK):                    <span class="c1"># where the first block begins is not known</span>
+        blocks = wave[offset:][:(len(wave) - offset) // BLOCK * BLOCK].reshape(-<span class="mi">1</span>, BLOCK)
+        spread = blocks.std(axis=<span class="mi">1</span>) + <span class="mf">1e-9</span>
+        plain = (blocks - blocks.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)) / spread[:, <span class="kc">None</span>]
+        alike = (plain[<span class="mi">1</span>:] * plain[:-<span class="mi">1</span>]).mean(axis=<span class="mi">1</span>)
+        heard = (spread[<span class="mi">1</span>:] &gt; <span class="mf">0.01</span>) &amp; (spread[:-<span class="mi">1</span>] &gt; <span class="mf">0.01</span>)
+        repeated = np.mean(alike[heard] &gt; <span class="mf">0.8</span>)
+        <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> repeated &gt; best[<span class="mi">0</span>]:
+            best = repeated, offset, np.flatnonzero(heard &amp; (alike &lt; <span class="mf">0.8</span>)) + <span class="mi">1</span>, len(blocks)
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">louder</span>(wave, new, others, move):
+    <span class="sd">&quot;&quot;&quot;How often the height at a new block&#39;s place exceeds that at another multiple of 33.&quot;&quot;&quot;</span>
+    ones, rest = (numbers * BYTES + move <span class="k">for</span> numbers <span class="ow">in</span> (new, others))
+    ones, rest = (places[(places &gt;= <span class="mi">0</span>) &amp; (places &lt; len(wave))] <span class="k">for</span> places <span class="ow">in</span> (ones, rest))
+    order = np.sort(wave[rest])
+    <span class="k">return</span> np.searchsorted(order, wave[ones]).mean() / len(rest)
+
+
+<span class="k">def</span> <span class="nf">main</span>(as_gsm, as_bytes):
+    repeated, offset, new, count = new_blocks(sound(as_gsm, <span class="mi">44100</span>, <span class="mi">0</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{as_gsm}<span class="s2">: </span>{count:<span class="s2">,</span>}<span class="s2"> blocks from height </span>{offset}<span class="s2"> on. </span>{<span class="mi">100</span> * repeated:<span class="s2">.0f</span>}<span class="s2">% repeat the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;block before, </span>{len(new)}<span class="s2"> are new&quot;</span>)
+    wave = sound(as_bytes, <span class="mi">44100</span>, <span class="mi">0</span>)
+    wave = wave[:np.flatnonzero(np.abs(wave) &gt; <span class="mf">0.02</span>)[-<span class="mi">1</span>]]
+    others = np.setdiff1d(np.arange(count), new)
+    moves = np.arange(-REACH, REACH + <span class="mi">1</span>)
+    <span class="k">for</span> words, part <span class="ow">in</span> ((<span class="s2">&quot;all places&quot;</span>, new), (<span class="s2">&quot;first half&quot;</span>, new[:len(new) // <span class="mi">2</span>]),
+                        (<span class="s2">&quot;second half&quot;</span>, new[len(new) // <span class="mi">2</span>:])):
+        scores = np.array([louder(wave, part, others, move) <span class="k">for</span> move <span class="ow">in</span> moves])
+        best = int(np.abs(scores - <span class="mf">0.5</span>).argmax())
+        rest = scores[np.abs(moves - moves[best]) &gt; <span class="mi">2</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{words}<span class="s2">: farthest from luck at displacement </span>{moves[best]:<span class="s2">+</span>}<span class="s2">, </span>{scores[best]:<span class="s2">.3f</span>}<span class="s2">.&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot; CONTROL, the other displacements: </span>{rest.min():<span class="s2">.3f</span>}<span class="s2"> to </span>{rest.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, least=<span class="mi">2</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

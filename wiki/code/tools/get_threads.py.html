@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="get_threads.py"><meta property="og:description" content="Fetches the Reddit threads that this project read, from the Wayback Machine of the Internet Archive, and saves each as text."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/get_threads.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>get_threads.py · Unfavorable Semicircle</title><meta name="description" content="Fetches the Reddit threads that this project read, from the Wayback Machine of the Internet Archive, and saves each as text.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>get_threads.py</h1><p>Fetches the Reddit threads that this project read, from the Wayback Machine of the Internet Archive, and saves each as text.</p><p class="dim">479 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/get_threads.py">Open the plain file</a> · <button type="button" class="site-save" data-save="get_threads.py" hidden>Download</button> (25 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/downloading.html">Downloading the videos</a></li><li><a href="../../../wiki/ledger-sound.html">Open questions: words, sounds and making</a></li><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Fetches the Reddit threads that this project read, from the Wayback Machine of the Internet Archive, and saves each as text.</span>
+
+<span class="sd">    python3 tools/get_threads.py --list         shows which threads there are, how many are here, and the time needed. Fetches nothing</span>
+<span class="sd">    python3 tools/get_threads.py                the threads that a program or a citation needs (the same as --needed)</span>
+<span class="sd">    python3 tools/get_threads.py --all          all of them: several hours, because the requests are kept far apart</span>
+<span class="sd">    python3 tools/get_threads.py 4gcizc 4dr4ir  single threads, by the number that stands in their Reddit address</span>
+
+<span class="sd">The project&#39;s own saved copies are not published. tools/get_threads_lists/threads.tsv names each thread with its title, its</span>
+<span class="sd">date, the address of the archived copy that was used and the SHA-256 of the text saved from it. This program fetches the</span>
+<span class="sd">archived copy, turns it into the same text in the same place under sources/web-finds, and compares the SHA-256. The other</span>
+<span class="sd">programs then run unchanged.</span>
+
+<span class="sd">Archived copies may show comments that their authors have since deleted. Please do not republish them.</span>
+
+<span class="sd">Only web.archive.org is asked, never Reddit. There is one request at a time, with a pause after each. When the archive is</span>
+<span class="sd">busy the program waits longer, and if that does not help it stops. The same command goes on later where it stopped. A thread</span>
+<span class="sd">that is already here is not fetched again; to have it fetched again, delete its file.</span>
+
+<span class="sd">About 200 threads were first read from another copy of Reddit, which cannot be asked again. The archived copy of these gives</span>
+<span class="sd">the same thread, but the text differs a little and some comments are often missing, so it cannot be compared by SHA-256.</span>
+<span class="sd">Text that looks like an email address or a link to a private profile is left out, as are a few lines with private details</span>
+<span class="sd">(tools/get_threads_lists/left-out.tsv has only their checksums).</span>
+
+<span class="sd">Needs Python 3.9 or later and nothing else.&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse
+<span class="kn">import</span> csv
+<span class="kn">import</span> datetime
+<span class="kn">import</span> gzip
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> html
+<span class="kn">import</span> json
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+<span class="kn">import</span> time
+<span class="kn">import</span> urllib.error
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">from</span> html.parser <span class="kn">import</span> HTMLParser
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LISTS = ROOT / <span class="s2">&quot;tools/get_threads_lists&quot;</span>
+AGENT = <span class="s2">&quot;unfavorable-semicircle-thread-fetcher&quot;</span>            <span class="c1"># what the archive is told</span>
+HOST = <span class="s2">&quot;web.archive.org&quot;</span>
+PAUSE = <span class="mi">6</span>                                                  <span class="c1"># seconds between two requests</span>
+WAITS = <span class="mi">60</span>, <span class="mi">300</span>                                            <span class="c1"># seconds to wait when the archive is busy, before it is asked again</span>
+MONTHS = <span class="s2">&quot;Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec&quot;</span>.split()
+
+
+<span class="k">class</span> <span class="nc">Stop</span>(Exception):
+    <span class="sd">&quot;&quot;&quot;The archive refuses or does not answer: the program ends.&quot;&quot;&quot;</span>
+
+
+<span class="c1"># ---- Asking the archive</span>
+
+<span class="k">class</span> <span class="nc">SameHost</span>(urllib.request.HTTPRedirectHandler):
+    <span class="sd">&quot;&quot;&quot;The archive may point to another of its own copies. An address anywhere else is not followed.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">redirect_request</span>(self, request, file, code, message, headers, address):
+        parts = urllib.parse.urlsplit(address)
+        <span class="k">if</span> parts.hostname != HOST:
+            <span class="k">raise</span> Stop(<span class="sa">f</span><span class="s2">&quot;The archive pointed to another website (</span>{parts.hostname}<span class="s2">), which is not asked.&quot;</span>)
+        <span class="k">return</span> super().redirect_request(request, file, code, message, headers, parts._replace(scheme=<span class="s2">&quot;https&quot;</span>, netloc=HOST).geturl())
+
+
+opener = urllib.request.build_opener(SameHost)
+last = <span class="mf">0.0</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address):
+    <span class="sd">&quot;&quot;&quot;The page as text, or None if the archive does not have it.&quot;&quot;&quot;</span>
+    <span class="k">global</span> last
+    <span class="k">if</span> urllib.parse.urlsplit(address).hostname != HOST:
+        <span class="k">raise</span> Stop(<span class="sa">f</span><span class="s2">&quot;Not an address of the archive: </span>{address}<span class="s2">&quot;</span>)
+    <span class="k">for</span> wait <span class="ow">in</span> (*WAITS, <span class="kc">None</span>):
+        time.sleep(max(<span class="mi">0</span>, last + PAUSE - time.monotonic()))
+        <span class="k">try</span>:
+            <span class="k">with</span> opener.open(urllib.request.Request(address, headers={<span class="s2">&quot;User-Agent&quot;</span>: AGENT}), timeout=<span class="mi">90</span>) <span class="k">as</span> answer:
+                data = answer.read()
+            <span class="k">if</span> data[:<span class="mi">2</span>] == <span class="sa">b</span><span class="s2">&quot;</span>\x1f\x8b<span class="s2">&quot;</span>:
+                data = gzip.decompress(data)
+            <span class="k">if</span> <span class="sa">b</span><span class="s2">&quot;Temporarily Offline&quot;</span> <span class="ow">not</span> <span class="ow">in</span> data[:<span class="mi">400</span>]:
+                <span class="k">return</span> data.decode(<span class="s2">&quot;utf-8&quot;</span>, <span class="s2">&quot;replace&quot;</span>)
+            problem = <span class="s2">&quot;is temporarily offline&quot;</span>
+        <span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> error:
+            <span class="k">if</span> error.code <span class="ow">in</span> (<span class="mi">404</span>, <span class="mi">410</span>):
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">if</span> error.code != <span class="mi">429</span> <span class="ow">and</span> error.code &lt; <span class="mi">500</span>:
+                <span class="k">raise</span> Stop(<span class="sa">f</span><span class="s2">&quot;The archive refused the request (error </span>{error.code}<span class="s2">).&quot;</span>) <span class="kn">from</span> <span class="kc">None</span>
+            problem = <span class="s2">&quot;asks for fewer requests (error 429)&quot;</span> <span class="k">if</span> error.code == <span class="mi">429</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;is busy or offline (error </span>{error.code}<span class="s2">)&quot;</span>
+            asked = error.headers.get(<span class="s2">&quot;Retry-After&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+            <span class="k">if</span> wait <span class="ow">and</span> asked.isdigit():
+                wait = max(wait, int(asked))
+                <span class="k">if</span> wait &gt; <span class="mi">1800</span>:
+                    <span class="k">raise</span> Stop(<span class="sa">f</span><span class="s2">&quot;The archive asks to wait </span>{wait // <span class="mi">60</span>}<span class="s2"> minutes.&quot;</span>) <span class="kn">from</span> <span class="kc">None</span>
+        <span class="k">except</span> (OSError, EOFError) <span class="k">as</span> error:               <span class="c1"># no connection, broken off, or too slow</span>
+            problem = <span class="sa">f</span><span class="s2">&quot;did not answer (</span>{getattr(error, <span class="s1">&#39;reason&#39;</span>, <span class="kc">None</span>) <span class="ow">or</span> error <span class="ow">or</span> type(error).__name__}<span class="s2">)&quot;</span>
+        <span class="k">finally</span>:
+            last = time.monotonic()
+        <span class="k">if</span> wait <span class="ow">is</span> <span class="kc">None</span>:
+            <span class="k">raise</span> Stop(<span class="sa">f</span><span class="s2">&quot;The archive </span>{problem}<span class="s2">, also after a longer wait.&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;    The archive </span>{problem}<span class="s2">. Waiting </span>{wait}<span class="s2"> seconds.&quot;</span>, flush=<span class="kc">True</span>)
+        time.sleep(wait)
+
+
+<span class="c1"># ---- From the page to text. Reddit has had three layouts since 2016, and the archive has pages of each</span>
+
+<span class="k">def</span> <span class="nf">strip</span>(page):
+    <span class="sd">&quot;&quot;&quot;The page without its programs, drawings and styles. The data of the layout of 2018 to 2022 is kept, in front.&quot;&quot;&quot;</span>
+    data = re.search(<span class="sa">r</span><span class="s2">&quot;window\.___r\s*=\s*(\{.*?\});&lt;/script&gt;&quot;</span>, page, re.S)
+    <span class="k">return</span> (<span class="sa">f</span><span class="s2">&quot;&lt;!--R--&gt;</span>{data[<span class="mi">1</span>]}<span class="s2">&lt;!--/R--&gt;&quot;</span> <span class="k">if</span> data <span class="k">else</span> <span class="s2">&quot;&quot;</span>) + re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;(script|style|svg)\b[\s\S]*?&lt;/\1&gt;&quot;</span>, <span class="s2">&quot;&quot;</span>, page)
+
+
+<span class="k">def</span> <span class="nf">text</span>(x):
+    <span class="k">def</span> <span class="nf">link</span>(m):
+        plain = m[<span class="mi">1</span>] <span class="ow">in</span> m[<span class="mi">2</span>] <span class="ow">or</span> m[<span class="mi">1</span>].startswith((<span class="s2">&quot;/user/&quot;</span>, <span class="s2">&quot;/u/&quot;</span>)) <span class="ow">or</span> <span class="s2">&quot;/user/&quot;</span> <span class="ow">in</span> m[<span class="mi">1</span>]
+        <span class="k">return</span> m[<span class="mi">2</span>] <span class="k">if</span> plain <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{m[<span class="mi">2</span>]}<span class="s2"> &lt;</span>{m[<span class="mi">1</span>]}<span class="s2">&gt;&quot;</span>
+    x = re.sub(<span class="sa">r</span><span class="s1">&#39;&lt;a [^&gt;]*?href=&quot;([^&quot;]*)&quot;[^&gt;]*&gt;([\s\S]*?)&lt;/a&gt;&#39;</span>, link, x)
+    x = re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;(br|/p|/li|/div|/h\d|/pre)[^&gt;]*&gt;&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, x)
+    x = html.unescape(re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;[^&gt;]+&gt;&quot;</span>, <span class="s2">&quot;&quot;</span>, x))
+    <span class="k">return</span> re.sub(<span class="sa">r</span><span class="s2">&quot;\n\s*\n+&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, re.sub(<span class="sa">r</span><span class="s2">&quot;[ \t]+&quot;</span>, <span class="s2">&quot; &quot;</span>, x)).strip()
+
+
+<span class="k">def</span> <span class="nf">value</span>(tag, name):
+    m = re.search(<span class="sa">r</span><span class="s2">&quot;\b&quot;</span> + name + <span class="sa">r</span><span class="s1">&#39;=&quot;([^&quot;]*)&quot;&#39;</span>, tag)
+    <span class="k">return</span> html.unescape(m[<span class="mi">1</span>]) <span class="k">if</span> m <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">newest_layout</span>(page, comments):
+    <span class="sd">&quot;&quot;&quot;The layout since 2023, with the comments on a page of their own.&quot;&quot;&quot;</span>
+    m = re.search(<span class="sa">r</span><span class="s2">&quot;&lt;shreddit-post\s[^&gt;]*&gt;&quot;</span>, page)
+    <span class="k">if</span> <span class="ow">not</span> m <span class="ow">or</span> <span class="s2">&quot;comment-count&quot;</span> <span class="ow">not</span> <span class="ow">in</span> m[<span class="mi">0</span>]:
+        <span class="k">return</span> <span class="kc">None</span>
+    tag, body = m[<span class="mi">0</span>], page[m.end():page.find(<span class="s2">&quot;&lt;/shreddit-post&gt;&quot;</span>, m.end())]
+    words = re.search(<span class="sa">r</span><span class="s1">&#39;&lt;div[^&gt;]*slot=&quot;text-body&quot;[^&gt;]*&gt;([\s\S]*)&#39;</span>, body)
+    flair = re.search(<span class="sa">r</span><span class="s2">&quot;&lt;shreddit-post-flair[^&gt;]*&gt;([\s\S]*?)&lt;/shreddit-post-flair&gt;&quot;</span>, body)
+    media = re.findall(<span class="sa">r</span><span class="s1">&#39;(?:src|href)=&quot;(https?://(?:i\.redd\.it|preview\.redd\.it|v\.redd\.it|i\.imgur|external-preview)[^&quot;]*)&quot;&#39;</span>, body)
+    source, found = comments <span class="ow">or</span> page, []
+    tags = list(re.finditer(<span class="sa">r</span><span class="s2">&quot;&lt;shreddit-comment\s[^&gt;]*&gt;&quot;</span>, source))
+    <span class="k">for</span> t, after <span class="ow">in</span> zip(tags, [*(t.start() <span class="k">for</span> t <span class="ow">in</span> tags[<span class="mi">1</span>:]), len(source)]):
+        part = source[t.end():after]
+        said = re.search(<span class="sa">r</span><span class="s1">&#39;&lt;div[^&gt;]*(?:slot=&quot;comment&quot;|id=&quot;[^&quot;]*-comment-rtjson-content&quot;)[^&gt;]*&gt;([\s\S]*?)&#39;</span>
+                         <span class="sa">r</span><span class="s1">&#39;(?:&lt;shreddit-comment-action-row|&lt;div[^&gt;]*slot=&quot;actionRow&quot;|$)&#39;</span>, part)
+        when = re.search(<span class="sa">r</span><span class="s1">&#39;&lt;time[^&gt;]*datetime=&quot;([^&quot;]*)&quot;&#39;</span>, part)
+        found.append((int(value(t[<span class="mi">0</span>], <span class="s2">&quot;depth&quot;</span>) <span class="ow">or</span> <span class="mi">0</span>), value(t[<span class="mi">0</span>], <span class="s2">&quot;author&quot;</span>), value(t[<span class="mi">0</span>], <span class="s2">&quot;score&quot;</span>),
+                      (value(t[<span class="mi">0</span>], <span class="s2">&quot;created&quot;</span>) <span class="ow">or</span> (when[<span class="mi">1</span>] <span class="k">if</span> when <span class="k">else</span> <span class="s2">&quot;&quot;</span>))[:<span class="mi">19</span>], text(said[<span class="mi">1</span>] <span class="k">if</span> said <span class="k">else</span> part)))
+    <span class="k">return</span> dict(title=value(tag, <span class="s2">&quot;post-title&quot;</span>), author=value(tag, <span class="s2">&quot;author&quot;</span>), time=value(tag, <span class="s2">&quot;created-timestamp&quot;</span>)[:<span class="mi">19</span>],
+                score=value(tag, <span class="s2">&quot;score&quot;</span>), flair=text(flair[<span class="mi">1</span>]) <span class="k">if</span> flair <span class="k">else</span> <span class="s2">&quot;&quot;</span>, link=value(tag, <span class="s2">&quot;content-href&quot;</span>),
+                media=sorted({html.unescape(x) <span class="k">for</span> x <span class="ow">in</span> media}), body=text(words[<span class="mi">1</span>]) <span class="k">if</span> words <span class="k">else</span> <span class="s2">&quot;&quot;</span>,
+                count=value(tag, <span class="s2">&quot;comment-count&quot;</span>), comments=found)
+
+
+<span class="k">def</span> <span class="nf">rich</span>(node):
+    <span class="sd">&quot;&quot;&quot;The words of a text that is stored as a tree.&quot;&quot;&quot;</span>
+    <span class="k">if</span> isinstance(node, list):
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(map(rich, node))
+    <span class="k">if</span> <span class="ow">not</span> isinstance(node, dict):
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+    kind, inside = node.get(<span class="s2">&quot;e&quot;</span>), rich(node[<span class="s2">&quot;c&quot;</span>]) <span class="k">if</span> isinstance(node.get(<span class="s2">&quot;c&quot;</span>), list) <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">if</span> kind <span class="ow">in</span> (<span class="s2">&quot;text&quot;</span>, <span class="s2">&quot;raw&quot;</span>):
+        <span class="k">return</span> node.get(<span class="s2">&quot;t&quot;</span>, <span class="s2">&quot;&quot;</span>)
+    <span class="k">if</span> kind == <span class="s2">&quot;link&quot;</span>:
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{node.get(<span class="s1">&#39;t&#39;</span>, <span class="s1">&#39;&#39;</span>)}<span class="s2"> &lt;</span>{node.get(<span class="s1">&#39;u&#39;</span>, <span class="s1">&#39;&#39;</span>)}<span class="s2">&gt;&quot;</span> <span class="k">if</span> node.get(<span class="s2">&quot;t&quot;</span>) != node.get(<span class="s2">&quot;u&quot;</span>) <span class="k">else</span> node.get(<span class="s2">&quot;u&quot;</span>, <span class="s2">&quot;&quot;</span>)
+    <span class="k">if</span> kind == <span class="s2">&quot;br&quot;</span>:
+        <span class="k">return</span> <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+    <span class="k">if</span> kind <span class="ow">in</span> (<span class="s2">&quot;par&quot;</span>, <span class="s2">&quot;li&quot;</span>, <span class="s2">&quot;h&quot;</span>, <span class="s2">&quot;code&quot;</span>, <span class="s2">&quot;tc&quot;</span>):
+        <span class="k">return</span> (inside <span class="ow">or</span> node.get(<span class="s2">&quot;t&quot;</span>, <span class="s2">&quot;&quot;</span>)) + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+    <span class="k">if</span> kind <span class="ow">in</span> (<span class="s2">&quot;img&quot;</span>, <span class="s2">&quot;gif&quot;</span>, <span class="s2">&quot;video&quot;</span>):
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;[media </span>{node.get(<span class="s1">&#39;id&#39;</span>, <span class="s1">&#39;&#39;</span>)}<span class="s2">]&quot;</span>
+    <span class="k">return</span> inside + <span class="s2">&quot;&quot;</span>.join(rich(node[k]) <span class="k">for</span> k <span class="ow">in</span> (<span class="s2">&quot;h&quot;</span>, <span class="s2">&quot;b&quot;</span>) <span class="k">if</span> isinstance(node.get(k), list))
+
+
+<span class="k">def</span> <span class="nf">content</span>(media):
+    media = media <span class="ow">or</span> {}
+    tree = media.get(<span class="s2">&quot;richtextContent&quot;</span>) <span class="ow">or</span> {}
+    words = rich(tree.get(<span class="s2">&quot;document&quot;</span>, [])) <span class="k">if</span> tree <span class="k">else</span> media.get(<span class="s2">&quot;markdownContent&quot;</span>, <span class="s2">&quot;&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+    files = [html.unescape(u) <span class="k">for</span> v <span class="ow">in</span> (media.get(<span class="s2">&quot;mediaMetadata&quot;</span>) <span class="ow">or</span> {}).values()
+             <span class="k">if</span> (u := (v.get(<span class="s2">&quot;s&quot;</span>) <span class="ow">or</span> {}).get(<span class="s2">&quot;u&quot;</span>) <span class="ow">or</span> (v.get(<span class="s2">&quot;s&quot;</span>) <span class="ow">or</span> {}).get(<span class="s2">&quot;gif&quot;</span>))]
+    <span class="k">if</span> isinstance(media.get(<span class="s2">&quot;content&quot;</span>), str) <span class="ow">and</span> media[<span class="s2">&quot;content&quot;</span>].startswith(<span class="s2">&quot;http&quot;</span>):
+        files.append(media[<span class="s2">&quot;content&quot;</span>])
+    <span class="k">return</span> words.strip(), files
+
+
+<span class="k">def</span> <span class="nf">day</span>(seconds):
+    seconds = seconds / <span class="mi">1000</span> <span class="k">if</span> seconds <span class="ow">and</span> seconds &gt; <span class="mf">1e11</span> <span class="k">else</span> seconds
+    <span class="k">return</span> datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc).strftime(<span class="s2">&quot;%Y-%m-</span>%d<span class="s2">T%H:%M:%S&quot;</span>) <span class="k">if</span> seconds <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">middle_layout</span>(page, thread):
+    <span class="sd">&quot;&quot;&quot;The layout of 2018 to 2022, whose pages carry their data in one block.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> page.startswith(<span class="s2">&quot;&lt;!--R--&gt;&quot;</span>):
+        <span class="k">return</span> <span class="kc">None</span>
+    data = json.loads(page[<span class="mi">8</span>:page.index(<span class="s2">&quot;&lt;!--/R--&gt;&quot;</span>)])
+    post = data[<span class="s2">&quot;posts&quot;</span>][<span class="s2">&quot;models&quot;</span>].get(<span class="s2">&quot;t3_&quot;</span> + thread)
+    <span class="k">if</span> <span class="ow">not</span> post:
+        <span class="k">return</span> <span class="kc">None</span>
+    body, media = content(post.get(<span class="s2">&quot;media&quot;</span>))
+    mine = {k: v <span class="k">for</span> k, v <span class="ow">in</span> data.get(<span class="s2">&quot;comments&quot;</span>, {}).get(<span class="s2">&quot;models&quot;</span>, {}).items() <span class="k">if</span> v.get(<span class="s2">&quot;postId&quot;</span>) == <span class="s2">&quot;t3_&quot;</span> + thread}
+    answers, found = {}, []
+    <span class="k">for</span> v <span class="ow">in</span> mine.values():
+        answers.setdefault(v.get(<span class="s2">&quot;parentId&quot;</span>) <span class="k">if</span> v.get(<span class="s2">&quot;parentId&quot;</span>) <span class="ow">in</span> mine <span class="k">else</span> <span class="kc">None</span>, []).append(v)
+
+    <span class="k">def</span> <span class="nf">walk</span>(parent, depth):
+        <span class="k">for</span> v <span class="ow">in</span> sorted(answers.get(parent, []), key=<span class="k">lambda</span> v: v.get(<span class="s2">&quot;created&quot;</span>, <span class="mi">0</span>)):
+            words, files = content(v.get(<span class="s2">&quot;media&quot;</span>))
+            found.append((depth, v.get(<span class="s2">&quot;author&quot;</span>, <span class="s2">&quot;[deleted]&quot;</span>), v.get(<span class="s2">&quot;score&quot;</span>, <span class="s2">&quot;&quot;</span>), day(v.get(<span class="s2">&quot;created&quot;</span>, <span class="mi">0</span>)),
+                          words + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot; &lt;</span>{x}<span class="s2">&gt;&quot;</span> <span class="k">for</span> x <span class="ow">in</span> files)))
+            walk(v[<span class="s2">&quot;id&quot;</span>], depth + <span class="mi">1</span>)
+    walk(<span class="kc">None</span>, <span class="mi">0</span>)
+    <span class="k">return</span> dict(title=post.get(<span class="s2">&quot;title&quot;</span>, <span class="s2">&quot;&quot;</span>), author=post.get(<span class="s2">&quot;author&quot;</span>, <span class="s2">&quot;&quot;</span>), time=day(post.get(<span class="s2">&quot;created&quot;</span>, <span class="mi">0</span>)),
+                score=post.get(<span class="s2">&quot;score&quot;</span>, <span class="s2">&quot;&quot;</span>), flair=<span class="s2">&quot; &quot;</span>.join(f.get(<span class="s2">&quot;text&quot;</span>, <span class="s2">&quot;&quot;</span>) <span class="k">for</span> f <span class="ow">in</span> post.get(<span class="s2">&quot;flair&quot;</span>) <span class="ow">or</span> []),
+                link=(post.get(<span class="s2">&quot;source&quot;</span>) <span class="ow">or</span> {}).get(<span class="s2">&quot;url&quot;</span>) <span class="ow">or</span> post.get(<span class="s2">&quot;permalink&quot;</span>, <span class="s2">&quot;&quot;</span>), media=media, body=body,
+                count=str(post.get(<span class="s2">&quot;numComments&quot;</span>, <span class="s2">&quot;&quot;</span>)), comments=found)
+
+
+<span class="k">class</span> <span class="nc">Old</span>(HTMLParser):
+    <span class="sd">&quot;&quot;&quot;The layout of 2016, in which every post and comment is a box named &quot;thing&quot;.&quot;&quot;&quot;</span>
+    EMPTY = {<span class="s2">&quot;br&quot;</span>, <span class="s2">&quot;img&quot;</span>, <span class="s2">&quot;input&quot;</span>, <span class="s2">&quot;meta&quot;</span>, <span class="s2">&quot;link&quot;</span>, <span class="s2">&quot;hr&quot;</span>, <span class="s2">&quot;area&quot;</span>, <span class="s2">&quot;base&quot;</span>, <span class="s2">&quot;col&quot;</span>, <span class="s2">&quot;embed&quot;</span>, <span class="s2">&quot;source&quot;</span>, <span class="s2">&quot;wbr&quot;</span>, <span class="s2">&quot;param&quot;</span>, <span class="s2">&quot;track&quot;</span>}
+
+    <span class="k">def</span> __init__(self):
+        super().__init__(convert_charrefs=<span class="kc">True</span>)
+        self.open, self.things, self.post, self.words, self.line = [], [], {}, <span class="kc">None</span>, <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">handle_starttag</span>(self, tag, given):
+        given = dict(given)
+        names = (given.get(<span class="s2">&quot;class&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;&quot;</span>).split()
+        <span class="k">if</span> self.words <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            <span class="k">if</span> tag == <span class="s2">&quot;a&quot;</span> <span class="ow">and</span> given.get(<span class="s2">&quot;href&quot;</span>):
+                self.words[<span class="s2">&quot;links&quot;</span>].append(given[<span class="s2">&quot;href&quot;</span>])
+            <span class="k">if</span> tag <span class="ow">in</span> (<span class="s2">&quot;br&quot;</span>, <span class="s2">&quot;li&quot;</span>, <span class="s2">&quot;p&quot;</span>):
+                self.words[<span class="s2">&quot;text&quot;</span>].append(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+        <span class="k">if</span> tag <span class="ow">in</span> self.EMPTY:
+            <span class="k">return</span>
+        item = {<span class="s2">&quot;tag&quot;</span>: tag}
+        kind = tag == <span class="s2">&quot;div&quot;</span> <span class="ow">and</span> <span class="s2">&quot;thing&quot;</span> <span class="ow">in</span> names <span class="ow">and</span> (<span class="s2">&quot;comment&quot;</span> <span class="k">if</span> <span class="s2">&quot;comment&quot;</span> <span class="ow">in</span> names <span class="k">else</span> <span class="s2">&quot;link&quot;</span> <span class="k">if</span> <span class="s2">&quot;link&quot;</span> <span class="ow">in</span> names <span class="k">else</span> <span class="kc">None</span>)
+        <span class="k">if</span> kind:
+            depth = sum(x.get(<span class="s2">&quot;thing&quot;</span>, {}).get(<span class="s2">&quot;type&quot;</span>) == <span class="s2">&quot;comment&quot;</span> <span class="k">for</span> x <span class="ow">in</span> self.open)
+            item[<span class="s2">&quot;thing&quot;</span>] = {<span class="s2">&quot;type&quot;</span>: kind, <span class="s2">&quot;author&quot;</span>: given.get(<span class="s2">&quot;data-author&quot;</span>, <span class="s2">&quot;&quot;</span>), <span class="s2">&quot;url&quot;</span>: given.get(<span class="s2">&quot;data-url&quot;</span>, <span class="s2">&quot;&quot;</span>), <span class="s2">&quot;score&quot;</span>: <span class="s2">&quot;&quot;</span>,
+                             <span class="s2">&quot;time&quot;</span>: <span class="s2">&quot;&quot;</span>, <span class="s2">&quot;text&quot;</span>: <span class="s2">&quot;&quot;</span>, <span class="s2">&quot;depth&quot;</span>: depth, <span class="s2">&quot;id&quot;</span>: given.get(<span class="s2">&quot;data-fullname&quot;</span>, <span class="s2">&quot;&quot;</span>)}
+            self.things.append(item[<span class="s2">&quot;thing&quot;</span>])
+        now = item.get(<span class="s2">&quot;thing&quot;</span>) <span class="ow">or</span> next((x[<span class="s2">&quot;thing&quot;</span>] <span class="k">for</span> x <span class="ow">in</span> reversed(self.open) <span class="k">if</span> <span class="s2">&quot;thing&quot;</span> <span class="ow">in</span> x), <span class="kc">None</span>)
+        <span class="k">if</span> now <span class="ow">and</span> tag == <span class="s2">&quot;span&quot;</span> <span class="ow">and</span> <span class="s2">&quot;score&quot;</span> <span class="ow">in</span> names <span class="ow">and</span> <span class="s2">&quot;unvoted&quot;</span> <span class="ow">in</span> names:
+            self.line, item[<span class="s2">&quot;line&quot;</span>] = (now, <span class="s2">&quot;score&quot;</span>, []), <span class="kc">True</span>
+        <span class="k">if</span> now <span class="ow">and</span> tag == <span class="s2">&quot;time&quot;</span> <span class="ow">and</span> <span class="ow">not</span> now[<span class="s2">&quot;time&quot;</span>]:
+            now[<span class="s2">&quot;time&quot;</span>] = given.get(<span class="s2">&quot;datetime&quot;</span>, <span class="s2">&quot;&quot;</span>)[:<span class="mi">19</span>]
+        <span class="k">if</span> tag == <span class="s2">&quot;a&quot;</span> <span class="ow">and</span> <span class="s2">&quot;title&quot;</span> <span class="ow">in</span> names <span class="ow">and</span> <span class="ow">not</span> self.post.get(<span class="s2">&quot;title&quot;</span>) <span class="ow">and</span> self.line <span class="ow">is</span> <span class="kc">None</span>:
+            self.line, item[<span class="s2">&quot;line&quot;</span>] = (self.post, <span class="s2">&quot;title&quot;</span>, []), <span class="kc">True</span>
+        <span class="k">if</span> tag == <span class="s2">&quot;div&quot;</span> <span class="ow">and</span> <span class="s2">&quot;md&quot;</span> <span class="ow">in</span> names <span class="ow">and</span> now <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> self.words <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> now[<span class="s2">&quot;text&quot;</span>]:
+            self.words = {<span class="s2">&quot;thing&quot;</span>: now, <span class="s2">&quot;text&quot;</span>: [], <span class="s2">&quot;links&quot;</span>: [], <span class="s2">&quot;depth&quot;</span>: len(self.open)}
+        self.open.append(item)
+
+    <span class="k">def</span> <span class="nf">handle_endtag</span>(self, tag):
+        <span class="k">if</span> tag <span class="ow">in</span> self.EMPTY:
+            <span class="k">return</span>
+        <span class="k">for</span> k <span class="ow">in</span> range(len(self.open) - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):
+            <span class="k">if</span> self.open[k][<span class="s2">&quot;tag&quot;</span>] == tag:
+                <span class="k">for</span> x <span class="ow">in</span> self.open[k:]:
+                    <span class="k">if</span> x.get(<span class="s2">&quot;line&quot;</span>) <span class="ow">and</span> self.line:
+                        owner, key, words = self.line
+                        owner[key], self.line = <span class="s2">&quot;&quot;</span>.join(words).strip(), <span class="kc">None</span>
+                <span class="k">del</span> self.open[k:]
+                <span class="k">break</span>
+        <span class="k">if</span> self.words <span class="ow">and</span> len(self.open) &lt;= self.words[<span class="s2">&quot;depth&quot;</span>]:
+            words = re.sub(<span class="sa">r</span><span class="s2">&quot;\n\s*\n+&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;&quot;</span>.join(self.words[<span class="s2">&quot;text&quot;</span>])).strip()
+            self.words[<span class="s2">&quot;thing&quot;</span>][<span class="s2">&quot;text&quot;</span>] = words + <span class="s2">&quot;&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot; &lt;</span>{x}<span class="s2">&gt;&quot;</span> <span class="k">for</span> x <span class="ow">in</span> self.words[<span class="s2">&quot;links&quot;</span>] <span class="k">if</span> x <span class="ow">not</span> <span class="ow">in</span> words)
+            self.words = <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">handle_data</span>(self, data):
+        <span class="k">if</span> self.words <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+            self.words[<span class="s2">&quot;text&quot;</span>].append(data)
+        <span class="k">if</span> self.line:
+            self.line[<span class="mi">2</span>].append(data)
+
+
+<span class="k">def</span> <span class="nf">oldest_layout</span>(page, thread):
+    <span class="k">if</span> <span class="s2">&quot;commentarea&quot;</span> <span class="ow">not</span> <span class="ow">in</span> page:
+        <span class="k">return</span> <span class="kc">None</span>
+    old = Old()
+    old.feed(page)
+    posts = [t <span class="k">for</span> t <span class="ow">in</span> old.things <span class="k">if</span> t[<span class="s2">&quot;type&quot;</span>] == <span class="s2">&quot;link&quot;</span>]
+    post = next((t <span class="k">for</span> t <span class="ow">in</span> posts <span class="k">if</span> t[<span class="s2">&quot;id&quot;</span>] == <span class="s2">&quot;t3_&quot;</span> + thread), posts[<span class="mi">0</span>] <span class="k">if</span> posts <span class="k">else</span> {})
+    title = re.search(<span class="sa">r</span><span class="s2">&quot;&lt;title&gt;([\s\S]*?)&lt;/title&gt;&quot;</span>, page)
+    <span class="k">return</span> dict(title=old.post.get(<span class="s2">&quot;title&quot;</span>) <span class="ow">or</span> (html.unescape(title[<span class="mi">1</span>]).split(<span class="s2">&quot; : &quot;</span>)[<span class="mi">0</span>] <span class="k">if</span> title <span class="k">else</span> <span class="s2">&quot;&quot;</span>),
+                author=post.get(<span class="s2">&quot;author&quot;</span>, <span class="s2">&quot;&quot;</span>), time=post.get(<span class="s2">&quot;time&quot;</span>, <span class="s2">&quot;&quot;</span>), score=post.get(<span class="s2">&quot;score&quot;</span>, <span class="s2">&quot;&quot;</span>), flair=<span class="s2">&quot;&quot;</span>,
+                link=post.get(<span class="s2">&quot;url&quot;</span>, <span class="s2">&quot;&quot;</span>), media=[], body=post.get(<span class="s2">&quot;text&quot;</span>, <span class="s2">&quot;&quot;</span>), count=<span class="s2">&quot;?&quot;</span>,
+                comments=[(t[<span class="s2">&quot;depth&quot;</span>], t[<span class="s2">&quot;author&quot;</span>] <span class="ow">or</span> <span class="s2">&quot;[deleted]&quot;</span>, t[<span class="s2">&quot;score&quot;</span>].split()[<span class="mi">0</span>] <span class="k">if</span> t[<span class="s2">&quot;score&quot;</span>] <span class="k">else</span> <span class="s2">&quot;&quot;</span>, t[<span class="s2">&quot;time&quot;</span>], t[<span class="s2">&quot;text&quot;</span>])
+                          <span class="k">for</span> t <span class="ow">in</span> old.things <span class="k">if</span> t[<span class="s2">&quot;type&quot;</span>] == <span class="s2">&quot;comment&quot;</span>])
+
+
+<span class="k">def</span> <span class="nf">bare_text</span>(page, thread, address):
+    <span class="sd">&quot;&quot;&quot;For the few pages of early 2018 that fit none of the three: the words of the page, one below the other.&quot;&quot;&quot;</span>
+    x = re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;(script|style)[\s\S]*?&lt;/\1&gt;&quot;</span>, <span class="s2">&quot; &quot;</span>, page)
+    x = html.unescape(re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;[^&gt;]+&gt;&quot;</span>, <span class="s2">&quot;&quot;</span>, re.sub(<span class="sa">r</span><span class="s2">&quot;&lt;(/p|br|/div|/h\d)[^&gt;]*&gt;&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, x)))
+    x = re.sub(<span class="sa">r</span><span class="s2">&quot;\n\s*\n+&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, x)
+    begin, end = x.find(<span class="s2">&quot;Posted byu/&quot;</span>), x.find(<span class="s2">&quot;Community Details&quot;</span>)
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;# </span>{thread}<span class="s2"> (page text, 2018 layout)</span>\n\n<span class="s2">Source: </span>{address}\n\n{x[begin:end]}<span class="s2">&quot;</span> <span class="k">if</span> <span class="mi">0</span> &lt;= begin &lt; end <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="c1"># ---- The form in which the project saved the text</span>
+
+BUTTONS = {<span class="s2">&quot;Reply&quot;</span>, <span class="s2">&quot;reply&quot;</span>, <span class="s2">&quot;Report&quot;</span>, <span class="s2">&quot;report&quot;</span>, <span class="s2">&quot;share&quot;</span>, <span class="s2">&quot;Share&quot;</span>, <span class="s2">&quot;Save&quot;</span>, <span class="s2">&quot;save&quot;</span>, <span class="s2">&quot;•&quot;</span>, <span class="s2">&quot;more reply&quot;</span>, <span class="s2">&quot;more replies&quot;</span>, <span class="s2">&quot;Read more&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">clean</span>(x, left_out):
+    <span class="sd">&quot;&quot;&quot;Without the words of buttons, email addresses, links to private profiles, and the lines of left-out.tsv.&quot;&quot;&quot;</span>
+    out, author = [], <span class="kc">None</span>
+    <span class="k">for</span> line <span class="ow">in</span> x.split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>):
+        m = re.match(<span class="sa">r</span><span class="s2">&quot; *- \*\*.*?\*\* · u/(\S+)&quot;</span>, line)
+        <span class="k">if</span> m:
+            author = m[<span class="mi">1</span>]
+            out.append(line.rstrip(<span class="s2">&quot; ·&quot;</span>))
+            <span class="k">continue</span>
+        words = line.strip()
+        <span class="k">if</span> author <span class="ow">and</span> (words <span class="ow">in</span> BUTTONS <span class="ow">or</span> words == author):
+            <span class="k">continue</span>
+        <span class="k">if</span> hashlib.sha256(words.encode()).hexdigest() <span class="ow">in</span> left_out:
+            line = re.match(<span class="s2">&quot; *&quot;</span>, line)[<span class="mi">0</span>] + <span class="s2">&quot;[line left out: private details]&quot;</span>
+        line = re.sub(<span class="sa">r</span><span class="s2">&quot;[\w.+-]+@[\w-]+\.[\w.]+&quot;</span>, <span class="s2">&quot;[email left out]&quot;</span>, line)
+        line = re.sub(<span class="sa">r</span><span class="s2">&quot;\(?https?://(m\.|www\.)?facebook\.com/profile[^\s)\]&gt;]*\)?&quot;</span>, <span class="s2">&quot;[profile link left out]&quot;</span>, line)
+        out.append(line.rstrip())
+    <span class="k">return</span> re.sub(<span class="sa">r</span><span class="s2">&quot;\n{3,}&quot;</span>, <span class="s2">&quot;</span>\n\n<span class="s2">&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(out)).rstrip() + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">short_date</span>(when):
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{MONTHS[int(when[<span class="mi">5</span>:<span class="mi">7</span>]) - <span class="mi">1</span>]}<span class="s2"> </span>{when[<span class="mi">8</span>:<span class="mi">10</span>]}<span class="s2"> &#39;</span>{when[<span class="mi">2</span>:<span class="mi">4</span>]}<span class="s2">&quot;</span> <span class="k">if</span> when <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">write_text</span>(row, post, got_comments, left_out):
+    <span class="sd">&quot;&quot;&quot;form of the list: &quot;threads&quot; and &quot;wayback&quot; are two forms of the archived text, &quot;mirror&quot; that of the other copy of Reddit.&quot;&quot;&quot;</span>
+    form, found, count = row[<span class="s2">&quot;form&quot;</span>], post[<span class="s2">&quot;comments&quot;</span>], post[<span class="s2">&quot;count&quot;</span>]
+    bold = <span class="s2">&quot;&quot;</span> <span class="k">if</span> form == <span class="s2">&quot;wayback&quot;</span> <span class="k">else</span> <span class="s2">&quot;**&quot;</span>
+    date = short_date <span class="k">if</span> form == <span class="s2">&quot;mirror&quot;</span> <span class="k">else</span> <span class="k">lambda</span> when: when
+    <span class="k">if</span> form == <span class="s2">&quot;mirror&quot;</span>:
+        head = <span class="sa">f</span><span class="s2">&quot;r/UnfavorableSemicircle · u/</span>{post[<span class="s1">&#39;author&#39;</span>]}<span class="s2"> · </span>{date(post[<span class="s1">&#39;time&#39;</span>])}<span class="s2">&quot;</span>
+        head += <span class="sa">f</span><span class="s2">&quot; · **</span>{post[<span class="s1">&#39;score&#39;</span>]}<span class="s2">** points&quot;</span> <span class="k">if</span> post[<span class="s2">&quot;score&quot;</span>] != <span class="s2">&quot;&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+        head += <span class="sa">f</span><span class="s2">&quot; · flair: </span>{post[<span class="s1">&#39;flair&#39;</span>]}<span class="s2">&quot;</span> <span class="k">if</span> post[<span class="s2">&quot;flair&quot;</span>] <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">else</span>:
+        head = <span class="sa">f</span><span class="s2">&quot;r/UnfavorableSemicircle · u/</span>{post[<span class="s1">&#39;author&#39;</span>]}<span class="s2"> · </span>{post[<span class="s1">&#39;time&#39;</span>]}<span class="s2"> · </span>{post[<span class="s1">&#39;score&#39;</span>]}<span class="s2"> points · flair: </span>{post[<span class="s1">&#39;flair&#39;</span>]}<span class="s2">&quot;</span>
+    out = [<span class="sa">f</span><span class="s2">&quot;# </span>{post[<span class="s1">&#39;title&#39;</span>]}<span class="s2">&quot;</span>, <span class="s2">&quot;&quot;</span>, head, <span class="sa">f</span><span class="s2">&quot;Source: </span>{row[<span class="s1">&#39;page&#39;</span>]}<span class="s2">&quot;</span>, <span class="sa">f</span><span class="s2">&quot;Link: </span>{post[<span class="s1">&#39;link&#39;</span>]}<span class="s2">&quot;</span>]
+    out += [<span class="sa">f</span><span class="s2">&quot;Media: </span>{x}<span class="s2">&quot;</span> <span class="k">for</span> x <span class="ow">in</span> post[<span class="s2">&quot;media&quot;</span>]] + [<span class="s2">&quot;&quot;</span>, post[<span class="s2">&quot;body&quot;</span>], <span class="s2">&quot;&quot;</span>]
+    <span class="k">if</span> found:
+        out += [<span class="sa">f</span><span class="s2">&quot;## Comments (</span>{len(found)}<span class="s2"> saved of </span>{count}<span class="s2">)&quot;</span>, *([<span class="sa">f</span><span class="s2">&quot;Source: </span>{row[<span class="s1">&#39;comments&#39;</span>]}<span class="s2">&quot;</span>] <span class="k">if</span> got_comments <span class="k">else</span> []), <span class="s2">&quot;&quot;</span>]
+        <span class="k">for</span> depth, author, score, when, words <span class="ow">in</span> found:
+            space = <span class="s2">&quot;    &quot;</span> * depth
+            out.append(<span class="sa">f</span><span class="s2">&quot;</span>{space}<span class="s2">- </span>{bold}{score}{bold}<span class="s2"> · u/</span>{author}<span class="s2"> · </span>{date(when)}\n<span class="s2">&quot;</span> + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{space}<span class="s2">  </span>{x}<span class="s2">&quot;</span> <span class="k">for</span> x <span class="ow">in</span> words.split(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)) + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    <span class="k">elif</span> count == <span class="s2">&quot;0&quot;</span>:
+        out.append(<span class="s2">&quot;## Comments (0)&quot;</span>)
+    <span class="k">else</span>:
+        out.append(<span class="sa">f</span><span class="s2">&quot;## Comments (none saved of </span>{count}{<span class="s1">&#39;: ERR404&#39;</span> <span class="k">if</span> form == <span class="s1">&#39;wayback&#39;</span> <span class="ow">and</span> <span class="ow">not</span> got_comments <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">)&quot;</span>)
+    x = <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>.join(out) + <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>
+    <span class="k">return</span> x <span class="k">if</span> form == <span class="s2">&quot;wayback&quot;</span> <span class="k">else</span> clean(x, left_out)
+
+
+<span class="k">def</span> <span class="nf">convert</span>(row, page, comments, left_out):
+    <span class="sd">&quot;&quot;&quot;The text of one thread, or None if the page does not show it.&quot;&quot;&quot;</span>
+    <span class="k">if</span> row[<span class="s2">&quot;form&quot;</span>] == <span class="s2">&quot;html&quot;</span>:
+        <span class="k">return</span> page <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;t3_</span>{row[<span class="s1">&#39;id&#39;</span>]}<span class="s2">&quot;</span> <span class="ow">in</span> page <span class="ow">or</span> <span class="s2">&quot;commentarea&quot;</span> <span class="ow">in</span> page <span class="k">else</span> <span class="kc">None</span>
+    page, comments = strip(page), strip(comments) <span class="k">if</span> comments <span class="k">else</span> <span class="kc">None</span>
+    <span class="c1"># In the form &quot;wayback&quot; only the page with the comments counted, not those that stand on the first page</span>
+    post = newest_layout(page, comments <span class="ow">or</span> (<span class="s2">&quot; &quot;</span> <span class="k">if</span> row[<span class="s2">&quot;form&quot;</span>] == <span class="s2">&quot;wayback&quot;</span> <span class="k">else</span> <span class="kc">None</span>)) <span class="ow">or</span> middle_layout(page, row[<span class="s2">&quot;id&quot;</span>]) <span class="ow">or</span> oldest_layout(page, row[<span class="s2">&quot;id&quot;</span>])
+    <span class="k">if</span> post:
+        <span class="k">return</span> write_text(row, post, comments <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>, left_out)
+    bare = bare_text(page, row[<span class="s2">&quot;id&quot;</span>], row[<span class="s2">&quot;page&quot;</span>])
+    <span class="k">return</span> clean(bare, left_out) <span class="k">if</span> bare <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="c1"># ---- The program</span>
+
+<span class="k">def</span> <span class="nf">table</span>(name):
+    path = LISTS / name
+    <span class="k">if</span> <span class="ow">not</span> path.is_file():
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The list </span>{path}<span class="s2"> is missing. It belongs to this program.&quot;</span>)
+    <span class="k">with</span> open(path, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+
+
+<span class="k">def</span> <span class="nf">checksum</span>(data):
+    <span class="k">return</span> hashlib.sha256(data).hexdigest()
+
+
+<span class="k">def</span> <span class="nf">compare</span>(row, data):
+    <span class="k">if</span> row[<span class="s2">&quot;form&quot;</span>] == <span class="s2">&quot;mirror&quot;</span>:
+        <span class="k">return</span> <span class="s2">&quot;identical&quot;</span> <span class="k">if</span> checksum(data) == row[<span class="s2">&quot;sha256&quot;</span>] <span class="k">else</span> <span class="s2">&quot;other form&quot;</span>
+    <span class="k">return</span> <span class="s2">&quot;identical&quot;</span> <span class="k">if</span> checksum(data) == row[<span class="s2">&quot;sha256&quot;</span>] <span class="k">else</span> <span class="s2">&quot;differs&quot;</span>
+
+
+WORDS = {<span class="s2">&quot;identical&quot;</span>: <span class="s2">&quot;identical to the saved form&quot;</span>, <span class="s2">&quot;differs&quot;</span>: <span class="s2">&quot;DIFFERS from the saved form&quot;</span>,
+         <span class="s2">&quot;other form&quot;</span>: <span class="s2">&quot;from the archive; the saved form came from another copy of Reddit&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">time_text</span>(rows):
+    requests = sum(<span class="mi">1</span> + bool(r[<span class="s2">&quot;comments&quot;</span>]) <span class="k">for</span> r <span class="ow">in</span> rows)
+    minutes = requests * <span class="mi">12</span> / <span class="mi">60</span>                           <span class="c1"># as measured: the archive often takes some seconds to answer</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{requests}<span class="s2"> requests, about </span>{max(<span class="mi">2</span>, minutes):<span class="s2">.0f</span>}<span class="s2"> minutes&quot;</span> <span class="k">if</span> minutes &lt; <span class="mi">90</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{requests}<span class="s2"> requests, about </span>{minutes / <span class="mi">60</span>:<span class="s2">.0f</span>}<span class="s2"> hours&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument(<span class="s2">&quot;--needed&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;the threads that a program or a citation needs (this is the default)&quot;</span>)
+    choice.add_argument(<span class="s2">&quot;--all&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;all threads&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;--list&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;only show the chosen threads&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;thread&quot;</span>, nargs=<span class="s2">&quot;*&quot;</span>, help=<span class="s2">&quot;the number of a thread, such as 4gcizc&quot;</span>)
+    given = parser.parse_args()
+    <span class="k">if</span> given.thread <span class="ow">and</span> (given.all <span class="ow">or</span> given.needed):
+        parser.error(<span class="s2">&quot;give either numbers of threads, or --all or --needed&quot;</span>)
+    rows = table(<span class="s2">&quot;threads.tsv&quot;</span>)
+    left_out = {r[<span class="s2">&quot;sha256&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> table(<span class="s2">&quot;left-out.tsv&quot;</span>)}
+    <span class="k">if</span> given.thread:
+        wanted = [t.lower() <span class="k">for</span> t <span class="ow">in</span> given.thread]
+        <span class="k">if</span> unknown := sorted(set(wanted) - {r[<span class="s2">&quot;id&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> rows}):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;Not in the list </span>{LISTS / <span class="s1">&#39;threads.tsv&#39;</span>}<span class="s2">: </span>{<span class="s1">&#39;, &#39;</span>.join(unknown)}<span class="s2">&quot;</span>)
+        rows = [r <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> r[<span class="s2">&quot;id&quot;</span>] <span class="ow">in</span> wanted]
+    <span class="k">elif</span> <span class="ow">not</span> given.all:
+        rows = [r <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> r[<span class="s2">&quot;needed_by&quot;</span>]]
+    here = [r <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> (ROOT / r[<span class="s2">&quot;file&quot;</span>]).is_file()]
+    missing = [r <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> <span class="ow">not</span> (ROOT / r[<span class="s2">&quot;file&quot;</span>]).is_file()]
+    without = [r <span class="k">for</span> r <span class="ow">in</span> missing <span class="k">if</span> <span class="ow">not</span> r[<span class="s2">&quot;page&quot;</span>]]
+    missing = [r <span class="k">for</span> r <span class="ow">in</span> missing <span class="k">if</span> r[<span class="s2">&quot;page&quot;</span>]]
+    <span class="k">if</span> given.list:
+        <span class="k">for</span> r <span class="ow">in</span> rows:
+            state = <span class="s2">&quot;here&quot;</span> <span class="k">if</span> r <span class="ow">in</span> here <span class="k">else</span> <span class="s2">&quot;not archived&quot;</span> <span class="k">if</span> <span class="ow">not</span> r[<span class="s2">&quot;page&quot;</span>] <span class="k">else</span> <span class="s2">&quot;to fetch&quot;</span>
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{r[<span class="s1">&#39;id&#39;</span>]:<span class="s2">8</span>}<span class="s2"> </span>{r[<span class="s1">&#39;date&#39;</span>]:<span class="s2">10</span>}<span class="s2"> </span>{state:<span class="s2">13</span>}{r[<span class="s1">&#39;title&#39;</span>][:<span class="mi">80</span>]}<span class="s2">&quot;</span> + (<span class="sa">f</span><span class="s2">&quot;  [</span>{r[<span class="s1">&#39;needed_by&#39;</span>]}<span class="s2">]&quot;</span> <span class="k">if</span> r[<span class="s2">&quot;needed_by&quot;</span>] <span class="k">else</span> <span class="s2">&quot;&quot;</span>))
+    results = {}
+    <span class="k">for</span> r <span class="ow">in</span> here:
+        results.setdefault(compare(r, (ROOT / r[<span class="s2">&quot;file&quot;</span>]).read_bytes()), []).append(r[<span class="s2">&quot;id&quot;</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(rows)}<span class="s2"> files chosen: </span>{len(here)}<span class="s2"> are here, </span>{len(missing)}<span class="s2"> to fetch</span>{<span class="sa">f</span><span class="s1">&#39; (</span>{time_text(missing)}<span class="s1">)&#39;</span> <span class="k">if</span> missing <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(without)}<span class="s2"> not in the archive.&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">if</span> here:
+        print(<span class="s2">&quot;Of those here: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{len(v)}<span class="s2"> </span>{WORDS[k]}<span class="s2">&quot;</span> <span class="k">for</span> k, v <span class="ow">in</span> results.items()) + <span class="s2">&quot;.&quot;</span>)
+    <span class="k">if</span> without:
+        print(<span class="s2">&quot;No archived copy is known of: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(r[<span class="s2">&quot;id&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> without) + <span class="s2">&quot;. The list has the Reddit address.&quot;</span>)
+    <span class="k">if</span> given.list <span class="ow">or</span> <span class="ow">not</span> missing:
+        <span class="k">return</span> <span class="mi">0</span>
+    print(<span class="s2">&quot;Archived copies may show comments that their authors have since deleted. Please do not republish them.</span>\n<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    new, problem, before = {}, <span class="kc">None</span>, (<span class="kc">None</span>, <span class="kc">None</span>)
+    <span class="k">try</span>:
+        <span class="k">for</span> k, r <span class="ow">in</span> enumerate(missing, <span class="mi">1</span>):
+            page = before[<span class="mi">1</span>] <span class="k">if</span> before[<span class="mi">0</span>] == r[<span class="s2">&quot;page&quot;</span>] <span class="k">else</span> fetch(r[<span class="s2">&quot;page&quot;</span>])   <span class="c1"># two files may come from one page</span>
+            before = r[<span class="s2">&quot;page&quot;</span>], page
+            comments = fetch(r[<span class="s2">&quot;comments&quot;</span>]) <span class="k">if</span> page <span class="ow">and</span> r[<span class="s2">&quot;comments&quot;</span>] <span class="k">else</span> <span class="kc">None</span>
+            words = convert(r, page, comments, left_out) <span class="k">if</span> page <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">if</span> words <span class="ow">is</span> <span class="kc">None</span>:
+                result = <span class="s2">&quot;NOT SAVED: the archive &quot;</span> + (<span class="s2">&quot;does not have this copy&quot;</span> <span class="k">if</span> page <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">&quot;gave a page without the thread&quot;</span>)
+                new.setdefault(<span class="s2">&quot;not saved&quot;</span>, []).append(r[<span class="s2">&quot;id&quot;</span>])
+            <span class="k">else</span>:
+                data, path = words.encode(<span class="s2">&quot;utf-8&quot;</span>), ROOT / r[<span class="s2">&quot;file&quot;</span>]
+                path.parent.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+                part = path.with_name(path.name + <span class="s2">&quot;.part&quot;</span>)
+                part.write_bytes(data)
+                os.replace(part, path)
+                kind = compare(r, data)
+                new.setdefault(kind, []).append(r[<span class="s2">&quot;id&quot;</span>])
+                result = WORDS[kind]
+                <span class="k">if</span> r[<span class="s2">&quot;comments&quot;</span>] <span class="ow">and</span> comments <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> kind != <span class="s2">&quot;identical&quot;</span>:
+                    result += <span class="s2">&quot; (the archive did not give the page with its comments)&quot;</span>
+                <span class="k">elif</span> kind != <span class="s2">&quot;identical&quot;</span> <span class="ow">and</span> (m := re.search(<span class="sa">r</span><span class="s2">&quot;^## Comments \((\d+) saved of (\S+)\)&quot;</span>, words, re.M)):
+                    result += <span class="sa">f</span><span class="s2">&quot; (</span>{m[<span class="mi">1</span>]}<span class="s2"> of </span>{m[<span class="mi">2</span>]}<span class="s2"> comments)&quot;</span>
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{k:<span class="s2">4</span>}<span class="s2"> of </span>{len(missing)}<span class="s2">  </span>{r[<span class="s1">&#39;id&#39;</span>]:<span class="s2">8</span>}<span class="s2"> </span>{r[<span class="s1">&#39;title&#39;</span>][:<span class="mi">50</span>]:<span class="s2">50</span>}<span class="s2">  </span>{result}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">except</span> Stop <span class="k">as</span> stop:
+        problem = str(stop)
+    <span class="k">except</span> KeyboardInterrupt:
+        problem = <span class="s2">&quot;Stopped by hand.&quot;</span>
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        problem = <span class="sa">f</span><span class="s2">&quot;A file could not be written: </span>{error}<span class="s2">&quot;</span>
+    print(<span class="s2">&quot;</span>\n<span class="s2">Fetched: &quot;</span> + (<span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{len(v)}<span class="s2"> </span>{WORDS.get(k, k)}<span class="s2">&quot;</span> <span class="k">for</span> k, v <span class="ow">in</span> new.items()) <span class="ow">or</span> <span class="s2">&quot;nothing&quot;</span>) + <span class="s2">&quot;.&quot;</span>)
+    <span class="k">for</span> kind <span class="ow">in</span> (<span class="s2">&quot;differs&quot;</span>, <span class="s2">&quot;not saved&quot;</span>):
+        <span class="k">if</span> kind <span class="ow">in</span> new:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{WORDS.get(kind, kind).capitalize()}<span class="s2">: </span>{<span class="s1">&#39;, &#39;</span>.join(new[kind])}<span class="s2">&quot;</span>)
+    <span class="k">if</span> problem:
+        print(<span class="sa">f</span><span class="s2">&quot;STOPPED. </span>{problem}\n{len(missing) - sum(map(len, new.values()))}<span class="s2"> threads are left. The same command goes on from here; &quot;</span>
+              <span class="s2">&quot;after a refusal, wait some hours first.&quot;</span>)
+        <span class="k">return</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="k">if</span> <span class="s2">&quot;not saved&quot;</span> <span class="ow">in</span> new <span class="k">else</span> <span class="mi">0</span>
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    sys.exit(main())
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="match.py"><meta property="og:description" content="Search many images for a crop that looks like the target picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/sources-study/match.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>match.py · Unfavorable Semicircle</title><meta name="description" content="Search many images for a crop that looks like the target picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/sources-study/">analysis/sources-study/</a></p><h1>match.py</h1><p>Search many images for a crop that looks like the target picture.</p><p class="dim">38 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/sources-study/match.py">Open the plain file</a> · <button type="button" class="site-save" data-save="match.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li><li><a href="../../../../wiki/answers-tested.html">Testing the creator&#x27;s answers</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html#brill-among-public-pictures-of-the-sun">BRILL among public pictures of the sun</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Search many images for a crop that looks like the target picture.</span>
+<span class="sd">usage: match.py target_clean.png out.tsv dir [dir...]</span>
+<span class="sd">Target is reduced to 50x50 ranks. Each image is tried plain and negative, in 4 rotations x 2 flips, with the</span>
+<span class="sd">crop window from 35% to 100% of the short side (and two stretches). For the best windows the crop is</span>
+<span class="sd">contrast-equalised, as the target was, and scored by rank correlation. Two scores are written:</span>
+<span class="sd"> all  = rank correlation over the whole picture</span>
+<span class="sd"> fine = correlation after removing broad gradients (needs the disc, dot and edge in the right places)&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys, glob, numpy <span class="k">as</span> np, cv2
+cv2.setNumThreads(<span class="mi">1</span>)
+S=<span class="mi">50</span>
+<span class="k">def</span> <span class="nf">rank</span>(a):  <span class="c1"># equal values share their average rank, or flat black areas would turn into fake gradients</span>
+    _,i,n=np.unique(np.round(a.ravel(),<span class="mi">3</span>),return_inverse=<span class="kc">True</span>,return_counts=<span class="kc">True</span>); e=np.cumsum(n); <span class="k">return</span> (((e-n+e-<span class="mi">1</span>)/<span class="mi">2</span>)[i.ravel()]/a.size).astype(np.float32).reshape(a.shape)
+<span class="k">def</span> <span class="nf">hp</span>(a): <span class="k">return</span> a-cv2.GaussianBlur(a,(<span class="mi">0</span>,<span class="mi">0</span>),<span class="mi">6</span>)
+<span class="k">def</span> <span class="nf">cc</span>(a,b): a=a-a.mean(); b=b-b.mean(); <span class="k">return</span> float((a*b).sum()/np.sqrt((a*a).sum()*(b*b).sum()+<span class="mf">1e-9</span>))
+t=cv2.imread(sys.argv[<span class="mi">1</span>],<span class="mi">0</span>).astype(np.float32); T=rank(cv2.resize(t,(S,S),interpolation=cv2.INTER_AREA)); TH=hp(T)
+rows=[]
+<span class="k">for</span> d <span class="ow">in</span> sys.argv[<span class="mi">3</span>:]:
+    <span class="k">for</span> f <span class="ow">in</span> sorted(glob.glob(d+<span class="s1">&#39;/[0-9]*&#39;</span>)):
+        im=cv2.imread(f,<span class="mi">0</span>)
+        <span class="k">if</span> im <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> min(im.shape)&lt;<span class="mi">60</span>: <span class="k">continue</span>
+        best=(-<span class="mi">9</span>,)*<span class="mi">7</span>
+        base=rank(im.astype(np.float32))
+        <span class="k">for</span> asp <span class="ow">in</span> (<span class="mi">1</span>,<span class="mf">1.33</span>,<span class="mf">0.75</span>):
+          <span class="k">for</span> frac <span class="ow">in</span> (<span class="mi">1</span>,<span class="mf">.85</span>,<span class="mf">.7</span>,<span class="mf">.6</span>,<span class="mf">.5</span>,<span class="mf">.42</span>,<span class="mf">.35</span>):
+            h,w=base.shape; hh=h*asp; k=S/(frac*min(hh,w)); W_,H_=round(w*k),round(hh*k)
+            <span class="k">if</span> min(W_,H_)&lt;S <span class="ow">or</span> max(W_,H_)&gt;<span class="mi">600</span>: <span class="k">continue</span>
+            b=cv2.resize(base,(W_,H_),interpolation=cv2.INTER_AREA)
+            <span class="k">for</span> r <span class="ow">in</span> range(<span class="mi">8</span>):
+                c=np.rot90(b,r%<span class="mi">4</span>); c=c[:,::-<span class="mi">1</span>] <span class="k">if</span> r&gt;<span class="mi">3</span> <span class="k">else</span> c; c=np.ascontiguousarray(c)
+                m=cv2.matchTemplate(c,T,cv2.TM_CCOEFF_NORMED); mh=cv2.matchTemplate(hp(c),TH,cv2.TM_CCOEFF_NORMED)
+                <span class="k">for</span> sg <span class="ow">in</span> (<span class="mi">1</span>,-<span class="mi">1</span>):
+                    <span class="k">for</span> mm <span class="ow">in</span> (m,mh):
+                        y,x=np.unravel_index(np.argmax(mm*sg),mm.shape); q=rank(c[y:y+S,x:x+S])*sg; a=cc(q,T); z=cc(hp(q),TH)
+                        s=a+z
+                        <span class="k">if</span> s&gt;best[<span class="mi">0</span>]: best=(s,a,z,asp,frac,r,sg)
+        rows.append((f,)+best)
+rows.sort(key=<span class="k">lambda</span> r:-r[<span class="mi">1</span>])
+open(sys.argv[<span class="mi">2</span>],<span class="s1">&#39;w&#39;</span>).writelines(<span class="s1">&#39;</span>\t<span class="s1">&#39;</span>.join([r[<span class="mi">0</span>]]+[<span class="sa">f</span><span class="s1">&#39;</span>{v:<span class="s1">.3f</span>}<span class="s1">&#39;</span> <span class="k">for</span> v <span class="ow">in</span> r[<span class="mi">1</span>:]])+<span class="s1">&#39;</span>\n<span class="s1">&#39;</span> <span class="k">for</span> r <span class="ow">in</span> rows)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

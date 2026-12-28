@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="engine_name.py"><meta property="og:description" content="Shows that the noise of 809259 begins with a list that repeats one word about 2,100 times, and that the word is FindInBlueprintManager, a name of the Unreal Engine."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/season-15-files/engine_name.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>engine_name.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the noise of 809259 begins with a list that repeats one word about 2,100 times, and that the word is FindInBlueprintManager, a name of the Unreal Engine.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/season-15-files/">checks/season-15-files/</a></p><h1>engine_name.py</h1><p>Shows that the noise of 809259 begins with a list that repeats one word about 2,100 times, and that the word is FindInBlueprintManager, a name of the Unreal Engine.</p><p class="dim">89 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/season-15-files/engine_name.py">Open the plain file</a> · <button type="button" class="site-save" data-save="engine_name.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the noise of 809259 begins with a list that repeats one word about 2,100 times, and</span>
+<span class="sd">that the word is FindInBlueprintManager, a name of the Unreal Engine. Written to be read.</span>
+
+<span class="sd">    python3 engine_name.py &quot;♐809259-dUPdCbG1qS4.mp4&quot;</span>
+
+<span class="sd">WHY THIS NAME. The engine&#39;s editor keeps a list for finding words in a Blueprint, a program drawn</span>
+<span class="sd">as boxes and lines, and writes this name into the list again and again.</span>
+
+<span class="sd">HOW. The file was opened as sound with one byte for each height, left and right in turn. The list</span>
+<span class="sd">stores two bytes for each letter, the second of which is 0. So all letters stand on one side, one</span>
+<span class="sd">letter for each height: &quot;F&quot; is byte 70, &quot;i&quot; 105, and so on.</span>
+<span class="sd">1. WITHOUT THE NAME. The stretch of 36 heights that returns most often on the right side is looked</span>
+<span class="sd">for, and all its copies are averaged, which removes most of the blur of the compression.</span>
+<span class="sd">2. WITH THE NAME. The 22 letters are laid on the average, at every place, and the program measures</span>
+<span class="sd">how far the two are apart, in steps of 255.</span>
+
+<span class="sd">GIVEN. The name, for step 2, and the part of the sound: from 1.2 to 7.8 seconds.</span>
+
+<span class="sd">CONTROLS. 5,000 other orders of the same letters, and the name backward.</span>
+
+<span class="sd">EXPECTED. The stretch returns 2,097 times, from 1.29 to 7.61 seconds. The name lies 2.1 steps</span>
+<span class="sd">from the average, the best other order of its letters 6.0, and the name backward 10.6.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+NAME = <span class="s2">&quot;FindInBlueprintManager&quot;</span>
+RATE = <span class="mi">44100</span>
+START, SECONDS = <span class="mf">1.2</span>, <span class="mf">6.6</span>
+WIDE = <span class="mi">36</span>                                          <span class="c1"># heights in the stretch that is looked for</span>
+SAME = <span class="mf">0.94</span>
+TREBLE = <span class="mi">15800</span>                                     <span class="c1"># hertz: the video keeps nothing above this</span>
+
+
+<span class="k">def</span> <span class="nf">commonest</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The places of the stretch that returns most often, found from 400 stretches that are spread</span>
+<span class="sd">    over the sound.&quot;&quot;&quot;</span>
+    rows = np.lib.stride_tricks.sliding_window_view(wave.astype(np.float32), WIDE)
+    rows = rows - rows.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    rows /= np.maximum(np.linalg.norm(rows, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>), <span class="mf">0.05</span>)
+    best = np.zeros(<span class="mi">0</span>, int)
+    <span class="k">for</span> start <span class="ow">in</span> np.linspace(<span class="mi">0</span>, len(rows) - <span class="mi">1</span>, <span class="mi">400</span>).astype(int):
+        places = np.flatnonzero(rows @ rows[start] &gt; SAME)
+        <span class="k">if</span> len(places) &gt; len(best):
+            best = places
+    <span class="k">return</span> best[np.r_[<span class="kc">True</span>, np.diff(best) &gt; <span class="mi">5</span>]] <span class="k">if</span> len(best) <span class="k">else</span> best
+
+
+<span class="k">def</span> <span class="nf">as_heard</span>(letters):
+    <span class="sd">&quot;&quot;&quot;The letters between zeros, without the highest pitches, as in the video.&quot;&quot;&quot;</span>
+    row = np.zeros(<span class="mi">256</span>)
+    row[<span class="mi">100</span>:<span class="mi">100</span> + len(letters)] = letters
+    spectrum = np.fft.rfft(row)
+    spectrum[np.fft.rfftfreq(<span class="mi">256</span>, <span class="mi">1</span> / RATE) &gt; TREBLE] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(spectrum, <span class="mi">256</span>)[<span class="mi">100</span>:<span class="mi">100</span> + len(letters)]
+
+
+<span class="k">def</span> <span class="nf">apart</span>(letters, average):
+    <span class="sd">&quot;&quot;&quot;How far the letters are from the average at their best place.&quot;&quot;&quot;</span>
+    row = as_heard(letters)
+    <span class="k">return</span> min(np.abs(average[k:k + len(row)] - row).mean()
+               <span class="k">for</span> k <span class="ow">in</span> range(len(average) - len(row) + <span class="mi">1</span>))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    right = sound(video, RATE, <span class="mi">1</span>, START, SECONDS)
+    places = commonest(right)
+    print(<span class="sa">f</span><span class="s2">&quot;1. The commonest stretch of </span>{WIDE}<span class="s2"> heights on the right side returns </span>{len(places):<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;times, from </span>{START + places[<span class="mi">0</span>] / RATE:<span class="s2">.2f</span>}<span class="s2"> to </span>{START + places[-<span class="mi">1</span>] / RATE:<span class="s2">.2f</span>}<span class="s2"> s&quot;</span>)
+    <span class="c1"># 20 more heights on either side, because the stretch may begin in the middle of the word</span>
+    inner = places[(places &gt;= <span class="mi">20</span>) &amp; (places + WIDE + <span class="mi">20</span> &lt;= len(right))]
+    average = np.mean([right[place - <span class="mi">20</span>:place + WIDE + <span class="mi">20</span>] <span class="k">for</span> place <span class="ow">in</span> inner], axis=<span class="mi">0</span>) * <span class="mi">128</span> + <span class="mi">128</span>
+    print(<span class="s2">&quot;   the average as bytes:&quot;</span>, <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> average))
+    letters = np.frombuffer(NAME.encode(), np.uint8).astype(float)
+    print(<span class="sa">f</span><span class="s2">&quot;2. </span>{NAME}<span class="s2"> is </span>{apart(letters, average):<span class="s2">.1f</span>}<span class="s2"> steps of 255 from the average&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    others = [apart(chance.permutation(letters), average) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">5000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 5,000 other orders of its letters: </span>{min(others):<span class="s2">.1f</span>}<span class="s2"> at best, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(others):<span class="s2">.1f</span>}<span class="s2"> in the middle case; backward </span>{apart(letters[::-<span class="mi">1</span>], average):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

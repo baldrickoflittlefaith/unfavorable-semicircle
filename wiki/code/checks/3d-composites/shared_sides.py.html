@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="shared_sides.py"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/3d-composites/shared_sides.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>shared_sides.py · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/3d-composites/">checks/3d-composites/</a></p><h1>shared_sides.py</h1><p class="dim">363 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/3d-composites/shared_sides.py">Open the plain file</a> · <button type="button" class="site-save" data-save="shared_sides.py" hidden>Download</button> (15 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/breadth.html">BREADTH</a></li><li><a href="../../../../wiki/cullet.html">CULLET</a></li><li><a href="../../../../wiki/diagonal.html">DIAGONAL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Turns videos of plain colours into 3D shapes, and tests that they are shapes. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 shared_sides.py VIDEO [VIDEO ...]    tests videos that are in the folder</span>
+<span class="sd">    python3 shared_sides.py download NAME        fetches a video first. NAME is DIAGONAL (5 MB),</span>
+<span class="sd">                                                 SLIM (four videos, 36 MB), BREADTH (62 MB) or</span>
+<span class="sd">                                                 CULLET (236 MB)</span>
+<span class="sd">    python3 shared_sides.py POINT_composite.full.png</span>
+<span class="sd">                                                 POINT, from the community&#39;s picture of its colours</span>
+
+<span class="sd">THE IDEA. A colour is three numbers: red, green and blue. Three numbers are also a place in space.</span>
+<span class="sd">So a video of plain colours is a list of places. In some videos three frames are the three corners</span>
+<span class="sd">of a triangle, and all triangles together are the surface of a solid thing.</span>
+
+<span class="sd">THE TEST. On the surface of a solid, all triangles are listed the same way round, say clockwise.</span>
+<span class="sd">Then two neighbours pass along the side they share in OPPOSITE directions:</span>
+
+<span class="sd">         B</span>
+<span class="sd">       / | \         the left triangle   A B C   goes from B to C,</span>
+<span class="sd">      A  |  D        the right triangle  C B D   goes from C to B.</span>
+<span class="sd">       \ | /</span>
+<span class="sd">         C</span>
+
+<span class="sd">A flat picture or a slow change of colour has no reason to obey this rule. There, both directions</span>
+<span class="sd">are equally frequent: 50%.</span>
+
+<span class="sd">THE CONTROL. The same count, with the groups of three begun one and two frames too late. The</span>
+<span class="sd">colours and their order are the same, only the triangles are wrong. The rule must then fail.</span>
+
+<span class="sd">EXPECTED, share of opposite directions, and the two controls:</span>
+<span class="sd">    CULLET 97%, 14%, 33%     SLIM 96%, 38%, 38%       BREADTH 1 85%, 23%, 39%</span>
+<span class="sd">    POINT  98%, 44%, 16%     DIAGONAL 81%, 44%, 47%   LOCK, a flat picture: 49%, 51%, 46%</span>
+<span class="sd">A control far below 50% is no fault: wrongly cut triangles can repeat a side in the same direction.</span>
+<span class="sd">The rule fails there too.</span>
+
+<span class="sd">LIMITS. The sides must be longer than the errors of the video. The squares of STEM are too small:</span>
+<span class="sd">it gives 65%, 56%, 61%, which shows nothing. The program shape.py tests STEM in another way.</span>
+
+<span class="sd">GIVEN, because the wiki found it by other tests: in CULLET, POINT, STEM and BREADTH two triangles</span>
+<span class="sd">in a row are the two halves of one four-cornered face, so their common side is not counted.</span>
+<span class="sd">BREADTH left out 12 of every 102 places of its list. SLIM has two frames too many at the start of</span>
+<span class="sd">each video. CHOSEN, once for all videos and after a few trials: the numbers EQUAL, LONG and WIDE</span>
+<span class="sd">below.</span>
+
+<span class="sd">WRITES for each list NAME.obj, the triangles, for Blender and other 3D programs, and NAME.png, a</span>
+<span class="sd">picture. Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+EQUAL = <span class="mf">1.0</span>  <span class="c1"># two corners are the same if they are nearer than this, in steps of a colour</span>
+LONG = <span class="mf">3.0</span>  <span class="c1"># a side counts if it is longer than this</span>
+WIDE = <span class="mf">1.5</span>  <span class="c1"># and if the third corner is at least this far away from it</span>
+REACH = <span class="mi">64</span>  <span class="c1"># each triangle is compared with the next 64 of the list</span>
+
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/&quot;</span>
+DOWNLOADS = {  <span class="c1"># path at the Internet Archive, and the checksum (SHA-1) that it states</span>
+    <span class="s2">&quot;DIAGONAL&quot;</span>: [
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">DIAGONAL-9m3XuGbURi4.webm&quot;</span>, <span class="s2">&quot;b623fa7541adc0552612c5d6395807ab02ace170&quot;</span>)
+    ],
+    <span class="s2">&quot;SLIM&quot;</span>: [
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">SLIM 0-TZzDa-e1nJs.webm&quot;</span>, <span class="s2">&quot;ac5bc1bc2d264914b276870ec25b95897146f323&quot;</span>),
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">SLIM 1-7aTUD2s0lDA.webm&quot;</span>, <span class="s2">&quot;16ed954714d646ae9dcf92a0ec425adbddca971e&quot;</span>),
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">SLIM 2-lIx4kwmklU4.webm&quot;</span>, <span class="s2">&quot;e4ec49d0f6a001da9cb5798d1f18075b23fd6288&quot;</span>),
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">SLIM 3-DezMGw0g5W0.webm&quot;</span>, <span class="s2">&quot;40d9c00c16f99a6f589de6eba13bee0390cc1d35&quot;</span>),
+    ],
+    <span class="s2">&quot;BREADTH&quot;</span>: [
+        (<span class="s2">&quot;youtube2/</span>\u2650<span class="s2">BREADTH 1-YjNPCIEXtEU.webm&quot;</span>, <span class="s2">&quot;9522833cf65f081026941ba166df130b883452df&quot;</span>)
+    ],
+    <span class="s2">&quot;CULLET&quot;</span>: [(<span class="s2">&quot;other/</span>\u2650\u2650<span class="s2">CULLET.mp4&quot;</span>, <span class="s2">&quot;b249089549110e02c22bde0154951cce45cacd2f&quot;</span>)],
+}
+
+
+<span class="c1"># ------------------------------------------------ From a video to a list of places</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(name):
+    <span class="sd">&quot;&quot;&quot;Downloads the videos of one name and returns the names of the files.&quot;&quot;&quot;</span>
+    files = []
+    <span class="k">for</span> path, sha1 <span class="ow">in</span> DOWNLOADS[name]:
+        file_name = os.path.basename(path)
+        <span class="k">if</span> <span class="ow">not</span> os.path.exists(file_name):
+            address = ADDRESS + urllib.parse.quote(path)
+            print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+            <span class="k">try</span>:
+                urllib.request.urlretrieve(address, file_name + <span class="s2">&quot;.part&quot;</span>)
+            <span class="k">except</span> OSError <span class="k">as</span> error:
+                sys.exit(
+                    <span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>
+                )
+            os.rename(file_name + <span class="s2">&quot;.part&quot;</span>, file_name)
+        <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+            <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != sha1:
+                sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{file_name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+        files.append(file_name)
+    <span class="k">return</span> files
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;One colour for each frame, the average of the whole picture. That makes the small stray</span>
+<span class="sd">    dots and the errors of the video compression small.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">8</span> * <span class="mi">8</span> * <span class="mi">3</span> * <span class="mi">4000</span>):  <span class="c1"># 4,000 frames at a time</span>
+        colours.append(
+            np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>, dtype=np.float32)
+        )
+    <span class="k">if</span> ffmpeg.wait() <span class="ow">or</span> <span class="ow">not</span> colours:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.concatenate(colours)
+
+
+<span class="k">def</span> <span class="nf">picture_colours</span>(picture):
+    <span class="sd">&quot;&quot;&quot;POINT is 5,819 short clips. The community put their colours into one picture, 44 pixels for</span>
+<span class="sd">    a clip. Where a clip is missing the picture is transparent, and the places are marked as</span>
+<span class="sd">    unknown (NaN).&quot;&quot;&quot;</span>
+    pixels = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            picture,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgba&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+        check=<span class="kc">True</span>,
+    ).stdout
+    pixels = np.frombuffer(pixels, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[: <span class="mi">5819</span> * <span class="mi">44</span>]
+    places = pixels[:, :<span class="mi">3</span>].astype(np.float32)
+    places[pixels[:, <span class="mi">3</span>] == <span class="mi">0</span>] = np.nan
+    <span class="k">return</span> places
+
+
+<span class="k">def</span> <span class="nf">put_back_the_gaps</span>(colours):
+    <span class="sd">&quot;&quot;&quot;BREADTH sends 90 of every 102 places of its list. This gives each frame its number in the</span>
+<span class="sd">    full list, by the rule on the wiki. Places that were not sent are unknown (NaN).&quot;&quot;&quot;</span>
+    number = (<span class="mi">102</span> * np.arange(len(colours)) + <span class="mi">414</span>) // <span class="mi">90</span>
+    places = np.full((number[-<span class="mi">1</span>] + <span class="mi">1</span>, <span class="mi">3</span>), np.nan, np.float32)
+    places[number] = colours
+    <span class="k">return</span> places
+
+
+<span class="k">def</span> <span class="nf">read_lists</span>(files):
+    <span class="sd">&quot;&quot;&quot;Returns for each list its name, its places and the number of triangles in one face. The</span>
+<span class="sd">    videos of SLIM continue one another, so they are joined.&quot;&quot;&quot;</span>
+    lists, slim = [], []
+    <span class="k">for</span> file <span class="ow">in</span> files:
+        name = os.path.splitext(os.path.basename(file))[<span class="mi">0</span>].strip(<span class="s2">&quot;</span>\u2650<span class="s2">&quot;</span>)
+        <span class="k">if</span> file.lower().endswith(<span class="s2">&quot;.png&quot;</span>):
+            lists.append((<span class="s2">&quot;POINT&quot;</span>, picture_colours(file), <span class="mi">2</span>))
+            <span class="k">continue</span>
+        colours = frame_colours(file)
+        <span class="k">if</span> <span class="s2">&quot;SLIM&quot;</span> <span class="ow">in</span> name:
+            slim.append((name, colours[<span class="mi">2</span>:]))
+        <span class="k">elif</span> <span class="s2">&quot;BREADTH&quot;</span> <span class="ow">in</span> name:
+            lists.append((name, put_back_the_gaps(colours), <span class="mi">2</span>))
+        <span class="k">else</span>:
+            two_halves = any(word <span class="ow">in</span> name <span class="k">for</span> word <span class="ow">in</span> (<span class="s2">&quot;CULLET&quot;</span>, <span class="s2">&quot;STEM&quot;</span>, <span class="s2">&quot;POINT&quot;</span>))
+            lists.append((name, colours, <span class="mi">2</span> <span class="k">if</span> two_halves <span class="k">else</span> <span class="mi">1</span>))
+    <span class="k">if</span> slim:
+        lists.append((<span class="s2">&quot;SLIM&quot;</span>, np.concatenate([colours <span class="k">for</span> _, colours <span class="ow">in</span> sorted(slim)]), <span class="mi">1</span>))
+    <span class="k">return</span> lists
+
+
+<span class="c1"># ------------------------------------------------ The test</span>
+
+
+<span class="k">def</span> <span class="nf">cut_into_triangles</span>(places, begin):
+    places = places[begin:]
+    <span class="k">return</span> places[: len(places) // <span class="mi">3</span> * <span class="mi">3</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">3</span>)
+
+
+<span class="k">def</span> <span class="nf">count_shared_sides</span>(triangles, triangles_in_a_face):
+    <span class="sd">&quot;&quot;&quot;Counts the sides that two triangles share: passed in opposite directions, and in the same</span>
+<span class="sd">    one.&quot;&quot;&quot;</span>
+    start = triangles  <span class="c1"># side 0 goes from corner 0 to corner 1, and so on</span>
+    end = np.roll(triangles, -<span class="mi">1</span>, axis=<span class="mi">1</span>)
+    side = end - start
+    length = np.linalg.norm(side, axis=<span class="mi">2</span>)
+    twice_the_area = np.linalg.norm(np.cross(side[:, <span class="mi">0</span>], side[:, <span class="mi">1</span>]), axis=<span class="mi">1</span>)[:, <span class="kc">None</span>]
+    width = twice_the_area / np.maximum(length, <span class="mf">1e-6</span>)
+    usable = (length &gt; LONG) &amp; (width &gt; WIDE)  <span class="c1"># false for unknown places</span>
+    face = np.arange(len(triangles)) // triangles_in_a_face
+
+    <span class="k">def</span> <span class="nf">equal</span>(a, b):
+        <span class="k">return</span> np.linalg.norm(a - b, axis=<span class="mi">1</span>) &lt; EQUAL
+
+    opposite = same = <span class="mi">0</span>
+    <span class="k">for</span> later <span class="ow">in</span> range(<span class="mi">1</span>, REACH + <span class="mi">1</span>):
+        other_face = face[:-later] != face[later:]
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>):
+            <span class="k">for</span> j <span class="ow">in</span> range(<span class="mi">3</span>):
+                pair = np.flatnonzero(usable[:-later, i] &amp; usable[later:, j] &amp; other_face)
+                from_1, to_1 = start[pair, i], end[pair, i]
+                from_2, to_2 = start[pair + later, j], end[pair + later, j]
+                opposite += np.count_nonzero(equal(from_1, to_2) &amp; equal(to_1, from_2))
+                same += np.count_nonzero(equal(from_1, from_2) &amp; equal(to_1, to_2))
+    <span class="k">return</span> opposite, same
+
+
+<span class="k">def</span> <span class="nf">test</span>(name, places, triangles_in_a_face):
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{name}<span class="s2">: </span>{len(places):<span class="s2">,</span>}<span class="s2"> places&quot;</span>)
+    <span class="k">for</span> begin, words <span class="ow">in</span> enumerate(
+        (
+            <span class="s2">&quot;groups of three as sent&quot;</span>,
+            <span class="s2">&quot;CONTROL, begun one place late&quot;</span>,
+            <span class="s2">&quot;CONTROL, begun two places late&quot;</span>,
+        )
+    ):
+        opposite, same = count_shared_sides(cut_into_triangles(places, begin), triangles_in_a_face)
+        <span class="k">if</span> opposite + same &lt; <span class="mi">20</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{words:<span class="s2">31</span>}<span class="s2"> only </span>{opposite + same}<span class="s2"> shared sides found: too few to judge&quot;</span>)
+        <span class="k">else</span>:
+            print(
+                <span class="sa">f</span><span class="s2">&quot;   </span>{words:<span class="s2">31</span>}<span class="s2"> </span>{opposite + same:<span class="s2">6,</span>}<span class="s2"> shared sides, &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;</span>{opposite / (opposite + same):<span class="s2">4.0%</span>}<span class="s2"> of them in opposite directions&quot;</span>,
+                flush=<span class="kc">True</span>,
+            )
+
+
+<span class="c1"># ------------------------------------------------ The shape as a file and as a picture</span>
+
+
+<span class="k">def</span> <span class="nf">write_obj</span>(triangles, name):
+    <span class="sd">&quot;&quot;&quot;A text file that 3D programs open: a line for each corner, then one for each triangle.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> file:
+        file.writelines(
+            <span class="s2">&quot;v </span>%.1f<span class="s2"> </span>%.1f<span class="s2"> </span>%.1f\n<span class="s2">&quot;</span> % tuple(corner) <span class="k">for</span> corner <span class="ow">in</span> triangles.reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+        )
+        file.writelines(
+            <span class="s2">&quot;f </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (i, i + <span class="mi">1</span>, i + <span class="mi">2</span>) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">3</span> * len(triangles), <span class="mi">3</span>)
+        )
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(triangles, name, size=<span class="mi">800</span>):
+    <span class="sd">&quot;&quot;&quot;Looks at the shape from the side and a little from above. Every triangle is filled with 20</span>
+<span class="sd">    dots. The farthest dots are drawn first, so that near parts cover them. A triangle is bright</span>
+<span class="sd">    if it faces the light.&quot;&quot;&quot;</span>
+    turn, tilt = np.radians(-<span class="mi">35</span>), np.radians(<span class="mi">24</span>)
+    across = np.array([np.cos(turn), <span class="mi">0</span>, np.sin(turn)])
+    away = np.array([np.sin(turn) * np.cos(tilt), -np.sin(tilt), -np.cos(turn) * np.cos(tilt)])
+    view = np.stack([across, np.cross(across, away), away], axis=<span class="mi">1</span>).astype(np.float32)
+    triangles = triangles[:<span class="mi">200000</span>]
+    corners = triangles @ view
+    low, high = np.percentile(
+        corners.reshape(-<span class="mi">1</span>, <span class="mi">3</span>), (<span class="mf">0.3</span>, <span class="mf">99.7</span>), axis=<span class="mi">0</span>
+    )  <span class="c1"># a few lone dots may be cut off</span>
+    corners = (corners - (low + high) / <span class="mi">2</span>) * <span class="mf">0.9</span> * size / (high - low)[:<span class="mi">2</span>].max()
+    slope = np.cross(corners[:, <span class="mi">1</span>] - corners[:, <span class="mi">0</span>], corners[:, <span class="mi">2</span>] - corners[:, <span class="mi">0</span>])
+    slope /= np.linalg.norm(slope, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>) + <span class="mf">1e-9</span>
+    light = (<span class="mi">35</span> + <span class="mi">215</span> * np.abs(slope @ [<span class="mf">0.48</span>, <span class="mf">0.64</span>, <span class="mf">0.6</span>])).astype(np.uint8)
+    share = (
+        np.random.default_rng(<span class="mi">0</span>).dirichlet([<span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">1</span>], <span class="mi">20</span>).astype(np.float32)
+    )  <span class="c1"># places in a triangle</span>
+    dots = np.einsum(<span class="s2">&quot;dc,tcx-&gt;tdx&quot;</span>, share, corners).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    order = np.argsort(-dots[:, <span class="mi">2</span>])
+    column = (size / <span class="mi">2</span> + dots[order, <span class="mi">0</span>]).astype(int)
+    row = (size / <span class="mi">2</span> - dots[order, <span class="mi">1</span>]).astype(int)
+    seen = (column &gt;= <span class="mi">0</span>) &amp; (column &lt; size) &amp; (row &gt;= <span class="mi">0</span>) &amp; (row &lt; size)
+    picture = np.full((size, size), <span class="mi">12</span>, np.uint8)
+    picture[row[seen], column[seen]] = np.repeat(light, <span class="mi">20</span>)[order][seen]
+    subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-y&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;gray&quot;</span>,
+            <span class="s2">&quot;-s&quot;</span>,
+            <span class="sa">f</span><span class="s2">&quot;</span>{size}<span class="s2">x</span>{size}<span class="s2">&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+            <span class="s2">&quot;-frames:v&quot;</span>,
+            <span class="s2">&quot;1&quot;</span>,
+            <span class="s2">&quot;file:&quot;</span> + name,
+        ],
+        input=picture.tobytes(),
+        check=<span class="kc">True</span>,
+    )
+
+
+<span class="k">def</span> <span class="nf">main</span>(files):
+    lists = read_lists(files)
+    <span class="k">for</span> name, places, triangles_in_a_face <span class="ow">in</span> lists:
+        test(name, places, triangles_in_a_face)
+        triangles = cut_into_triangles(places, <span class="mi">0</span>)
+        triangles = triangles[~np.isnan(triangles).any(axis=(<span class="mi">1</span>, <span class="mi">2</span>))]
+        write_obj(triangles, name + <span class="s2">&quot;.obj&quot;</span>)
+        write_picture(triangles, name + <span class="s2">&quot;.png&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   wrote </span>{name}<span class="s2">.obj, </span>{len(triangles):<span class="s2">,</span>}<span class="s2"> triangles, and </span>{name}<span class="s2">.png&quot;</span>)
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">A surface: most shared sides are passed in opposite directions, &quot;</span>
+        <span class="s2">&quot;and only if the groups of three&quot;</span>
+        <span class="s2">&quot;</span>\n<span class="s2">begin at the right place. About 50%, or nothing found: &quot;</span>
+        <span class="s2">&quot;no surface is shown by this test.&quot;</span>
+    )
+    <span class="k">if</span> any(name == <span class="s2">&quot;SLIM&quot;</span> <span class="k">for</span> name, _, _ <span class="ow">in</span> lists):
+        print(
+            <span class="s2">&quot;SLIM: the triangles are right, but the picture shows only a cloud. &quot;</span>
+            <span class="s2">&quot;Its colours tell WHICH&quot;</span>
+            <span class="s2">&quot;</span>\n<span class="s2">corners are the same and not WHERE they are. slim_surface.py goes on from here.&quot;</span>
+        )
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> <span class="ow">not</span> words <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">if</span> words[<span class="mi">0</span>] == <span class="s2">&quot;download&quot;</span>:
+        <span class="k">if</span> len(words) != <span class="mi">2</span> <span class="ow">or</span> words[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> DOWNLOADS:
+            sys.exit(
+                <span class="s2">&quot;After the word download one of these names is needed: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(DOWNLOADS)
+            )
+        words = fetch(words[<span class="mi">1</span>])
+    <span class="k">for</span> word <span class="ow">in</span> words:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(word):
+            sys.exit(
+                <span class="sa">f</span><span class="s2">&quot;There is no file </span>{word!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+            )
+    main(words)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

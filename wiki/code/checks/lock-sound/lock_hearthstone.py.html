@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_hearthstone.py"><meta property="og:description" content="Shows that the left side of LOCK&#x27;s sound plays the program of the game Hearthstone, backward."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/lock_hearthstone.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_hearthstone.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the left side of LOCK&#x27;s sound plays the program of the game Hearthstone, backward.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>lock_hearthstone.py</h1><p>Shows that the left side of LOCK&#x27;s sound plays the program of the game Hearthstone, backward.</p><p class="dim">134 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/lock_hearthstone.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_hearthstone.py" hidden>Download</button> (7 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the left side of LOCK&#39;s sound plays the program of the game Hearthstone, backward.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 lock_hearthstone.py Hearthstone.exe LOCK.mkv</span>
+
+<span class="sd">LOCK (43 MB) is fetched with get_files.py and files.tsv. The program does NOT fetch</span>
+<span class="sd">Hearthstone.exe. It only reads the reader&#39;s own copy as a list of numbers, never runs it, and</span>
+<span class="sd">prints nothing from it.</span>
+
+<span class="sd">WHERE THE FILE IS LAWFULLY FOUND. It is the file of the game&#39;s Windows version of June 12, 2015,</span>
+<span class="sd">build 9166, with 11,631,664 bytes. The publisher&#39;s update server gives it out in four parts, in</span>
+<span class="sd">     http://dist.blizzard.com.edgesuite.net/hs-pod/beta/NA/4944.direct/base-Win.MPQ</span>
+<span class="sd">and in the updates to 8416, 8834 and 9166 beside it. mpq_member.py and mpq_patch.py, which the</span>
+<span class="sd">page offers with their commands, take the parts out and put them together. A copy of the game from</span>
+<span class="sd">that month has the same file. Other builds agree only in part.</span>
+
+<span class="sd">HOW. A sound program takes each byte of the file, a number from 0 to 255, for one height of the</span>
+<span class="sd">wave. Every 40 seconds, four seconds of the sound are read, one height for each byte, and laid on</span>
+<span class="sd">every place of the file. The best place is noted.</span>
+
+<span class="sd">GIVEN. That one byte lasts 32 samples of LOCK&#39;s 48,000 a second, so that 1,500 bytes are played in</span>
+<span class="sd">a second. Nothing is given about the places. If the file is played backward from beginning to end,</span>
+<span class="sd">all places lie on one line: byte = START - 1,500 x seconds. START is worked out from the places.</span>
+
+<span class="sd">CONTROL. The same pieces not reversed. They have the same pitches and loudness.</span>
+
+<span class="sd">EXPECTED. 38 of the 40 pieces lie on one line, within one byte, with START = 11,236,452. Not</span>
+<span class="sd">reversed, no two do. Pieces fail where the file holds long runs of zeros, which make no sound, or</span>
+<span class="sd">equal rows, which fit in many places. DOOM3.exe is played at the same time (lock_doom3.py) and is</span>
+<span class="sd">not taken out here, which lowers the likeness.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SHA1 = <span class="s2">&quot;3bba35fad206ef5cdd44049a378bf63e4ad82562&quot;</span>         <span class="c1"># Hearthstone.exe, build 9166</span>
+SAMPLES_A_SECOND = <span class="mi">48000</span>
+SAMPLES_A_BYTE = <span class="mi">32</span>
+BYTES_A_SECOND = SAMPLES_A_SECOND // SAMPLES_A_BYTE       <span class="c1"># 1,500</span>
+SECONDS = range(<span class="mi">50</span>, <span class="mi">1650</span>, <span class="mi">40</span>)                             <span class="c1"># when a piece begins</span>
+PIECE = <span class="mi">4</span> * BYTES_A_SECOND                                <span class="c1"># bytes in a piece of four seconds</span>
+NEAR = <span class="mi">1</span>                                                  <span class="c1"># bytes by which a place may miss the line</span>
+
+
+<span class="k">def</span> <span class="nf">read_heights</span>(video):
+    <span class="sd">&quot;&quot;&quot;The left side of the sound, one height for each byte: the average of its 32 samples.&quot;&quot;&quot;</span>
+    result = subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+         <span class="s2">&quot;pan=mono|c0=c0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_A_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+        stdout=subprocess.PIPE)
+    samples = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> len(samples):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    whole = len(samples) // SAMPLES_A_BYTE * SAMPLES_A_BYTE
+    <span class="k">return</span> samples[:whole].reshape(-<span class="mi">1</span>, SAMPLES_A_BYTE).mean(axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(numbers):
+    <span class="sd">&quot;&quot;&quot;A video does not keep very low tones, so the level of the sound wanders. Each number is</span>
+<span class="sd">    replaced by its difference from the average of the nine around it, in sound and file.&quot;&quot;&quot;</span>
+    numbers = numbers.astype(np.float32)
+    <span class="k">return</span> numbers - np.convolve(numbers, np.ones(<span class="mi">9</span>, np.float32) / <span class="mi">9</span>, <span class="s2">&quot;same&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">best_place</span>(piece, file_numbers, spectrum, size):
+    <span class="sd">&quot;&quot;&quot;Lays a piece on every place of the file. The likeness is 1 if both are the same and 0 if</span>
+<span class="sd">    unrelated. All places are calculated at once, by the Fourier transform.&quot;&quot;&quot;</span>
+    piece = piece - piece.mean()
+    piece = piece / np.linalg.norm(piece)
+    products = np.fft.irfft(spectrum * np.conj(np.fft.rfft(piece, size)), size)
+    products = products[:len(file_numbers) - PIECE + <span class="mi">1</span>]
+    squares = np.r_[<span class="mi">0</span>, np.cumsum(file_numbers.astype(float) ** <span class="mi">2</span>)]
+    power = squares[PIECE:] - squares[:-PIECE]
+    likeness = products / np.sqrt(np.maximum(power, PIECE))      <span class="c1"># empty places count as 1</span>
+    place = int(np.argmax(likeness))
+    <span class="k">return</span> place, likeness[place]
+
+
+<span class="k">def</span> <span class="nf">on_one_line</span>(starts):
+    <span class="sd">&quot;&quot;&quot;How many of the numbers agree within one byte, and with which.&quot;&quot;&quot;</span>
+    counts = [(np.abs(starts - start) &lt;= NEAR).sum() <span class="k">for</span> start <span class="ow">in</span> starts]
+    <span class="k">return</span> max(counts), starts[int(np.argmax(counts))]
+
+
+<span class="k">def</span> <span class="nf">main</span>(file_name, video):
+    <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        data = file.read()
+    <span class="k">if</span> hashlib.sha1(data).hexdigest() != SHA1:
+        print(<span class="s2">&quot;NOTE: this is not Hearthstone.exe of build 9166. Another build agrees in part or &quot;</span>
+              <span class="s2">&quot;not at all.&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{file_name}<span class="s2">: </span>{len(data):<span class="s2">,</span>}<span class="s2"> bytes&quot;</span>)
+    file_numbers = without_slow_changes(np.frombuffer(data, np.uint8))
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(file_numbers) + PIECE)))
+    spectrum = np.fft.rfft(file_numbers, size)
+    heights = without_slow_changes(read_heights(video))
+
+    print(<span class="s2">&quot;    time     reversed: byte  likeness        START      not reversed: likeness&quot;</span>)
+    starts, wrong_starts = [], []
+    <span class="k">for</span> second <span class="ow">in</span> SECONDS:
+        begin = second * BYTES_A_SECOND
+        piece = heights[begin:begin + PIECE]
+        <span class="c1"># Played backwards, the last height of the piece is the byte that comes first in the file</span>
+        place, score = best_place(piece[::-<span class="mi">1</span>], file_numbers, spectrum, size)
+        wrong_place, wrong_score = best_place(piece, file_numbers, spectrum, size)
+        starts.append(place + PIECE + begin)
+        wrong_starts.append(wrong_place - begin)          <span class="c1"># played forwards, this would be constant</span>
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{second // <span class="mi">60</span>:<span class="s2">2d</span>}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">02d</span>}<span class="s2">   </span>{place:<span class="s2">14,</span>}<span class="s2">   </span>{score:<span class="s2">.2f</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{starts[-<span class="mi">1</span>]:<span class="s2">14,</span>}<span class="s2">                 </span>{wrong_score:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    count, start = on_one_line(np.array(starts))
+    wrong_count, _ = on_one_line(np.array(wrong_starts))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{count}<span class="s2"> of </span>{len(starts)}<span class="s2"> pieces lie on one line, within </span>{NEAR}<span class="s2"> byte: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;byte = </span>{start:<span class="s2">,</span>}<span class="s2"> - 1,500 x seconds&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, not reversed: </span>{wrong_count}<span class="s2"> of </span>{len(starts)}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;(1 is the least possible, a piece alone)&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;By luck a piece would fall within </span>{NEAR}<span class="s2"> byte of the line once in &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(data) // (<span class="mi">2</span> * NEAR + <span class="mi">1</span>):<span class="s2">,</span>}<span class="s2"> times.&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(__doc__)
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Run the program without a file name for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

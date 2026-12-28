@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="clean_lists.py"><meta property="og:description" content="Reads the word GREET and the list of characters of MS-DOS in the sound of CLEAN 0."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/clean/clean_lists.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>clean_lists.py · Unfavorable Semicircle</title><meta name="description" content="Reads the word GREET and the list of characters of MS-DOS in the sound of CLEAN 0.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/clean/">checks/clean/</a></p><h1>clean_lists.py</h1><p>Reads the word GREET and the list of characters of MS-DOS in the sound of CLEAN 0.</p><p class="dim">189 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/clean/clean_lists.py">Open the plain file</a> · <button type="button" class="site-save" data-save="clean_lists.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the word GREET and the list of characters of MS-DOS in the sound of CLEAN 0.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 clean_lists.py &quot;♐CLEAN 0-RqJooF8SNL8.webm&quot; &quot;♐CLEAN 0.mp4&quot;</span>
+
+<span class="sd">These are two copies of the same video, from the archives of 2019 and 2023. One of them is enough;</span>
+<span class="sd">the second part uses the first name only.</span>
+
+<span class="sd">WHAT IT SHOWS. Somebody opened text files as if they were sound recordings. In a text file every</span>
+<span class="sd">character is a number (A is 65), and in a sound every number is the height of the wave at one</span>
+<span class="sd">moment. So the heights of the wave are the numbers of the characters.</span>
+<span class="sd">1. The right side of the sound opens with one word of five letters, 38 times: GREET.</span>
+<span class="sd">2. The left side is a list of the characters of MS-DOS, one to a line, again and again, and at</span>
+<span class="sd">lower and lower speeds.</span>
+
+<span class="sd">HOW, PART 1. After the word comes a list of the characters from 0 to Z, one to a line. The program</span>
+<span class="sd">lays this list on every moment of the first 1.3 seconds and keeps the best. The wave between the</span>
+<span class="sd">characters is calculated too, so that the moment is exact to a hundredth of a character. The list</span>
+<span class="sd">gives the moment of every character before it, and how a height becomes a number. The five letters are then</span>
+<span class="sd">read as heights and averaged over the rounds. No letter of the word is given to the program.</span>
+
+<span class="sd">HOW, PART 2. The left side repeats itself every 767 characters; 40 rounds are averaged. A line has</span>
+<span class="sd">three characters: the sign and the two of the line end. The heights of 128 lines are compared with</span>
+<span class="sd">the second half of the set of MS-DOS, called code page 437, as Windows writes the same signs. Only</span>
+<span class="sd">signs that both systems have are used. Every place of the round is tried, forward and backward.</span>
+<span class="sd">The first half has the letters of the alphabet in order, which any rising sound would fit, so it</span>
+<span class="sd">is not used for the test. It is printed as text at the place that was found.</span>
+
+<span class="sd">GIVEN. 500 characters a second on the right; on the left 3,125 from 0:11, 781 from 0:43 and 100 from</span>
+<span class="sd">12:10; 767 characters in a round; and</span>
+<span class="sd">the list from 0 to Z. The height 0 is the number 128, the middle of 0 to 255.</span>
+
+<span class="sd">CONTROLS. 1: the list from 0 to Z at the best other moment, and the word read half a character too</span>
+<span class="sd">late. 2: the best other place of the set of MS-DOS, and other sets of characters at the place</span>
+<span class="sd">found.</span>
+
+<span class="sd">EXPECTED. 1: 38 rounds of 70.8, 81.7, 68.8, 68.8 and 83.6, which is G R E E T (71, 82, 69, 69 and</span>
+<span class="sd">84), nearly the same in both copies. Half a character later there is no word. In the first round</span>
+<span class="sd">the G is blurred, because the sound sets in there. 2: likeness 0.99 at one place, 0.64 at most at</span>
+<span class="sd">any other, and 0.55 at most for the other sets there.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py. The video is fetched with get_files.py.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, sound
+
+RATE = <span class="mi">44100</span>
+SILENCE = <span class="mi">128</span>
+STRETCHES = ((<span class="mf">11.0</span>, <span class="mi">3125</span>), (<span class="mf">43.0</span>, <span class="mi">781</span>), (<span class="mf">730.0</span>, <span class="mi">100</span>))      <span class="c1"># seconds, characters a second</span>
+OTHER_SETS = (<span class="s2">&quot;cp850&quot;</span>, <span class="s2">&quot;cp852&quot;</span>, <span class="s2">&quot;cp857&quot;</span>, <span class="s2">&quot;mac_roman&quot;</span>, <span class="s2">&quot;latin_1&quot;</span>, <span class="s2">&quot;cp1250&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">as_numbers</span>(wave):
+    <span class="k">return</span> wave * <span class="mi">128</span> + SILENCE
+
+
+<span class="k">def</span> <span class="nf">at</span>(wave, moments):
+    <span class="sd">&quot;&quot;&quot;The height at moments that may lie between two samples.&quot;&quot;&quot;</span>
+    whole = np.floor(moments).astype(int)
+    part = moments - whole
+    <span class="k">return</span> wave[whole] * (<span class="mi">1</span> - part) + wave[whole + <span class="mi">1</span>] * part
+
+
+<span class="k">def</span> <span class="nf">text</span>(numbers):
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(chr(n) <span class="k">if</span> <span class="mi">32</span> &lt;= n &lt; <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> n <span class="ow">in</span> np.round(numbers).astype(int))
+
+
+<span class="c1"># ------------------------------------------------------------- Part 1, the right side</span>
+
+<span class="k">def</span> <span class="nf">pulse</span>(distance, highest):
+    <span class="sd">&quot;&quot;&quot;What one character does to the wave at a distance from its moment, counted in characters.</span>
+<span class="sd">    A sound program lets the wave run smoothly through the numbers, which makes ripples beside</span>
+<span class="sd">    them. `highest` is the highest pitch that is left, 1 for all that 500 characters a second can</span>
+<span class="sd">    make. The ripples are followed for nine characters.&quot;&quot;&quot;</span>
+    fading = np.cos(np.pi * np.clip(distance / <span class="mi">18</span>, -<span class="mf">0.5</span>, <span class="mf">0.5</span>)) ** <span class="mi">2</span>
+    <span class="k">return</span> highest * np.sinc(highest * distance) * fading
+
+
+<span class="k">def</span> <span class="nf">lay_list</span>(wave, known, step, start, highest):
+    <span class="sd">&quot;&quot;&quot;The wave that the known characters would make from this moment on, beside the real one.</span>
+<span class="sd">    Gives the factor and the constant between both, and how far they differ.&quot;&quot;&quot;</span>
+    inside = np.arange(<span class="mi">10</span>, len(known) - <span class="mi">10</span>, <span class="mf">0.25</span>)                 <span class="c1"># not the edges</span>
+    made = pulse(inside[:, <span class="kc">None</span>] - np.arange(len(known)), highest) @ known
+    real = at(wave, start + step * inside)
+    use = real &gt; <span class="mi">3</span>                                                <span class="c1"># below 0 the wave is cut off</span>
+    factor, constant = np.polyfit(real[use], made[use], <span class="mi">1</span>)
+    miss = factor * real[use] + constant - made[use]
+    <span class="k">return</span> np.sqrt((miss ** <span class="mi">2</span>).mean()), start, factor, constant
+
+
+<span class="k">def</span> <span class="nf">opening_word</span>(video):
+    wave = as_numbers(sound(video, RATE, side=<span class="mi">1</span>, seconds=<span class="mf">1.3</span>))
+    step = RATE / <span class="mi">500</span>                                             <span class="c1"># samples for each character</span>
+    known = np.array([n <span class="k">for</span> sign <span class="ow">in</span> range(ord(<span class="s2">&quot;0&quot;</span>), ord(<span class="s2">&quot;Z&quot;</span>) + <span class="mi">1</span>) <span class="k">for</span> n <span class="ow">in</span> (sign, <span class="mi">13</span>, <span class="mi">10</span>)], float)
+    starts = np.arange(<span class="mi">0</span>, len(wave) - step * len(known) - <span class="mi">2</span>)
+    scores = np.array([likeness(at(wave, start + step * np.arange(len(known))), known)
+                       <span class="k">for</span> start <span class="ow">in</span> starts])
+    near = starts[scores.argmax()]
+    miss, start, factor, constant = min(
+        lay_list(wave, known, step, near + move, highest)
+        <span class="k">for</span> move <span class="ow">in</span> np.arange(-<span class="mi">20</span>, <span class="mf">20.5</span>, <span class="mf">0.5</span>) <span class="k">for</span> highest <span class="ow">in</span> np.arange(<span class="mf">0.84</span>, <span class="mf">1.001</span>, <span class="mf">0.02</span>))
+    far = scores[np.abs(starts - start) &gt; <span class="mf">1.5</span> * step].max()
+    print(<span class="sa">f</span><span class="s1">&#39;1. </span>{video}\n<span class="s1">   the list &quot;0&quot; to &quot;Z&quot; begins at </span>{start / RATE:<span class="s1">.4f</span>}<span class="s1"> s, likeness &#39;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{scores.max():<span class="s2">.4f</span>}<span class="s2">. Its wave is met within </span>{miss:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, the best moment more than a character away: </span>{far:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+
+    <span class="k">def</span> <span class="nf">rounds</span>(shift):
+        <span class="sd">&quot;&quot;&quot;Groups of five before the list. The two characters of a line end stand between.&quot;&quot;&quot;</span>
+        places = np.arange(-<span class="mi">2</span> - <span class="mi">5</span> * <span class="mi">50</span>, -<span class="mi">2</span>) + shift
+        places = places[start + step * places &gt; <span class="mi">0</span>]
+        <span class="k">return</span> factor * at(wave, start + step * places[len(places) % <span class="mi">5</span>:]).reshape(-<span class="mi">1</span>, <span class="mi">5</span>) + constant
+
+    word = rounds(<span class="mi">0</span>)
+    usual = np.median(word[-<span class="mi">20</span>:], axis=<span class="mi">0</span>)
+    first = np.flatnonzero(np.median(np.abs(word - usual), axis=<span class="mi">1</span>) &gt; <span class="mi">5</span>)[-<span class="mi">1</span>] + <span class="mi">1</span>
+    middle = word[first + <span class="mi">1</span>:-<span class="mi">1</span>].mean(axis=<span class="mi">0</span>)                      <span class="c1"># not the two at the edges</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   before it stand </span>{len(word) - first}<span class="s2"> rounds of the same five characters: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{text(middle)}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;      their numbers    &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{n:<span class="s2">6.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> middle))
+    print(<span class="s2">&quot;      from round to round &quot;</span>
+          + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{n:<span class="s2">6.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> word[first + <span class="mi">1</span>:-<span class="mi">1</span>].std(axis=<span class="mi">0</span>)))
+    late = rounds(<span class="mf">0.5</span>)[first + <span class="mi">1</span>:-<span class="mi">1</span>].mean(axis=<span class="mi">0</span>)
+    print(<span class="s2">&quot;      CONTROL, half a character later: &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{n:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> n <span class="ow">in</span> late)
+          + <span class="sa">f</span><span class="s2">&quot;, which would be </span>{text(late)}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------- Part 2, the left side</span>
+
+<span class="k">def</span> <span class="nf">in_windows</span>(name):
+    <span class="sd">&quot;&quot;&quot;Where a set has a sign that Windows also has: its line from 128 on, and Windows&#39; number.&quot;&quot;&quot;</span>
+    lines, numbers = [], []
+    <span class="k">for</span> code <span class="ow">in</span> range(<span class="mi">128</span>, <span class="mi">256</span>):
+        <span class="k">try</span>:
+            number = bytes([code]).decode(name).encode(<span class="s2">&quot;cp1252&quot;</span>)[<span class="mi">0</span>]
+        <span class="k">except</span> UnicodeError:
+            <span class="k">continue</span>
+        lines.append(code - <span class="mi">128</span>)
+        numbers.append(number)
+    <span class="k">return</span> np.array(lines), np.array(numbers, float)
+
+
+<span class="k">def</span> <span class="nf">list_of_signs</span>(video, start, characters_a_second):
+    size, step = <span class="mi">767</span>, RATE / characters_a_second
+    wave = as_numbers(sound(video, RATE, side=<span class="mi">0</span>, start=start, seconds=<span class="mi">41</span> * size * step / RATE))
+    parts = <span class="mi">8</span>                                                     <span class="c1"># moments for each character</span>
+    moments = np.arange(size * parts) * step / parts
+    a_round = np.mean([at(wave, moments + turn * size * step) <span class="k">for</span> turn <span class="ow">in</span> range(<span class="mi">40</span>)], axis=<span class="mi">0</span>)
+
+    <span class="k">def</span> <span class="nf">scores</span>(name, direction):
+        <span class="sd">&quot;&quot;&quot;The likeness of a set with the lines that begin at each moment of the round.&quot;&quot;&quot;</span>
+        lines, numbers = in_windows(name)
+        places = np.arange(len(a_round))[:, <span class="kc">None</span>] + direction * <span class="mi">3</span> * parts * lines
+        heights = a_round[places % len(a_round)]
+        heights = heights - heights.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+        numbers = numbers - numbers.mean()
+        <span class="k">return</span> heights @ numbers / np.linalg.norm(heights, axis=<span class="mi">1</span>) / np.linalg.norm(numbers)
+
+    forwards, backwards = scores(<span class="s2">&quot;cp437&quot;</span>, <span class="mi">1</span>), scores(<span class="s2">&quot;cp437&quot;</span>, -<span class="mi">1</span>)
+    best = int(forwards.argmax())
+    away = np.abs((np.arange(len(a_round)) - best + len(a_round) // <span class="mi">2</span>) % len(a_round)
+                  - len(a_round) // <span class="mi">2</span>) &gt; parts
+    lines, numbers = in_windows(<span class="s2">&quot;cp437&quot;</span>)
+    heights = a_round[(best + <span class="mi">3</span> * parts * lines) % len(a_round)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">2. from </span>{start:<span class="s2">.1f</span>}<span class="s2"> s, at </span>{characters_a_second:<span class="s2">,</span>}<span class="s2"> characters a second&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the set of MS-DOS, </span>{len(lines)}<span class="s2"> signs from number 128 on, as Windows writes them: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;likeness </span>{forwards[best]:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the heights miss these numbers by </span>{np.median(np.abs(heights - numbers)):<span class="s2">.1f</span>}<span class="s2"> in the &quot;</span>
+          <span class="s2">&quot;middle; nothing was adjusted&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the best other place, forward or backward: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(forwards[away].max(), backwards.max()):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    near = np.r_[best - parts:best + parts + <span class="mi">1</span>] % len(a_round)
+    print(<span class="s2">&quot;   CONTROL, other sets at this place: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> </span>{scores(name, <span class="mi">1</span>)[near].max():<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> name <span class="ow">in</span> OTHER_SETS))
+    before = a_round[(best + <span class="mi">3</span> * parts * (np.arange(<span class="mi">48</span>, <span class="mi">127</span>) - <span class="mi">128</span>)) % len(a_round)]
+    print(<span class="s2">&quot;   the lines 48 to 126, not used above, as text:&quot;</span>)
+    print(<span class="s2">&quot;   &quot;</span> + text(before))
+    print(<span class="sa">f</span><span class="s2">&quot;   they miss the numbers 48 to 126 by &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(np.abs(before - np.arange(<span class="mi">48</span>, <span class="mi">127</span>))):<span class="s2">.1f</span>}<span class="s2"> in the middle&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        opening_word(name)
+    <span class="k">for</span> start, characters_a_second <span class="ow">in</span> STRETCHES:
+        list_of_signs(sys.argv[<span class="mi">1</span>], start, characters_a_second)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="warp.py"><meta property="og:description" content="How well can a picture be bent into LOCK?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/sources-study/warp.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>warp.py · Unfavorable Semicircle</title><meta name="description" content="How well can a picture be bent into LOCK?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/sources-study/">analysis/sources-study/</a></p><h1>warp.py</h1><p>How well can a picture be bent into LOCK?</p><p class="dim">60 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/sources-study/warp.py">Open the plain file</a> · <button type="button" class="site-save" data-save="warp.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li><li><a href="../../../../wiki/answers-tested.html">Testing the creator&#x27;s answers</a></li><li><a href="../../../../wiki/lock.html">LOCK</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html#the-golden-record-bent-into-lock">The Golden Record bent into LOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;How well can a picture be bent into LOCK?</span>
+<span class="sd">usage: warp.py target.png out.tsv [-save dir] images or dirs...</span>
+<span class="sd">Same freedom for every source: 24 turns x 2 mirrorings x 3 sizes x 9 positions to start, plain or negative, then a</span>
+<span class="sd">smooth warp (affine, then cubic polynomial, 20 numbers) fitted by Gauss-Newton to the correlation.</span>
+<span class="sd">Columns: file, full-warp score, same without broad shading, affine-only score, start turn, mirror, size, sign.&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys,glob,os,numpy <span class="k">as</span> np,cv2
+cv2.setNumThreads(<span class="mi">1</span>)
+S=<span class="mi">80</span>; H=<span class="mi">128</span>
+a=sys.argv[<span class="mi">3</span>:]; save=<span class="kc">None</span>
+<span class="k">if</span> a[<span class="mi">0</span>]==<span class="s1">&#39;-save&#39;</span>: save=a[<span class="mi">1</span>]; a=a[<span class="mi">2</span>:]
+t=cv2.imread(sys.argv[<span class="mi">1</span>]).astype(np.float32).max(<span class="mi">2</span>)
+<span class="k">def</span> <span class="nf">cc</span>(x,y): x=x-x.mean();y=y-y.mean();<span class="k">return</span> float((x*y).sum()/np.sqrt((x*x).sum()*(y*y).sum()+<span class="mf">1e-9</span>))
+<span class="k">def</span> <span class="nf">hp</span>(x): <span class="k">return</span> x-cv2.GaussianBlur(x,(<span class="mi">0</span>,<span class="mi">0</span>),S/<span class="mi">9</span>)
+T=cv2.resize(cv2.GaussianBlur(t,(<span class="mi">0</span>,<span class="mi">0</span>),t.shape[<span class="mi">0</span>]/S),(S,S),interpolation=cv2.INTER_AREA)**<span class="mf">.6</span>; T=(T-T.mean())/T.std()
+yy,xx=np.mgrid[<span class="mi">0</span>:S,<span class="mi">0</span>:S].astype(np.float32); u=(xx-S/<span class="mi">2</span>)/(S/<span class="mi">2</span>); v=(yy-S/<span class="mi">2</span>)/(S/<span class="mi">2</span>)
+B3=np.stack([np.ones_like(u),u,v,u*u,u*v,v*v,u**<span class="mi">3</span>,u*u*v,u*v*v,v**<span class="mi">3</span>]).reshape(<span class="mi">10</span>,-<span class="mi">1</span>)
+<span class="k">def</span> <span class="nf">coords</span>(c):
+    m=c@B3; <span class="k">return</span> ((m[<span class="mi">0</span>]+<span class="mi">1</span>)*H/<span class="mi">2</span>).reshape(S,S).astype(np.float32),((m[<span class="mi">1</span>]+<span class="mi">1</span>)*H/<span class="mi">2</span>).reshape(S,S).astype(np.float32)
+<span class="k">def</span> <span class="nf">look</span>(I,c,border=cv2.BORDER_REPLICATE): <span class="k">return</span> cv2.remap(I,*coords(c),<span class="mi">1</span>,borderMode=border)
+<span class="k">def</span> <span class="nf">fit</span>(I,gx,gy,c,nb,it):
+    best=(-<span class="mi">9</span>,c,<span class="kc">None</span>); reg=S*S
+    <span class="k">for</span> k <span class="ow">in</span> range(it):
+        w=look(I,c); s=cc(w,T)
+        <span class="k">if</span> s&gt;best[<span class="mi">0</span>]: best=(s,c.copy(),w)
+        <span class="k">if</span> k==it-<span class="mi">1</span>: <span class="k">break</span>
+        wx=look(gx,c,cv2.BORDER_CONSTANT).ravel()*H/<span class="mi">2</span>; wy=look(gy,c,cv2.BORDER_CONSTANT).ravel()*H/<span class="mi">2</span>
+        sd=w.std()+<span class="mf">1e-6</span>; r=(T-(w-w.mean())/sd).ravel()
+        J=np.concatenate([wx*B3[:nb],wy*B3[:nb]])/sd; J=J-J.mean(<span class="mi">1</span>,keepdims=<span class="kc">True</span>)
+        bend=np.tile((np.arange(nb)&gt;<span class="mi">2</span>)*reg*<span class="mf">.02</span>,<span class="mi">2</span>); A=J@J.T+np.diag(bend+reg*<span class="mf">1e-3</span>)
+        d=np.linalg.solve(A,J@r-bend*c[:,:nb].ravel()).reshape(<span class="mi">2</span>,nb); d*=min(<span class="mi">1</span>,<span class="mf">.15</span>/(np.abs(d).max()+<span class="mf">1e-9</span>)); c=c.copy(); c[:,:nb]+=d
+    <span class="k">return</span> best
+files=[]
+<span class="k">for</span> x <span class="ow">in</span> a: files+=sorted(glob.glob(x+<span class="s1">&#39;/[0-9]*&#39;</span>)) <span class="k">if</span> os.path.isdir(x) <span class="k">else</span> [x]
+rows=[]
+<span class="k">for</span> f <span class="ow">in</span> files:
+    im=cv2.imread(f,<span class="mi">0</span>)
+    <span class="k">if</span> im <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> min(im.shape)&lt;<span class="mi">100</span>: <span class="k">continue</span>
+    h,w=im.shape; k=H/max(h,w); q=cv2.resize(im,(round(w*k),round(h*k)),interpolation=cv2.INTER_AREA); hh,ww=q.shape
+    I0=cv2.copyMakeBorder(q,(H-hh)//<span class="mi">2</span>,H-hh-(H-hh)//<span class="mi">2</span>,(H-ww)//<span class="mi">2</span>,H-ww-(H-ww)//<span class="mi">2</span>,cv2.BORDER_REPLICATE).astype(np.float32); I0=cv2.GaussianBlur(I0,(<span class="mi">0</span>,<span class="mi">0</span>),<span class="mf">1.6</span>)
+    top=<span class="kc">None</span>
+    <span class="k">for</span> sg <span class="ow">in</span> (<span class="mi">1</span>,-<span class="mi">1</span>):
+        I=((I0 <span class="k">if</span> sg&gt;<span class="mi">0</span> <span class="k">else</span> <span class="mi">255</span>-I0)/<span class="mi">255</span>)**<span class="mf">.8</span>; gx=cv2.Sobel(I,cv2.CV_32F,<span class="mi">1</span>,<span class="mi">0</span>,ksize=<span class="mi">3</span>)/<span class="mi">8</span>; gy=cv2.Sobel(I,cv2.CV_32F,<span class="mi">0</span>,<span class="mi">1</span>,ksize=<span class="mi">3</span>)/<span class="mi">8</span>; st=[]
+        <span class="k">for</span> r <span class="ow">in</span> range(<span class="mi">24</span>):
+          <span class="k">for</span> fl <span class="ow">in</span> (<span class="mi">1</span>,-<span class="mi">1</span>):
+            <span class="k">for</span> z <span class="ow">in</span> (<span class="mf">.6</span>,<span class="mf">.85</span>,<span class="mf">1.15</span>):
+              <span class="k">for</span> ox <span class="ow">in</span> (-<span class="mf">.25</span>,<span class="mi">0</span>,<span class="mf">.25</span>):
+                <span class="k">for</span> oy <span class="ow">in</span> (-<span class="mf">.25</span>,<span class="mi">0</span>,<span class="mf">.25</span>):
+                    th=r*np.pi/<span class="mi">12</span>; c=np.zeros((<span class="mi">2</span>,<span class="mi">10</span>)); M=np.array([[np.cos(th),-np.sin(th)],[np.sin(th),np.cos(th)]])*z; M[:,<span class="mi">0</span>]*=fl; c[:,<span class="mi">1</span>:<span class="mi">3</span>]=M; c[:,<span class="mi">0</span>]=[ox,oy]
+                    st.append((cc(look(I,c),T),r,fl,z,c))
+        st.sort(key=<span class="k">lambda</span> s:-s[<span class="mi">0</span>])
+        af=[(fit(I,gx,gy,s[-<span class="mi">1</span>],<span class="mi">3</span>,<span class="mi">12</span>),s) <span class="k">for</span> s <span class="ow">in</span> st[:<span class="mi">30</span>]]; af.sort(key=<span class="k">lambda</span> x:-x[<span class="mi">0</span>][<span class="mi">0</span>])
+        <span class="k">for</span> b,s <span class="ow">in</span> af[:<span class="mi">8</span>]:
+            g=fit(I,gx,gy,b[<span class="mi">1</span>],<span class="mi">10</span>,<span class="mi">30</span>)
+            <span class="k">if</span> top <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> g[<span class="mi">0</span>]&gt;top[<span class="mi">0</span>][<span class="mi">0</span>]: top=(g,b,s,sg)
+    g,b,s,sg=top; rows.append((f,g[<span class="mi">0</span>],cc(hp(g[<span class="mi">2</span>]),hp(T)),b[<span class="mi">0</span>],s[<span class="mi">1</span>]*<span class="mi">15</span>,s[<span class="mi">2</span>],s[<span class="mi">3</span>],sg))
+    <span class="k">if</span> save:
+        n=<span class="k">lambda</span> x:np.clip((x-x.min())/(np.ptp(x)+<span class="mf">1e-6</span>)*<span class="mi">255</span>,<span class="mi">0</span>,<span class="mi">255</span>).astype(np.uint8)
+        cv2.imwrite(os.path.join(save,<span class="s1">&#39;-&#39;</span>.join(f.split(<span class="s1">&#39;/&#39;</span>)[-<span class="mi">2</span>:])+<span class="s1">&#39;.png&#39;</span>),cv2.resize(np.hstack([cv2.resize(n(I0),(S,S)),n(b[<span class="mi">2</span>]),n(g[<span class="mi">2</span>]),n(T)]),<span class="kc">None</span>,fx=<span class="mi">4</span>,fy=<span class="mi">4</span>,interpolation=cv2.INTER_CUBIC))
+rows.sort(key=<span class="k">lambda</span> r:-r[<span class="mi">1</span>])
+open(sys.argv[<span class="mi">2</span>],<span class="s1">&#39;w&#39;</span>).writelines(<span class="s1">&#39;</span>\t<span class="s1">&#39;</span>.join([r[<span class="mi">0</span>]]+[<span class="sa">f</span><span class="s1">&#39;</span>{v:<span class="s1">.3f</span>}<span class="s1">&#39;</span> <span class="k">for</span> v <span class="ow">in</span> r[<span class="mi">1</span>:]])+<span class="s1">&#39;</span>\n<span class="s1">&#39;</span> <span class="k">for</span> r <span class="ow">in</span> rows)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="get_videos.py"><meta property="og:description" content="Downloads the videos that this project works with, and puts each file where the programs expect it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/get_videos.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>get_videos.py · Unfavorable Semicircle</title><meta name="description" content="Downloads the videos that this project works with, and puts each file where the programs expect it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>get_videos.py</h1><p>Downloads the videos that this project works with, and puts each file where the programs expect it.</p><p class="dim">943 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/get_videos.py">Open the plain file</a> · <button type="button" class="site-save" data-save="get_videos.py" hidden>Download</button> (46 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/downloading.html">Downloading the videos</a></li><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Downloads the videos that this project works with, and puts each file where the programs expect it.</span>
+
+<span class="sd">    python3 tools/get_videos.py                       shows what there is, the sizes and the free space. Downloads nothing</span>
+<span class="sd">    python3 tools/get_videos.py --all                 everything: about 12.4 GB to download, 21 GB on the disk</span>
+<span class="sd">    python3 tools/get_videos.py --channel twitter     one group: first, second, stabilitory-newing, ot, twitter, third,</span>
+<span class="sd">                                                      community-wiki, tomasf or documents</span>
+<span class="sd">    python3 tools/get_videos.py --series locus        one series, or a video on its own</span>
+<span class="sd">    python3 tools/get_videos.py --name &quot;LOCUS 1*&quot;     the files whose title fits. * stands for any letters</span>
+<span class="sd">    python3 tools/get_videos.py --collection 2019     what comes from one place: 2019, 2023 (the two archives) or web</span>
+<span class="sd">        ... --list                                    only names the chosen files and the size of the download</span>
+<span class="sd">    python3 tools/get_videos.py --derive              makes the data that the website needs from the downloaded videos,</span>
+<span class="sd">                                                      or from a part of them: the rest is then left out</span>
+<span class="sd">    python3 tools/get_videos.py --derive --list       names these steps, their times, and which are done</span>
+
+<span class="sd">Several choices narrow each other. Files that are there are checked and left alone; a wrong file is replaced. After a break,</span>
+<span class="sd">the same command goes on where it stopped. The size and checksum of every file are compared with the lists in</span>
+<span class="sd">tools/get_videos_lists and analysis/repeat, and the files that are missing at the end are listed with the reason.</span>
+
+<span class="sd">Needs Python 3.9 or later and nothing else. The packed archive of 2023 is not downloaded whole: only the parts wanted are</span>
+<span class="sd">fetched. To unpack them, 7-Zip (7z) or bsdtar is needed, which macOS and Windows have as &quot;tar&quot;. Without either, the Internet</span>
+<span class="sd">Archive unpacks each file itself, at about four seconds a file: 25 hours for the Twitter clips, a few minutes for the rest.&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse
+<span class="kn">import</span> csv
+<span class="kn">import</span> fnmatch
+<span class="kn">import</span> json
+<span class="kn">import</span> lzma
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> struct
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> time
+<span class="kn">import</span> zlib
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(<span class="mi">0</span>, str(ROOT / <span class="s2">&quot;analysis/repeat-page&quot;</span>))
+sys.dont_write_bytecode = <span class="kc">True</span>
+<span class="kn">import</span> get_files                                           <span class="c1"># the download itself, and the check of a file</span>
+
+get_files.PROGRAM = <span class="s2">&quot;get_videos.py (Python)&quot;</span>               <span class="c1"># what the servers are told</span>
+
+LISTS = ROOT / <span class="s2">&quot;tools/get_videos_lists&quot;</span>
+FLAT = <span class="s2">&quot;unfavorable semicircle/&quot;</span>                           <span class="c1"># the first channel, all in one folder, as in youtube1.7z</span>
+FLAT_FILES, FLAT_BYTES = <span class="mi">77442</span>, <span class="mi">7493749437</span>
+SEVEN_ZIP_BYTES = <span class="mi">297615773</span>                                <span class="c1"># the size of youtube1.7z</span>
+PACKED_2019 = <span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube1.7z&quot;</span>
+PACKED_2023 = <span class="s2">&quot;archive-org/unfavorable-semicircle-archive/Unfavorable Semicircle Archive.rar&quot;</span>
+RAR_ADDRESS = get_files.ITEM_2023.rstrip(<span class="s2">&quot;/&quot;</span>)
+RAR_BEGIN = <span class="sa">b</span><span class="s2">&quot;Rar!</span>\x1a\x07\x01\0<span class="s2">&quot;</span> + zlib.crc32(<span class="sa">b</span><span class="s2">&quot;</span>\3\1\0\0<span class="s2">&quot;</span>).to_bytes(<span class="mi">4</span>, <span class="s2">&quot;little&quot;</span>) + <span class="sa">b</span><span class="s2">&quot;</span>\3\1\0\0<span class="s2">&quot;</span>
+RAR_END = bytes.fromhex(<span class="s2">&quot;1d77565103050400&quot;</span>)
+WORK = ROOT / <span class="s2">&quot;archive-org/.unfinished&quot;</span>
+FEW = <span class="mi">40</span>                                                   <span class="c1"># up to this many clips are fetched one by one</span>
+GROUPS = {<span class="s2">&quot;first&quot;</span>: <span class="s2">&quot;First channel&quot;</span>, <span class="s2">&quot;second&quot;</span>: <span class="s2">&quot;Second channel&quot;</span>, <span class="s2">&quot;stabilitory-newing&quot;</span>: <span class="s2">&quot;Stabilitory Newing&quot;</span>,
+          <span class="s2">&quot;ot&quot;</span>: <span class="s2">&quot;OT channel&quot;</span>, <span class="s2">&quot;twitter&quot;</span>: <span class="s2">&quot;Twitter&quot;</span>, <span class="s2">&quot;third&quot;</span>: <span class="s2">&quot;Third channel (disputed)&quot;</span>,
+          <span class="s2">&quot;community-wiki&quot;</span>: <span class="s2">&quot;Pictures and files of the community&#39;s wiki&quot;</span>, <span class="s2">&quot;tomasf&quot;</span>: <span class="s2">&quot;Files of tomasf&#39;s site, from the Wayback Machine&quot;</span>,
+          <span class="s2">&quot;documents&quot;</span>: <span class="s2">&quot;Other papers and copies&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">table</span>(path):
+    <span class="k">with</span> open(path, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+
+
+<span class="k">def</span> <span class="nf">size_text</span>(n):
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{n / <span class="mf">1e9</span>:<span class="s2">.1f</span>}<span class="s2"> GB&quot;</span> <span class="k">if</span> n &gt;= <span class="mf">1e9</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{n / <span class="mf">1e6</span>:<span class="s2">.1f</span>}<span class="s2"> MB&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">on_disk</span>(place):
+    <span class="sd">&quot;&quot;&quot;The path of a file for the system. Windows needs a prefix for paths of more than 260 characters.&quot;&quot;&quot;</span>
+    path = str(ROOT / place)
+    <span class="k">return</span> <span class="s2">&quot;</span>\\\\<span class="s2">?</span>\\<span class="s2">&quot;</span> + os.path.normpath(path) <span class="k">if</span> os.name == <span class="s2">&quot;nt&quot;</span> <span class="k">else</span> path
+
+
+<span class="k">class</span> <span class="nc">File</span>:
+    <span class="sd">&quot;&quot;&quot;One file of the lists: group, series and name for the choice, place, size, checksum, and where it comes from.</span>
+<span class="sd">    single: for the first channel, the path in the archive of 2023, which gives out each file alone; empty if it does not have this one.&quot;&quot;&quot;</span>
+    __slots__ = (<span class="s2">&quot;group&quot;</span>, <span class="s2">&quot;series&quot;</span>, <span class="s2">&quot;name&quot;</span>, <span class="s2">&quot;place&quot;</span>, <span class="s2">&quot;size&quot;</span>, <span class="s2">&quot;check&quot;</span>, <span class="s2">&quot;source&quot;</span>, <span class="s2">&quot;path&quot;</span>, <span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;length&quot;</span>, <span class="s2">&quot;single&quot;</span>, <span class="s2">&quot;why&quot;</span>)
+
+    <span class="k">def</span> __init__(self, *values):
+        <span class="k">for</span> key, value <span class="ow">in</span> zip(self.__slots__, values):
+            setattr(self, key, value)
+        self.why = <span class="s2">&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="nf">there</span>(self):
+        <span class="k">try</span>:
+            <span class="k">return</span> os.path.getsize(on_disk(self.place)) == self.size
+        <span class="k">except</span> OSError:
+            <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">def</span> <span class="nf">good</span>(self):
+        <span class="k">return</span> self.there() <span class="ow">and</span> get_files.is_good(on_disk(self.place), self.size, self.check)
+
+
+<span class="k">def</span> <span class="nf">load</span>():
+    <span class="sd">&quot;&quot;&quot;Every file that can be downloaded, except the folder FLAT, whose list is inside youtube1.7z.&quot;&quot;&quot;</span>
+    files = []
+    singles = {(r[<span class="s2">&quot;title&quot;</span>], r[<span class="s2">&quot;bytes&quot;</span>]): r[<span class="s2">&quot;path&quot;</span>] <span class="k">for</span> r <span class="ow">in</span> table(ROOT / <span class="s2">&quot;analysis/repeat/files.tsv&quot;</span>) <span class="k">if</span> r[<span class="s2">&quot;archive&quot;</span>] == <span class="s2">&quot;2023&quot;</span>}
+    <span class="k">for</span> r <span class="ow">in</span> table(LISTS / <span class="s2">&quot;files.tsv&quot;</span>):
+        series = re.sub(<span class="sa">r</span><span class="s2">&quot;[ _]\d+( -.*)?$&quot;</span>, <span class="s2">&quot;&quot;</span>, r[<span class="s2">&quot;name&quot;</span>]).lower()
+        files.append(File(r[<span class="s2">&quot;group&quot;</span>], series, r[<span class="s2">&quot;name&quot;</span>], r[<span class="s2">&quot;place&quot;</span>], int(r[<span class="s2">&quot;bytes&quot;</span>]), <span class="s2">&quot;sha1:&quot;</span> + r[<span class="s2">&quot;sha1&quot;</span>], r[<span class="s2">&quot;source&quot;</span>], r[<span class="s2">&quot;path&quot;</span>],
+                          int(r[<span class="s2">&quot;first&quot;</span>] <span class="ow">or</span> <span class="mi">0</span>), int(r[<span class="s2">&quot;length&quot;</span>] <span class="ow">or</span> <span class="mi">0</span>), singles.get((r[<span class="s2">&quot;name&quot;</span>], r[<span class="s2">&quot;bytes&quot;</span>]), <span class="s2">&quot;&quot;</span>)))
+    series = {r[<span class="s2">&quot;series&quot;</span>]: r <span class="k">for</span> r <span class="ow">in</span> table(LISTS / <span class="s2">&quot;series.tsv&quot;</span>)}
+    <span class="k">for</span> r <span class="ow">in</span> table(ROOT / <span class="s2">&quot;analysis/repeat/clips.tsv&quot;</span>):
+        s = series[r[<span class="s2">&quot;series&quot;</span>]]
+        name = os.path.basename(r[<span class="s2">&quot;path&quot;</span>])
+        place = s[<span class="s2">&quot;folder&quot;</span>] + (name <span class="k">if</span> s[<span class="s2">&quot;group&quot;</span>] == <span class="s2">&quot;first&quot;</span> <span class="k">else</span> r[<span class="s2">&quot;path&quot;</span>])
+        source = <span class="s2">&quot;2019-packed&quot;</span> <span class="k">if</span> s[<span class="s2">&quot;group&quot;</span>] == <span class="s2">&quot;first&quot;</span> <span class="k">else</span> r[<span class="s2">&quot;archive&quot;</span>]
+        files.append(File(s[<span class="s2">&quot;group&quot;</span>], r[<span class="s2">&quot;series&quot;</span>], os.path.splitext(name)[<span class="mi">0</span>].lstrip(<span class="s2">&quot;♐ &quot;</span>), place, int(r[<span class="s2">&quot;bytes&quot;</span>]), r[<span class="s2">&quot;checksum&quot;</span>],
+                          source, r[<span class="s2">&quot;path&quot;</span>], <span class="mi">0</span>, <span class="mi">0</span>, r[<span class="s2">&quot;path&quot;</span>]))
+    <span class="k">return</span> files, series
+
+
+<span class="c1"># ---- Reading youtube1.7z. Python can undo its compression; what follows reads the list of files at its end.</span>
+
+<span class="k">def</span> <span class="nf">seven_zip_list</span>(path):
+    <span class="sd">&quot;&quot;&quot;[(first byte in the archive, packed size, settings, [(name, size, checksum, time)])] for each packed block.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">number</span>():
+        <span class="k">nonlocal</span> at
+        lead = data[at]
+        at += <span class="mi">1</span>
+        value, mask = <span class="mi">0</span>, <span class="mi">128</span>
+        <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">8</span>):
+            <span class="k">if</span> <span class="ow">not</span> lead &amp; mask:
+                <span class="k">return</span> value | (lead &amp; mask - <span class="mi">1</span>) &lt;&lt; <span class="mi">8</span> * i
+            value |= data[at] &lt;&lt; <span class="mi">8</span> * i
+            at, mask = at + <span class="mi">1</span>, mask &gt;&gt; <span class="mi">1</span>
+        <span class="k">return</span> value
+
+    <span class="k">def</span> <span class="nf">expect</span>(kind):
+        <span class="k">nonlocal</span> at
+        <span class="k">if</span> data[at] != kind:
+            <span class="k">raise</span> ValueError(<span class="sa">f</span><span class="s2">&quot;</span>{path}<span class="s2"> is not packed in the way this program knows&quot;</span>)
+        at += <span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">flags</span>(count):
+        <span class="sd">&quot;&quot;&quot;A list of yes and no, or one byte for &quot;all&quot;.&quot;&quot;&quot;</span>
+        <span class="k">nonlocal</span> at
+        at += <span class="mi">1</span>
+        <span class="k">if</span> data[at - <span class="mi">1</span>]:
+            <span class="k">return</span> [<span class="kc">True</span>] * count
+        bits = [data[at + i // <span class="mi">8</span>] &gt;&gt; <span class="mi">7</span> - i % <span class="mi">8</span> &amp; <span class="mi">1</span> <span class="k">for</span> i <span class="ow">in</span> range(count)]
+        at += (count + <span class="mi">7</span>) // <span class="mi">8</span>
+        <span class="k">return</span> bits
+
+    <span class="k">def</span> <span class="nf">streams</span>():
+        <span class="sd">&quot;&quot;&quot;The packed blocks: their places, sizes and settings, and the number, sizes and checksums of the files in each.&quot;&quot;&quot;</span>
+        <span class="k">nonlocal</span> at
+        expect(<span class="mi">6</span>)
+        begin = <span class="mi">32</span> + number()
+        blocks = [{} <span class="k">for</span> _ <span class="ow">in</span> range(number())]
+        expect(<span class="mi">9</span>)
+        <span class="k">for</span> block <span class="ow">in</span> blocks:
+            block[<span class="s2">&quot;at&quot;</span>], block[<span class="s2">&quot;packed&quot;</span>] = begin, number()
+            begin += block[<span class="s2">&quot;packed&quot;</span>]
+        expect(<span class="mi">0</span>)
+        expect(<span class="mi">7</span>)
+        expect(<span class="mi">11</span>)
+        <span class="k">if</span> number() != len(blocks):
+            <span class="k">raise</span> ValueError(<span class="s2">&quot;unknown kind of 7z file&quot;</span>)
+        expect(<span class="mi">0</span>)
+        <span class="k">for</span> block <span class="ow">in</span> blocks:
+            <span class="k">if</span> data[at:at + <span class="mi">5</span>] != <span class="sa">b</span><span class="s2">&quot;</span>\1\x23\3\1\1<span class="s2">&quot;</span>:         <span class="c1"># one step of unpacking, LZMA, with settings</span>
+                <span class="k">raise</span> ValueError(<span class="s2">&quot;unknown compression&quot;</span>)
+            block[<span class="s2">&quot;settings&quot;</span>] = data[at + <span class="mi">6</span>:at + <span class="mi">11</span>]
+            at += <span class="mi">11</span>
+        expect(<span class="mi">12</span>)
+        <span class="k">for</span> block <span class="ow">in</span> blocks:
+            block[<span class="s2">&quot;size&quot;</span>] = number()
+        <span class="k">if</span> data[at] == <span class="mi">10</span>:
+            at += <span class="mi">1</span>
+            given = sum(flags(len(blocks)))
+            at += <span class="mi">4</span> * given
+        expect(<span class="mi">0</span>)
+        counts = [<span class="mi">1</span>] * len(blocks)
+        <span class="k">if</span> data[at] == <span class="mi">8</span>:
+            at += <span class="mi">1</span>
+            <span class="k">if</span> data[at] == <span class="mi">13</span>:
+                at += <span class="mi">1</span>
+                counts = [number() <span class="k">for</span> _ <span class="ow">in</span> blocks]
+            sizes = []
+            has_sizes = data[at] == <span class="mi">9</span>
+            at += has_sizes
+            <span class="k">for</span> block, count <span class="ow">in</span> zip(blocks, counts):
+                block[<span class="s2">&quot;sizes&quot;</span>] = [number() <span class="k">for</span> _ <span class="ow">in</span> range(count - <span class="mi">1</span>)] <span class="k">if</span> has_sizes <span class="k">else</span> []
+                block[<span class="s2">&quot;sizes&quot;</span>].append(block[<span class="s2">&quot;size&quot;</span>] - sum(block[<span class="s2">&quot;sizes&quot;</span>]))
+                sizes += block[<span class="s2">&quot;sizes&quot;</span>]
+            expect(<span class="mi">10</span>)
+            <span class="k">if</span> <span class="ow">not</span> all(flags(len(sizes))):
+                <span class="k">raise</span> ValueError(<span class="s2">&quot;a file without a checksum&quot;</span>)
+            sums = struct.unpack_from(<span class="sa">f</span><span class="s2">&quot;&lt;</span>{len(sizes)}<span class="s2">I&quot;</span>, data, at)
+            at += <span class="mi">4</span> * len(sizes)
+            expect(<span class="mi">0</span>)
+            <span class="k">for</span> block <span class="ow">in</span> blocks:
+                block[<span class="s2">&quot;sums&quot;</span>], sums = sums[:len(block[<span class="s2">&quot;sizes&quot;</span>])], sums[len(block[<span class="s2">&quot;sizes&quot;</span>]):]
+        expect(<span class="mi">0</span>)
+        <span class="k">return</span> blocks
+
+    <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        head = file.read(<span class="mi">32</span>)
+        <span class="k">if</span> head[:<span class="mi">6</span>] != <span class="sa">b</span><span class="s2">&quot;7z</span>\xbc\xaf\x27\x1c<span class="s2">&quot;</span>:
+            <span class="k">raise</span> ValueError(<span class="sa">f</span><span class="s2">&quot;</span>{path}<span class="s2"> is not a 7z file&quot;</span>)
+        start, length = struct.unpack_from(<span class="s2">&quot;&lt;QQ&quot;</span>, head, <span class="mi">12</span>)
+        file.seek(<span class="mi">32</span> + start)
+        data, at = file.read(length), <span class="mi">0</span>
+        <span class="k">if</span> data[<span class="mi">0</span>] == <span class="mi">23</span>:                                  <span class="c1"># the list is packed too</span>
+            at = <span class="mi">1</span>
+            block, = streams()
+            file.seek(block[<span class="s2">&quot;at&quot;</span>])
+            data, at = unpacker(block[<span class="s2">&quot;settings&quot;</span>]).decompress(file.read(block[<span class="s2">&quot;packed&quot;</span>]), block[<span class="s2">&quot;size&quot;</span>]), <span class="mi">0</span>
+    expect(<span class="mi">1</span>)
+    expect(<span class="mi">4</span>)
+    blocks = streams()
+    expect(<span class="mi">5</span>)
+    count = number()
+    names, times, empty = [], [<span class="kc">None</span>] * count, [<span class="kc">False</span>] * count
+    <span class="k">while</span> (kind := number()) != <span class="mi">0</span>:
+        end = number() + at
+        <span class="k">if</span> kind == <span class="mi">14</span>:                                     <span class="c1"># entries without contents, such as folders</span>
+            empty = [data[at + i // <span class="mi">8</span>] &gt;&gt; <span class="mi">7</span> - i % <span class="mi">8</span> &amp; <span class="mi">1</span> <span class="k">for</span> i <span class="ow">in</span> range(count)]
+        <span class="k">elif</span> kind == <span class="mi">17</span>:                                   <span class="c1"># names, in UTF-16, each ended by a zero</span>
+            names = data[at + <span class="mi">1</span>:end].decode(<span class="s2">&quot;utf-16-le&quot;</span>).split(<span class="s2">&quot;</span>\0<span class="s2">&quot;</span>)[:-<span class="mi">1</span>]
+        <span class="k">elif</span> kind == <span class="mi">20</span>:                                   <span class="c1"># times of the files, in tenths of microseconds from 1601 on</span>
+            <span class="k">if</span> all(flags(count)):
+                times = [t / <span class="mf">1e7</span> - <span class="mi">11644473600</span> <span class="k">for</span> t <span class="ow">in</span> struct.unpack_from(<span class="sa">f</span><span class="s2">&quot;&lt;</span>{count}<span class="s2">Q&quot;</span>, data, at + <span class="mi">1</span>)]
+        at = end
+    names, times = ([x <span class="k">for</span> x, e <span class="ow">in</span> zip(xs, empty) <span class="k">if</span> <span class="ow">not</span> e] <span class="k">for</span> xs <span class="ow">in</span> (names, times))
+    <span class="k">if</span> len(names) != sum(len(b[<span class="s2">&quot;sizes&quot;</span>]) <span class="k">for</span> b <span class="ow">in</span> blocks):
+        <span class="k">raise</span> ValueError(<span class="s2">&quot;the list of names does not fit the files&quot;</span>)
+    out, i = [], <span class="mi">0</span>
+    <span class="k">for</span> block <span class="ow">in</span> blocks:
+        n = len(block[<span class="s2">&quot;sizes&quot;</span>])
+        out.append((block[<span class="s2">&quot;at&quot;</span>], block[<span class="s2">&quot;packed&quot;</span>], block[<span class="s2">&quot;settings&quot;</span>],
+                    list(zip(names[i:i + n], block[<span class="s2">&quot;sizes&quot;</span>], (<span class="sa">f</span><span class="s2">&quot;</span>{s:<span class="s2">08x</span>}<span class="s2">&quot;</span> <span class="k">for</span> s <span class="ow">in</span> block[<span class="s2">&quot;sums&quot;</span>]), times[i:i + n]))))
+        i += n
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">unpacker</span>(settings):
+    code, dictionary = settings[<span class="mi">0</span>], int.from_bytes(settings[<span class="mi">1</span>:<span class="mi">5</span>], <span class="s2">&quot;little&quot;</span>)
+    <span class="k">return</span> lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[dict(id=lzma.FILTER_LZMA1, dict_size=dictionary, lc=code % <span class="mi">9</span>,
+                                                                 lp=code // <span class="mi">9</span> % <span class="mi">5</span>, pb=code // <span class="mi">45</span>)])
+
+
+<span class="k">def</span> <span class="nf">unpack_seven_zip</span>(path, wanted):
+    <span class="sd">&quot;&quot;&quot;wanted: {name in the archive: [places]}. Writes each file at the first of its places, and links the others to it.&quot;&quot;&quot;</span>
+    done = <span class="mi">0</span>
+    <span class="k">for</span> begin, packed, settings, files <span class="ow">in</span> seven_zip_list(path):
+        last = max((i <span class="k">for</span> i, f <span class="ow">in</span> enumerate(files) <span class="k">if</span> f[<span class="mi">0</span>] <span class="ow">in</span> wanted), default=-<span class="mi">1</span>)
+        machine, held = unpacker(settings), bytearray()
+        <span class="k">with</span> open(path, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+            file.seek(begin)
+            left = packed
+            <span class="k">for</span> name, size, checksum, when <span class="ow">in</span> files[:last + <span class="mi">1</span>]:
+                places = wanted.get(name)
+                out, crc, missing = <span class="kc">None</span>, <span class="mi">0</span>, size
+                <span class="k">if</span> places:
+                    part = on_disk(places[<span class="mi">0</span>]) + <span class="s2">&quot;.part&quot;</span>
+                    os.makedirs(os.path.dirname(part), exist_ok=<span class="kc">True</span>)
+                    out = open(part, <span class="s2">&quot;wb&quot;</span>)
+                <span class="k">while</span> missing:
+                    <span class="k">if</span> <span class="ow">not</span> held:
+                        block = <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+                        <span class="k">if</span> machine.needs_input:
+                            block = file.read(min(left, <span class="mi">1</span> &lt;&lt; <span class="mi">20</span>))
+                            left -= len(block)
+                        held += machine.decompress(block, <span class="mi">1</span> &lt;&lt; <span class="mi">24</span>)
+                        <span class="k">continue</span>
+                    piece = bytes(held[:missing]) <span class="k">if</span> len(held) &gt; missing <span class="k">else</span> bytes(held)
+                    <span class="k">del</span> held[:len(piece)]
+                    missing -= len(piece)
+                    <span class="k">if</span> out:
+                        out.write(piece)
+                        crc = zlib.crc32(piece, crc)
+                <span class="k">if</span> out:
+                    out.close()
+                    <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{crc:<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+                        <span class="k">raise</span> ValueError(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> was not unpacked correctly&quot;</span>)
+                    <span class="k">if</span> when:
+                        os.utime(part, (when, when))
+                    os.replace(part, on_disk(places[<span class="mi">0</span>]))
+                    <span class="k">for</span> other <span class="ow">in</span> places[<span class="mi">1</span>:]:
+                        same_file(places[<span class="mi">0</span>], other)
+                    done += <span class="mi">1</span>
+                    <span class="k">if</span> done % <span class="mi">10000</span> == <span class="mi">0</span>:
+                        say(<span class="sa">f</span><span class="s2">&quot;    </span>{done:<span class="s2">,</span>}<span class="s2"> files unpacked&quot;</span>)
+    <span class="k">return</span> done
+
+
+<span class="k">def</span> <span class="nf">same_file</span>(old, new):
+    <span class="sd">&quot;&quot;&quot;Puts the file at a second place. Where the disk allows it, both names share the same bytes and no space is used.&quot;&quot;&quot;</span>
+    old, new = on_disk(old), on_disk(new)
+    os.makedirs(os.path.dirname(new), exist_ok=<span class="kc">True</span>)
+    <span class="k">if</span> os.path.exists(new):
+        os.remove(new)
+    <span class="k">try</span>:
+        os.link(old, new)
+    <span class="k">except</span> OSError:
+        shutil.copy2(old, new + <span class="s2">&quot;.part&quot;</span>)
+        os.replace(new + <span class="s2">&quot;.part&quot;</span>, new)
+
+
+<span class="c1"># ---- Downloading</span>
+
+<span class="k">def</span> <span class="nf">say</span>(*words):
+    print(*words, flush=<span class="kc">True</span>)
+
+
+<span class="k">class</span> <span class="nc">Progress</span>:
+    <span class="sd">&quot;&quot;&quot;The share received, on one line of a terminal.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> __init__(self, total):
+        self.total, self.got, self.begin, self.shown = total, <span class="mi">0</span>, time.time(), <span class="mi">0</span>
+
+    <span class="k">def</span> __call__(self, n):
+        self.got += n
+        <span class="k">if</span> sys.stdout.isatty() <span class="ow">and</span> time.time() - self.shown &gt; <span class="mi">1</span>:
+            self.shown = time.time()
+            speed = self.got / max(self.shown - self.begin, <span class="mi">1</span>)
+            left = max(self.total - self.got, <span class="mi">0</span>) / speed / <span class="mi">60</span> <span class="k">if</span> speed <span class="k">else</span> <span class="mi">0</span>
+            print(<span class="sa">f</span><span class="s2">&quot;</span>\r<span class="s2">    </span>{size_text(self.got)}<span class="s2"> received, </span>{size_text(speed)}<span class="s2"> a second, about </span>{left:<span class="s2">.0f</span>}<span class="s2"> minutes left   &quot;</span>, end=<span class="s2">&quot;&quot;</span>, flush=<span class="kc">True</span>)
+
+    <span class="k">def</span> <span class="nf">end</span>(self):
+        <span class="k">if</span> self.shown:
+            print(<span class="s2">&quot;</span>\r<span class="s2">&quot;</span> + <span class="s2">&quot; &quot;</span> * <span class="mi">78</span> + <span class="s2">&quot;</span>\r<span class="s2">&quot;</span>, end=<span class="s2">&quot;&quot;</span>)
+
+
+<span class="k">class</span> <span class="nc">Fetcher</span>:
+    <span class="k">def</span> __init__(self, options, total):
+        self.server, self.other, self.progress = options.server, options.copy, Progress(total)
+        self.tool = unpacking_program()
+        self.stopped = <span class="s2">&quot;&quot;</span>                                  <span class="c1"># set if a server asks for a long pause: then nothing more is asked</span>
+
+    <span class="k">def</span> <span class="nf">address</span>(self, url):
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span>{self.server.rstrip(<span class="s1">&#39;/&#39;</span>)}<span class="s2">/</span>{url.split(<span class="s1">&#39;://&#39;</span>, <span class="mi">1</span>)[<span class="mi">1</span>]}<span class="s2">&quot;</span> <span class="k">if</span> self.server <span class="k">else</span> url
+
+    <span class="k">def</span> <span class="nf">from_copy</span>(self, file):
+        <span class="sd">&quot;&quot;&quot;Takes the file from another complete copy of the project, if one was named.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> self.other:
+            <span class="k">return</span> <span class="kc">False</span>
+        source = Path(self.other) / file.place
+        <span class="k">if</span> <span class="ow">not</span> source.is_file() <span class="ow">or</span> <span class="ow">not</span> get_files.is_good(source, file.size, file.check):
+            <span class="k">return</span> <span class="kc">False</span>
+        target = on_disk(file.place)
+        os.makedirs(os.path.dirname(target), exist_ok=<span class="kc">True</span>)
+        copy_file(source, target + <span class="s2">&quot;.part&quot;</span>)
+        os.replace(target + <span class="s2">&quot;.part&quot;</span>, target)
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span> <span class="nf">one</span>(self, file, url, first=<span class="mi">0</span>, size=<span class="kc">None</span>):
+        <span class="sd">&quot;&quot;&quot;Downloads one file and checks it. A file that arrives damaged is fetched once more.&quot;&quot;&quot;</span>
+        <span class="k">if</span> self.stopped:
+            file.why = self.stopped
+            <span class="k">return</span> <span class="kc">False</span>
+        target = on_disk(file.place)
+        os.makedirs(os.path.dirname(target), exist_ok=<span class="kc">True</span>)
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):
+            file.why = get_files.download(self.address(url), target + <span class="s2">&quot;.new&quot;</span>, file.size, progress=self.progress)
+            <span class="k">if</span> file.why:
+                self.stopped = file.why <span class="k">if</span> file.why.startswith(get_files.PAUSE) <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+                <span class="k">break</span>
+            <span class="k">if</span> get_files.is_good(target + <span class="s2">&quot;.new&quot;</span>, file.size, file.check):
+                os.replace(target + <span class="s2">&quot;.new&quot;</span>, target)
+                <span class="k">break</span>
+            os.remove(target + <span class="s2">&quot;.new&quot;</span>)
+            file.why = <span class="s2">&quot;it arrived damaged twice: the checksum is wrong&quot;</span>
+        time.sleep(<span class="mf">.5</span>)                                     <span class="c1"># one at a time, and not in a hurry</span>
+        <span class="k">return</span> <span class="ow">not</span> file.why
+
+    <span class="k">def</span> <span class="nf">span</span>(self, first, length, files):
+        <span class="sd">&quot;&quot;&quot;A part of the packed archive of 2023, unpacked on this computer. Returns the files it did not give.&quot;&quot;&quot;</span>
+        WORK.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+        raw, rar, out = WORK / <span class="sa">f</span><span class="s2">&quot;</span>{first}<span class="s2">-</span>{length}<span class="s2">.bytes&quot;</span>, WORK / <span class="sa">f</span><span class="s2">&quot;</span>{first}<span class="s2">-</span>{length}<span class="s2">.rar&quot;</span>, WORK / <span class="sa">f</span><span class="s2">&quot;</span>{first}<span class="s2">-</span>{length}<span class="s2">&quot;</span>
+        <span class="k">try</span>:
+            whole = ROOT / PACKED_2023
+            <span class="k">if</span> whole.is_file():
+                <span class="k">with</span> open(whole, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> source, open(raw, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> target:
+                    source.seek(first)
+                    copy_bytes(source, target, length)
+            <span class="k">else</span>:
+                why = self.stopped <span class="ow">or</span> get_files.download(self.address(RAR_ADDRESS), str(raw), length, first, self.progress)
+                <span class="k">if</span> why:
+                    self.stopped = why <span class="k">if</span> why.startswith(get_files.PAUSE) <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+                    <span class="k">for</span> file <span class="ow">in</span> files:
+                        file.why = why
+                    <span class="k">return</span> files
+            <span class="k">with</span> open(rar, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> target, open(raw, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> source:     <span class="c1"># a small archive of its own, around these bytes</span>
+                target.write(RAR_BEGIN)
+                copy_bytes(source, target, length)
+                target.write(RAR_END)
+            os.remove(raw)
+            out.mkdir(exist_ok=<span class="kc">True</span>)
+            self.unpack(rar, out)
+            left = []
+            <span class="k">for</span> file <span class="ow">in</span> files:
+                source = out / <span class="s2">&quot;Unfavorable Semicircle Archive&quot;</span> / file.path
+                <span class="k">if</span> source.is_file() <span class="ow">and</span> get_files.is_good(source, file.size, file.check):
+                    target = on_disk(file.place)
+                    os.makedirs(os.path.dirname(target), exist_ok=<span class="kc">True</span>)
+                    os.replace(source, target)
+                    file.why = <span class="s2">&quot;&quot;</span>
+                <span class="k">else</span>:
+                    file.why = <span class="s2">&quot;it could not be unpacked&quot;</span>
+                    left.append(file)
+            <span class="k">return</span> left
+        <span class="k">finally</span>:
+            <span class="k">if</span> rar.exists():
+                rar.unlink()
+            shutil.rmtree(out, ignore_errors=<span class="kc">True</span>)
+
+    <span class="k">def</span> <span class="nf">unpack</span>(self, rar, out):
+        kind, program = self.tool
+        <span class="k">if</span> kind == <span class="s2">&quot;7z&quot;</span>:                                   <span class="c1"># the archive also holds thousands of empty files named .mega</span>
+            command = [program, <span class="s2">&quot;x&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-bso0&quot;</span>, <span class="s2">&quot;-bsp0&quot;</span>, <span class="s2">&quot;-xr!*.mega&quot;</span>, <span class="sa">f</span><span class="s2">&quot;-o</span>{out}<span class="s2">&quot;</span>, str(rar)]
+        <span class="k">else</span>:
+            command = [program, <span class="s2">&quot;-x&quot;</span>, <span class="s2">&quot;--exclude&quot;</span>, <span class="s2">&quot;*.mega&quot;</span>, <span class="s2">&quot;-f&quot;</span>, str(rar), <span class="s2">&quot;-C&quot;</span>, str(out)]
+        done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=<span class="kc">True</span>, env=unpack_settings())
+        <span class="k">if</span> done.returncode:
+            say(<span class="s2">&quot;   &quot;</span>, os.path.basename(program), <span class="s2">&quot;reports:&quot;</span>, done.stderr.decode(errors=<span class="s2">&quot;replace&quot;</span>).strip()[-<span class="mi">300</span>:])
+
+
+<span class="k">def</span> <span class="nf">unpack_settings</span>():
+    <span class="sd">&quot;&quot;&quot;bsdtar needs a language setting that knows the sign of the archer.&quot;&quot;&quot;</span>
+    settings = dict(os.environ)
+    <span class="k">if</span> os.name != <span class="s2">&quot;nt&quot;</span> <span class="ow">and</span> <span class="s2">&quot;UTF&quot;</span> <span class="ow">not</span> <span class="ow">in</span> (settings.get(<span class="s2">&quot;LC_ALL&quot;</span>) <span class="ow">or</span> settings.get(<span class="s2">&quot;LC_CTYPE&quot;</span>) <span class="ow">or</span> settings.get(<span class="s2">&quot;LANG&quot;</span>) <span class="ow">or</span> <span class="s2">&quot;&quot;</span>).upper():
+        settings[<span class="s2">&quot;LC_ALL&quot;</span>] = <span class="s2">&quot;en_US.UTF-8&quot;</span> <span class="k">if</span> sys.platform == <span class="s2">&quot;darwin&quot;</span> <span class="k">else</span> <span class="s2">&quot;C.UTF-8&quot;</span>
+    <span class="k">return</span> settings
+
+
+<span class="k">def</span> <span class="nf">copy_bytes</span>(source, target, length):
+    <span class="k">while</span> length:
+        block = source.read(min(length, <span class="mi">1</span> &lt;&lt; <span class="mi">22</span>))
+        <span class="k">if</span> <span class="ow">not</span> block:
+            <span class="k">raise</span> ValueError(<span class="s2">&quot;the packed archive is shorter than it should be&quot;</span>)
+        target.write(block)
+        length -= len(block)
+
+
+<span class="k">def</span> <span class="nf">copy_file</span>(source, target):
+    <span class="sd">&quot;&quot;&quot;Copies a file; on some Linux disks as a clone, which takes no space.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        <span class="kn">import</span> fcntl
+        <span class="k">with</span> open(source, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> a, open(target, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> b:
+            fcntl.ioctl(b, 0x40049409, a.fileno())         <span class="c1"># FICLONE</span>
+        shutil.copystat(source, target)
+    <span class="k">except</span> (ImportError, OSError):
+        shutil.copy2(source, target)
+
+
+<span class="k">def</span> <span class="nf">unpacking_program</span>():
+    <span class="sd">&quot;&quot;&quot;(&quot;7z&quot; or &quot;tar&quot;, its path), or None. Debian, Ubuntu and Fedora leave the part for RAR out of 7-Zip.&quot;&quot;&quot;</span>
+    <span class="k">for</span> name <span class="ow">in</span> (<span class="s2">&quot;7z&quot;</span>, <span class="s2">&quot;7zz&quot;</span>, <span class="s2">&quot;7za&quot;</span>):
+        <span class="k">if</span> (path := shutil.which(name)) <span class="ow">and</span> re.search(<span class="sa">r</span><span class="s2">&quot;\b40305\s+Rar5\b&quot;</span>, subprocess.run([path, <span class="s2">&quot;i&quot;</span>], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>, errors=<span class="s2">&quot;replace&quot;</span>).stdout):
+            <span class="k">return</span> <span class="s2">&quot;7z&quot;</span>, path
+    usual = Path(os.environ.get(<span class="s2">&quot;ProgramFiles&quot;</span>, <span class="s2">&quot;C:/Program Files&quot;</span>)) / <span class="s2">&quot;7-Zip/7z.exe&quot;</span>
+    <span class="k">if</span> os.name == <span class="s2">&quot;nt&quot;</span> <span class="ow">and</span> usual.is_file():
+        <span class="k">return</span> <span class="s2">&quot;7z&quot;</span>, str(usual)
+    <span class="k">for</span> name <span class="ow">in</span> (<span class="s2">&quot;bsdtar&quot;</span>, <span class="s2">&quot;tar&quot;</span>):
+        <span class="k">if</span> path := shutil.which(name):
+            told = subprocess.run([path, <span class="s2">&quot;--version&quot;</span>], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>, errors=<span class="s2">&quot;replace&quot;</span>).stdout
+            <span class="k">if</span> <span class="s2">&quot;bsdtar&quot;</span> <span class="ow">in</span> told:
+                <span class="k">return</span> <span class="s2">&quot;tar&quot;</span>, path
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span> <span class="nf">alone</span>(file):
+    <span class="sd">&quot;&quot;&quot;The address at which the Internet Archive gives out one file of the packed archive of 2023, unpacked.&quot;&quot;&quot;</span>
+    <span class="k">return</span> get_files.address(<span class="s2">&quot;2023&quot;</span>, file.single <span class="ow">or</span> file.path)
+
+
+<span class="k">def</span> <span class="nf">singly</span>(files, flat):
+    <span class="sd">&quot;&quot;&quot;Whether these files of the first channel are fetched one by one from the archive of 2023: if they are few, and smaller than youtube1.7z.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="ow">not</span> flat <span class="ow">and</span> len(files) &lt;= FEW <span class="ow">and</span> all(f.single <span class="k">for</span> f <span class="ow">in</span> files) <span class="ow">and</span> sum(f.size <span class="k">for</span> f <span class="ow">in</span> files) &lt; SEVEN_ZIP_BYTES
+
+
+<span class="k">def</span> <span class="nf">get</span>(files, series, options):
+    <span class="sd">&quot;&quot;&quot;Fetches the files that are missing or damaged.&quot;&quot;&quot;</span>
+    say(<span class="sa">f</span><span class="s2">&quot;Checking </span>{len(files):<span class="s2">,</span>}<span class="s2"> files ...&quot;</span>)
+    missing = [f <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> <span class="ow">not</span> f.good()]
+    flat = wants_flat(options)
+    say(<span class="sa">f</span><span class="s2">&quot;  </span>{len(files) - len(missing):<span class="s2">,</span>}<span class="s2"> are there and good, </span>{len(missing):<span class="s2">,</span>}<span class="s2"> are missing or damaged&quot;</span>
+        + (<span class="sa">f</span><span class="s2">&quot;. The folder “</span>{FLAT.rstrip(<span class="s1">&#39;/&#39;</span>)}<span class="s2">” is checked when youtube1.7z is unpacked&quot;</span> <span class="k">if</span> flat <span class="k">else</span> <span class="s2">&quot;&quot;</span>))
+    plan(missing, flat, series, options)
+    <span class="k">if</span> <span class="ow">not</span> missing <span class="ow">and</span> <span class="ow">not</span> flat:
+        <span class="k">return</span> []
+    fetcher = Fetcher(options, download_size(missing, flat, series))
+    here = {}                                              <span class="c1"># checksum -&gt; place, for files that are needed at two places</span>
+    <span class="k">for</span> f <span class="ow">in</span> files:
+        <span class="k">if</span> f.check.startswith(<span class="s2">&quot;sha1:&quot;</span>) <span class="ow">and</span> f <span class="ow">not</span> <span class="ow">in</span> missing:
+            here[f.check] = f.place
+
+    todo = []
+    <span class="k">for</span> f <span class="ow">in</span> missing:                                      <span class="c1"># the first channel&#39;s are unpacked, which lets them share space</span>
+        <span class="k">if</span> f.source == <span class="s2">&quot;2019-packed&quot;</span> <span class="ow">or</span> <span class="ow">not</span> fetcher.from_copy(f):
+            todo.append(f)
+    <span class="k">for</span> f <span class="ow">in</span> [f <span class="k">for</span> f <span class="ow">in</span> todo <span class="k">if</span> f.source <span class="ow">in</span> (<span class="s2">&quot;2019&quot;</span>, <span class="s2">&quot;web&quot;</span>)]:
+        <span class="k">if</span> f.check <span class="ow">in</span> here:
+            same_file(here[f.check], f.place)
+            <span class="k">continue</span>
+        url = f.path <span class="k">if</span> f.source == <span class="s2">&quot;web&quot;</span> <span class="k">else</span> get_files.address(<span class="s2">&quot;2019&quot;</span>, f.path)
+        good = fetcher.one(f, url)
+        <span class="k">if</span> good:
+            here[f.check] = f.place
+        <span class="k">if</span> f.size &gt; <span class="mf">5e6</span> <span class="ow">or</span> <span class="ow">not</span> good <span class="ow">and</span> <span class="ow">not</span> fetcher.stopped:
+            fetcher.progress.end()
+            say(<span class="s2">&quot;  ok       &quot;</span> <span class="k">if</span> good <span class="k">else</span> <span class="s2">&quot;  MISSING  &quot;</span>, size_text(f.size).rjust(<span class="mi">9</span>), f.name, <span class="s2">&quot;&quot;</span> <span class="k">if</span> good <span class="k">else</span> <span class="s2">&quot;- &quot;</span> + f.why)
+    first = [f <span class="k">for</span> f <span class="ow">in</span> todo <span class="k">if</span> f.source == <span class="s2">&quot;2019-packed&quot;</span>]
+    <span class="k">if</span> first <span class="ow">or</span> flat:
+        first_channel(first, flat, fetcher)
+    packed = [f <span class="k">for</span> f <span class="ow">in</span> todo <span class="k">if</span> f.source == <span class="s2">&quot;2023&quot;</span>]
+    <span class="k">if</span> packed:
+        from_2023(packed, series, fetcher)
+    fetcher.progress.end()
+    <span class="k">if</span> WORK.is_dir() <span class="ow">and</span> <span class="ow">not</span> any(WORK.iterdir()):
+        WORK.rmdir()
+    <span class="k">return</span> [f <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> <span class="ow">not</span> f.good()]
+
+
+<span class="k">def</span> <span class="nf">first_channel</span>(files, flat, fetcher):
+    <span class="sd">&quot;&quot;&quot;The first channel. All of it is in youtube1.7z, which is 20 times smaller than the files in it.&quot;&quot;&quot;</span>
+    archive = File(<span class="s2">&quot;first&quot;</span>, <span class="s2">&quot;&quot;</span>, <span class="s2">&quot;youtube1.7z&quot;</span>, PACKED_2019, *next((f.size, f.check) <span class="k">for</span> f <span class="ow">in</span> load()[<span class="mi">0</span>] <span class="k">if</span> f.place == PACKED_2019),
+                   <span class="s2">&quot;2019&quot;</span>, <span class="s2">&quot;youtube1.7z&quot;</span>, <span class="mi">0</span>, <span class="mi">0</span>, <span class="s2">&quot;&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> archive.good():
+        <span class="k">if</span> singly(files, flat):
+            <span class="k">for</span> f <span class="ow">in</span> files:
+                fetcher.one(f, alone(f))
+            <span class="k">return</span>
+        say(<span class="s2">&quot;  youtube1.7z, the first channel,&quot;</span>, size_text(archive.size))
+        <span class="k">if</span> <span class="ow">not</span> fetcher.from_copy(archive) <span class="ow">and</span> <span class="ow">not</span> fetcher.one(archive, get_files.address(<span class="s2">&quot;2019&quot;</span>, archive.path)):
+            <span class="k">for</span> f <span class="ow">in</span> files:
+                f.why = <span class="s2">&quot;youtube1.7z did not arrive: &quot;</span> + archive.why
+            <span class="k">return</span>
+        fetcher.progress.end()
+    inside = {os.path.basename(name): (name, size, checksum) <span class="k">for</span> block <span class="ow">in</span> seven_zip_list(ROOT / PACKED_2019)
+              <span class="k">for</span> name, size, checksum, _ <span class="ow">in</span> block[<span class="mi">3</span>]}
+    wanted, apart = {}, []
+    <span class="k">if</span> flat:
+        <span class="k">for</span> name, size, checksum <span class="ow">in</span> inside.values():
+            <span class="k">if</span> <span class="ow">not</span> File(<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;&quot;</span>, <span class="s2">&quot;&quot;</span>, name, size, <span class="s2">&quot;crc32:&quot;</span> + checksum, <span class="s2">&quot;&quot;</span>, <span class="s2">&quot;&quot;</span>, <span class="mi">0</span>, <span class="mi">0</span>, <span class="s2">&quot;&quot;</span>).good():
+                wanted[name] = [name]
+    <span class="k">for</span> f <span class="ow">in</span> files:
+        name, size, checksum = inside.get(os.path.basename(f.path), (<span class="s2">&quot;&quot;</span>, <span class="mi">0</span>, <span class="s2">&quot;&quot;</span>))
+        <span class="k">if</span> size != f.size <span class="ow">or</span> f.check.startswith(<span class="s2">&quot;crc32:&quot;</span>) <span class="ow">and</span> f.check != <span class="s2">&quot;crc32:&quot;</span> + checksum:
+            apart.append(f)                                <span class="c1"># two clips differ between the two archives</span>
+        <span class="k">elif</span> name <span class="ow">not</span> <span class="ow">in</span> wanted <span class="ow">and</span> flat:                  <span class="c1"># the flat folder has a good copy already</span>
+            same_file(name, f.place)
+        <span class="k">else</span>:
+            wanted.setdefault(name, []).append(f.place)
+    <span class="k">if</span> wanted:
+        say(<span class="sa">f</span><span class="s2">&quot;  unpacking </span>{len(wanted):<span class="s2">,</span>}<span class="s2"> files of the first channel&quot;</span>)
+        unpack_seven_zip(ROOT / PACKED_2019, wanted)
+    <span class="k">for</span> f <span class="ow">in</span> apart:
+        <span class="k">if</span> <span class="ow">not</span> fetcher.from_copy(f):
+            fetcher.one(f, alone(f))
+
+
+<span class="k">def</span> <span class="nf">from_2023</span>(files, series, fetcher):
+    <span class="sd">&quot;&quot;&quot;Parts of the packed archive of 2023: whole series of clips, and long videos one by one.&quot;&quot;&quot;</span>
+    few, spans = [], []
+    clips = {}
+    <span class="k">for</span> f <span class="ow">in</span> files:
+        <span class="k">if</span> f.length:
+            spans.append((f.first, f.length, [f], f.name))
+        <span class="k">else</span>:
+            clips.setdefault(f.series, []).append(f)
+    <span class="k">for</span> name, group <span class="ow">in</span> clips.items():
+        <span class="k">if</span> len(group) &lt;= FEW:
+            few += group
+        <span class="k">else</span>:
+            spans.append((int(series[name][<span class="s2">&quot;first&quot;</span>]), int(series[name][<span class="s2">&quot;length&quot;</span>]), group, <span class="sa">f</span><span class="s2">&quot;</span>{name.upper()}<span class="s2">, </span>{len(group):<span class="s2">,</span>}<span class="s2"> clips&quot;</span>))
+    <span class="k">if</span> <span class="ow">not</span> fetcher.tool:
+        <span class="k">if</span> clips:
+            say(<span class="s2">&quot;  Neither bsdtar nor a 7-Zip that can unpack RAR was found, so the files are fetched one by one. Installing bsdtar saves hours.&quot;</span>)
+        few, spans = files, []
+    <span class="k">for</span> first, length, group, name <span class="ow">in</span> sorted(spans, key=<span class="k">lambda</span> s: s[<span class="mi">0</span>]):
+        left = fetcher.span(first, length, group)
+        few += left
+        fetcher.progress.end()
+        time.sleep(<span class="mf">.5</span>)
+        say(<span class="s2">&quot;  ok       &quot;</span> <span class="k">if</span> <span class="ow">not</span> left <span class="k">else</span> <span class="s2">&quot;  not yet  &quot;</span>, size_text(length).rjust(<span class="mi">9</span>), name)
+    <span class="k">for</span> i, f <span class="ow">in</span> enumerate(few, <span class="mi">1</span>):
+        good = fetcher.one(f, alone(f))
+        <span class="k">if</span> fetcher.stopped:
+            <span class="k">for</span> other <span class="ow">in</span> few[i:]:
+                other.why = fetcher.stopped
+            <span class="k">break</span>
+        <span class="k">if</span> <span class="ow">not</span> good <span class="ow">or</span> f.size &gt; <span class="mf">5e6</span> <span class="ow">or</span> i % <span class="mi">500</span> == <span class="mi">0</span>:
+            fetcher.progress.end()
+            say(<span class="s2">&quot;  ok       &quot;</span> <span class="k">if</span> good <span class="k">else</span> <span class="s2">&quot;  MISSING  &quot;</span>, size_text(f.size).rjust(<span class="mi">9</span>), f.name, <span class="s2">&quot;&quot;</span> <span class="k">if</span> good <span class="k">else</span> <span class="s2">&quot;- &quot;</span> + f.why)
+
+
+<span class="c1"># ---- What there is, and what a choice needs</span>
+
+<span class="k">def</span> <span class="nf">wants_flat</span>(options):
+    <span class="k">return</span> options.all <span class="ow">or</span> options.channel == <span class="s2">&quot;first&quot;</span> <span class="ow">and</span> <span class="ow">not</span> (options.series <span class="ow">or</span> options.name)
+
+
+<span class="k">def</span> <span class="nf">download_size</span>(missing, flat, series):
+    <span class="sd">&quot;&quot;&quot;The bytes that must be received for these files.&quot;&quot;&quot;</span>
+    total = sum(f.size <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> f.source <span class="ow">in</span> (<span class="s2">&quot;2019&quot;</span>, <span class="s2">&quot;web&quot;</span>)) + sum(f.length <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> f.source == <span class="s2">&quot;2023&quot;</span>)
+    clips = {}
+    <span class="k">for</span> f <span class="ow">in</span> missing:
+        <span class="k">if</span> f.source == <span class="s2">&quot;2023&quot;</span> <span class="ow">and</span> <span class="ow">not</span> f.length:
+            clips.setdefault(f.series, []).append(f.size)
+    total += sum(sum(v) <span class="k">if</span> len(v) &lt;= FEW <span class="k">else</span> int(series[k][<span class="s2">&quot;length&quot;</span>]) <span class="k">for</span> k, v <span class="ow">in</span> clips.items())
+    first = [f <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> f.source == <span class="s2">&quot;2019-packed&quot;</span>]
+    <span class="k">if</span> (first <span class="ow">or</span> flat) <span class="ow">and</span> <span class="ow">not</span> (ROOT / PACKED_2019).exists() <span class="ow">and</span> <span class="ow">not</span> any(f.place == PACKED_2019 <span class="k">for</span> f <span class="ow">in</span> missing):
+        total += sum(f.size <span class="k">for</span> f <span class="ow">in</span> first) <span class="k">if</span> singly(first, flat) <span class="k">else</span> SEVEN_ZIP_BYTES
+    <span class="k">return</span> total
+
+
+<span class="k">def</span> <span class="nf">flat_missing</span>():
+    folder = ROOT / FLAT
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> folder.is_dir() <span class="ow">and</span> sum(<span class="mi">1</span> <span class="k">for</span> _ <span class="ow">in</span> os.scandir(folder)) &gt;= FLAT_FILES <span class="k">else</span> FLAT_BYTES
+
+
+<span class="k">def</span> <span class="nf">links_work</span>():
+    <span class="sd">&quot;&quot;&quot;Whether two names can share one file on this disk.&quot;&quot;&quot;</span>
+    a, b = ROOT / <span class="s2">&quot;tools/.link-test&quot;</span>, ROOT / <span class="s2">&quot;tools/.link-test-2&quot;</span>
+    <span class="k">try</span>:
+        a.write_bytes(<span class="sa">b</span><span class="s2">&quot;&quot;</span>)
+        os.link(a, b)
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">except</span> OSError:
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">finally</span>:
+        <span class="k">for</span> f <span class="ow">in</span> (a, b):
+            <span class="k">if</span> f.exists():
+                f.unlink()
+
+
+<span class="k">def</span> <span class="nf">disk_size</span>(missing, flat):
+    <span class="sd">&quot;&quot;&quot;The space they take, with the largest temporary file.&quot;&quot;&quot;</span>
+    total = sum(f.size <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> f.source != <span class="s2">&quot;2019-packed&quot;</span>)
+    packed = [f <span class="k">for</span> f <span class="ow">in</span> missing <span class="k">if</span> f.source == <span class="s2">&quot;2019-packed&quot;</span>]
+    first = sum(f.size <span class="k">for</span> f <span class="ow">in</span> packed)
+    <span class="k">if</span> packed <span class="ow">and</span> <span class="ow">not</span> singly(packed, flat) <span class="ow">and</span> <span class="ow">not</span> (ROOT / PACKED_2019).exists() <span class="ow">and</span> <span class="ow">not</span> any(f.place == PACKED_2019 <span class="k">for</span> f <span class="ow">in</span> missing):
+        total += SEVEN_ZIP_BYTES
+    <span class="k">if</span> flat:
+        total += flat_missing() + (<span class="mi">0</span> <span class="k">if</span> links_work() <span class="k">else</span> first)
+    <span class="k">else</span>:
+        total += first
+    <span class="k">return</span> total + <span class="mi">2</span> * max((f.length <span class="k">for</span> f <span class="ow">in</span> missing), default=<span class="mi">0</span>) + <span class="mi">3</span> * <span class="mi">10</span> ** <span class="mi">8</span> * any(<span class="ow">not</span> f.length <span class="ow">and</span> f.source == <span class="s2">&quot;2023&quot;</span> <span class="k">for</span> f <span class="ow">in</span> missing)
+
+
+<span class="k">def</span> <span class="nf">plan</span>(missing, flat, series, options):
+    need, free = disk_size(missing, flat), shutil.disk_usage(ROOT).free
+    <span class="k">if</span> options.copy:
+        say(<span class="sa">f</span><span class="s2">&quot;  Taken from the copy named, where it has them. Space needed at most </span>{size_text(need)}<span class="s2">, free </span>{size_text(free)}<span class="s2">&quot;</span>)
+        <span class="k">return</span>
+    say(<span class="sa">f</span><span class="s2">&quot;  To download: </span>{size_text(download_size(missing, flat, series))}<span class="s2">. Space needed: </span>{size_text(need)}<span class="s2">, with what is needed while &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;unpacking. Free: </span>{size_text(free)}<span class="s2">&quot;</span>)
+    <span class="k">if</span> need + <span class="mi">2</span> * <span class="mi">10</span> ** <span class="mi">9</span> &gt; free:
+        sys.exit(<span class="s2">&quot;There is not enough free space (2 GB are kept free). Nothing was downloaded. A part can be chosen with --channel or --series.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">overview</span>(files, series):
+    say(<span class="s2">&quot;What the programs of this project work with, and what is here:</span>\n<span class="s2">&quot;</span>)
+    say(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;choice&#39;</span>:<span class="s2">34</span>}{<span class="s1">&#39;files&#39;</span>:<span class="s2">&gt;8</span>}{<span class="s1">&#39;here&#39;</span>:<span class="s2">&gt;9</span>}{<span class="s1">&#39;on disk&#39;</span>:<span class="s2">&gt;11</span>}{<span class="s1">&#39;download&#39;</span>:<span class="s2">&gt;11</span>}<span class="s2">&quot;</span>)
+    groups = {}
+    <span class="k">for</span> f <span class="ow">in</span> files:
+        groups.setdefault(f.group, []).append(f)
+    flat_here = FLAT_FILES <span class="k">if</span> <span class="ow">not</span> flat_missing() <span class="k">else</span> <span class="mi">0</span>
+    here = everything = <span class="mi">0</span>
+    <span class="k">for</span> group, title <span class="ow">in</span> GROUPS.items():
+        fs = groups[group]
+        present = [f <span class="k">for</span> f <span class="ow">in</span> fs <span class="k">if</span> f.there()]
+        size = sum(f.size <span class="k">for</span> f <span class="ow">in</span> fs)
+        n, p = len(fs), len(present)
+        <span class="k">if</span> group == <span class="s2">&quot;first&quot;</span>:
+            n, p, size = n + FLAT_FILES, p + flat_here, size + (<span class="mi">0</span> <span class="k">if</span> links_work() <span class="k">else</span> FLAT_BYTES)
+        here, everything = here + p, everything + n
+        say(<span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;--channel &#39;</span> + group:<span class="s2">34</span>}{n:<span class="s2">8,</span>}{p:<span class="s2">9,</span>}{size_text(size):<span class="s2">&gt;11</span>}{size_text(download_size(fs, <span class="kc">False</span>, series)):<span class="s2">&gt;11</span>}<span class="s2">   </span>{title}<span class="s2">&quot;</span>)
+    absent = [f <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> <span class="ow">not</span> f.there()]
+    flat = <span class="ow">not</span> flat_here
+    say(<span class="sa">f</span><span class="s2">&quot;</span>\n{here:<span class="s2">,</span>}<span class="s2"> of </span>{everything:<span class="s2">,</span>}<span class="s2"> files are here. For the rest:&quot;</span>)
+    say(<span class="sa">f</span><span class="s2">&quot;  to download   </span>{size_text(download_size(absent, flat, series)) <span class="k">if</span> absent <span class="ow">or</span> flat <span class="k">else</span> <span class="s1">&#39;nothing&#39;</span>}<span class="s2">&quot;</span>)
+    say(<span class="sa">f</span><span class="s2">&quot;  space needed  </span>{size_text(disk_size(absent, flat)) <span class="k">if</span> absent <span class="ow">or</span> flat <span class="k">else</span> <span class="s1">&#39;none&#39;</span>}<span class="s2">&quot;</span>)
+    say(<span class="sa">f</span><span class="s2">&quot;  space free    </span>{size_text(shutil.disk_usage(ROOT).free)}<span class="s2">&quot;</span>)
+    tool = unpacking_program()
+    say(<span class="sa">f</span><span class="s2">&quot;  unpacking     </span>{<span class="s1">&#39;with &#39;</span> + os.path.basename(tool[<span class="mi">1</span>]) <span class="k">if</span> tool <span class="k">else</span> <span class="s1">&#39;neither bsdtar nor a 7-Zip that can unpack RAR was found. The Twitter clips then take about 25 hours&#39;</span>}<span class="s2">&quot;</span>)
+    say(<span class="s2">&quot;</span>\n<span class="s2">Nothing was downloaded. --all fetches everything, -h shows the other choices.&quot;</span>)
+    elsewhere()
+
+
+<span class="k">def</span> <span class="nf">elsewhere</span>():
+    rows = [r <span class="k">for</span> r <span class="ow">in</span> table(LISTS / <span class="s2">&quot;elsewhere.tsv&quot;</span>) <span class="k">if</span> <span class="ow">not</span> (ROOT / r[<span class="s2">&quot;place&quot;</span>]).exists()]
+    <span class="k">if</span> rows:
+        say(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">Not obtainable with this program: </span>{len(rows)}<span class="s2"> videos that are only on YouTube, which gives them out to its own player only.&quot;</span>)
+        say(<span class="s2">&quot;A copy saved by other means goes to the path named. YouTube may give it in another form than the one used here.&quot;</span>)
+        <span class="k">for</span> r <span class="ow">in</span> rows:
+            say(<span class="sa">f</span><span class="s2">&quot;  </span>{r[<span class="s1">&#39;address&#39;</span>]}<span class="s2">  </span>{r[<span class="s1">&#39;what&#39;</span>]}<span class="s2">. Used by: </span>{r[<span class="s1">&#39;used&#39;</span>]}\n<span class="s2">      </span>{r[<span class="s1">&#39;place&#39;</span>]}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ---- The data made from the videos</span>
+
+<span class="k">def</span> <span class="nf">viewer</span>(name):
+    path = ROOT / <span class="s2">&quot;viewer&quot;</span> / name
+    <span class="k">return</span> json.loads(path.read_text(encoding=<span class="s2">&quot;utf-8&quot;</span>)) <span class="k">if</span> path.is_file() <span class="k">else</span> []
+
+
+<span class="k">def</span> <span class="nf">routed</span>(start):
+    <span class="k">return</span> any(r[<span class="s2">&quot;url&quot;</span>].startswith(start) <span class="k">for</span> r <span class="ow">in</span> viewer(<span class="s2">&quot;routes.json&quot;</span>))
+
+
+<span class="k">def</span> <span class="nf">videos_have</span>(key, share=all):
+    listed = viewer(<span class="s2">&quot;web/manifest.json&quot;</span>)
+    <span class="k">return</span> bool(listed <span class="ow">and</span> listed[<span class="s2">&quot;videos&quot;</span>]) <span class="ow">and</span> share(key <span class="ow">in</span> v <span class="k">for</span> v <span class="ow">in</span> listed[<span class="s2">&quot;videos&quot;</span>])
+
+
+<span class="k">def</span> <span class="nf">lacking</span>():
+    <span class="sd">&quot;&quot;&quot;The files that are not here.&quot;&quot;&quot;</span>
+    <span class="k">return</span> [f <span class="k">for</span> f <span class="ow">in</span> load()[<span class="mi">0</span>] <span class="k">if</span> <span class="ow">not</span> f.there()]
+
+
+<span class="k">def</span> <span class="nf">partial</span>(missing):
+    <span class="sd">&quot;&quot;&quot;Whether so much is missing that the website is made without it: any video, or more than a few of the other files.&quot;&quot;&quot;</span>
+    <span class="k">return</span> len(missing) &gt; FEW <span class="ow">or</span> any(<span class="ow">not</span> f.place.startswith(<span class="s2">&quot;sources/&quot;</span>) <span class="k">for</span> f <span class="ow">in</span> missing)
+
+
+<span class="k">def</span> <span class="nf">videos_listed</span>():
+    <span class="sd">&quot;&quot;&quot;Whether the player&#39;s list has every video that is here now.&quot;&quot;&quot;</span>
+    sys.path.insert(<span class="mi">1</span>, str(ROOT / <span class="s2">&quot;viewer&quot;</span>))
+    <span class="kn">import</span> build
+    listed = viewer(<span class="s2">&quot;web/manifest.json&quot;</span>)
+    <span class="k">return</span> bool(listed <span class="ow">and</span> listed[<span class="s2">&quot;videos&quot;</span>]) <span class="ow">and</span> len(listed[<span class="s2">&quot;videos&quot;</span>]) == len(list(build.catalog()))
+
+
+<span class="k">def</span> <span class="nf">shapes_listed</span>():
+    <span class="sd">&quot;&quot;&quot;Whether the 3D viewer has the clouds, and every drawing in the project. BRILL needs the clips of the first channel too.&quot;&quot;&quot;</span>
+    <span class="k">if</span> (ROOT / <span class="s2">&quot;analysis/layout/tab.npz&quot;</span>).exists() <span class="ow">and</span> <span class="ow">not</span> routed(<span class="s2">&quot;/3d/clips/brill.rgb&quot;</span>):
+        <span class="k">return</span> <span class="kc">False</span>
+    names = {f.name.removesuffix(<span class="s2">&quot;.json&quot;</span>) <span class="k">for</span> f <span class="ow">in</span> (ROOT / <span class="s2">&quot;analysis&quot;</span>).rglob(<span class="s2">&quot;*.model.json&quot;</span>)} - {<span class="s2">&quot;dual-parts.model&quot;</span>}
+    <span class="k">return</span> routed(<span class="s2">&quot;/3d/dots/&quot;</span>) <span class="ow">and</span> names &lt;= {r[<span class="s2">&quot;url&quot;</span>].rpartition(<span class="s2">&quot;/&quot;</span>)[<span class="mi">2</span>] <span class="k">for</span> r <span class="ow">in</span> viewer(<span class="s2">&quot;routes.json&quot;</span>)}
+
+
+<span class="k">def</span> <span class="nf">sounds_made</span>():
+    folder, listed = ROOT / <span class="s2">&quot;viewer/sounds&quot;</span>, viewer(<span class="s2">&quot;web/manifest.json&quot;</span>)
+    needed = {v[<span class="s2">&quot;audio&quot;</span>] <span class="k">for</span> v <span class="ow">in</span> listed[<span class="s2">&quot;videos&quot;</span>] <span class="k">if</span> <span class="ow">not</span> v[<span class="s2">&quot;audio&quot;</span>].startswith(<span class="s2">&quot;none&quot;</span>)} <span class="k">if</span> listed <span class="k">else</span> set()
+    <span class="k">return</span> bool(needed) <span class="ow">and</span> needed &lt;= set(viewer(<span class="s2">&quot;sounds/index.json&quot;</span>)) <span class="ow">and</span> all((folder / <span class="sa">f</span><span class="s2">&quot;</span>{h}<span class="s2">.json&quot;</span>).is_file() <span class="k">for</span> h <span class="ow">in</span> needed)
+
+
+<span class="k">def</span> <span class="nf">exists</span>(*places):
+    <span class="k">return</span> <span class="k">lambda</span>: all((ROOT / p).exists() <span class="k">for</span> p <span class="ow">in</span> places)
+
+
+<span class="k">def</span> <span class="nf">clips_for_browsers</span>():
+    <span class="sd">&quot;&quot;&quot;The clips in Matroska files, packed again as MP4 for browsers, picture and sound unchanged, and the later copy of BRILL 37067.&quot;&quot;&quot;</span>
+    folder = ROOT / <span class="s2">&quot;archive-org/first-channel-clips&quot;</span>
+    late = <span class="s2">&quot;nTceMc5r1Jw.mkv&quot;</span>
+    <span class="k">if</span> (folder / <span class="s2">&quot;brill&quot;</span>).is_dir() <span class="ow">and</span> <span class="ow">not</span> (copy := folder / <span class="sa">f</span><span class="s2">&quot;brill/♐BRILL 37067-</span>{late}<span class="s2">&quot;</span>).exists():
+        shutil.copy2(ROOT / <span class="s2">&quot;sources/web-finds/youtube-reuploads&quot;</span> / late, copy)
+    <span class="k">for</span> clip <span class="ow">in</span> sorted(folder.glob(<span class="s2">&quot;*/*.mkv&quot;</span>)):
+        <span class="k">if</span> <span class="ow">not</span> (out := clip.with_suffix(<span class="s2">&quot;.mp4&quot;</span>)).exists():
+            part = clip.with_suffix(<span class="s2">&quot;.part&quot;</span>)
+            subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-i&quot;</span>, clip, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>,
+                            <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;mp4&quot;</span>, part], check=<span class="kc">True</span>)
+            part.replace(out)
+
+
+<span class="k">def</span> <span class="nf">clips_done</span>():
+    folder = ROOT / <span class="s2">&quot;archive-org/first-channel-clips&quot;</span>
+    names = {f.name <span class="k">for</span> d <span class="ow">in</span> (<span class="s2">&quot;original&quot;</span>, <span class="s2">&quot;brill&quot;</span>) <span class="k">if</span> (folder / d).is_dir() <span class="k">for</span> f <span class="ow">in</span> os.scandir(folder / d)}
+    <span class="k">return</span> (any(n.startswith(<span class="s2">&quot;♐BRILL 37067&quot;</span>) <span class="k">for</span> n <span class="ow">in</span> names) <span class="ow">or</span> bool(names) <span class="ow">and</span> <span class="ow">not</span> (folder / <span class="s2">&quot;brill&quot;</span>).is_dir()) <span class="ow">and</span> all(n[:-<span class="mi">4</span>] + <span class="s2">&quot;.mp4&quot;</span> <span class="ow">in</span> names <span class="k">for</span> n <span class="ow">in</span> names <span class="k">if</span> n.endswith(<span class="s2">&quot;.mkv&quot;</span>))
+
+
+<span class="k">def</span> <span class="nf">tweets</span>():
+    shutil.copy2(ROOT / <span class="s2">&quot;sources/web-finds/tomasf.se/20250821112801_depth_tweets.json&quot;</span>, ROOT / <span class="s2">&quot;analysis/tweets/depth.json&quot;</span>)
+
+
+CLIP_PICTURES = <span class="s2">&quot;wiki/_thumbs/clips.npz&quot;</span>
+STEPS = [   <span class="c1"># name, what it makes, minutes, measured on a busy computer with six cores, how to see that it is done, what to run</span>
+    (<span class="s2">&quot;clips&quot;</span>, <span class="s2">&quot;the 206 clips in Matroska files, as MP4 for browsers&quot;</span>, <span class="mi">1</span>, clips_done, clips_for_browsers),
+    (<span class="s2">&quot;tweets&quot;</span>, <span class="s2">&quot;analysis/tweets/depth.json, the saved tweets of DEPTH&quot;</span>, <span class="mi">0</span>, exists(<span class="s2">&quot;analysis/tweets/depth.json&quot;</span>), tweets),
+    (<span class="s2">&quot;colours&quot;</span>, <span class="s2">&quot;analysis/layout/tab.npz, color and dot of each clip of the first channel&quot;</span>, <span class="mi">3</span>, exists(<span class="s2">&quot;analysis/layout/tab.npz&quot;</span>),
+     [<span class="s2">&quot;analysis/layout/make_tab.py&quot;</span>]),
+    (<span class="s2">&quot;noises&quot;</span>, <span class="s2">&quot;analysis/season15/inputs/noise.pkl, the noises of season 15&quot;</span>, <span class="mi">1</span>, exists(<span class="s2">&quot;analysis/season15/inputs/noise.pkl&quot;</span>),
+     [<span class="s2">&quot;analysis/season15-page/v2/make_noise.py&quot;</span>]),
+    (<span class="s2">&quot;videos&quot;</span>, <span class="s2">&quot;the list of videos for the player, copies for browsers in viewer/mp4, small pictures&quot;</span>, <span class="mi">80</span>,
+     videos_listed, [<span class="s2">&quot;viewer/build.py&quot;</span>]),
+    (<span class="s2">&quot;frames&quot;</span>, <span class="s2">&quot;viewer/composites, the color of every frame of every video&quot;</span>, <span class="mi">120</span>, <span class="k">lambda</span>: videos_have(<span class="s2">&quot;pixels&quot;</span>), [<span class="s2">&quot;viewer/composites.py&quot;</span>]),
+    (<span class="s2">&quot;times&quot;</span>, <span class="s2">&quot;when each frame is shown&quot;</span>, <span class="mi">10</span>, <span class="k">lambda</span>: videos_have(<span class="s2">&quot;rate&quot;</span>, any), [<span class="s2">&quot;viewer/frames.py&quot;</span>]),
+    (<span class="s2">&quot;flashes&quot;</span>, <span class="s2">&quot;which videos flash, for the warning before they play&quot;</span>, <span class="mi">0</span>, <span class="k">lambda</span>: videos_have(<span class="s2">&quot;flash&quot;</span>, any), [<span class="s2">&quot;viewer/flashes.py&quot;</span>]),
+    (<span class="s2">&quot;3d&quot;</span>, <span class="s2">&quot;the clouds of points for the 3D viewer&quot;</span>, <span class="mi">0</span>, shapes_listed, [<span class="s2">&quot;viewer/clouds.py&quot;</span>]),
+    (<span class="s2">&quot;letters&quot;</span>, <span class="s2">&quot;the spoken letters as pictures&quot;</span>, <span class="mi">0</span>, <span class="k">lambda</span>: routed(<span class="s2">&quot;/spoken/&quot;</span>), [<span class="s2">&quot;viewer/spoken.py&quot;</span>]),
+    (<span class="s2">&quot;sounds&quot;</span>, <span class="s2">&quot;viewer/sounds, the pictures of the soundtracks. Needs scipy&quot;</span>, <span class="mi">90</span>, sounds_made, [<span class="s2">&quot;viewer/sounds.py&quot;</span>]),
+    (<span class="s2">&quot;wiki&quot;</span>, <span class="s2">&quot;the website, first time: this lists the clips that need a small picture&quot;</span>, <span class="mi">8</span>,
+     <span class="k">lambda</span>: (ROOT / <span class="s2">&quot;wiki/_thumbs/clips.list&quot;</span>).is_file() <span class="ow">or</span> (ROOT / CLIP_PICTURES).is_file(), [<span class="s2">&quot;wiki/build.py&quot;</span>]),
+    (<span class="s2">&quot;clip-pictures&quot;</span>, CLIP_PICTURES + <span class="s2">&quot;, a small picture of every clip&quot;</span>, <span class="mi">60</span>, exists(CLIP_PICTURES), [<span class="s2">&quot;tools/clip_thumbs.py&quot;</span>]),
+    (<span class="s2">&quot;timeline&quot;</span>, <span class="s2">&quot;viewer/timeline, the times of all uploads. It is part of the repository&quot;</span>, <span class="mi">0</span>,
+     exists(<span class="s2">&quot;viewer/timeline/uploads.bin&quot;</span>, <span class="s2">&quot;viewer/timeline/wall.rgb&quot;</span>), [<span class="s2">&quot;viewer/timeline.py&quot;</span>]),
+    (<span class="s2">&quot;wall&quot;</span>, <span class="s2">&quot;the wall of clips. It is part of the repository&quot;</span>, <span class="mi">0</span>, exists(<span class="s2">&quot;viewer/timeline/wall-dots.bin&quot;</span>), [<span class="s2">&quot;viewer/wall.py&quot;</span>]),
+    (<span class="s2">&quot;wiki-again&quot;</span>, <span class="s2">&quot;the website with these pictures&quot;</span>, <span class="mi">5</span>, <span class="k">lambda</span>: <span class="kc">False</span>, [<span class="s2">&quot;wiki/build.py&quot;</span>]),
+    (<span class="s2">&quot;server&quot;</span>, <span class="s2">&quot;viewer/ufsc-viewer, the web server. Needs Go&quot;</span>, <span class="mi">1</span>,
+     exists(<span class="s2">&quot;viewer/ufsc-viewer&quot;</span> + (<span class="s2">&quot;.exe&quot;</span> <span class="k">if</span> os.name == <span class="s2">&quot;nt&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>)), <span class="s2">&quot;go&quot;</span>),
+]
+NEEDED = {<span class="s2">&quot;numpy&quot;</span>: <span class="s2">&quot;numpy&quot;</span>, <span class="s2">&quot;PIL&quot;</span>: <span class="s2">&quot;Pillow&quot;</span>, <span class="s2">&quot;yaml&quot;</span>: <span class="s2">&quot;PyYAML&quot;</span>, <span class="s2">&quot;markdown&quot;</span>: <span class="s2">&quot;Markdown&quot;</span>, <span class="s2">&quot;pygments&quot;</span>: <span class="s2">&quot;Pygments&quot;</span>, <span class="s2">&quot;scipy&quot;</span>: <span class="s2">&quot;scipy&quot;</span>}
+
+
+AFTER_VIDEOS = {<span class="s2">&quot;frames&quot;</span>, <span class="s2">&quot;times&quot;</span>, <span class="s2">&quot;3d&quot;</span>, <span class="s2">&quot;letters&quot;</span>, <span class="s2">&quot;sounds&quot;</span>}    <span class="c1"># these steps read the list that the step &quot;videos&quot; makes</span>
+
+
+<span class="k">def</span> <span class="nf">left_out</span>(some):
+    <span class="sd">&quot;&quot;&quot;The steps that cannot be done, or are not needed, with what is here: {name: reason}. some: only a part of the files is here.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> some:
+        <span class="k">return</span> {}
+    out = {<span class="s2">&quot;wiki&quot;</span>: <span class="s2">&quot;wiki-again builds the website from a part of the videos&quot;</span>, <span class="s2">&quot;clip-pictures&quot;</span>: <span class="s2">&quot;it needs all clips&quot;</span>}
+    <span class="k">for</span> name, place, reason <span class="ow">in</span> ((<span class="s2">&quot;clips&quot;</span>, <span class="s2">&quot;archive-org/first-channel-clips&quot;</span>, <span class="s2">&quot;no clip of the first channel is here&quot;</span>),
+                                (<span class="s2">&quot;noises&quot;</span>, <span class="s2">&quot;archive-org/first-channel-clips/original&quot;</span>, <span class="s2">&quot;the clips of the original series are not here&quot;</span>),
+                                (<span class="s2">&quot;tweets&quot;</span>, <span class="s2">&quot;sources/web-finds/tomasf.se/20250821112801_depth_tweets.json&quot;</span>, <span class="s2">&quot;--channel tomasf fetches the file it needs&quot;</span>)):
+        <span class="k">if</span> <span class="ow">not</span> (ROOT / place).exists():
+            out[name] = reason
+    <span class="k">if</span> flat_missing():
+        out[<span class="s2">&quot;colours&quot;</span>] = <span class="s2">&quot;it needs all clips of the first channel&quot;</span>
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">derive</span>(only_list, only):
+    steps = [s <span class="k">for</span> s <span class="ow">in</span> STEPS <span class="k">if</span> <span class="ow">not</span> only <span class="ow">or</span> s[<span class="mi">0</span>] <span class="ow">in</span> only]
+    <span class="k">if</span> only <span class="ow">and</span> len(steps) != len(set(only)):
+        sys.exit(<span class="s2">&quot;The steps are: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(s[<span class="mi">0</span>] <span class="k">for</span> s <span class="ow">in</span> STEPS))
+    missing = lacking()
+    some = partial(missing)
+    without = left_out(some)
+    <span class="k">if</span> only_list:
+        say(<span class="s2">&quot;The steps, in order. The times are those with all videos, on a desktop computer with six cores that had other work:</span>\n<span class="s2">&quot;</span>)
+        <span class="k">for</span> name, makes, minutes, done, _ <span class="ow">in</span> steps:
+            state = <span class="s2">&quot;left out&quot;</span> <span class="k">if</span> name <span class="ow">in</span> without <span class="k">else</span> <span class="s2">&quot;done&quot;</span> <span class="k">if</span> done() <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{minutes}<span class="s2"> min&quot;</span> <span class="k">if</span> minutes <span class="k">else</span> <span class="s2">&quot;under 1 min&quot;</span>
+            say(<span class="sa">f</span><span class="s2">&quot;  </span>{name:<span class="s2">14</span>}{state:<span class="s2">&gt;12</span>}<span class="s2">  </span>{makes}<span class="s2">&quot;</span> + (<span class="sa">f</span><span class="s2">&quot;. Left out: </span>{without[name]}<span class="s2">&quot;</span> <span class="k">if</span> name <span class="ow">in</span> without <span class="k">else</span> <span class="s2">&quot;&quot;</span>))
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="k">if</span> missing <span class="ow">and</span> <span class="ow">not</span> only:
+        groups = {}
+        <span class="k">for</span> f <span class="ow">in</span> missing:
+            groups[f.group] = groups.get(f.group, <span class="mi">0</span>) + <span class="mi">1</span>
+        say(<span class="sa">f</span><span class="s2">&quot;</span>{len(missing):<span class="s2">,</span>}<span class="s2"> files have not been downloaded: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{n:<span class="s2">,</span>}<span class="s2"> of </span>{GROUPS[g]}<span class="s2">&quot;</span> <span class="k">for</span> g, n <span class="ow">in</span> groups.items()) + <span class="s2">&quot;.&quot;</span>)
+        <span class="k">if</span> some:
+            say(<span class="s2">&quot;The website is made with the videos that are here, and says on its pages where one is missing. After further downloads, &quot;</span>
+                <span class="s2">&quot;the same command adds them.</span>\n<span class="s2">&quot;</span>)
+    early = [n <span class="k">for</span> n <span class="ow">in</span> only <span class="k">if</span> n <span class="ow">in</span> AFTER_VIDEOS]
+    <span class="k">if</span> early <span class="ow">and</span> <span class="s2">&quot;videos&quot;</span> <span class="ow">not</span> <span class="ow">in</span> only <span class="ow">and</span> <span class="ow">not</span> (viewer(<span class="s2">&quot;web/manifest.json&quot;</span>) <span class="ow">or</span> {<span class="s2">&quot;videos&quot;</span>: []})[<span class="s2">&quot;videos&quot;</span>]:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The step </span>{early[<span class="mi">0</span>]}<span class="s2"> needs the list of videos, which the step videos makes: python3 tools/get_videos.py --derive videos&quot;</span>)
+    <span class="kn">import</span> importlib.util
+    absent = [package <span class="k">for</span> module, package <span class="ow">in</span> NEEDED.items() <span class="k">if</span> <span class="ow">not</span> importlib.util.find_spec(module)
+              <span class="ow">and</span> (package != <span class="s2">&quot;scipy&quot;</span> <span class="ow">or</span> any(s[<span class="mi">0</span>] == <span class="s2">&quot;sounds&quot;</span> <span class="ow">and</span> <span class="ow">not</span> s[<span class="mi">3</span>]() <span class="k">for</span> s <span class="ow">in</span> steps))]
+    <span class="k">if</span> absent:
+        sys.exit(<span class="s2">&quot;Some packages of Python are missing. This command installs them, in an environment made with python3 -m venv if &quot;</span>
+                 <span class="s2">&quot;the system asks for one:</span>\n\n<span class="s2">    python3 -m pip install &quot;</span> + <span class="s2">&quot; &quot;</span>.join(absent))
+    <span class="k">for</span> program <span class="ow">in</span> (<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;ffprobe&quot;</span>):
+        <span class="k">if</span> <span class="ow">not</span> shutil.which(program):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{program}<span class="s2"> is missing. It is part of ffmpeg: https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> name, makes, minutes, done, run <span class="ow">in</span> steps:
+        <span class="k">if</span> name <span class="ow">in</span> without:
+            say(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: left out, because </span>{without[name]}<span class="s2">&quot;</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> run == [<span class="s2">&quot;wiki/build.py&quot;</span>] <span class="ow">and</span> some:
+            run = [<span class="s2">&quot;wiki/text_only.py&quot;</span>]
+        <span class="k">if</span> done() <span class="ow">and</span> <span class="ow">not</span> only:
+            say(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: there already&quot;</span>)
+            <span class="k">continue</span>
+        say(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{makes}<span class="s2">&quot;</span> + (<span class="sa">f</span><span class="s2">&quot; (about </span>{minutes}<span class="s2"> minutes</span>{<span class="s1">&#39; with all videos&#39;</span> <span class="k">if</span> some <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">)&quot;</span> <span class="k">if</span> minutes &gt; <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>))
+        begin = time.time()
+        <span class="k">if</span> callable(run):
+            run()
+            code = <span class="mi">0</span>
+        <span class="k">elif</span> run == <span class="s2">&quot;go&quot;</span>:
+            <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;go&quot;</span>):
+                sys.exit(<span class="s2">&quot;Go is missing, which makes the web server: https://go.dev/dl&quot;</span>)
+            target = <span class="s2">&quot;ufsc-viewer&quot;</span> + (<span class="s2">&quot;.exe&quot;</span> <span class="k">if</span> os.name == <span class="s2">&quot;nt&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>)
+            code = subprocess.run([<span class="s2">&quot;go&quot;</span>, <span class="s2">&quot;build&quot;</span>, <span class="s2">&quot;-trimpath&quot;</span>, <span class="s2">&quot;-ldflags=-s&quot;</span>, <span class="s2">&quot;-o&quot;</span>, target, <span class="s2">&quot;.&quot;</span>], cwd=ROOT / <span class="s2">&quot;viewer&quot;</span>).returncode
+        <span class="k">else</span>:
+            code = subprocess.run([sys.executable, *run], cwd=ROOT).returncode
+            <span class="k">if</span> run == [<span class="s2">&quot;wiki/build.py&quot;</span>]:
+                site = ROOT / <span class="s2">&quot;wiki/_site&quot;</span>                 <span class="c1"># it also ends with 1 if a page has a small fault</span>
+                code = <span class="mi">0</span> <span class="k">if</span> site.is_dir() <span class="ow">and</span> site.stat().st_mtime &gt; begin <span class="k">else</span> code
+        <span class="k">if</span> code:
+            say(<span class="sa">f</span><span class="s2">&quot;</span>\n{name}<span class="s2"> stopped with an error, shown above. After it is put right, the same command goes on from here.&quot;</span>)
+            <span class="k">return</span> <span class="mi">1</span>
+        say(<span class="sa">f</span><span class="s2">&quot;    done in </span>{(time.time() - begin) / <span class="mi">60</span>:<span class="s2">.1f</span>}<span class="s2"> minutes&quot;</span>)
+    <span class="k">if</span> only:
+        <span class="k">return</span> <span class="mi">0</span>
+    say(<span class="s2">&quot;</span>\n<span class="s2">The website is ready. This command starts it, at http://127.0.0.1:8793 :</span>\n<span class="s2">&quot;</span>)
+    say(<span class="s2">&quot;    &quot;</span> + os.path.join(<span class="s2">&quot;viewer&quot;</span>, <span class="s2">&quot;ufsc-viewer&quot;</span>) + <span class="s2">&quot; -dir viewer&quot;</span>)
+    <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add = parser.add_argument
+    add(<span class="s2">&quot;--all&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;everything&quot;</span>)
+    add(<span class="s2">&quot;--channel&quot;</span>, choices=list(GROUPS), help=<span class="s2">&quot;one group&quot;</span>)
+    add(<span class="s2">&quot;--series&quot;</span>, help=<span class="s2">&quot;one series or video, such as locus, lee or original-series&quot;</span>)
+    add(<span class="s2">&quot;--name&quot;</span>, help=<span class="s2">&quot;title of the files, with * for any letters&quot;</span>)
+    add(<span class="s2">&quot;--collection&quot;</span>, choices=[<span class="s2">&quot;2019&quot;</span>, <span class="s2">&quot;2023&quot;</span>, <span class="s2">&quot;web&quot;</span>], help=<span class="s2">&quot;where the files come from&quot;</span>)
+    add(<span class="s2">&quot;--list&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;only name the files, or the steps of --derive&quot;</span>)
+    add(<span class="s2">&quot;--derive&quot;</span>, nargs=<span class="s2">&quot;*&quot;</span>, metavar=<span class="s2">&quot;STEP&quot;</span>, help=<span class="s2">&quot;make the data for the website, or only the steps named&quot;</span>)
+    add(<span class="s2">&quot;--copy&quot;</span>, metavar=<span class="s2">&quot;FOLDER&quot;</span>, help=<span class="s2">&quot;take the files from another copy of the project, where it has them&quot;</span>)
+    add(<span class="s2">&quot;--server&quot;</span>, metavar=<span class="s2">&quot;ADDRESS&quot;</span>, help=<span class="s2">&quot;ask this server in place of the public ones, for tests&quot;</span>)
+    options = parser.parse_args()
+    <span class="k">if</span> sys.stdout.encoding.lower().replace(<span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;&quot;</span>) != <span class="s2">&quot;utf8&quot;</span>:
+        sys.stdout.reconfigure(errors=<span class="s2">&quot;replace&quot;</span>)           <span class="c1"># a window that cannot show the sign of the archer</span>
+    <span class="k">if</span> options.derive <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+        <span class="k">return</span> derive(options.list, options.derive)
+    files, series = load()
+    <span class="k">if</span> <span class="ow">not</span> (options.all <span class="ow">or</span> options.channel <span class="ow">or</span> options.series <span class="ow">or</span> options.name <span class="ow">or</span> options.collection):
+        overview(files, series)
+        <span class="k">return</span> <span class="mi">0</span>
+    chosen = [f <span class="k">for</span> f <span class="ow">in</span> files <span class="k">if</span> (<span class="ow">not</span> options.channel <span class="ow">or</span> f.group == options.channel)
+              <span class="ow">and</span> (<span class="ow">not</span> options.series <span class="ow">or</span> f.series == options.series.lower())
+              <span class="ow">and</span> (<span class="ow">not</span> options.name <span class="ow">or</span> fnmatch.fnmatchcase(f.name.lower(), options.name.lower()))
+              <span class="ow">and</span> (<span class="ow">not</span> options.collection <span class="ow">or</span> f.source.startswith(options.collection))]
+    <span class="k">if</span> <span class="ow">not</span> chosen:
+        sys.exit(<span class="s2">&quot;No file fits this choice. The names are in tools/get_videos_lists/files.tsv and series.tsv.&quot;</span>)
+    <span class="k">if</span> options.list:
+        <span class="k">for</span> f <span class="ow">in</span> chosen:
+            say(<span class="sa">f</span><span class="s2">&quot;</span>{f.size:<span class="s2">&gt;12</span>}<span class="s2">  </span>{<span class="s1">&#39;here   &#39;</span> <span class="k">if</span> f.there() <span class="k">else</span> <span class="s1">&#39;missing&#39;</span>}<span class="s2">  </span>{f.place}<span class="s2">&quot;</span>)
+        absent, flat = [f <span class="k">for</span> f <span class="ow">in</span> chosen <span class="k">if</span> <span class="ow">not</span> f.there()], wants_flat(options) <span class="ow">and</span> bool(flat_missing())
+        say(<span class="sa">f</span><span class="s2">&quot;</span>{len(chosen):<span class="s2">,</span>}<span class="s2"> file</span>{<span class="s1">&#39;s&#39;</span> * (len(chosen) &gt; <span class="mi">1</span>)}<span class="s2">, </span>{size_text(sum(f.size <span class="k">for</span> f <span class="ow">in</span> chosen))}<span class="s2">. </span>{len(absent):<span class="s2">,</span>}<span class="s2"> are missing. &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;To download: </span>{size_text(download_size(absent, flat, series)) <span class="k">if</span> absent <span class="ow">or</span> flat <span class="k">else</span> <span class="s1">&#39;nothing&#39;</span>}<span class="s2">&quot;</span>)
+        <span class="k">return</span> <span class="mi">0</span>
+    missing = get(chosen, series, options)
+    say(<span class="sa">f</span><span class="s2">&quot;</span>\n{len(chosen) - len(missing):<span class="s2">,</span>}<span class="s2"> of </span>{len(chosen):<span class="s2">,</span>}<span class="s2"> files are here and good.&quot;</span>)
+    <span class="k">if</span> missing:
+        say(<span class="sa">f</span><span class="s2">&quot;</span>{len(missing):<span class="s2">,</span>}<span class="s2"> are missing:&quot;</span>)
+        reasons = {}
+        <span class="k">for</span> f <span class="ow">in</span> missing:
+            reasons.setdefault(f.why <span class="ow">or</span> <span class="s2">&quot;it did not arrive&quot;</span>, []).append(f.place)
+        <span class="k">for</span> why, places <span class="ow">in</span> reasons.items():
+            say(<span class="s2">&quot;</span>\n<span class="s2">      &quot;</span>.join([<span class="sa">f</span><span class="s2">&quot;  </span>{why}<span class="s2">:&quot;</span>, *places[:<span class="mi">50</span>]] + [<span class="sa">f</span><span class="s2">&quot;and </span>{len(places) - <span class="mi">50</span>:<span class="s2">,</span>}<span class="s2"> more, which --list names&quot;</span>] * (len(places) &gt; <span class="mi">50</span>)))
+        say(<span class="s2">&quot;The same command tries these again.&quot;</span>)
+    <span class="k">if</span> options.all:
+        elsewhere()
+    <span class="k">return</span> bool(missing)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">try</span>:
+        sys.exit(main())
+    <span class="k">except</span> BrokenPipeError:
+        os._exit(<span class="mi">1</span>)
+    <span class="k">except</span> KeyboardInterrupt:
+        sys.exit(<span class="s2">&quot;</span>\n<span class="s2">Stopped. The same command goes on from here.&quot;</span>)
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

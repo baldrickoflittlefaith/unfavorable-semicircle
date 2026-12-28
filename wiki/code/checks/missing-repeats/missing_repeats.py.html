@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="missing_repeats.py"><meta property="og:description" content="Shows that exact repeats are missing from the first channel."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/missing-repeats/missing_repeats.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>missing_repeats.py · Unfavorable Semicircle</title><meta name="description" content="Shows that exact repeats are missing from the first channel.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/missing-repeats/">checks/missing-repeats/</a></p><h1>missing_repeats.py</h1><p>Shows that exact repeats are missing from the first channel.</p><p class="dim">129 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/missing-repeats/missing_repeats.py">Open the plain file</a> · <button type="button" class="site-save" data-save="missing_repeats.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/missing-repeats.html">The missing repeats</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that exact repeats are missing from the first channel. Written to be read.</span>
+
+<span class="sd">    python3 missing_repeats.py videos.csv                 the black videos only</span>
+<span class="sd">    python3 missing_repeats.py videos.csv FOLDER          also season 9</span>
+
+<span class="sd">BACKGROUND. Each of these videos shows one colour with a small black dot and has one sound, usually</span>
+<span class="sd">a voice that says a letter or a digit. Colours, dots and sounds look as if picked at random. Random</span>
+<span class="sd">picks sometimes repeat, so some videos should be the same as an earlier one in everything.</span>
+
+<span class="sd">WHAT IT SHOWS. 1. In season 11, 35 videos are pure black, so that the dot cannot be seen. They have</span>
+<span class="sd">35 different sounds. 2. Season 9 says only 0 and 1. Of its pairs with exactly the same picture,</span>
+<span class="sd">half should say the same. One pair does. 3. In general a sound does repeat with the same colour, so</span>
+<span class="sd">repeats were not avoided unless the whole video was the same.</span>
+
+<span class="sd">THE FILES. videos.csv is the list of all videos on this wiki, with the colour, the sound and the</span>
+<span class="sd">address of each. FOLDER holds the 1,424 videos of season 9, somewhere in it, each with its YouTube</span>
+<span class="sd">address in its name. They are part of the collection of the Internet Archive; tools/get_videos.py</span>
+<span class="sd">of this project fetches them.</span>
+
+<span class="sd">GIVEN. The seasons, which were made by this project from pauses between the videos.</span>
+
+<span class="sd">CONTROLS. 1. As many random picks from the 37 sounds, 10,000 times. 2. The sounds of season 9 in</span>
+<span class="sd">random order over the same pictures. 3. The sounds of each season in random order.</span>
+
+<span class="sd">EXPECTED. 1. 35 sounds; random picks give about 23. 2. 124 pairs, of which 1 has the same sound and</span>
+<span class="sd">123 have not; in random order about 62. 3. As many pairs as in random order.</span>
+<span class="sd">Why the repeats are missing is not shown here. YouTube probably refused them.</span>
+
+<span class="sd">Needs Python 3, numpy, and ffmpeg for season 9.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> collections
+<span class="kn">import</span> csv
+<span class="kn">import</span> itertools
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SOUNDS = <span class="mi">37</span>                                   <span class="c1"># 26 letters, 10 digits, the whole alphabet</span>
+
+
+<span class="k">def</span> <span class="nf">pairs_alike</span>(groups, sounds):
+    <span class="sd">&quot;&quot;&quot;How many pairs within the groups have the same sound.&quot;&quot;&quot;</span>
+    <span class="k">return</span> sum(count * (count - <span class="mi">1</span>) // <span class="mi">2</span> <span class="k">for</span> group <span class="ow">in</span> groups
+               <span class="k">for</span> count <span class="ow">in</span> collections.Counter(sounds[k] <span class="k">for</span> k <span class="ow">in</span> group).values())
+
+
+<span class="k">def</span> <span class="nf">black_videos</span>(rows, random):
+    black = [row <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="s2">&quot;season&quot;</span>] == <span class="s2">&quot;11&quot;</span>
+             <span class="ow">and</span> row[<span class="s2">&quot;r&quot;</span>] == row[<span class="s2">&quot;g&quot;</span>] == row[<span class="s2">&quot;b&quot;</span>] == <span class="s2">&quot;0&quot;</span>]
+    sounds = [row[<span class="s2">&quot;char&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> black]
+    print(<span class="sa">f</span><span class="s2">&quot;1. season 11: </span>{len(black)}<span class="s2"> pure black videos, </span>{len(set(sounds))}<span class="s2"> different sounds&quot;</span>)
+    picks = [len(set(random.integers(<span class="mi">0</span>, SOUNDS, len(black)))) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, random picks: </span>{np.median(picks):<span class="s2">.0f</span>}<span class="s2"> in the middle, </span>{max(picks)}<span class="s2"> at most &quot;</span>
+          <span class="s2">&quot;in 10,000 trials&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">first_picture</span>(path):
+    <span class="sd">&quot;&quot;&quot;The first picture of a video as it is stored, without any change.&quot;&quot;&quot;</span>
+    <span class="k">return</span> subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>,
+                           <span class="s2">&quot;file:&quot;</span> + path, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>,
+                           <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>).stdout
+
+
+<span class="k">def</span> <span class="nf">season_9</span>(rows, folder, random):
+    season = [row <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="s2">&quot;season&quot;</span>] == <span class="s2">&quot;9&quot;</span>]
+    places = {name.rsplit(<span class="s2">&quot;.&quot;</span>, <span class="mi">1</span>)[<span class="mi">0</span>][-<span class="mi">11</span>:]: os.path.join(where, name)
+              <span class="k">for</span> where, _, names <span class="ow">in</span> os.walk(folder) <span class="k">for</span> name <span class="ow">in</span> names <span class="k">if</span> name.endswith(<span class="s2">&quot;.mp4&quot;</span>)}
+    there = [row <span class="k">for</span> row <span class="ow">in</span> season <span class="k">if</span> row[<span class="s2">&quot;youtube_id&quot;</span>] <span class="ow">in</span> places]
+    print(<span class="sa">f</span><span class="s2">&quot;2. season 9: </span>{len(there):<span class="s2">,</span>}<span class="s2"> of </span>{len(season):<span class="s2">,</span>}<span class="s2"> videos are in the folder&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> there:
+        <span class="k">return</span>
+    groups = collections.defaultdict(list)
+    <span class="k">for</span> k, row <span class="ow">in</span> enumerate(there):
+        groups[first_picture(places[row[<span class="s2">&quot;youtube_id&quot;</span>]])].append(k)
+    groups.pop(<span class="sa">b</span><span class="s2">&quot;&quot;</span>, <span class="kc">None</span>)
+    groups = [group <span class="k">for</span> group <span class="ow">in</span> groups.values() <span class="k">if</span> len(group) &gt; <span class="mi">1</span>]
+    pairs = sum(len(group) * (len(group) - <span class="mi">1</span>) // <span class="mi">2</span> <span class="k">for</span> group <span class="ow">in</span> groups)
+    sounds = np.array([row[<span class="s2">&quot;char&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> there])
+    alike = pairs_alike(groups, sounds)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{pairs}<span class="s2"> pairs with exactly the same picture; </span>{alike}<span class="s2"> with the same sound too&quot;</span>)
+    <span class="k">for</span> group <span class="ow">in</span> groups:
+        <span class="k">for</span> one, two <span class="ow">in</span> itertools.combinations(group, <span class="mi">2</span>):
+            <span class="k">if</span> sounds[one] == sounds[two]:
+                print(<span class="sa">f</span><span class="s2">&quot;   the same: </span>{there[one][<span class="s1">&#39;title&#39;</span>]}<span class="s2"> and </span>{there[two][<span class="s1">&#39;title&#39;</span>]}<span class="s2">&quot;</span>)
+    mixed = [pairs_alike(groups, random.permutation(sounds)) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, sounds in random order: </span>{np.median(mixed):<span class="s2">.0f</span>}<span class="s2"> in the middle, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{min(mixed)}<span class="s2"> at least in 1,000 trials&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">same_colour</span>(rows, random):
+    seasons = collections.defaultdict(list)
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        <span class="k">if</span> len(row[<span class="s2">&quot;char&quot;</span>]) == <span class="mi">1</span> <span class="ow">or</span> row[<span class="s2">&quot;char&quot;</span>].startswith(<span class="s2">&quot;ABC&quot;</span>):
+            seasons[row[<span class="s2">&quot;season&quot;</span>]].append(row)
+    pairs = found = mixed = <span class="mi">0</span>
+    <span class="k">for</span> part <span class="ow">in</span> seasons.values():
+        colours = collections.defaultdict(list)
+        <span class="k">for</span> k, row <span class="ow">in</span> enumerate(part):
+            colours[row[<span class="s2">&quot;r&quot;</span>], row[<span class="s2">&quot;g&quot;</span>], row[<span class="s2">&quot;b&quot;</span>]].append(k)
+        sounds = np.array([row[<span class="s2">&quot;char&quot;</span>] <span class="k">for</span> row <span class="ow">in</span> part])
+        pairs += sum(len(group) * (len(group) - <span class="mi">1</span>) // <span class="mi">2</span> <span class="k">for</span> group <span class="ow">in</span> colours.values())
+        found += pairs_alike(colours.values(), sounds)
+        mixed += np.mean([pairs_alike(colours.values(), random.permutation(sounds))
+                          <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">5</span>)])
+    print(<span class="sa">f</span><span class="s2">&quot;3. pairs with the same colour in one season: </span>{pairs:<span class="s2">,</span>}<span class="s2">; with the same sound too: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{found:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, sounds in random order: </span>{mixed:<span class="s2">,.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(table, folder=<span class="kc">None</span>):
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        rows = [row <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file) <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>]
+    <span class="k">if</span> <span class="ow">not</span> rows:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{table!r}<span class="s2"> is not the list of videos.&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    black_videos(rows, random)
+    <span class="k">if</span> folder:
+        season_9(rows, folder, random)
+    same_colour(rows, random)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>) <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    <span class="k">if</span> len(sys.argv) == <span class="mi">3</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">2</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{sys.argv[<span class="mi">2</span>]!r}<span class="s2">.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

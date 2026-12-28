@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="hull_file.py"><meta property="og:description" content="Shows that the sound of HULL is a computer file played as sound, and finds the same file in the clip 150399, posted a year and a half earlier."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/hull/hull_file.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>hull_file.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of HULL is a computer file played as sound, and finds the same file in the clip 150399, posted a year and a half earlier.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/hull/">checks/hull/</a></p><h1>hull_file.py</h1><p>Shows that the sound of HULL is a computer file played as sound, and finds the same file in the clip 150399, posted a year and a half earlier.</p><p class="dim">305 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/hull/hull_file.py">Open the plain file</a> · <button type="button" class="site-save" data-save="hull_file.py" hidden>Download</button> (13 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of HULL is a computer file played as sound, and finds the same file in the</span>
+<span class="sd">clip 150399, posted a year and a half earlier. Written to be read.</span>
+
+<span class="sd">    python3 hull_file.py HULL_VIDEO                test 1 and 2, with the video HULL (0.3 MB)</span>
+<span class="sd">    python3 hull_file.py OTHER_VIDEO               the same with another video, as a control</span>
+<span class="sd">    python3 hull_file.py HULL_VIDEO CLIP_150399    all three tests</span>
+<span class="sd">    python3 hull_file.py download                  fetches HULL from the Internet Archive first</span>
+
+<span class="sd">The clip 150399 (0.1 MB) is in the archive of 2023, in &quot;First Youtube/original unnamed</span>
+<span class="sd">series/100000&quot;. The wiki&#39;s page about downloading says how a single file is taken out of that</span>
+<span class="sd">archive.</span>
+
+<span class="sd">THE IDEA. A computer file is a row of numbers from 0 to 255, its bytes. A sound program that opens</span>
+<span class="sd">any file as sound makes each byte into one height of the wave: 0 is the lowest and 255 the</span>
+<span class="sd">highest.</span>
+
+<span class="sd">TEST 1, KNOWN WORDS. This is the evidence that the sound is a file. Files of the Unreal Engine 4, a</span>
+<span class="sd">program for making games, store the words K2Node, Target and Target one after the other, each with</span>
+<span class="sd">its length before it and a zero after it. The program turns these 31 bytes into a wave and looks</span>
+<span class="sd">for it in HULL. It does the same with a sentence that the engine writes into its files. CONTROLS:</span>
+<span class="sd">the same bytes in 100 random orders, and other videos, in which the words must not be found.</span>
+
+<span class="sd">TEST 2, THE RATE. If the sound holds bytes, how many follow in a second? The wave moves fast</span>
+<span class="sd">between two bytes that differ, so the moments of fast movement must beat steadily. The program</span>
+<span class="sd">measures every rate from 300 to 4,200 a second. CONTROL: the same movements in random order. This</span>
+<span class="sd">gives the rate ONLY AND IS NO EVIDENCE OF BYTES, because many harsh sounds have such a beat. FOLD</span>
+<span class="sd">and UPRIGHT, in which no file was found, have one too, 29.3 and 13.8 times stronger than its</span>
+<span class="sd">surroundings.</span>
+
+<span class="sd">TEST 3, THE SAME FILE. The wave of 150399 has one byte in every sample, 44,100 a second. HULL is</span>
+<span class="sd">read at its clock, 1,829.725 a second, and laid on every place of 150399. This is done with two</span>
+<span class="sd">pieces of HULL: 0:00.85 to 0:12.1, and 0:15.95 to the end. Each piece is also cut into four</span>
+<span class="sd">quarters, and each looks for its place alone. CONTROL: the piece backward, and the best other</span>
+<span class="sd">place.</span>
+
+<span class="sd">EXPECTED. 1: the words at 14 places with a likeness of 0.93 to 0.94, other orders 0.63 at most; the</span>
+<span class="sd">sentence at 2 places with 0.97 to 0.98, other orders 0.32 at most; &quot;not found&quot; for FOLD (0.85</span>
+<span class="sd">and 0.27 at best) and UPRIGHT (0.46 and 0.29). The 0.85 comes from slow waves in FOLD, which rise</span>
+<span class="sd">three times as the three words do. The sentence has no such simple shape and is the stronger</span>
+<span class="sd">evidence. 2: 1,829.7 a second, 29 and 16 times stronger than its surroundings. 3: likeness 0.61 and</span>
+<span class="sd">0.68 at one place each, elsewhere 0.13 at most; all four quarters agree. Likeness is 0 for unrelated</span>
+<span class="sd">and 1 for identical waves. Test 3 stays far from 1 because both videos were compressed. 150399 plays</span>
+<span class="sd">the file 24 times faster, so most of its detail was lost.</span>
+
+<span class="sd">NOT SHOWN: who made the file, and what the pictures of HULL are. The pictures are not used here.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SAMPLES = <span class="mi">44100</span>  <span class="c1"># heights of the wave in a second</span>
+RATE = <span class="mf">1829.725</span>  <span class="c1"># bytes a second in HULL, as the wiki gives it. Test 2 finds it anew</span>
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+HULL = <span class="s2">&quot;</span>\u2650<span class="s2">HULL-td2T8X1V8P4.webm&quot;</span>
+SHA1 = <span class="s2">&quot;7f2dd796f45fb99601708306060cb7113d2c8e23&quot;</span>  <span class="c1"># the checksum that the Internet Archive states</span>
+
+
+<span class="c1"># ------------------------------------------------ Helpers</span>
+
+
+<span class="k">def</span> <span class="nf">wave_of</span>(file):
+    <span class="sd">&quot;&quot;&quot;The sound of a video, one height from -1 to 1 for each sample. The channels of HULL are</span>
+<span class="sd">    almost equal.&quot;&quot;&quot;</span>
+    sound = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            file,
+            <span class="s2">&quot;-vn&quot;</span>,
+            <span class="s2">&quot;-ac&quot;</span>,
+            <span class="s2">&quot;1&quot;</span>,
+            <span class="s2">&quot;-ar&quot;</span>,
+            str(SAMPLES),
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;f32le&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    ).stdout
+    <span class="k">if</span> <span class="ow">not</span> sound:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg found no sound in </span>{file!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(sound, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">likeness_at_every_place</span>(long, short):
+    <span class="sd">&quot;&quot;&quot;Slides the short wave along the long one and returns the correlation at each place. The</span>
+<span class="sd">    Fourier transform does all places at once.&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; (len(long) + len(short)).bit_length()
+    short = short - short.mean()
+    products = np.fft.irfft(np.fft.rfft(long, size) * np.conj(np.fft.rfft(short, size)), size)
+    sums = np.concatenate([[<span class="mi">0</span>], np.cumsum(long)])
+    squares = np.concatenate([[<span class="mi">0</span>], np.cumsum(long**<span class="mi">2</span>)])
+    n = len(short)
+    spread = (squares[n:] - squares[:-n]) - (sums[n:] - sums[:-n]) ** <span class="mi">2</span> / n
+    <span class="k">return</span> products[: len(long) - n + <span class="mi">1</span>] / np.sqrt(np.maximum(spread, <span class="mf">1e-6</span>) * (short @ short))
+
+
+<span class="k">def</span> <span class="nf">best_places</span>(likeness, limit, apart):
+    <span class="sd">&quot;&quot;&quot;The places with a likeness over the limit, the best first, and the best likeness that is</span>
+<span class="sd">    left.&quot;&quot;&quot;</span>
+    likeness, places = likeness.copy(), []
+    <span class="k">while</span> len(likeness) <span class="ow">and</span> likeness.max() &gt; limit:
+        place = int(likeness.argmax())
+        places.append(place)
+        likeness[max(<span class="mi">0</span>, place - apart) : place + apart] = -<span class="mi">1</span>
+    <span class="k">return</span> places, likeness.max()
+
+
+<span class="c1"># ------------------------------------------------ Test 2: the rate</span>
+
+
+<span class="k">def</span> <span class="nf">strongest_rate</span>(movement):
+    <span class="sd">&quot;&quot;&quot;Returns the rate that stands out most from the rates around it, and how many times stronger</span>
+<span class="sd">    it is.&quot;&quot;&quot;</span>
+    size = <span class="mi">1</span> &lt;&lt; <span class="mi">21</span>
+    strength = np.abs(np.fft.rfft((movement - movement.mean()) * np.blackman(len(movement)), size))
+    rates = np.arange(len(strength)) * SAMPLES / size
+    centres = np.arange(<span class="mi">200</span>, <span class="mi">4400</span>, <span class="mi">100</span>)  <span class="c1"># the usual strength within 100 of each centre</span>
+    usual = [np.median(strength[np.abs(rates - centre) &lt; <span class="mi">100</span>]) <span class="k">for</span> centre <span class="ow">in</span> centres]
+    wanted = (rates &gt; <span class="mi">300</span>) &amp; (rates &lt; <span class="mi">4200</span>)
+    stands_out = np.where(wanted, strength / np.interp(rates, centres, usual), <span class="mi">0</span>)
+    <span class="k">return</span> rates[stands_out.argmax()], stands_out.max()
+
+
+<span class="k">def</span> <span class="nf">test_the_rate</span>(wave):
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. THE RATE of the movements of the wave. Many harsh sounds have one, so it is no &quot;</span>
+          <span class="s2">&quot;evidence of bytes&quot;</span>)
+    <span class="k">for</span> begin, end <span class="ow">in</span> ((<span class="mf">0.85</span>, <span class="mf">12.1</span>), (<span class="mf">15.95</span>, <span class="mf">20.3</span>)):
+        movement = np.diff(wave[int(begin * SAMPLES) : int(end * SAMPLES)]) ** <span class="mi">2</span>
+        <span class="k">if</span> len(movement) &lt; SAMPLES <span class="ow">or</span> <span class="ow">not</span> movement.any():
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{begin:<span class="s2">5.2f</span>}<span class="s2"> to </span>{end:<span class="s2">5.2f</span>}<span class="s2"> s: not found, too little sound there&quot;</span>)
+            <span class="k">continue</span>
+        rate, times = strongest_rate(movement)
+        shuffled = np.random.default_rng(<span class="mi">0</span>).permutation(movement)
+        other_rate, other_times = strongest_rate(shuffled)
+        print(
+            <span class="sa">f</span><span class="s2">&quot;   </span>{begin:<span class="s2">5.2f</span>}<span class="s2"> to </span>{end:<span class="s2">5.2f</span>}<span class="s2"> s: </span>{rate:<span class="s2">8.2f</span>}<span class="s2"> a second, </span>{times:<span class="s2">.1f</span>}<span class="s2"> times &quot;</span>
+            <span class="s2">&quot;stronger than its &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;surroundings</span>\n<span class="s2">      CONTROL, movements shuffled: &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;</span>{other_rate:<span class="s2">8.2f</span>}<span class="s2"> a second, </span>{other_times:<span class="s2">.1f</span>}<span class="s2"> times&quot;</span>
+        )
+
+
+<span class="c1"># ------------------------------------------------ Test 1: known words</span>
+
+
+<span class="k">def</span> <span class="nf">stored</span>(word):
+    <span class="sd">&quot;&quot;&quot;A word as the engine stores it: its length with the closing zero, in four bytes; the word;</span>
+<span class="sd">    the zero.&quot;&quot;&quot;</span>
+    <span class="k">return</span> (len(word) + <span class="mi">1</span>).to_bytes(<span class="mi">4</span>, <span class="s2">&quot;little&quot;</span>) + word.encode() + <span class="sa">b</span><span class="s2">&quot;</span>\0<span class="s2">&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">played</span>(data, louder=<span class="mf">1.0</span>):
+    <span class="sd">&quot;&quot;&quot;The wave that these bytes give at the rate of HULL. Between two bytes the wave runs</span>
+<span class="sd">    smoothly, by the usual formula for changing the rate of a sound (sinc). Heights beyond -1 and</span>
+<span class="sd">    1 are cut off.&quot;&quot;&quot;</span>
+    heights = (np.frombuffer(data, np.uint8) / <span class="mi">128</span> - <span class="mi">1</span>) * louder
+    heights = np.pad(heights, <span class="mi">24</span>, mode=<span class="s2">&quot;edge&quot;</span>)
+    time = np.arange(<span class="mi">24</span>, len(heights) - <span class="mi">24</span>, RATE / SAMPLES)  <span class="c1"># in bytes</span>
+    distance = time[:, <span class="kc">None</span>] - np.arange(len(heights))[<span class="kc">None</span>]
+    weights = np.sinc(distance) * np.cos(np.pi * np.clip(distance / <span class="mi">24</span>, -<span class="mf">0.5</span>, <span class="mf">0.5</span>)) ** <span class="mi">2</span>
+    <span class="k">return</span> np.clip(weights @ heights, -<span class="mi">1</span>, <span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">test_the_words</span>(wave):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. KNOWN WORDS of the Unreal Engine 4&quot;</span>)
+    words = stored(<span class="s2">&quot;K2Node&quot;</span>) + stored(<span class="s2">&quot;Target&quot;</span>) + stored(<span class="s2">&quot;Target&quot;</span>)
+    sentence = (
+        <span class="sa">b</span><span class="s2">&quot;This node is disabled and will not be called. Drag off pins to build functionality.&quot;</span>
+    )
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    <span class="k">for</span> name, data, louder <span class="ow">in</span> (
+        (<span class="s2">&quot;K2Node, Target, Target&quot;</span>, words, <span class="mf">1.0</span>),
+        (<span class="s2">&quot;the sentence&quot;</span>, sentence, <span class="mf">2.85</span>),
+    ):
+        likeness = likeness_at_every_place(wave, played(data, louder))
+        places, left = best_places(likeness, <span class="mf">0.9</span>, <span class="mi">400</span>)
+        others = [
+            likeness_at_every_place(
+                wave, played(bytes(chance.permutation(list(data))), louder)
+            ).max()
+            <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">100</span>)
+        ]
+        <span class="k">if</span> places:
+            print(
+                <span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{len(places)}<span class="s2"> places with a likeness of &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;</span>{likeness[places].min():<span class="s2">.2f</span>}<span class="s2"> to </span>{likeness.max():<span class="s2">.2f</span>}<span class="s2">; next best </span>{left:<span class="s2">.2f</span>}<span class="s2">&quot;</span>
+            )
+            print(
+                <span class="s2">&quot;      at&quot;</span>,
+                <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{place / SAMPLES:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> place <span class="ow">in</span> sorted(places)),
+                <span class="s2">&quot;seconds&quot;</span>,
+            )
+        <span class="k">else</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: NOT FOUND. No place reaches 0.90; the best has </span>{left:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, the same bytes in 100 random orders: </span>{max(others):<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------ Test 3: the same file in 150399</span>
+
+
+<span class="k">def</span> <span class="nf">read_at_the_clock</span>(wave, begin, end):
+    <span class="sd">&quot;&quot;&quot;The height of the wave once for each byte. The clock can start at any moment. The right one</span>
+<span class="sd">    is where the heights differ most, because between two bytes the wave passes through middle</span>
+<span class="sd">    values.&quot;&quot;&quot;</span>
+    count = int((end - begin) * RATE)
+    readings = []
+    <span class="k">for</span> start <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mf">0.05</span>):
+        moments = (begin + (np.arange(count) + start) / RATE) * SAMPLES
+        readings.append(np.interp(moments, np.arange(len(wave)), wave))
+    <span class="k">return</span> max(readings, key=np.std)
+
+
+<span class="k">def</span> <span class="nf">test_the_file</span>(wave, clip):
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. THE SAME FILE in 150399&quot;</span>)
+    <span class="c1"># Most bytes of the file are 0. There the compression has left ripples, which are levelled out</span>
+    clip = np.maximum(clip, np.median(clip))
+    <span class="k">for</span> name, begin, end <span class="ow">in</span> ((<span class="s2">&quot;first piece&quot;</span>, <span class="mf">0.85</span>, <span class="mf">12.1</span>), (<span class="s2">&quot;second piece&quot;</span>, <span class="mf">15.95</span>, <span class="mf">20.3</span>)):
+        piece = read_at_the_clock(wave, begin, end)
+        likeness = likeness_at_every_place(clip, piece)
+        place = int(likeness.argmax())
+        _, elsewhere = best_places(likeness, likeness.max() - <span class="mf">1e-9</span>, <span class="mi">200</span>)
+        quarter = len(piece) // <span class="mi">4</span>
+        alone = [
+            int(likeness_at_every_place(clip, piece[k * quarter : (k + <span class="mi">1</span>) * quarter]).argmax())
+            - k * quarter
+            <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>)
+        ]
+        backwards = likeness_at_every_place(clip, piece[::-<span class="mi">1</span>]).max()
+        print(
+            <span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">, </span>{len(piece):<span class="s2">,</span>}<span class="s2"> bytes: likeness </span>{likeness[place]:<span class="s2">.2f</span>}<span class="s2"> &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;at sample </span>{place:<span class="s2">,</span>}<span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;next best place </span>{elsewhere:<span class="s2">.2f</span>}<span class="s2">&quot;</span>
+        )
+        print(
+            <span class="s2">&quot;      its four quarters, each alone, put its beginning at&quot;</span>,
+            <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{a:<span class="s2">,</span>}<span class="s2">&quot;</span> <span class="k">for</span> a <span class="ow">in</span> alone),
+        )
+        print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, backward: </span>{backwards:<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    print(
+        <span class="s2">&quot;   Both pieces come from the end of the file, one after the other. &quot;</span>
+        <span class="s2">&quot;The wiki counts the places from the&quot;</span>
+        <span class="s2">&quot;</span>\n<span class="s2">   first byte that is heard, about 1,600 samples after the start of the clip&#39;s sound.&quot;</span>
+    )
+
+
+<span class="k">def</span> <span class="nf">main</span>(hull, clip=<span class="kc">None</span>):
+    wave = wave_of(hull)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(hull)}<span class="s2">: </span>{len(wave) / SAMPLES:<span class="s2">.2f</span>}<span class="s2"> seconds of sound&quot;</span>)
+    <span class="k">if</span> len(wave) &lt; SAMPLES:
+        sys.exit(<span class="s2">&quot;Not found: the sound is shorter than one second.&quot;</span>)
+    test_the_words(wave)
+    test_the_rate(wave)
+    <span class="k">if</span> clip:
+        test_the_file(wave, wave_of(clip))
+    <span class="k">else</span>:
+        print(
+            <span class="s2">&quot;</span>\n<span class="s2">3. Left out. It needs the clip 150399 as a second file. &quot;</span>
+            <span class="s2">&quot;The first lines of this program say&quot;</span>
+            <span class="s2">&quot;</span>\n<span class="s2">   where it is.&quot;</span>
+        )
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(HULL):
+        address = ADDRESS + urllib.parse.quote(HULL)
+        print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, HULL + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>)
+        os.rename(HULL + <span class="s2">&quot;.part&quot;</span>, HULL)
+    <span class="k">with</span> open(HULL, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != SHA1:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{HULL}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> HULL
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> &lt;= len(words) &lt;= <span class="mi">2</span> <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">if</span> words[<span class="mi">0</span>] == <span class="s2">&quot;download&quot;</span>:
+        words[<span class="mi">0</span>] = download()
+    <span class="k">for</span> word <span class="ow">in</span> words:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(word):
+            sys.exit(
+                <span class="sa">f</span><span class="s2">&quot;There is no file </span>{word!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+            )
+    main(*words)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

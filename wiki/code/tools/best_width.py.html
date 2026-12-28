@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="best_width.py"><meta property="og:description" content="Finds the row length at which a list of colors becomes a picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/best_width.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>best_width.py · Unfavorable Semicircle</title><meta name="description" content="Finds the row length at which a list of colors becomes a picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>best_width.py</h1><p>Finds the row length at which a list of colors becomes a picture.</p><p class="dim">464 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/best_width.py">Open the plain file</a> · <button type="button" class="site-save" data-save="best_width.py" hidden>Download</button> (24 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/making-composites.html">Making a composite</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../wiki/test-log-sizes.html#can-the-row-length-be-calculated-from-the-colors-alone">Can the row length be calculated from the colors alone?</a></li><li><a href="../../../wiki/test-log-sizes.html#do-the-first-frames-of-season-11-hold-a-text">Do the first frames of season 11 hold a text?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Finds the row length at which a list of colors becomes a picture.</span>
+
+<span class="sd">In a composite each frame of a video is one pixel. Laid in rows of the right length, the pixels form a picture. This</span>
+<span class="sd">program finds that length from the colors alone, to a small fraction of a frame, says how sure it is, and says so when</span>
+<span class="sd">there is no such length. It needs Python 3, numpy and, for picture files, Pillow.</span>
+
+<span class="sd">    best_width.py viewer/composites/one-offs/lock.rgb</span>
+<span class="sd">    best_width.py $(ls viewer/composites/brine/*.rgb | sort -V)            several videos, joined in the order given</span>
+<span class="sd">    best_width.py --new 25 viewer/composites/one-offs/port.rgb    25 of every 30 frames are new: leave out the repeats</span>
+<span class="sd">    best_width.py --near 540 $(ls viewer/composites/brine/*.rgb | sort -V)        only straighten: look within one pixel of 540</span>
+<span class="sd">    best_width.py picture.png                              a picture is read as one list, row after row</span>
+
+<span class="sd">A .rgb file holds three bytes, red, green and blue, for each frame (viewer/composites.py makes them).</span>
+
+<span class="sd">HOW IT WORKS. In a picture a pixel resembles the one above it. If a row has w pixels, the list therefore resembles itself</span>
+<span class="sd">w places later, 2w places later, 3w places later, and so on.</span>
+<span class="sd"> 1. Whatever a pixel shares with its neighbors in the list is removed first (even_out). Slow changes of brightness make</span>
+<span class="sd">    every distance look alike, and would favor any width.</span>
+<span class="sd"> 2. The likeness of the list with itself is calculated at every distance (likeness_at_every_distance).</span>
+<span class="sd"> 3. A width is judged by the likeness at 1, 2, 3 ... up to 512 rows, not at one row only (score). An error of a tenth of</span>
+<span class="sd">    a pixel is invisible between neighboring rows, and is four pixels after 40 rows. Distances of 1, 2 to 3, 4 to 7,</span>
+<span class="sd">    8 to 15 ... rows count alike, so that neither near nor far rows decide alone.</span>
+<span class="sd"> 4. The score is given in units of what other distances reach by accident. In scrambled lists the best of all widths</span>
+<span class="sd">    scores about 4; see LIMIT.</span>
+<span class="sd"> 5. Twice the true width also scores well; shortest_row deals with this. The last digits are then found from the colors</span>
+<span class="sd">    and the edges together (settle).</span>
+<span class="sd"> 6. Each half of the list is judged alone, and so are copies in which the order is scrambled (judge). Where colors are</span>
+<span class="sd">    held for a regular number of frames, the copies keep that rhythm, and the score must be twice theirs.</span>
+<span class="sd"> 7. When several videos are joined, the program also measures whether each begins late or early (slip_at_joins).</span>
+
+<span class="sd">WHAT IT CANNOT DO. Lines that slant the same way over most of a picture are upright at a neighboring width, and may win:</span>
+<span class="sd">in BROTHER, 512 pixels wide, lines at 45 degrees make 511 the best, and the answer is still called clear. Rows also line</span>
+<span class="sd">up in lists that are no picture, such as the corners of a 3D shape. Pictures of fewer than about 40 rows of 40 pixels may</span>
+<span class="sd">be missed, and so may those of which many single pixels were lost at unknown places.</span>
+
+<span class="sd">The composite maker on this site (viewer/web/index.html) does the same in the browser. If one is changed, change the other:</span>
+<span class="sd">analysis/best-width/agree.mjs checks that both give the same answers.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse
+<span class="kn">import</span> sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SHORTEST, LONGEST = <span class="mi">12</span>, <span class="mi">4000</span>   <span class="c1"># widths that are tried, in pixels</span>
+FEWEST_ROWS = <span class="mi">5</span>                <span class="c1"># a width needs at least this many rows in the list</span>
+THREAD = <span class="mi">40</span>                    <span class="c1"># a picture more than this many times taller than wide is not looked for</span>
+MOST_ROWS_APART = <span class="mi">512</span>          <span class="c1"># rows further apart than this are not compared</span>
+REACH = <span class="mf">0.5</span>                    <span class="c1"># nor pixels further apart than this share of the list: too few pairs are left</span>
+NEIGHBOURS = <span class="mi">16</span>                <span class="c1"># what a pixel shares with about this many before it is removed</span>
+RHYTHM = <span class="mi">30</span>                    <span class="c1"># frames after which a pattern of repeated frames comes round</span>
+MOST_SLIP = <span class="mi">5</span>                  <span class="c1"># a larger slip at the joins is reported, but the joined width is not changed for it</span>
+LIMIT = <span class="mf">6.0</span>                    <span class="c1"># a lower score is no width</span>
+CLEAR = <span class="mf">10.0</span>                   <span class="c1"># from this score on, and if both halves show it too, a width is called clear</span>
+CONTROL_FRAMES, CONTROLS = <span class="mi">131072</span>, <span class="mi">5</span>   <span class="c1"># length and number of the scrambled copies</span>
+
+
+<span class="c1"># ---- Reading ----</span>
+
+<span class="k">def</span> <span class="nf">read_colours</span>(path):
+    <span class="sd">&quot;&quot;&quot;The colors of one video, one row of three numbers per frame.&quot;&quot;&quot;</span>
+    <span class="k">if</span> path.lower().endswith((<span class="s2">&quot;.png&quot;</span>, <span class="s2">&quot;.jpg&quot;</span>, <span class="s2">&quot;.jpeg&quot;</span>)):
+        <span class="kn">from</span> PIL <span class="kn">import</span> Image
+        <span class="k">return</span> np.asarray(Image.open(path).convert(<span class="s2">&quot;RGB&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+    <span class="k">return</span> np.fromfile(path, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">leave_out_repeats</span>(colours, new_in_30):
+    <span class="sd">&quot;&quot;&quot;Leaves out the frames that repeat the one before, where new_in_30 of every 30 frames are new.</span>
+
+<span class="sd">    The places of the repeats follow from the rhythm. Only its starting point is unknown: of 60, the one is taken at</span>
+<span class="sd">    which the frames left out change color least often.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    changed = np.r_[<span class="kc">False</span>, np.abs(np.diff(colours, axis=<span class="mi">0</span>)).max(<span class="mi">1</span>) &gt; <span class="mi">1</span>]
+    place = np.arange(len(colours))
+    fewest = <span class="kc">None</span>
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">60</span>):
+        shown = np.floor(place * new_in_30 / <span class="mi">30</span> + start / <span class="mi">60</span> + <span class="mf">1e-9</span>)
+        repeat = np.r_[<span class="kc">False</span>, np.diff(shown) == <span class="mi">0</span>]
+        <span class="k">if</span> fewest <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> changed[repeat].sum() &lt; changed[fewest].sum():
+            fewest = repeat
+    <span class="k">return</span> colours[~fewest]
+
+
+<span class="c1"># ---- Steps 1 and 2: the likeness at every distance ----</span>
+
+<span class="k">def</span> <span class="nf">even_out</span>(power, padded, frames):
+    <span class="sd">&quot;&quot;&quot;Divides the strength of every rhythm in the list by the usual strength of the rhythms next to it.</span>
+
+<span class="sd">    A list can be written as a sum of rhythms, slow and fast. Slow changes of brightness are strong slow rhythms, and</span>
+<span class="sd">    noise makes all fast ones alike. Neither says anything about rows. Rows are a rhythm that stands out from those</span>
+<span class="sd">    beside it, and this is what remains. The rhythms of regularly repeated frames, which come around every 30 frames,</span>
+<span class="sd">    are left out altogether.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    count, per_frame = len(power), padded / RHYTHM
+    use = np.ones(count)
+    use[:<span class="mi">4</span>] = <span class="mi">0</span>
+    margin = <span class="mi">3</span> * padded // frames
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">1</span>, RHYTHM // <span class="mi">2</span> + <span class="mi">1</span>):
+        middle = int(i * per_frame + <span class="mf">0.5</span>)
+        use[max(<span class="mi">0</span>, middle - margin):middle + margin + <span class="mi">1</span>] = <span class="mi">0</span>
+    power = power * use
+    place = np.arange(count)
+    half = np.minimum(np.maximum(place // <span class="mi">2</span>, <span class="mi">2</span>), padded // NEIGHBOURS // <span class="mi">2</span>)   <span class="c1"># narrower where rhythms are slow</span>
+    low, high = np.maximum(place - half, <span class="mi">0</span>), np.minimum(place + half + <span class="mi">1</span>, count)
+    total, used = np.r_[<span class="mi">0</span>, np.cumsum(power)], np.r_[<span class="mi">0</span>, np.cumsum(use)]
+    usual = (total[high] - total[low]) / np.maximum(used[high] - used[low], <span class="mi">1</span>)
+    floor = power.max() * <span class="mf">1e-9</span>
+    <span class="k">return</span> np.where(usual &gt; floor, power / np.maximum(usual, floor + <span class="mf">1e-300</span>), <span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">likeness_at_every_distance</span>(channels):
+    <span class="sd">&quot;&quot;&quot;Likeness of the evened list with itself, 1 at distance 0, for every distance; all channels together.&quot;&quot;&quot;</span>
+    frames = len(channels)
+    padded = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * frames)))
+    power = <span class="mi">0</span>
+    <span class="k">for</span> channel <span class="ow">in</span> channels.T:
+        power = power + even_out(np.abs(np.fft.rfft(channel - channel.mean(), padded)) ** <span class="mi">2</span>, padded, frames)
+    likeness = np.fft.irfft(power, padded)[:frames]
+    <span class="k">return</span> likeness / likeness[<span class="mi">0</span>] <span class="k">if</span> likeness[<span class="mi">0</span>] &gt; <span class="mi">0</span> <span class="k">else</span> likeness
+
+
+<span class="k">def</span> <span class="nf">shortest</span>(frames):
+    <span class="k">return</span> max(SHORTEST, int(np.ceil(np.sqrt(frames / THREAD))))
+
+
+<span class="k">def</span> <span class="nf">usual_likeness</span>(likeness, longest):
+    <span class="sd">&quot;&quot;&quot;How far from 0 the likeness lies at an ordinary distance: the unit in which scores are given.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="mf">1.4826</span> * float(np.median(np.abs(likeness[shortest(len(likeness)):longest]))) + <span class="mf">1e-12</span>
+
+
+<span class="k">def</span> <span class="nf">measure</span>(colours):
+    <span class="sd">&quot;&quot;&quot;Two curves of likeness, each divided by its unit: of the colors, and of the edges.</span>
+
+<span class="sd">    The edges are the amounts by which the color changes from each frame to the next. They decide less often than the</span>
+<span class="sd">    colors which width is right, but upright lines and borders give its last digits (settle).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    longest = max(<span class="mi">2</span> * shortest(len(colours)), min(LONGEST, len(colours) // FEWEST_ROWS))
+    edges = np.r_[<span class="mi">0</span>, np.log1p(np.abs(np.diff(colours, axis=<span class="mi">0</span>)).sum(<span class="mi">1</span>))][:, <span class="kc">None</span>]
+    curves = [likeness_at_every_distance(channels) <span class="k">for</span> channels <span class="ow">in</span> (colours, edges)]
+    <span class="k">return</span> [curve / usual_likeness(curve, longest) <span class="k">for</span> curve <span class="ow">in</span> curves]
+
+
+<span class="c1"># ---- Step 3: the score of a width ----</span>
+
+<span class="k">def</span> <span class="nf">rows_apart</span>(frames, width):
+    <span class="k">return</span> max(<span class="mi">1</span>, min(MOST_ROWS_APART, int(REACH * frames / width)))
+
+
+<span class="k">def</span> <span class="nf">score</span>(likeness, widths, most=<span class="kc">None</span>, not_multiple_of=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;Score of each width: the likeness 1, 2, 3 ... rows apart, in groups of 1, 2, 4, 8 ... that count alike.</span>
+
+<span class="sd">    not_multiple_of leaves out rows that are a multiple of this number apart.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    widths = np.asarray(widths, float)
+    most = most <span class="ow">or</span> rows_apart(len(likeness), widths.max())
+    total, groups, first = np.zeros(len(widths)), <span class="mi">0</span>, <span class="mi">1</span>
+    <span class="k">while</span> first &lt;= most:
+        members = [k <span class="k">for</span> k <span class="ow">in</span> range(first, min(<span class="mi">2</span> * first, most + <span class="mi">1</span>)) <span class="k">if</span> <span class="ow">not</span> (not_multiple_of <span class="ow">and</span> k % not_multiple_of == <span class="mi">0</span>)]
+        <span class="k">if</span> members:
+            group = np.zeros(len(widths))
+            <span class="k">for</span> k <span class="ow">in</span> members:
+                distance = widths * k
+                whole = np.minimum(distance.astype(int), len(likeness) - <span class="mi">2</span>)
+                part = distance - whole                      <span class="c1"># a broken distance lies between two whole ones</span>
+                group += likeness[whole] * (<span class="mi">1</span> - part) + likeness[whole + <span class="mi">1</span>] * part
+            total += group / np.sqrt(len(members))
+            groups += <span class="mi">1</span>
+        first *= <span class="mi">2</span>
+    <span class="k">return</span> total / np.sqrt(max(<span class="mi">1</span>, groups))
+
+
+<span class="k">def</span> <span class="nf">one_row</span>(likeness, width):
+    <span class="sd">&quot;&quot;&quot;The old measure: likeness of neighboring rows only.&quot;&quot;&quot;</span>
+    <span class="k">return</span> float(score(likeness, [width], most=<span class="mi">1</span>)[<span class="mi">0</span>])
+
+
+<span class="c1"># ---- Finding the best widths ----</span>
+
+<span class="k">def</span> <span class="nf">tops</span>(widths, scores, how_many, apart):
+    <span class="sd">&quot;&quot;&quot;The highest scores, each at least `apart` from every higher one.&quot;&quot;&quot;</span>
+    chosen = []
+    <span class="k">for</span> i <span class="ow">in</span> np.argsort(-scores, kind=<span class="s2">&quot;stable&quot;</span>):
+        <span class="k">if</span> all(abs(widths[i] - widths[j]) &gt; apart <span class="k">for</span> j <span class="ow">in</span> chosen):
+            chosen.append(i)
+            <span class="k">if</span> len(chosen) == how_many:
+                <span class="k">break</span>
+    <span class="k">return</span> [float(widths[i]) <span class="k">for</span> i <span class="ow">in</span> chosen]
+
+
+<span class="k">def</span> <span class="nf">exact</span>(likeness, width):
+    <span class="sd">&quot;&quot;&quot;The best width within 1/16 of a pixel, in steps that move the last row by an eighth of a pixel or less.&quot;&quot;&quot;</span>
+    parts = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">8</span> * rows_apart(len(likeness), width))))
+    middle, reach = int(np.floor(width * parts + <span class="mf">0.5</span>)), parts // <span class="mi">16</span>
+    widths = np.arange(middle - reach, middle + reach + <span class="mi">1</span>) / parts
+    scores = score(likeness, widths, rows_apart(len(likeness), width))
+    best = int(np.argmax(scores))
+    <span class="k">return</span> float(widths[best]), float(scores[best])
+
+
+<span class="k">def</span> <span class="nf">look_near</span>(likeness, middle, reach, how_many, apart=<span class="mf">0.4</span>):
+    <span class="sd">&quot;&quot;&quot;The best widths near one width: first in steps of 1/128 by up to 32 rows, then exactly by all.&quot;&quot;&quot;</span>
+    low, high = max(shortest(len(likeness)), middle - reach), middle + reach
+    widths = np.arange(int(np.ceil(low * <span class="mi">128</span>)), int(high * <span class="mi">128</span>) + <span class="mi">1</span>) / <span class="mi">128</span>
+    <span class="k">if</span> <span class="ow">not</span> len(widths):
+        <span class="k">return</span> []
+    scores = score(likeness, widths, min(<span class="mi">32</span>, rows_apart(len(likeness), high)))
+    <span class="k">return</span> [exact(likeness, w) <span class="k">for</span> w <span class="ow">in</span> tops(widths, scores, how_many, apart)]
+
+
+<span class="k">def</span> <span class="nf">candidates</span>(likeness, longest):
+    <span class="sd">&quot;&quot;&quot;The best widths of all, highest score first, as pairs (width, score).&quot;&quot;&quot;</span>
+    least = shortest(len(likeness))
+    widths = np.arange(least * <span class="mi">8</span>, longest * <span class="mi">8</span>) / <span class="mi">8</span>
+    seven = np.zeros(len(widths))   <span class="c1"># the score by up to seven rows, or fewer for widths of which the list holds fewer</span>
+    <span class="k">for</span> k, weight <span class="ow">in</span> ((<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">2</span>, <span class="mf">.5</span> ** <span class="mf">.5</span>), (<span class="mi">3</span>, <span class="mf">.5</span> ** <span class="mf">.5</span>), (<span class="mi">4</span>, <span class="mf">.5</span>), (<span class="mi">5</span>, <span class="mf">.5</span>), (<span class="mi">6</span>, <span class="mf">.5</span>), (<span class="mi">7</span>, <span class="mf">.5</span>)):
+        distance = widths * k
+        inside = distance &lt; REACH * len(likeness)
+        whole = np.minimum(distance.astype(int), len(likeness) - <span class="mi">2</span>)
+        part = distance - whole
+        seven += np.where(inside, (likeness[whole] * (<span class="mi">1</span> - part) + likeness[whole + <span class="mi">1</span>] * part) * weight, <span class="mi">0</span>)
+    middles = tops(widths, seven, <span class="mi">8</span>, <span class="mi">4</span>)
+    <span class="k">for</span> width <span class="ow">in</span> list(middles):     <span class="c1"># the true row may be a half, a third ... of a width that stands out</span>
+        middles += [width / q <span class="k">for</span> q <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">4</span>, <span class="mi">5</span>) <span class="k">if</span> width / q &gt;= least]
+    found = []
+    <span class="k">for</span> i, middle <span class="ow">in</span> enumerate(middles):
+        <span class="k">if</span> any(abs(middle - other) &lt; <span class="mf">1.5</span> <span class="k">for</span> other <span class="ow">in</span> middles[:i]):
+            <span class="k">continue</span>
+        <span class="k">for</span> width, points <span class="ow">in</span> look_near(likeness, middle, <span class="mf">2.5</span>, <span class="mi">4</span>):
+            <span class="k">if</span> all(abs(width - other) &gt; <span class="mf">0.3</span> <span class="k">for</span> other, _ <span class="ow">in</span> found):
+                found.append((width, points))
+    <span class="k">return</span> sorted(found, key=<span class="k">lambda</span> pair: -pair[<span class="mi">1</span>])
+
+
+<span class="c1"># ---- Step 5: multiples, and the last digits ----</span>
+
+<span class="k">def</span> <span class="nf">shortest_row</span>(likeness, found):
+    <span class="sd">&quot;&quot;&quot;If the best width is really two, three or more rows, returns the row.</span>
+
+<span class="sd">    At half the true width only every second comparison is of pixels one above the other. So the other comparisons alone,</span>
+<span class="sd">    at 1, 3, 5 ... half rows, are scored. If they too stand out, the half is a row by itself, and is examined in turn.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    width, points = found[<span class="mi">0</span>]
+    <span class="k">for</span> q <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">5</span>):
+        <span class="k">if</span> width / q &lt; shortest(len(likeness)):
+            <span class="k">continue</span>
+        near = look_near(likeness, width / q, <span class="mf">0.6</span>, <span class="mi">1</span>)
+        <span class="k">if</span> near:
+            part, part_points = near[<span class="mi">0</span>]
+            alone = float(score(likeness, [part], rows_apart(len(likeness), part), not_multiple_of=q)[<span class="mi">0</span>])
+            <span class="k">if</span> alone &gt;= max(LIMIT, <span class="mf">0.2</span> * points):
+                <span class="k">return</span> shortest_row(likeness, [(part, part_points)])
+    <span class="k">return</span> found[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">settle</span>(curves, width, reach=<span class="mf">0.4</span>):
+    <span class="sd">&quot;&quot;&quot;The last digits: the best width within `reach` pixels by colors and edges together.</span>
+
+<span class="sd">    A picture that lost no pixels has a whole number of them in a row. If a whole number lies within a tenth of a pixel</span>
+<span class="sd">    and scores at least 95% as well, it is taken.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    both = (curves[<span class="mi">0</span>] + curves[<span class="mi">1</span>]) / np.sqrt(<span class="mi">2</span>)
+    found, points = max(look_near(both, width, reach, <span class="mi">5</span>, <span class="mf">0.06</span>), key=<span class="k">lambda</span> pair: pair[<span class="mi">1</span>])
+    whole = float(np.floor(found + <span class="mf">0.5</span>))
+    <span class="k">if</span> abs(whole - found) &lt;= <span class="mf">0.1</span> <span class="ow">and</span> abs(whole - width) &lt;= reach <span class="ow">and</span> score(both, [whole], rows_apart(len(both), found))[<span class="mi">0</span>] &gt;= <span class="mf">0.95</span> * points:
+        found = whole
+    <span class="k">return</span> found, float(score(curves[<span class="mi">0</span>], [found])[<span class="mi">0</span>])
+
+
+<span class="k">def</span> <span class="nf">best_widths</span>(colours, near=<span class="kc">None</span>):
+    <span class="sd">&quot;&quot;&quot;All of the above for one list. Returns (best, all that were found, likeness); best is (width, score) or None.&quot;&quot;&quot;</span>
+    frames = len(colours)
+    longest = min(LONGEST, frames // FEWEST_ROWS)
+    <span class="k">if</span> longest &lt; <span class="mi">2</span> * shortest(frames) <span class="ow">or</span> <span class="ow">not</span> (colours != colours[<span class="mi">0</span>]).any():
+        <span class="k">return</span> <span class="kc">None</span>, [], <span class="kc">None</span>
+    curves = measure(colours)
+    likeness = curves[<span class="mi">0</span>]
+    <span class="k">if</span> near:
+        found = sorted(look_near(likeness, near, <span class="mi">1</span>, <span class="mi">4</span>), key=<span class="k">lambda</span> pair: -pair[<span class="mi">1</span>])
+        <span class="k">return</span> settle(curves, found[<span class="mi">0</span>][<span class="mi">0</span>]), found, likeness
+    found = candidates(likeness, longest)
+    <span class="k">if</span> <span class="ow">not</span> found:
+        <span class="k">return</span> <span class="kc">None</span>, [], likeness
+    <span class="k">return</span> settle(curves, shortest_row(likeness, found)[<span class="mi">0</span>]), found, likeness
+
+
+<span class="c1"># ---- Step 6: how sure is it? ----</span>
+
+<span class="k">def</span> <span class="nf">random_numbers</span>(count, seed):
+    <span class="sd">&quot;&quot;&quot;Numbers without order that come out the same in Python and in the browser (a mixing of the bits of 1, 2, 3 ...).&quot;&quot;&quot;</span>
+    x = (np.arange(count, dtype=np.uint64) + np.uint64(seed * <span class="mi">1000003</span>)) &amp; np.uint64(0xffffffff)
+    <span class="k">for</span> shift, factor <span class="ow">in</span> ((<span class="mi">16</span>, 0x45d9f3b), (<span class="mi">15</span>, 0x2c1b3c6d), (<span class="mi">16</span>, <span class="mi">1</span>)):
+        x = ((x ^ (x &gt;&gt; np.uint64(shift))) * np.uint64(factor)) &amp; np.uint64(0xffffffff)
+    <span class="k">return</span> x
+
+
+<span class="k">def</span> <span class="nf">has_rhythm</span>(colours):
+    <span class="sd">&quot;&quot;&quot;Do the colors change at some places of every 30 frames far less often than at others? Then colors are held or repeated.&quot;&quot;&quot;</span>
+    changed = np.any(np.diff(colours, axis=<span class="mi">0</span>) != <span class="mi">0</span>, axis=<span class="mi">1</span>)
+    places = np.arange(<span class="mi">1</span>, len(colours)) % RHYTHM
+    by_place = np.bincount(places[changed], minlength=RHYTHM)
+    <span class="k">return</span> bool(by_place.mean() &gt;= <span class="mi">5</span> <span class="ow">and</span> by_place.min() &lt; <span class="mf">0.5</span> * by_place.mean())
+
+
+<span class="k">def</span> <span class="nf">scrambled</span>(colours, seed, rhythm):
+    <span class="sd">&quot;&quot;&quot;The list cut into pieces of 20 to 60 frames, in random order. Neighbors stay together; rows do not.</span>
+
+<span class="sd">    A list in which colors are held for a regular number of frames resembles itself at every multiple of that number, rows or</span>
+<span class="sd">    not. It is therefore cut into pieces of 30 or 60 frames, so that the copies keep the rhythm.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    numbers = random_numbers(len(colours) // <span class="mi">20</span> + <span class="mi">1</span>, seed)
+    lengths = RHYTHM * (<span class="mi">1</span> + numbers % np.uint64(<span class="mi">2</span>)) <span class="k">if</span> rhythm <span class="k">else</span> <span class="mi">20</span> + numbers % np.uint64(<span class="mi">41</span>)
+    starts = np.r_[<span class="mi">0</span>, np.cumsum(lengths.astype(int))]
+    starts = starts[starts &lt; len(colours)]
+    ends = np.r_[starts[<span class="mi">1</span>:], len(colours)]
+    order = np.argsort(random_numbers(len(starts), seed + <span class="mi">100</span>), kind=<span class="s2">&quot;stable&quot;</span>)
+    <span class="k">return</span> colours[np.concatenate([np.arange(starts[i], ends[i]) <span class="k">for</span> i <span class="ow">in</span> order])]
+
+
+<span class="k">def</span> <span class="nf">judge</span>(colours, best):
+    <span class="sd">&quot;&quot;&quot;Says how sure the width is, from the list itself. Returns a dictionary.&quot;&quot;&quot;</span>
+    width, points = best
+    middle = max(<span class="mi">0</span>, (len(colours) - CONTROL_FRAMES) // <span class="mi">2</span>)
+    part = colours[middle:middle + CONTROL_FRAMES]
+    controls, rhythm = [], has_rhythm(colours)
+    <span class="k">for</span> seed <span class="ow">in</span> range(<span class="mi">1</span>, CONTROLS + <span class="mi">1</span>):
+        found = best_widths(scrambled(part, seed, rhythm))[<span class="mi">1</span>]
+        controls.append(found[<span class="mi">0</span>][<span class="mi">1</span>] <span class="k">if</span> found <span class="k">else</span> <span class="mf">0.0</span>)
+    halves, half = [], len(colours) // <span class="mi">2</span>
+    <span class="k">for</span> piece <span class="ow">in</span> (colours[:half], colours[half:]):
+        <span class="k">if</span> len(piece) &lt; <span class="mi">3</span> * width <span class="ow">or</span> <span class="ow">not</span> (piece != piece[<span class="mi">0</span>]).any():
+            halves.append(<span class="kc">None</span>)
+            <span class="k">continue</span>
+        halves.append(settle(measure(piece), width))
+    strong = all(h <span class="ow">and</span> h[<span class="mi">1</span>] &gt;= <span class="mf">0.6</span> * LIMIT <span class="k">for</span> h <span class="ow">in</span> halves)
+    apart = max([abs(h[<span class="mi">0</span>] - width) <span class="k">for</span> h <span class="ow">in</span> halves <span class="k">if</span> h], default=<span class="mf">0.0</span>)
+    <span class="k">if</span> points &lt; max(LIMIT, max(controls) * (<span class="mi">2</span> <span class="k">if</span> rhythm <span class="k">else</span> <span class="mf">1.2</span>)):   <span class="c1"># where colours are held, few are independent</span>
+        word = <span class="s2">&quot;none&quot;</span>
+    <span class="k">elif</span> points &gt;= CLEAR <span class="ow">and</span> strong:
+        word = <span class="s2">&quot;clear&quot;</span> <span class="k">if</span> apart * half / width &lt;= <span class="mi">2</span> <span class="k">else</span> <span class="s2">&quot;rough&quot;</span>   <span class="c1"># two columns over the height of a half</span>
+    <span class="k">else</span>:
+        word = <span class="s2">&quot;weak&quot;</span>
+    <span class="k">return</span> dict(word=word, controls=controls, halves=halves, apart=apart)
+
+
+<span class="c1"># ---- Step 7: joined videos ----</span>
+
+<span class="k">def</span> <span class="nf">slip_at_joins</span>(videos, width):
+    <span class="sd">&quot;&quot;&quot;Measures the row inside single videos, and how much later than expected the next video goes on.</span>
+
+<span class="sd">    Returns (row inside a video, slip in frames, score of the slip), or None. The likeness of the joined list holds pairs of</span>
+<span class="sd">    pixels of one video and pairs across a join. The first alone give the row inside; what is left after taking them away</span>
+<span class="sd">    gives the slip.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    length = min(map(len, videos))
+    <span class="k">if</span> len(videos) &lt; <span class="mi">2</span> <span class="ow">or</span> length &lt; <span class="mi">2</span> * width:
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="c1"># Even out the joined list once, so that both parts are measured on the same numbers.</span>
+    joined = np.concatenate(videos)
+    padded = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * len(joined))))
+    inside = whole = <span class="mi">0</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * max(map(len, videos)))))
+    <span class="k">for</span> channel <span class="ow">in</span> joined.T:
+        rhythm = np.fft.rfft(channel - channel.mean(), padded)
+        power = np.abs(rhythm) ** <span class="mi">2</span>
+        gain = np.sqrt(even_out(power, padded, len(joined)) / np.maximum(power, <span class="mf">1e-300</span>))
+        level = np.fft.irfft(rhythm * gain, padded)[:len(joined)]
+        whole = whole + np.fft.irfft(np.abs(np.fft.rfft(level, padded)) ** <span class="mi">2</span>, padded)[:length]
+        start = <span class="mi">0</span>
+        <span class="k">for</span> video <span class="ow">in</span> videos:
+            piece = level[start:start + len(video)]
+            inside = inside + np.fft.irfft(np.abs(np.fft.rfft(piece, size)) ** <span class="mi">2</span>, size)[:length]
+            start += len(video)
+    across = whole - inside
+    inside = inside / usual_likeness(inside, length // <span class="mi">2</span>)
+    near = look_near(inside, width, <span class="mf">0.6</span>, <span class="mi">1</span>)
+    <span class="k">if</span> <span class="ow">not</span> near <span class="ow">or</span> near[<span class="mi">0</span>][<span class="mi">1</span>] &lt; LIMIT:
+        <span class="k">return</span> <span class="kc">None</span>
+    row = near[<span class="mi">0</span>][<span class="mi">0</span>]
+    rows = min(<span class="mi">8</span>, int((length - <span class="mi">1</span>) / row - <span class="mf">0.5</span>))
+    <span class="k">if</span> rows &lt; <span class="mi">1</span>:
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">across_joins</span>(row, slips):   <span class="c1"># likeness of pixels 1, 2, 3 ... rows apart on both sides of a join, if the later video slips</span>
+        total = np.zeros(len(slips))
+        <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, rows + <span class="mi">1</span>):
+            distance = np.maximum(k * row + slips, <span class="mi">0</span>)
+            whole = np.minimum(distance.astype(int), length - <span class="mi">2</span>)
+            total += across[whole] * (<span class="mi">1</span> - distance + whole) + across[whole + <span class="mi">1</span>] * (distance - whole)
+        <span class="k">return</span> total
+
+    slips = np.arange(-int(<span class="mi">4</span> * row), int(<span class="mi">4</span> * row) + <span class="mi">1</span>) / <span class="mi">8</span>          <span class="c1"># up to half a row early or late</span>
+    total = across_joins(row, slips)
+    usual = <span class="mf">1.4826</span> * float(np.median(np.abs(total - np.median(total)))) + <span class="mf">1e-12</span>
+    slip, strength = float(slips[np.argmax(total)]), float(total.max()) / usual
+    <span class="k">return</span> row, slip, strength
+
+
+<span class="k">def</span> <span class="nf">across_the_joins</span>(videos, best):
+    <span class="sd">&quot;&quot;&quot;The best width of joined videos, with regard to the slip at each join. Returns ((width, score), slip or None).</span>
+
+<span class="sd">    If a row inside a video has r frames, and every video of m frames begins s frames late, rows of r m / (m - s) keep the</span>
+<span class="sd">    joined picture upright. The best width of the joined list is therefore looked for near this value only, within about one</span>
+<span class="sd">    frame a video. Without this step a series of short videos with a large slip can be given the row inside a video,</span>
+<span class="sd">    at which each video stands upright and the next is moved sideways.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    slip = slip_at_joins(videos, best[<span class="mi">0</span>])
+    <span class="k">if</span> <span class="ow">not</span> slip <span class="ow">or</span> slip[<span class="mi">2</span>] &lt; LIMIT <span class="ow">or</span> abs(slip[<span class="mi">1</span>]) &gt; MOST_SLIP:
+        <span class="k">return</span> best, slip
+    row, late, _ = slip
+    joined = np.concatenate(videos)
+    length = len(joined) / len(videos)
+    middle = row * length / (length - late)
+    <span class="k">return</span> settle(measure(joined), middle, min(<span class="mf">0.4</span>, <span class="mf">0.75</span> * middle / length)), slip
+
+
+<span class="c1"># ---- The report ----</span>
+
+WORDS = {<span class="s2">&quot;clear&quot;</span>: <span class="s2">&quot;Clear: both halves of the list give the same width by themselves.&quot;</span>,
+         <span class="s2">&quot;rough&quot;</span>: <span class="s2">&quot;Clear, but not to the last digits: the halves of the list give somewhat different widths.&quot;</span>,
+         <span class="s2">&quot;weak&quot;</span>: <span class="s2">&quot;Weak: the score is above every scrambled copy, but it is low, or one half alone does not show the width.&quot;</span>,
+         <span class="s2">&quot;none&quot;</span>: <span class="s2">&quot;No width found: the best score is no higher than scrambled lists can reach.&quot;</span>}
+
+
+<span class="k">def</span> <span class="nf">report</span>(videos, near=<span class="kc">None</span>):
+    joined = np.concatenate(videos)
+    best, found, likeness = best_widths(joined, near)
+    <span class="k">if</span> <span class="ow">not</span> best:
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{len(joined):<span class="s2">,</span>}<span class="s2"> colors: too few, or all alike.&quot;</span>)
+        <span class="k">return</span> <span class="kc">None</span>
+    slip = <span class="kc">None</span>
+    <span class="k">if</span> len(videos) &gt; <span class="mi">1</span>:
+        best, slip = across_the_joins(videos, best)
+    sure = judge(joined, best)
+    width, points = best
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(joined):<span class="s2">,</span>}<span class="s2"> colors. Best row length </span>{width:<span class="s2">.3f</span>}<span class="s2"> (</span>{len(joined) / width:<span class="s2">.2f</span>}<span class="s2"> rows), score </span>{points:<span class="s2">.1f</span>}<span class="s2">. </span>{WORDS[sure[<span class="s1">&#39;word&#39;</span>]]}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;  Scrambled copies reach </span>{max(sure[<span class="s1">&#39;controls&#39;</span>]):<span class="s2">.1f</span>}<span class="s2"> at most. Halves: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="s2">&quot;too short&quot;</span> <span class="k">if</span> <span class="ow">not</span> h <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span>{h[<span class="mi">0</span>]:<span class="s2">.3f</span>}<span class="s2"> (</span>{h[<span class="mi">1</span>]:<span class="s2">.1f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> h <span class="ow">in</span> sure[<span class="s2">&quot;halves&quot;</span>])
+          + <span class="sa">f</span><span class="s2">&quot;. Neighboring rows only: </span>{one_row(likeness, width):<span class="s2">.1f</span>}<span class="s2">.&quot;</span>)
+    others = [(w, p) <span class="k">for</span> w, p <span class="ow">in</span> found <span class="k">if</span> abs(w - width) &gt; <span class="mf">0.3</span> <span class="ow">and</span> p &gt;= LIMIT][:<span class="mi">5</span>]
+    <span class="k">if</span> others:
+        print(<span class="s2">&quot;  Other widths: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{w:<span class="s2">.3f</span>}<span class="s2"> (</span>{p:<span class="s2">.1f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> w, p <span class="ow">in</span> others))
+    <span class="k">if</span> slip:
+        row, late, strength = slip
+        print(<span class="sa">f</span><span class="s2">&quot;  Inside single videos: </span>{row:<span class="s2">.2f</span>}<span class="s2">. &quot;</span> + (<span class="sa">f</span><span class="s2">&quot;Each video begins </span>{abs(late):<span class="s2">.1f</span>}<span class="s2"> frames </span>{<span class="s1">&#39;late&#39;</span> <span class="k">if</span> late &gt;= <span class="mi">0</span> <span class="k">else</span> <span class="s1">&#39;early&#39;</span>}<span class="s2"> (score </span>{strength:<span class="s2">.1f</span>}<span class="s2">), which makes </span>{width:<span class="s2">.3f</span>}<span class="s2"> when joined.&quot;</span> <span class="k">if</span> strength &gt;= LIMIT <span class="ow">and</span> abs(late) &lt;= MOST_SLIP
+              <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;The videos do not go on from one to the next (score </span>{strength:<span class="s2">.1f</span>}<span class="s2">).&quot;</span>))
+    <span class="k">return</span> best, sure, slip
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(<span class="s2">&quot;files&quot;</span>, nargs=<span class="s2">&quot;+&quot;</span>, help=<span class="s2">&quot;one .rgb file or picture, or several to be joined in the order given&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;--new&quot;</span>, type=float, metavar=<span class="s2">&quot;N&quot;</span>, help=<span class="s2">&quot;N of every 30 frames are new; leave out the others&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;--start&quot;</span>, type=int, default=<span class="mi">0</span>, metavar=<span class="s2">&quot;N&quot;</span>, help=<span class="s2">&quot;leave out the first N frames&quot;</span>)
+    parser.add_argument(<span class="s2">&quot;--near&quot;</span>, type=float, metavar=<span class="s2">&quot;WIDTH&quot;</span>, help=<span class="s2">&quot;only look within one pixel of this width&quot;</span>)
+    options = parser.parse_args()
+    videos = [read_colours(path) <span class="k">for</span> path <span class="ow">in</span> options.files]
+    <span class="k">if</span> options.new:
+        videos = [leave_out_repeats(video, options.new) <span class="k">for</span> video <span class="ow">in</span> videos]
+    videos[<span class="mi">0</span>] = videos[<span class="mi">0</span>][options.start:]
+    report(videos, options.near)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main()
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

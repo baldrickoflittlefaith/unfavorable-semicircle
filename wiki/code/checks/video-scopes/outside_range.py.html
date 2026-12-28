@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="outside_range.py"><meta property="og:description" content="Draws what a video holds below black and above white."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/video-scopes/outside_range.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>outside_range.py · Unfavorable Semicircle</title><meta name="description" content="Draws what a video holds below black and above white.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/video-scopes/">checks/video-scopes/</a></p><h1>outside_range.py</h1><p>Draws what a video holds below black and above white.</p><p class="dim">97 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/video-scopes/outside_range.py">Open the plain file</a> · <button type="button" class="site-save" data-save="outside_range.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Draws what a video holds below black and above white. Written to be read.</span>
+
+<span class="sd">    python3 outside_range.py VIDEO [VIDEO ...]</span>
+
+<span class="sd">BACKGROUND. A video stores brightness from 16, black, to 235, white. A darker or brighter value can</span>
+<span class="sd">be stored, and a player shows it as plain black or white. A picture could be hidden in this way.</span>
+
+<span class="sd">HOW. The stored brightness of up to 2,000 frames, spread evenly over the video, is read without the</span>
+<span class="sd">usual conversion. For each point of the frame the mean amount below 16 and the mean amount above</span>
+<span class="sd">235 is taken, and both are drawn, stretched to full contrast. A picture hidden in the frames would</span>
+<span class="sd">appear there.</span>
+
+<span class="sd">GIVEN. Nothing but the files.</span>
+
+<span class="sd">CONTROL. A cross drawn 2 levels under black, in a quarter of a set of black frames whose other</span>
+<span class="sd">values vary by one level, goes through the same steps. It is written to CONTROL-outside.png and</span>
+<span class="sd">must be visible.</span>
+
+<span class="sd">EXPECTED. Some videos hold values outside the range, and the drawings show no writing and no object</span>
+<span class="sd">that the video does not also show in the ordinary way: only edges of its own shapes, its lines,</span>
+<span class="sd">grain and squares from the compression.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. A picture that is sent one point in each frame, or one hidden in a few</span>
+<span class="sd">frames of a long video. The drawings are judged by eye.</span>
+
+<span class="sd">WRITES NAME-outside.png for each video: left what is below black, right what is above white. Needs</span>
+<span class="sd">Python 3, numpy, Pillow and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> json
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files
+
+BLACK, WHITE, MOST = <span class="mi">16</span>, <span class="mi">235</span>, <span class="mi">2000</span>
+
+
+<span class="k">def</span> <span class="nf">about</span>(video):
+    result = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-count_packets&quot;</span>,
+                             <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=width,height,nb_read_packets&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;json&quot;</span>,
+                             video], capture_output=<span class="kc">True</span>, text=<span class="kc">True</span>)
+    stream = json.loads(result.stdout)[<span class="s2">&quot;streams&quot;</span>][<span class="mi">0</span>]
+    <span class="k">return</span> stream[<span class="s2">&quot;width&quot;</span>], stream[<span class="s2">&quot;height&quot;</span>], int(stream[<span class="s2">&quot;nb_read_packets&quot;</span>])
+
+
+<span class="k">def</span> <span class="nf">frames</span>(video, width, height, every):
+    <span class="sd">&quot;&quot;&quot;The stored brightness of every so many frames.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>,
+               <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="sa">f</span><span class="s2">&quot;select=not(mod(n</span>\\<span class="s2">,</span>{every}<span class="s2">))&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;yuv420p&quot;</span>, <span class="s2">&quot;-f&quot;</span>,
+               <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    size = width * height + <span class="mi">2</span> * ((width + <span class="mi">1</span>) // <span class="mi">2</span>) * ((height + <span class="mi">1</span>) // <span class="mi">2</span>)
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> len(data := process.stdout.read(size)) == size:
+            <span class="k">yield</span> np.frombuffer(data, np.uint8)[:width * height].reshape(height, width).astype(int)
+
+
+<span class="k">def</span> <span class="nf">draw</span>(name, pictures):
+    below = above = <span class="mi">0</span>
+    share = np.zeros(<span class="mi">2</span>)
+    count = <span class="mi">0</span>
+    <span class="k">for</span> bright <span class="ow">in</span> pictures:
+        below = below + np.maximum(BLACK - bright, <span class="mi">0</span>)
+        above = above + np.maximum(bright - WHITE, <span class="mi">0</span>)
+        share += (bright &lt; BLACK).mean(), (bright &gt; WHITE).mean()
+        count += <span class="mi">1</span>
+    <span class="k">if</span> <span class="ow">not</span> count:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the pictures of </span>{name}<span class="s2">.&quot;</span>)
+    stretched = [amount * <span class="mi">255</span> // max(amount.max(), <span class="mi">1</span>) <span class="k">for</span> amount <span class="ow">in</span> (below, above)]
+    gap = np.full((len(below), <span class="mi">2</span>), <span class="mi">128</span>)
+    sheet = np.hstack([stretched[<span class="mi">0</span>], gap, stretched[<span class="mi">1</span>]]).astype(np.uint8)
+    times = max(<span class="mi">1</span>, <span class="mi">400</span> // len(below))
+    Image.fromarray(sheet).resize((sheet.shape[<span class="mi">1</span>] * times, sheet.shape[<span class="mi">0</span>] * times), <span class="mi">0</span>).save(
+        <span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">-outside.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{count:<span class="s2">,</span>}<span class="s2"> frames; </span>{share[<span class="mi">0</span>] / count:<span class="s2">.2%</span>}<span class="s2"> of the points below black, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{share[<span class="mi">1</span>] / count:<span class="s2">.2%</span>}<span class="s2"> above white&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">planted</span>():
+    <span class="sd">&quot;&quot;&quot;Black frames, one in four with a cross 2 levels under black.&quot;&quot;&quot;</span>
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    cross = np.eye(<span class="mi">50</span>, dtype=int) | np.eye(<span class="mi">50</span>, dtype=int)[::-<span class="mi">1</span>]
+    <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">400</span>):
+        <span class="k">yield</span> BLACK + chance.integers(<span class="mi">0</span>, <span class="mi">2</span>, (<span class="mi">50</span>, <span class="mi">50</span>)) - (<span class="mi">2</span> * cross <span class="k">if</span> number % <span class="mi">4</span> == <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    draw(<span class="s2">&quot;CONTROL&quot;</span>, planted())
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        across, down, number_of_frames = about(file_name)
+        step = max(<span class="mi">1</span>, -(-number_of_frames // MOST))
+        title = os.path.splitext(os.path.basename(file_name))[<span class="mi">0</span>].lstrip(<span class="s2">&quot;</span>\u2650<span class="s2">&quot;</span>)
+        draw(title, frames(file_name, across, down, step))
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

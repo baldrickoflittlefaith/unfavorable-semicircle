@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="bars.py"><meta property="og:description" content="Reads the bars of Stabilitory Newing&#x27;s videos and draws the picture hidden in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/stabilitory-newing/bars.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bars.py · Unfavorable Semicircle</title><meta name="description" content="Reads the bars of Stabilitory Newing&#x27;s videos and draws the picture hidden in them.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/stabilitory-newing/">checks/stabilitory-newing/</a></p><h1>bars.py</h1><p>Reads the bars of Stabilitory Newing&#x27;s videos and draws the picture hidden in them.</p><p class="dim">185 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/stabilitory-newing/bars.py">Open the plain file</a> · <button type="button" class="site-save" data-save="bars.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the bars of Stabilitory Newing&#39;s videos and draws the picture hidden in them.</span>
+
+<span class="sd">    python3 bars.py RATE RATE.webm                    the video RATE, a few seconds</span>
+<span class="sd">    python3 bars.py BROTHER FOLDER                    all 56 videos of BROTHER, in one folder</span>
+<span class="sd">    python3 bars.py BELT FOLDER                       all 25 videos of BELT</span>
+
+<span class="sd">WHAT IT SHOWS. Every frame has 50 white bars. The height of the third, written down from frame to</span>
+<span class="sd">frame and laid out in rows, is a picture. All 50 bars follow from 37 hidden numbers by one rule.</span>
+
+<span class="sd">TEST 1, THE COUNT. The number of sets of bars is a square: 128 x 128, 100 x 100 or 365 x 365.</span>
+<span class="sd">TEST 2, THE ROW. In a picture a pixel resembles the one above it. Each height is compared with the</span>
+<span class="sd">one a full row later, for all rows from 20 to 600. The LIKENESS is 1 for identical and about 0 for</span>
+<span class="sd">unrelated heights. The length found should be the side of the square.</span>
+<span class="sd">   CONTROL: the second bar, which looks the same in the video.</span>
+<span class="sd">TEST 3, THE RULE. Behind each set stand 37 numbers, called number 2 to 38. Bar k is as high as the</span>
+<span class="sd">smallest of the numbers from k/2 + 1 (k/2 rounded up) to k. Most sets of 50 heights could not</span>
+<span class="sd">come from any such numbers, so the program counts those that could.</span>
+<span class="sd">   CONTROLS: the bars 2 to 50 in 1,000 random orders, runs that begin one number earlier, and only</span>
+<span class="sd">   36 numbers.</span>
+<span class="sd">TEST 4, THE OTHER BARS. The picture of each bar, averaged in small squares, is compared with that</span>
+<span class="sd">of the third. By the rule, bars 4, 8 to 14 and 19 to 36 should resemble it.</span>
+<span class="sd">   CONTROL: the highest value when the rows of the one picture are moved against the other.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and the videos (python3 get_files.py files.tsv &quot;RATE&quot;, the</span>
+<span class="sd">wiki&#39;s page &quot;Downloading the videos&quot; explains it). Nothing is downloaded here. RATE.webm is wanted</span>
+<span class="sd">and not the smaller RATE.mp4, in which many heights are off by a pixel or two.</span>
+
+<span class="sd">EXPECTED. RATE: row 128 at 0.45, rule kept in 99.2% of the sets. BELT: 365 at 0.27, all sets but</span>
+<span class="sd">one. BROTHER: 200 at 0.28, before 100 at 0.22, which are two rows and one; all sets. The controls</span>
+<span class="sd">of test 3 stay below 1%, but with 36 numbers 95 to 96% fit, so the last number makes only a small</span>
+<span class="sd">difference. In BROTHER bars 8 to 14 do not pass test 4.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+SIZE = <span class="mi">50</span>                                      <span class="c1"># the videos are 50 x 50 pixels</span>
+TOP = <span class="mi">38</span>                                       <span class="c1"># the bars stand in the upper 38 rows</span>
+<span class="c1"># name: frames for which the bars stand still, side of the picture, side of the averaged squares</span>
+SERIES = {<span class="s2">&quot;RATE&quot;</span>: (<span class="mi">1</span>, <span class="mi">128</span>, <span class="mi">8</span>), <span class="s2">&quot;BROTHER&quot;</span>: (<span class="mi">30</span>, <span class="mi">100</span>, <span class="mi">10</span>), <span class="s2">&quot;BELT&quot;</span>: (<span class="mi">2</span>, <span class="mi">365</span>, <span class="mi">5</span>)}
+
+
+<span class="c1"># ------------------------------------------------------------------ The heights</span>
+
+<span class="k">def</span> <span class="nf">read_bars</span>(video, step):
+    <span class="sd">&quot;&quot;&quot;One line for each set of bars, with its 50 heights from 0 to 38.&quot;&quot;&quot;</span>
+    process = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video,
+                                <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;gray&quot;</span>,
+                                <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    sets, count = [], <span class="mi">0</span>
+    <span class="k">while</span> len(raw := process.stdout.read(SIZE * SIZE)) == SIZE * SIZE:
+        <span class="k">if</span> count % step == step // <span class="mi">2</span>:          <span class="c1"># the middle of the time in which the bars stand</span>
+            frame = np.frombuffer(raw, np.uint8).reshape(SIZE, SIZE)
+            sets.append((frame[:TOP] &gt; <span class="mi">127</span>).sum(axis=<span class="mi">0</span>))
+        count += <span class="mi">1</span>
+    <span class="k">return</span> np.array(sets, np.int64)
+
+
+<span class="k">def</span> <span class="nf">find_videos</span>(name, place):
+    <span class="k">if</span> os.path.isfile(place):
+        <span class="k">return</span> [place]
+    numbers = {}
+    <span class="k">for</span> file <span class="ow">in</span> sorted(os.listdir(place)):
+        found = re.search(<span class="sa">rf</span><span class="s2">&quot;⊕ ?</span>{name}<span class="s2"> (\d+)\b.*\.(webm|mp4|mkv)$&quot;</span>, file)
+        <span class="k">if</span> found:
+            numbers.setdefault(int(found[<span class="mi">1</span>]), os.path.join(place, file))
+    <span class="k">return</span> [numbers[number] <span class="k">for</span> number <span class="ow">in</span> sorted(numbers)]
+
+
+<span class="k">def</span> <span class="nf">drop_empty_end</span>(bars):
+    <span class="sd">&quot;&quot;&quot;In the last video of a series the bars stop when the picture is full. Bar 1 is then gone.&quot;&quot;&quot;</span>
+    <span class="k">return</span> bars[:np.flatnonzero(bars[:, <span class="mi">0</span>])[-<span class="mi">1</span>] + <span class="mi">1</span>]
+
+
+<span class="c1"># ------------------------------------------------------------------ Tests 1 and 2: the picture</span>
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    <span class="k">return</span> np.corrcoef(one, other)[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">find_row</span>(heights):
+    <span class="k">return</span> {row: likeness(heights[row:], heights[:-row]) <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">20</span>, <span class="mi">601</span>)}
+
+
+<span class="k">def</span> <span class="nf">test_the_row</span>(bars, side):
+    print(<span class="s2">&quot;2. THE ROW. Likeness of heights one row apart, rows from 20 to 600&quot;</span>)
+    <span class="k">for</span> title, bar <span class="ow">in</span> ((<span class="s2">&quot;bar 3&quot;</span>, <span class="mi">3</span>), (<span class="s2">&quot;CONTROL, bar 2&quot;</span>, <span class="mi">2</span>)):
+        scores = find_row(bars[:, bar - <span class="mi">1</span>])
+        best = sorted(scores, key=scores.get, reverse=<span class="kc">True</span>)[:<span class="mi">4</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{title}<span class="s2">: best&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{row}<span class="s2"> (</span>{scores[row]:<span class="s2">.2f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> row <span class="ow">in</span> best),
+              <span class="s2">&quot;|&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{row}<span class="s2">: </span>{scores[row]:<span class="s2">.2f</span>}<span class="s2">&quot;</span> <span class="k">for</span> row <span class="ow">in</span> (side - <span class="mi">1</span>, side, side + <span class="mi">1</span>)))
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 3: the rule</span>
+
+<span class="k">def</span> <span class="nf">runs</span>(earlier=<span class="mi">0</span>, last=<span class="mi">38</span>):
+    <span class="sd">&quot;&quot;&quot;For the bars 2 to 50 the numbers of which each shows the smallest.&quot;&quot;&quot;</span>
+    <span class="k">return</span> [[n <span class="k">for</span> n <span class="ow">in</span> range((k + <span class="mi">1</span>) // <span class="mi">2</span> + <span class="mi">1</span> - earlier, k + <span class="mi">1</span>) <span class="k">if</span> <span class="mi">2</span> &lt;= n &lt;= last]
+            <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">2</span>, SIZE + <span class="mi">1</span>)]
+
+
+<span class="k">def</span> <span class="nf">sets_that_fit</span>(bars, rule):
+    <span class="sd">&quot;&quot;&quot;A number is at least as high as every bar in whose run it is. Take the lowest number that</span>
+<span class="sd">    this allows. If the smallest in a run is still higher than the bar, no numbers fit.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    least = np.zeros((SIZE + <span class="mi">1</span>, len(bars)), np.int64)
+    <span class="k">for</span> bar, run <span class="ow">in</span> enumerate(rule, <span class="mi">1</span>):
+        least[run] = np.maximum(least[run], bars[:, bar])
+    <span class="k">return</span> np.all([least[run].min(axis=<span class="mi">0</span>) == bars[:, bar] <span class="k">for</span> bar, run <span class="ow">in</span> enumerate(rule, <span class="mi">1</span>)],
+                  axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">test_the_rule</span>(bars):
+    fits = sets_that_fit(bars, runs())
+    print(<span class="sa">f</span><span class="s2">&quot;3. THE RULE is possible in </span>{fits.sum():<span class="s2">,</span>}<span class="s2"> of </span>{len(bars):<span class="s2">,</span>}<span class="s2"> sets (</span>{fits.mean():<span class="s2">.2%</span>}<span class="s2">)&quot;</span>)
+    random, sample = np.random.default_rng(<span class="mi">1</span>), bars[:<span class="mi">200</span>]
+    shares = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>):
+        order = np.concatenate([[<span class="mi">0</span>], <span class="mi">1</span> + random.permutation(SIZE - <span class="mi">1</span>)])
+        shares.append(sets_that_fit(sample[:, order], runs()).mean())
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, bars in 1,000 random orders, 200 sets: </span>{np.mean(shares):<span class="s2">.3%</span>}<span class="s2"> on average, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(shares):<span class="s2">.1%</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, runs begin one number earlier: </span>{sets_that_fit(bars, runs(<span class="mi">1</span>)).mean():<span class="s2">.2%</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, without number 38: </span>{sets_that_fit(bars, runs(<span class="mi">0</span>, <span class="mi">37</span>)).mean():<span class="s2">.2%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Test 4: the other bars</span>
+
+<span class="k">def</span> <span class="nf">averaged</span>(heights, side, square):
+    <span class="sd">&quot;&quot;&quot;The picture in small squares, each the average of its pixels.&quot;&quot;&quot;</span>
+    cut = side // square * square
+    picture = heights.reshape(side, side)[:cut, :cut]
+    <span class="k">return</span> picture.reshape(cut // square, square, cut // square, square).mean(axis=(<span class="mi">1</span>, <span class="mi">3</span>))
+
+
+<span class="k">def</span> <span class="nf">test_the_bars</span>(bars, side, square):
+    third = averaged(bars[:, <span class="mi">2</span>], side, square)
+    show, close = [], []
+    <span class="k">for</span> bar <span class="ow">in</span> range(<span class="mi">2</span>, SIZE + <span class="mi">1</span>):
+        picture = averaged(bars[:, bar - <span class="mi">1</span>], side, square)
+        value = likeness(picture.ravel(), third.ravel())
+        moved = max(likeness(np.roll(picture, k, axis=<span class="mi">0</span>).ravel(), third.ravel())
+                    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, len(picture)))
+        <span class="k">if</span> bar <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">8</span>, <span class="mi">14</span>, <span class="mi">19</span>, <span class="mi">36</span>, <span class="mi">37</span>):
+            close.append(<span class="sa">f</span><span class="s2">&quot;bar </span>{bar}<span class="s2"> </span>{value:<span class="s2">.2f</span>}<span class="s2"> (moved </span>{moved:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>)
+        <span class="k">if</span> bar != <span class="mi">3</span> <span class="ow">and</span> value &gt; <span class="mf">1.3</span> * moved <span class="ow">and</span> value &gt; <span class="mf">0.3</span>:
+            show.append(bar)
+    print(<span class="s2">&quot;4. THE OTHER BARS. Likeness to bar 3:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(close))
+    print(<span class="s2">&quot;   bars above 0.3 and 1.3 times their control:&quot;</span>, *show)
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(name, bars, side):
+    scale = max(<span class="mi">1</span>, <span class="mi">500</span> // side)
+    grey = (bars[:, <span class="mi">2</span>] * <span class="mi">255</span> // TOP).astype(np.uint8).reshape(side, side)
+    image = Image.fromarray(grey)
+    image.resize((side * scale, side * scale), Image.Resampling.NEAREST).save(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;wrote </span>{name}<span class="s2">.png, the picture of bar 3&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, place):
+    step, side, square = SERIES[name]
+    videos = find_videos(name, place)
+    <span class="k">if</span> <span class="ow">not</span> videos:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;No videos of </span>{name}<span class="s2"> are in </span>{place!r}<span class="s2">. Their names have ⊕</span>{name}<span class="s2"> and a number&quot;</span>)
+    bars = drop_empty_end(np.concatenate([read_bars(video, step) <span class="k">for</span> video <span class="ow">in</span> videos]))
+    print(<span class="sa">f</span><span class="s2">&quot;1. THE COUNT. </span>{len(videos)}<span class="s2"> videos, </span>{len(bars):<span class="s2">,</span>}<span class="s2"> sets of bars; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{side}<span class="s2"> x </span>{side}<span class="s2"> = </span>{side * side:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    test_the_row(bars, side)
+    test_the_rule(bars)
+    <span class="k">if</span> len(bars) != side * side:
+        sys.exit(<span class="s2">&quot;The sets do not fill the square. Is a video missing?&quot;</span>)
+    test_the_bars(bars, side, square)
+    write_picture(name, bars, side)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>].upper() <span class="ow">not</span> <span class="ow">in</span> SERIES:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(sys.argv[<span class="mi">2</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no </span>{sys.argv[<span class="mi">2</span>]!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>].upper(), sys.argv[<span class="mi">2</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

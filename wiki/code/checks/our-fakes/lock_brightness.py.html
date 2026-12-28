@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_brightness.py"><meta property="og:description" content="Compares two complete pictures of LOCK with the brightness that the video stores."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/our-fakes/lock_brightness.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_brightness.py · Unfavorable Semicircle</title><meta name="description" content="Compares two complete pictures of LOCK with the brightness that the video stores.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/our-fakes/">checks/our-fakes/</a></p><h1>lock_brightness.py</h1><p>Compares two complete pictures of LOCK with the brightness that the video stores.</p><p class="dim">65 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/our-fakes/lock_brightness.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_brightness.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Compares two complete pictures of LOCK with the brightness that the video stores. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 lock_brightness.py ♐LOCK.mkv june_22_LOCK_version.png OUR-FAKE-lock-better-not-original.png</span>
+
+<span class="sd">WHAT IT SHOWS. Every pixel of the copy posted in 2022 that the video shows gives the stored</span>
+<span class="sd">brightness, to within rounding. So does this project&#39;s forgery, but for a few dozen pixels that</span>
+<span class="sd">miss narrowly. This test therefore cannot tell an original from a careful forgery.</span>
+
+<span class="sd">HOW. A video stores brightness as a whole number from 16 to 235. 1. The most frequent stored</span>
+<span class="sd">brightness of each frame is read, without any conversion. 2. Frame number k shows pixel (38 x k +</span>
+<span class="sd">11) / 30, without the fraction. 3. The brightness of the picture&#39;s color is calculated with its</span>
+<span class="sd">fraction by the rule of the video (BT.601), and the difference is taken. Rounding alone allows half</span>
+<span class="sd">a step; 0.508 is allowed here, because the picture was rounded too.</span>
+
+<span class="sd">GIVEN. The start of 11 thirtieths; 10 gives the same pixels, and lock_quarter_turn.py finds it by</span>
+<span class="sd">itself. Two lines of words are written across the published forgery. The places under them are left</span>
+<span class="sd">out.</span>
+
+<span class="sd">CONTROL. The colors of the copy of 2022, each changed at random by up to one level of 255.</span>
+
+<span class="sd">EXPECTED. Copy of 2022: none of 49,342 pixels misses. Forgery: 52 of the 45,552 that can be</span>
+<span class="sd">compared, the largest by 0.510. Without the words it was 61 of all 49,342; that version is not</span>
+<span class="sd">published. The share of unseen pixels that are lit is 18.5% in the copy and 16.5% in the forgery</span>
+<span class="sd">(17.8% without the words).</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. Whether the unseen pixels are genuine; lock_quarter_turn.py tests them.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow and ffmpeg, and video_steps.py and lock_quarter_turn.py in the same</span>
+<span class="sd">folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> lock_quarter_turn <span class="kn">import</span> free_of_words, read_picture
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, stored_colours
+
+ALLOWED = <span class="mf">0.508</span>
+LIT = <span class="mi">40</span>                                           <span class="c1"># brighter than this, on average, is lit</span>
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, copy_name, forgery_name):
+    stored = stored_colours(video)[:, <span class="mi">0</span>]
+    shown = (<span class="mi">38</span> * np.arange(len(stored)) + <span class="mi">11</span>) // <span class="mi">30</span>
+
+    pictures = [(<span class="s2">&quot;copy of 2022&quot;</span>, read_picture(copy_name).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)),
+                (<span class="s2">&quot;forgery&quot;</span>, read_picture(forgery_name).reshape(-<span class="mi">1</span>, <span class="mi">3</span>))]
+    change = np.random.default_rng(<span class="mi">1</span>).integers(-<span class="mi">1</span>, <span class="mi">2</span>, pictures[<span class="mi">0</span>][<span class="mi">1</span>].shape)
+    pictures.append((<span class="s2">&quot;CONTROL, copy changed by up to 1 level&quot;</span>,
+                     np.clip(pictures[<span class="mi">0</span>][<span class="mi">1</span>] + change, <span class="mi">0</span>, <span class="mi">255</span>)))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(stored):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+    <span class="k">for</span> title, pixels <span class="ow">in</span> pictures:
+        free = free_of_words(title == <span class="s2">&quot;forgery&quot;</span>).ravel()
+        bright = <span class="mi">16</span> + pixels[shown] @ [<span class="mf">65.481</span>, <span class="mf">128.553</span>, <span class="mf">24.966</span>] / <span class="mi">255</span>
+        miss = np.abs(bright - stored)[free[shown]]
+        unseen = np.delete(pixels, shown, axis=<span class="mi">0</span>)[np.delete(free, shown)]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: </span>{(miss &gt; ALLOWED).sum():<span class="s2">,</span>}<span class="s2"> of </span>{len(miss):<span class="s2">,</span>}<span class="s2"> pixels miss by more than </span>{ALLOWED}<span class="s2">, the largest &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;by </span>{miss.max():<span class="s2">.3f</span>}<span class="s2">; </span>{(unseen.mean(axis=<span class="mi">1</span>) &gt; LIT).mean():<span class="s2">.1%</span>}<span class="s2"> of the &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{len(unseen):<span class="s2">,</span>}<span class="s2"> unseen pixels are lit&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">4</span>], __doc__, least=<span class="mi">3</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">4</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

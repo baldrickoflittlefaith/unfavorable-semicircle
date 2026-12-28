@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="broad_icons.py"><meta property="og:description" content="Draws two icons of Microsoft Silverlight from the sound of BROAD 0."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/broad/broad_icons.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>broad_icons.py · Unfavorable Semicircle</title><meta name="description" content="Draws two icons of Microsoft Silverlight from the sound of BROAD 0.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/broad/">checks/broad/</a></p><h1>broad_icons.py</h1><p>Draws two icons of Microsoft Silverlight from the sound of BROAD 0.</p><p class="dim">200 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/broad/broad_icons.py">Open the plain file</a> · <button type="button" class="site-save" data-save="broad_icons.py" hidden>Download</button> (10 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Draws two icons of Microsoft Silverlight from the sound of BROAD 0. Written to be read.</span>
+
+<span class="sd">    python3 broad_icons.py download            fetches BROAD 0 (41 MB) from the Internet Archive</span>
+<span class="sd">    python3 broad_icons.py VIDEO               uses a copy of BROAD 0 that is already there</span>
+<span class="sd">    python3 broad_icons.py VIDEO LIBRARY       also compares the icons with the genuine ones</span>
+
+<span class="sd">WHAT IT SHOWS. BROAD plays computer files as sound, one byte for each height of the wave. One of</span>
+<span class="sd">them, Silverlight.ConfigurationUI.dll, holds the emblem of Silverlight as two uncompressed</span>
+<span class="sd">pictures, of 48 x 48 and 16 x 16 pixels. At 29:29 of the sound both can be seen.</span>
+
+<span class="sd">HOW. 1. The heights are read, 4,419.1909 a second. 2. In a picture each pixel resembles the one</span>
+<span class="sd">above it. So the heights repeat after one row. The program tries all lengths of a row from 8 to</span>
+<span class="sd">399 heights and keeps the best, without being told the width of the icons. 3. The heights are</span>
+<span class="sd">drawn: four for each pixel (blue, green, red, and how solid it is), the lowest row first, as</span>
+<span class="sd">Windows stores icons.</span>
+
+<span class="sd">GIVEN. The rate, how many heights belong to each picture, and the moments at which the two begin.</span>
+<span class="sd">The moments were calculated from the genuine library: it is heard before and after the icons, and</span>
+<span class="sd">the place in between follows. The icons themselves were not used for this. The length of a row is</span>
+<span class="sd">not given.</span>
+
+<span class="sd">EXPECTED. The best row has 192 heights (48 x 4) for the large icon and 64 (16 x 4) for the small</span>
+<span class="sd">one. The CONTROL looks for a row at 300 other places. A row of 192 is found at none of them, one</span>
+<span class="sd">of 64 at 8, because tables also have rows. The large icon is therefore the stronger proof. The</span>
+<span class="sd">drawing is broad_icons.png, each icon with its colors alone and on gray: a blue disc with a</span>
+<span class="sd">bright edge and a dark opening. It is noisy, because BROAD&#39;s sound is cut off where it is loud</span>
+<span class="sd">and has a second noise over it. At 16 pixels only the outline is clear.</span>
+
+<span class="sd">LIBRARY is the reader&#39;s own copy of Silverlight.ConfigurationUI.dll 5.1.20513.0. The program</span>
+<span class="sd">broad_files.py says where it is lawfully found. It is read as numbers, never run, and nothing of</span>
+<span class="sd">it is printed or drawn. Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+NAME = <span class="s2">&quot;</span>\u2650<span class="s2">BROAD 0-pyxlwyGrvPI.webm&quot;</span>
+SHA1 = <span class="s2">&quot;721c5afbe24a896b4a1276e778c3af35e6dffe16&quot;</span>          <span class="c1"># stated by the Internet Archive</span>
+LIBRARY_SHA256 = <span class="s2">&quot;d962eca1975ba4936434f34fccfcfebaaf4f4204d0accec7437a339ff6654990&quot;</span>
+
+RATE = <span class="mf">4419.1909</span>                 <span class="c1"># heights a second, one for each byte</span>
+SAMPLES_A_SECOND = <span class="mi">44100</span>
+<span class="c1"># name, pixels in a row and in a column, second of the sound, place in the library in bytes</span>
+ICONS = [(<span class="s2">&quot;48 x 48&quot;</span>, <span class="mi">48</span>, <span class="mf">1769.11795</span>, <span class="mi">47920</span>),
+         (<span class="s2">&quot;16 x 16&quot;</span>, <span class="mi">16</span>, <span class="mf">1771.29934</span>, <span class="mi">57560</span>)]
+ICONS_FROM = <span class="mi">1765</span>                <span class="c1"># the 12 seconds that hold both icons are read from here</span>
+OTHERS_FROM, OTHERS_LONG = <span class="mi">60</span>, <span class="mi">1600</span>      <span class="c1"># seconds: the part of the sound for the controls</span>
+ENLARGED = <span class="mi">6</span>                     <span class="c1"># a pixel of an icon is drawn 6 x 6</span>
+
+
+<span class="k">def</span> <span class="nf">read_sound</span>(video, begin, seconds):
+    <span class="sd">&quot;&quot;&quot;The samples from one second on. ffmpeg counts the seconds by the clock of the video, which</span>
+<span class="sd">    matters: a few short gaps in the sound are lost if the samples are counted from its start.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-ss&quot;</span>, str(begin - <span class="mi">5</span>), <span class="s2">&quot;-i&quot;</span>, video,
+               <span class="s2">&quot;-ss&quot;</span>, <span class="s2">&quot;5&quot;</span>, <span class="s2">&quot;-t&quot;</span>, str(seconds), <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c0&quot;</span>,
+               <span class="s2">&quot;-ar&quot;</span>, str(SAMPLES_A_SECOND), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    sound = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> len(sound) &lt; (seconds - <span class="mi">1</span>) * SAMPLES_A_SECOND:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2"> at </span>{begin}<span class="s2"> s. Is it BROAD 0?&quot;</span>)
+    <span class="k">return</span> sound
+
+
+<span class="k">def</span> <span class="nf">read_heights</span>(sound, second, how_many):
+    <span class="sd">&quot;&quot;&quot;One height for each byte: the average over the middle half of the time it is played.</span>
+<span class="sd">    `second` counts from the start of the samples given.&quot;&quot;&quot;</span>
+    begin = int(second * SAMPLES_A_SECOND) - <span class="mi">10</span>
+    end = begin + int(how_many / RATE * SAMPLES_A_SECOND) + <span class="mi">30</span>
+    sums = np.concatenate([[<span class="mi">0</span>], np.cumsum(sound[begin:end].astype(float))])
+    places = np.arange(len(sums))
+    starts = second + np.arange(how_many) / RATE
+    first = (starts + <span class="mf">0.25</span> / RATE) * SAMPLES_A_SECOND - begin
+    last = (starts + <span class="mf">0.75</span> / RATE) * SAMPLES_A_SECOND - begin
+    <span class="k">return</span> (np.interp(last, places, sums) - np.interp(first, places, sums)) / (last - first)
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;1 is identical, 0 is unrelated.&quot;&quot;&quot;</span>
+    one, other = one - one.mean(), other - other.mean()
+    <span class="k">return</span> (one * other).sum() / np.sqrt((one ** <span class="mi">2</span>).sum() * (other ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">find_row_length</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The number of heights after which the wave resembles itself most, and that likeness.&quot;&quot;&quot;</span>
+    lengths = range(<span class="mi">8</span>, min(<span class="mi">400</span>, len(heights) // <span class="mi">3</span>))
+    scores = [likeness(heights[length:], heights[:-length]) <span class="k">for</span> length <span class="ow">in</span> lengths]
+    best = int(np.argmax(scores))
+    <span class="k">return</span> lengths[best], scores[best]
+
+
+<span class="k">def</span> <span class="nf">test_row_length</span>(sound, others, size, second):
+    <span class="sd">&quot;&quot;&quot;The row found at the icon, and how often the same row is found elsewhere.&quot;&quot;&quot;</span>
+    how_many = size * size * <span class="mi">4</span>
+    length, score = find_row_length(read_heights(sound, second, how_many))
+    print(<span class="sa">f</span><span class="s2">&quot;   the heights resemble themselves most after </span>{length}<span class="s2">, with </span>{score:<span class="s2">.2f</span>}<span class="s2">: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{length / <span class="mi">4</span>:<span class="s2">g</span>}<span class="s2"> pixels of 4 heights&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    found = [find_row_length(read_heights(others, place, how_many))[<span class="mi">0</span>]
+             <span class="k">for</span> place <span class="ow">in</span> chance.uniform(<span class="mi">1</span>, OTHERS_LONG - <span class="mi">10</span>, <span class="mi">300</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 300 other places of the sound: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{found.count(size * <span class="mi">4</span>)}<span class="s2"> give a row of </span>{size * <span class="mi">4</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">as_picture</span>(heights, size):
+    <span class="sd">&quot;&quot;&quot;Rows from the top, columns, and the four values of each pixel.&quot;&quot;&quot;</span>
+    <span class="k">return</span> heights.reshape(size, size, <span class="mi">4</span>)[::-<span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">compare_with_library</span>(others, picture, size, place, library):
+    genuine = np.frombuffer(library[place:place + size * size * <span class="mi">4</span>], np.uint8).astype(float)
+    genuine = as_picture(genuine, size)
+    print(<span class="sa">f</span><span class="s2">&quot;   likeness to the genuine icon </span>{likeness(picture, genuine):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the genuine icon upside down </span>{likeness(picture, genuine[::-<span class="mi">1</span>]):<span class="s2">.3f</span>}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;mirrored </span>{likeness(picture, genuine[:, ::-<span class="mi">1</span>]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    elsewhere = [likeness(as_picture(read_heights(others, second, size * size * <span class="mi">4</span>), size), genuine)
+                 <span class="k">for</span> second <span class="ow">in</span> chance.uniform(<span class="mi">1</span>, OTHERS_LONG - <span class="mi">10</span>, <span class="mi">1000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 1,000 other places of the sound: at most </span>{max(elsewhere):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">draw</span>(pictures):
+    <span class="sd">&quot;&quot;&quot;Each icon twice: its colors alone, and on gray where it is not solid.&quot;&quot;&quot;</span>
+    panels = []
+    <span class="k">for</span> picture <span class="ow">in</span> pictures:
+        low, high = np.quantile(picture, [<span class="mf">0.03</span>, <span class="mf">0.97</span>])
+        values = np.clip((picture - low) / (high - low), <span class="mi">0</span>, <span class="mi">1</span>)
+        colours, solid = values[:, :, [<span class="mi">2</span>, <span class="mi">1</span>, <span class="mi">0</span>]], values[:, :, <span class="mi">3</span>:]
+        <span class="k">for</span> shown <span class="ow">in</span> (colours, colours * solid + <span class="mf">0.5</span> * (<span class="mi">1</span> - solid)):
+            large = np.kron(shown, np.ones((ENLARGED, ENLARGED, <span class="mi">1</span>)))
+            panel = np.full((<span class="mi">48</span> * ENLARGED, large.shape[<span class="mi">1</span>] + <span class="mi">12</span>, <span class="mi">3</span>), <span class="mf">0.5</span>)
+            panel[:large.shape[<span class="mi">0</span>], :large.shape[<span class="mi">1</span>]] = large
+            panels.append(panel)
+    image = (np.hstack(panels) * <span class="mi">255</span>).astype(np.uint8)
+    subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>,
+                    <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-s&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{image.shape[<span class="mi">1</span>]}<span class="s2">x</span>{image.shape[<span class="mi">0</span>]}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>,
+                    <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;broad_icons.png&quot;</span>], input=image.tobytes(), check=<span class="kc">True</span>)
+    print(<span class="s2">&quot;wrote broad_icons.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, library):
+    sound = read_sound(video, ICONS_FROM, <span class="mi">12</span>)
+    others = read_sound(video, OTHERS_FROM, OTHERS_LONG)
+    pictures = []
+    <span class="k">for</span> name, size, second, place <span class="ow">in</span> ICONS:
+        print(<span class="sa">f</span><span class="s2">&quot;The icon of </span>{name}<span class="s2">, at </span>{int(second // <span class="mi">60</span>)}<span class="s2">:</span>{second % <span class="mi">60</span>:<span class="s2">04.1f</span>}<span class="s2">&quot;</span>)
+        test_row_length(sound, others, size, second - ICONS_FROM)
+        heights = read_heights(sound, second - ICONS_FROM, size * size * <span class="mi">4</span>)
+        pictures.append(as_picture(heights, size))
+        <span class="k">if</span> library:
+            compare_with_library(others, pictures[-<span class="mi">1</span>], size, place, library)
+    draw(pictures)
+    print(<span class="s2">&quot;</span>\n<span class="s2">A row of the right length shows that a picture 48 or 16 pixels wide is there. That it&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">is the emblem of Silverlight is seen in the drawing, or measured with the library.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(NAME):
+        address = ADDRESS + urllib.parse.quote(NAME)
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{address}<span class="s2"> (41 MB)&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, NAME + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">&quot;</span>
+                     <span class="s2">&quot;The file can be saved by hand from that address.&quot;</span>)
+        os.rename(NAME + <span class="s2">&quot;.part&quot;</span>, NAME)
+    <span class="k">return</span> NAME
+
+
+<span class="k">def</span> <span class="nf">read_library</span>(name):
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        library = file.read()
+    <span class="k">if</span> hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not Silverlight.ConfigurationUI.dll 5.1.20513.0, so its icons lie &quot;</span>
+                 <span class="s2">&quot;elsewhere.</span>\n<span class="s2">Without the library the program still draws the icons.&quot;</span>)
+    <span class="k">return</span> library
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">2</span>, <span class="mi">3</span>) <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    video_name = download() <span class="k">if</span> sys.argv[<span class="mi">1</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> sys.argv[<span class="mi">1</span>]
+    <span class="k">for</span> file_name <span class="ow">in</span> [video_name] + sys.argv[<span class="mi">2</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2">. &quot;</span>
+                     <span class="s2">&quot;Run the program without a file name for help.&quot;</span>)
+    <span class="k">with</span> open(video_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != SHA1:
+            print(<span class="s2">&quot;NOTE: this is not the copy that the published figures come from. &quot;</span>
+                  <span class="s2">&quot;They may differ.&quot;</span>)
+    main(video_name, read_library(sys.argv[<span class="mi">2</span>]) <span class="k">if</span> len(sys.argv) == <span class="mi">3</span> <span class="k">else</span> <span class="kc">None</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

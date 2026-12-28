@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="point_shape.py"><meta property="og:description" content="Shows that the colors of the series POINT are the corners of a 3D model, and makes the model."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/point/point_shape.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>point_shape.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the colors of the series POINT are the corners of a 3D model, and makes the model.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/point/">checks/point/</a></p><h1>point_shape.py</h1><p>Shows that the colors of the series POINT are the corners of a 3D model, and makes the model.</p><p class="dim">148 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/point/point_shape.py">Open the plain file</a> · <button type="button" class="site-save" data-save="point_shape.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/point.html">POINT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the colours of the series POINT are the corners of a 3D model, and makes the model.</span>
+
+<span class="sd">    python3 point_shape.py FOLDER point-positions.csv POINT_composite.full.png</span>
+
+<span class="sd">FOLDER holds the clips. The list says which number each clip has. The picture, made by the</span>
+<span class="sd">community, has the colours of the clips that are lost.</span>
+
+<span class="sd">WHAT IT SHOWS. Every clip shows 44 colours, one after the other. A colour has three values, which</span>
+<span class="sd">are taken as a place: red is across, green is up, blue is depth. All colours of the series are one</span>
+<span class="sd">list of places, and a flat face with four corners takes six of them: 1, 2, 3, 3, 4, 1.</span>
+
+<span class="sd">HOW. TEST 1 cuts the list into sixes and counts how many repeat the 3rd as the 4th and the 1st as</span>
+<span class="sd">the 6th. CONTROL: the same with the cuts one to five places later.</span>
+<span class="sd">TEST 2 measures the step from each face to the next. After every 16th face it should be larger, if</span>
+<span class="sd">16 small faces make a larger one. COMPARISON: the steps at the 15 other places.</span>
+<span class="sd">TEST 3 gives every face the corners in the order found, and writes the faces as POINT.obj, which</span>
+<span class="sd">Blender and other 3D programs open, and a shaded view as POINT.png.</span>
+
+<span class="sd">That the shape is a body, and what it may be, is judged by eye and not by this program.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and the clips (98 MB), which the wiki&#39;s page &quot;Downloading</span>
+<span class="sd">the videos&quot; explains: python3 get_files.py clips.tsv point. Nothing is downloaded here.</span>
+
+<span class="sd">EXPECTED. Test 1: 99.0%, against 4 to 14% with other cuts. Test 2: 11.8 after the 16th, 1.8 to 4.2</span>
+<span class="sd">after the others. Test 3: 42,554 faces with all their colours, 118 without.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+NUMBERS = <span class="mi">5819</span>                                  <span class="c1"># the clips are numbered 0 to 5818</span>
+COLOURS = <span class="mi">44</span>                                    <span class="c1"># in each clip, each for three frames</span>
+
+
+<span class="k">def</span> <span class="nf">read_clip</span>(clip):
+    <span class="sd">&quot;&quot;&quot;The 44 colours of a clip: the average of the middle of every second frame of three.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, clip, <span class="s2">&quot;-vf&quot;</span>,
+               <span class="s2">&quot;crop=iw/2:ih/2,scale=1:1:flags=area,format=rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    raw = subprocess.run(command, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+    <span class="k">return</span> np.frombuffer(raw, np.uint8).reshape(<span class="mi">3</span> * COLOURS, <span class="mi">3</span>)[<span class="mi">1</span>::<span class="mi">3</span>].astype(float)
+
+
+<span class="k">def</span> <span class="nf">read_clips</span>(folder, positions):
+    colours = np.full((NUMBERS, COLOURS, <span class="mi">3</span>), np.nan)
+    <span class="k">with</span> open(positions, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file))
+    <span class="k">for</span> row <span class="ow">in</span> rows:
+        colours[int(row[<span class="s2">&quot;position&quot;</span>])] = read_clip(os.path.join(folder, row[<span class="s2">&quot;file&quot;</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(rows):<span class="s2">,</span>}<span class="s2"> clips read&quot;</span>)
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">fill_from_picture</span>(colours, picture):
+    <span class="sd">&quot;&quot;&quot;The picture lost less to compression than the clips, so it is preferred where it has a</span>
+<span class="sd">    colour. Where a clip and the picture both exist, they are compared first.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    pixels = np.asarray(Image.open(picture).convert(<span class="s2">&quot;RGBA&quot;</span>)).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[:NUMBERS * COLOURS]
+    pixels = pixels.reshape(NUMBERS, COLOURS, <span class="mi">4</span>)
+    known = pixels[:, :, <span class="mi">3</span>].min(axis=<span class="mi">1</span>) &gt; <span class="mi">0</span>
+    both = known &amp; ~np.isnan(colours[:, <span class="mi">0</span>, <span class="mi">0</span>])
+    apart = np.abs(colours[both] - pixels[both][:, :, :<span class="mi">3</span>]).max(axis=<span class="mi">2</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;clips and picture differ by one level at most in </span>{<span class="mi">100</span> * (apart &lt;= <span class="mi">1</span>).mean():<span class="s2">.1f</span>}<span class="s2">% of &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{apart.size:<span class="s2">,</span>}<span class="s2"> colours&quot;</span>)
+    print(<span class="s2">&quot;numbers in neither clips nor picture:&quot;</span>,
+          *np.flatnonzero(~known &amp; np.isnan(colours[:, <span class="mi">0</span>, <span class="mi">0</span>])))
+    colours[known] = pixels[known][:, :, :<span class="mi">3</span>]
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">share_of_faces</span>(places, begin):
+    <span class="sd">&quot;&quot;&quot;In how many sixes from this place on is the 3rd equal to the 4th and the 1st to the 6th?&quot;&quot;&quot;</span>
+    six = places[begin:begin + (len(places) - begin) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+    six = six[~np.isnan(six).any(axis=(<span class="mi">1</span>, <span class="mi">2</span>))]
+    third = np.abs(six[:, <span class="mi">2</span>] - six[:, <span class="mi">3</span>]).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">1</span>
+    first = np.abs(six[:, <span class="mi">0</span>] - six[:, <span class="mi">5</span>]).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">100</span> * (third &amp; first).mean()
+
+
+<span class="k">def</span> <span class="nf">steps_between</span>(faces):
+    <span class="sd">&quot;&quot;&quot;For each of 16 places the usual step from the face there to the next.&quot;&quot;&quot;</span>
+    step = np.linalg.norm(np.diff(faces.mean(axis=<span class="mi">1</span>), axis=<span class="mi">0</span>), axis=<span class="mi">1</span>)
+    <span class="k">return</span> [float(np.nanmedian(step[k::<span class="mi">16</span>])) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">16</span>)]
+
+
+<span class="k">def</span> <span class="nf">write_model</span>(faces, whole):
+    <span class="k">with</span> open(<span class="s2">&quot;POINT.obj&quot;</span>, <span class="s2">&quot;w&quot;</span>) <span class="k">as</span> file:
+        file.writelines(<span class="s2">&quot;v </span>%.0f<span class="s2"> </span>%.0f<span class="s2"> </span>%.0f\n<span class="s2">&quot;</span> % tuple(corner)
+                        <span class="k">for</span> corner <span class="ow">in</span> faces[whole].reshape(-<span class="mi">1</span>, <span class="mi">3</span>))
+        file.writelines(<span class="s2">&quot;f </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d<span class="s2"> </span>%d\n<span class="s2">&quot;</span> % (k, k + <span class="mi">1</span>, k + <span class="mi">2</span>, k + <span class="mi">3</span>)
+                        <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">4</span> * int(whole.sum()), <span class="mi">4</span>))
+
+
+<span class="k">def</span> <span class="nf">write_view</span>(faces, whole):
+    <span class="sd">&quot;&quot;&quot;The model turned by 35 degrees and tilted by 24. Every face is filled with 12 x 12 dots, and</span>
+<span class="sd">    the nearest dots are drawn last. The 16 small faces of a larger one share a shade.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    turn, tilt = np.radians(-<span class="mi">35</span>), np.radians(<span class="mi">24</span>)
+    across = np.array([np.cos(turn), <span class="mi">0</span>, np.sin(turn)])
+    away = np.array([np.sin(turn) * np.cos(tilt), -np.sin(tilt), -np.cos(turn) * np.cos(tilt)])
+    corners = (faces[whole] - [<span class="mi">122</span>, <span class="mi">112</span>, <span class="mi">95</span>]) @ np.stack(
+        [across, np.cross(across, away), away], axis=<span class="mi">1</span>)
+    slope = np.cross(corners[:, <span class="mi">2</span>] - corners[:, <span class="mi">0</span>], corners[:, <span class="mi">3</span>] - corners[:, <span class="mi">1</span>])
+    slope /= np.linalg.norm(slope, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>) + <span class="mf">1e-9</span>
+    larger = np.flatnonzero(whole) // <span class="mi">16</span>
+    slope = np.stack([np.bincount(larger, slope[:, k]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)], axis=<span class="mi">1</span>)[larger]
+    shade = np.abs(slope @ [<span class="mf">0.48</span>, <span class="mf">0.64</span>, <span class="mf">0.6</span>]) / (np.linalg.norm(slope, axis=<span class="mi">1</span>) + <span class="mf">1e-9</span>)
+    s, t = (np.mgrid[<span class="mi">0</span>:<span class="mi">12</span>, <span class="mi">0</span>:<span class="mi">12</span>].reshape(<span class="mi">2</span>, <span class="mi">1</span>, -<span class="mi">1</span>, <span class="mi">1</span>) + <span class="mf">0.5</span>) / <span class="mi">12</span>
+    a, b, c, d = corners.transpose(<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">2</span>)[:, :, <span class="kc">None</span>]
+    dots = ((a * (<span class="mi">1</span> - s) + d * s) * (<span class="mi">1</span> - t) + (b * (<span class="mi">1</span> - s) + c * s) * t).reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    order = np.argsort(-dots[:, <span class="mi">2</span>])
+    column = (<span class="mi">400</span> + <span class="mf">3.2</span> * dots[order, <span class="mi">0</span>]).astype(int)
+    line = (<span class="mi">380</span> - <span class="mf">3.2</span> * dots[order, <span class="mi">1</span>]).astype(int)
+    inside = (column &gt;= <span class="mi">0</span>) &amp; (column &lt; <span class="mi">800</span>) &amp; (line &gt;= <span class="mi">0</span>) &amp; (line &lt; <span class="mi">760</span>)
+    picture = np.full((<span class="mi">760</span>, <span class="mi">800</span>), <span class="mi">12</span>, np.uint8)
+    picture[line[inside], column[inside]] = np.repeat(<span class="mi">35</span> + <span class="mi">220</span> * shade, <span class="mi">144</span>)[order][inside]
+    Image.fromarray(picture).save(<span class="s2">&quot;POINT.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder, positions, picture):
+    colours = fill_from_picture(read_clips(folder, positions), picture)
+    places = colours.reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. SIXES in which the 3rd equals the 4th and the 1st the 6th&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   from the first place on: </span>{share_of_faces(places, <span class="mi">0</span>):<span class="s2">.1f</span>}<span class="s2">%&quot;</span>)
+    others = <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{share_of_faces(places, begin):<span class="s2">.1f</span>}<span class="s2">%&quot;</span> <span class="k">for</span> begin <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">6</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, cuts 1 to 5 places later: </span>{others}<span class="s2">&quot;</span>)
+    faces = places[:len(places) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)[:, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]]
+    *steps, last = steps_between(faces)
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. THE STEP to the next face, in levels of colour&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   after every 16th face </span>{last:<span class="s2">.1f</span>}<span class="s2">; COMPARISON, after the 15 others </span>{min(steps):<span class="s2">.1f</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;to </span>{max(steps):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    whole = ~np.isnan(faces).any(axis=(<span class="mi">1</span>, <span class="mi">2</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">3. THE MODEL. </span>{whole.sum():<span class="s2">,</span>}<span class="s2"> faces with all their colours, </span>{(~whole).sum()}<span class="s2"> without&quot;</span>)
+    write_model(faces, whole)
+    write_view(faces, whole)
+    print(<span class="s2">&quot;   wrote POINT.obj and POINT.png&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">4</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> path <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.exists(path):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no </span>{path!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

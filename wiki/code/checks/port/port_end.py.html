@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="port_end.py"><meta property="og:description" content="Shows that the last 13.6 seconds of PORT&#x27;s sound do not belong to the passage that it repeats."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/port/port_end.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>port_end.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the last 13.6 seconds of PORT&#x27;s sound do not belong to the passage that it repeats.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/port/">checks/port/</a></p><h1>port_end.py</h1><p>Shows that the last 13.6 seconds of PORT&#x27;s sound do not belong to the passage that it repeats.</p><p class="dim">78 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/port/port_end.py">Open the plain file</a> · <button type="button" class="site-save" data-save="port_end.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the last 13.6 seconds of PORT&#39;s sound do not belong to the passage that it repeats.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 port_end.py &quot;♐PORT.mp4&quot;</span>
+
+<span class="sd">HOW. PORT plays one passage of 715.354 seconds again and again (sound_loop.py measures its</span>
+<span class="sd">length). The last 45 seconds are compared, second by second, with the sound one passage earlier.</span>
+<span class="sd">The measure is the likeness (correlation): 1 is the same wave, 0 unrelated. Each second may move</span>
+<span class="sd">by up to 5 thousandths of a second. The end of the video is also sought in all the rest of it.</span>
+
+<span class="sd">GIVEN. The length of the passage.</span>
+
+<span class="sd">CONTROL. The seconds before the change, which are compared in the same way.</span>
+
+<span class="sd">EXPECTED. Up to 15 seconds before the end each second agrees with the passage at 0.967 or more,</span>
+<span class="sd">and in the last 13 at 0.043 at most. The last 13 seconds are found nowhere else: 0.045 at most.</span>
+<span class="sd">Four seconds from before the change are found at 0.985.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, likeness, sound
+
+RATE = <span class="mi">8000</span>
+PASSAGE = <span class="mf">715.354</span>                                  <span class="c1"># seconds</span>
+MOVE = RATE // <span class="mi">200</span>                                 <span class="c1"># 5 thousandths of a second</span>
+
+
+<span class="k">def</span> <span class="nf">products</span>(piece, wave, size):
+    <span class="sd">&quot;&quot;&quot;The product of the piece with every place of the wave.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.fft.irfft(np.fft.rfft(wave, size) * np.conj(np.fft.rfft(piece, size)), size)
+
+
+<span class="k">def</span> <span class="nf">best_anywhere</span>(piece, wave):
+    <span class="sd">&quot;&quot;&quot;The highest likeness of the piece with any place of the wave.&quot;&quot;&quot;</span>
+    count, best = len(piece), <span class="mf">0.0</span>
+    piece = piece - piece.mean()
+    size = <span class="mi">2</span> ** <span class="mi">20</span>
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(wave) - count, size - count):
+        part = wave[start:start + size]
+        found = products(piece, part, size)[:len(part) - count]
+        power = np.cumsum(np.r_[<span class="mi">0</span>, part ** <span class="mi">2</span>])
+        power = (power[count:] - power[:-count])[:len(found)]
+        best = max(best, float((found / np.sqrt(np.maximum(power, <span class="mf">1e-6</span>) * (piece @ piece))).max()))
+    <span class="k">return</span> best
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    wave = sound(video, RATE, <span class="mi">0</span>)
+    end = len(wave) / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;PORT&#39;s sound lasts </span>{end:<span class="s2">,.2f</span>}<span class="s2"> seconds&quot;</span>)
+    changed = <span class="kc">None</span>
+    print(<span class="s2">&quot;   seconds before the end   likeness with one passage earlier&quot;</span>)
+    <span class="k">for</span> before <span class="ow">in</span> range(<span class="mi">45</span>, <span class="mi">0</span>, -<span class="mi">1</span>):
+        start = len(wave) - before * RATE
+        piece = wave[start:start + RATE]
+        earlier = wave[start - round(PASSAGE * RATE) - MOVE:][:RATE + <span class="mi">2</span> * MOVE]
+        score = max(likeness(piece, earlier[k:k + RATE]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">2</span> * MOVE + <span class="mi">1</span>))
+        <span class="k">if</span> score &lt; <span class="mf">0.5</span> <span class="ow">and</span> changed <span class="ow">is</span> <span class="kc">None</span>:
+            changed = before
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{before:<span class="s2">10</span>}<span class="s2">   </span>{score:<span class="s2">20.3f</span>}<span class="s2">&quot;</span>)
+    last = wave[-<span class="mi">13</span> * RATE:]
+    rest = wave[:-<span class="mi">14</span> * RATE]
+    pieces = [last[k * RATE:(k + <span class="mi">4</span>) * RATE] <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">8</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;the likeness falls below 0.5 in the second that begins </span>{changed}<span class="s2"> s before the end&quot;</span>)
+    print(<span class="s2">&quot;Three pieces of 4 seconds from the last 13, sought in all the rest: at most &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(best_anywhere(piece, rest) <span class="k">for</span> piece <span class="ow">in</span> pieces):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+    known = wave[-<span class="mi">40</span> * RATE:-<span class="mi">36</span> * RATE]
+    print(<span class="s2">&quot;CONTROL, 4 seconds from before the change, sought in the same way: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{best_anywhere(known, rest[:-<span class="mi">60</span> * RATE]):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

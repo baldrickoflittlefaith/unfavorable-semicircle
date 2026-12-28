@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="which_copy.py"><meta property="og:description" content="Finds out from which public copy of a sound a third video was made."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/third-channel/which_copy.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>which_copy.py · Unfavorable Semicircle</title><meta name="description" content="Finds out from which public copy of a sound a third video was made.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/third-channel/">checks/third-channel/</a></p><h1>which_copy.py</h1><p>Finds out from which public copy of a sound a third video was made.</p><p class="dim">127 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/third-channel/which_copy.py">Open the plain file</a> · <button type="button" class="site-save" data-save="which_copy.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds out from which public copy of a sound a third video was made. Written to be read.</span>
+
+<span class="sd">    python3 which_copy.py ROOT &quot;♐LOCUS 12-PZOFovTHi3c.webm&quot; &quot;♐LOCUS 12.mp4&quot; ♐ROOT.webm</span>
+<span class="sd">    python3 which_copy.py RUN ZUFCHO-VVUJIxHRHUU.webm ♐HARVEST-Zi0Xvn2AeFc.webm ♐RUN.mp4</span>
+<span class="sd">            &quot;♐DUAL 5-yRm1LNID5sc.mp4&quot;                                       (the last two in one line)</span>
+
+<span class="sd">BACKGROUND. YouTube compresses every video that it receives, and each compression adds small</span>
+<span class="sd">errors of its own to the sound. ROOT, on the disputed third channel, has the sound of LOCUS 12, a</span>
+<span class="sd">video of the second channel, which YouTube offered in two forms (WebM and MP4). RUN, on the same</span>
+<span class="sd">disputed channel, begins with the noise with which ZUFCHO and HARVEST of the second channel begin.</span>
+
+<span class="sd">THE TEST. If a video was made from YouTube&#39;s copy, it holds the errors of that copy. If it was made</span>
+<span class="sd">from the author&#39;s own file, it holds the errors of neither.</span>
+
+<span class="sd">HOW. The third sound is written as a x (first copy) + b x (second copy), with the a and b that fit</span>
+<span class="sd">best. Made from the first copy: a = 1 and b = 0. Made from the author&#39;s file: the errors of both</span>
+<span class="sd">copies are foreign to it, and it lies between them, near 0.5 and 0.5. The sounds are first laid on</span>
+<span class="sd">each other, exactly to a hundredth of a sample.</span>
+
+<span class="sd">GIVEN. The times of the pieces, and the pitches that are compared. For ROOT these are 500 to 3,000</span>
+<span class="sd">hertz. Below 400 hertz the two copies are so nearly the same, and ROOT&#39;s lowest pitches were so</span>
+<span class="sd">changed by a filter, that the shares come out unsteady, between 0.6 and 1.2.</span>
+
+<span class="sd">CONTROLS. ROOT: the average of the two copies, which stands for the author&#39;s file, gives 0.5 and</span>
+<span class="sd">0.5. RUN: the same noise in DUAL 5, a video of the accepted second channel.</span>
+
+<span class="sd">EXPECTED. ROOT: a = 0.96 or a little more, b = 0.02. RUN: a = 0.95, DUAL 5: 0.55.</span>
+<span class="sd">For ROOT the colors of the first 3,000 frames are compared as well: likeness 1.00.</span>
+<span class="sd">The result shows that nothing unpublished was needed for ROOT and RUN. It does not show who made</span>
+<span class="sd">them.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py. The videos are fetched with get_files.py; LOCUS</span>
+<span class="sd">12 and ROOT are large.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, likeness, sound
+
+<span class="c1"># name: samples a second, seconds in a piece, the beginnings of the pieces in the first copy, how</span>
+<span class="c1">#       many seconds earlier and later the others are searched, lowest and highest pitch, side of</span>
+<span class="c1">#       the first copy and of the others</span>
+CASES = {
+    <span class="s2">&quot;ROOT&quot;</span>: (<span class="mi">8000</span>, <span class="mi">60</span>, (<span class="mi">3000</span>, <span class="mi">11000</span>, <span class="mi">19000</span>, <span class="mi">25000</span>), <span class="mf">2.0</span>, <span class="mi">500</span>, <span class="mi">3000</span>, <span class="kc">None</span>, <span class="kc">None</span>),
+    <span class="s2">&quot;RUN&quot;</span>: (<span class="mi">44100</span>, <span class="mf">0.46</span>, (<span class="mf">3.32</span>,), <span class="kc">None</span>, <span class="mi">150</span>, <span class="mi">2500</span>, <span class="mi">1</span>, <span class="mi">0</span>),
+}
+
+
+<span class="k">def</span> <span class="nf">lay_on</span>(piece, wave, rate, low, high):
+    <span class="sd">&quot;&quot;&quot;The stretch of the wave that fits the piece best, moved by parts of a sample and made</span>
+<span class="sd">    equally loud, as pitches. Also its likeness with the piece.&quot;&quot;&quot;</span>
+    length = len(piece)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(wave) + length)))
+    products = np.fft.irfft(np.fft.rfft(wave, size) * np.conj(np.fft.rfft(piece, size)), size)
+    squares = np.r_[<span class="mi">0</span>, np.cumsum(wave ** <span class="mi">2</span>)]
+    strength = np.sqrt(squares[length:] - squares[:-length]) + <span class="mf">1e-3</span>
+    place = int(np.argmax(np.abs(products[:len(strength)] / strength)))
+    window = np.hanning(length)
+    hertz = np.fft.rfftfreq(length, <span class="mi">1</span> / rate)
+    band = (hertz &gt; low) &amp; (hertz &lt; high)
+    model = np.fft.rfft(piece * window)[band]
+    found = np.fft.rfft(wave[place:place + length] * window)[band]
+    <span class="c1"># A move by part of a sample turns every pitch by an angle that grows with the pitch</span>
+    <span class="k">def</span> <span class="nf">turned</span>(move):
+        <span class="k">return</span> found * np.exp(<span class="mi">2</span>j * np.pi * hertz[band] / rate * move)
+
+    <span class="k">def</span> <span class="nf">agreement</span>(move):
+        <span class="k">return</span> abs(np.vdot(model, turned(move)))
+
+    move = max(np.linspace(-<span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">41</span>), key=agreement)
+    <span class="k">for</span> finer <span class="ow">in</span> (<span class="mf">0.01</span>, <span class="mf">0.001</span>):
+        move = max(move + finer * np.arange(-<span class="mi">5</span>, <span class="mi">6</span>), key=agreement)
+    fit = agreement(move)
+    found = turned(move)
+    alike = fit / np.linalg.norm(found) / np.linalg.norm(model)
+    <span class="c1"># equally loud, and the same way up</span>
+    <span class="k">return</span> found * (np.vdot(found, model) / np.vdot(found, found)).real, alike
+
+
+<span class="k">def</span> <span class="nf">shares</span>(third, first, second):
+    <span class="sd">&quot;&quot;&quot;a and b in: third = a x first + b x second.&quot;&quot;&quot;</span>
+    both = np.stack([first, second], axis=<span class="mi">1</span>)
+    <span class="k">return</span> np.linalg.lstsq(np.r_[both.real, both.imag], np.r_[third.real, third.imag],
+                           rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, first, second, *thirds):
+    rate, seconds, begins, around, low, high, side, other_side = CASES[name]
+    <span class="k">if</span> name == <span class="s2">&quot;ROOT&quot;</span>:
+        one, other = (colours(video, <span class="mi">3000</span>).mean(axis=<span class="mi">1</span>) <span class="k">for</span> video <span class="ow">in</span> (first, thirds[<span class="mi">0</span>]))
+        moves = {move: likeness(one[<span class="mi">60</span>:<span class="mi">2900</span>], other[<span class="mi">60</span> + move:<span class="mi">2900</span> + move])
+                 <span class="k">for</span> move <span class="ow">in</span> range(-<span class="mi">60</span>, <span class="mi">61</span>)}
+        best = max(moves, key=moves.get)
+        rest = max(value <span class="k">for</span> move, value <span class="ow">in</span> moves.items() <span class="k">if</span> abs(move - best) &gt; <span class="mi">3</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;colors of the frames: likeness </span>{moves[best]:<span class="s2">.4f</span>}<span class="s2"> at </span>{best}<span class="s2"> frames later. &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, best more than 3 frames away </span>{rest:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> begin <span class="ow">in</span> begins:
+        piece = sound(first, rate, side, begin, seconds)
+        window = np.hanning(len(piece))
+        hertz = np.fft.rfftfreq(len(piece), <span class="mi">1</span> / rate)
+        model = np.fft.rfft(piece * window)[(hertz &gt; low) &amp; (hertz &lt; high)]
+
+        <span class="k">def</span> <span class="nf">bring</span>(video, which):
+            <span class="k">if</span> around <span class="ow">is</span> <span class="kc">None</span>:                                    <span class="c1"># searched in the first 8 seconds</span>
+                wave = sound(video, rate, which, <span class="mi">0</span>, <span class="mi">8</span>)
+            <span class="k">else</span>:
+                wave = sound(video, rate, which, begin - around, seconds + <span class="mi">2</span> * around)
+            <span class="k">return</span> lay_on(piece, wave, rate, low, high)
+
+        other, alike = bring(second, other_side)
+        print(<span class="sa">f</span><span class="s2">&quot;piece at </span>{begin}<span class="s2"> s; likeness of the two copies </span>{alike:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+        <span class="k">for</span> video <span class="ow">in</span> thirds:
+            third, alike = bring(video, other_side)
+            a, b = shares(third, model, other)
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{video}<span class="s2">: </span>{a:<span class="s2">.2f</span>}<span class="s2"> x first copy + </span>{b:<span class="s2">.2f</span>}<span class="s2"> x second copy; likeness with the &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;first </span>{alike:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+        middle = (model + other) / <span class="mi">2</span>
+        a, b = shares(middle, model, other)
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the average of the copies: </span>{a:<span class="s2">.2f</span>}<span class="s2"> and </span>{b:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">5</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> CASES:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">2</span>:], __doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

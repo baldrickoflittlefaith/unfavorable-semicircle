@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="unrate.py"><meta property="og:description" content="Undo frame-rate conversion: videos made at F frames/s but stored at 30 have repeated or missing frames."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/pictures-study/unrate.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>unrate.py · Unfavorable Semicircle</title><meta name="description" content="Undo frame-rate conversion: videos made at F frames/s but stored at 30 have repeated or missing frames.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/pictures-study/">analysis/pictures-study/</a></p><h1>unrate.py</h1><p>Undo frame-rate conversion: videos made at F frames/s but stored at 30 have repeated or missing frames.</p><p class="dim">31 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/pictures-study/unrate.py">Open the plain file</a> · <button type="button" class="site-save" data-save="unrate.py" hidden>Download</button> (1 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-sizes.html">Test log: sizes and missing videos</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-sizes.html#true-sizes">True sizes</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Undo frame-rate conversion: videos made at F frames/s but stored at 30 have repeated or missing frames.</span>
+<span class="sd">Fits the phase of the repeats for each video, then keeps one frame per original frame.</span>
+<span class="sd">Usage: unrate.py F OUT.rgb FILE...   (F is the original rate, e.g. 23)&quot;&quot;&quot;</span>
+<span class="kn">import</span> os, sys
+sys.path.insert(<span class="mi">0</span>, os.path.dirname(os.path.abspath(__file__)))
+<span class="kn">from</span> pic <span class="kn">import</span> *
+
+
+<span class="k">def</span> <span class="nf">source_index</span>(n, f, phase):
+    <span class="k">return</span> np.floor(np.arange(n) * f / <span class="mi">30</span> + phase).astype(int)
+
+
+<span class="k">def</span> <span class="nf">fit</span>(px, f):
+    <span class="sd">&quot;&quot;&quot;Best phase, and the share of supposed repeats that really are repeats.&quot;&quot;&quot;</span>
+    d = np.abs(np.diff(px, axis=<span class="mi">0</span>)).max(<span class="mi">1</span>) &gt; <span class="mi">2</span>
+    best = (-<span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">0</span>)
+    <span class="k">for</span> ph <span class="ow">in</span> np.arange(<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span> / <span class="mi">60</span>):
+        rep = np.diff(source_index(len(px), f, ph)) == <span class="mi">0</span>
+        wrong = (d &amp; rep).sum() / max(<span class="mi">1</span>, d.sum())
+        <span class="k">if</span> best[<span class="mi">0</span>] &lt; <span class="mi">0</span> <span class="ow">or</span> wrong &lt; best[<span class="mi">0</span>]: best = (wrong, ph, rep.mean())
+    <span class="k">return</span> best
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    f, out = float(sys.argv[<span class="mi">1</span>]), []
+    <span class="k">for</span> p <span class="ow">in</span> sys.argv[<span class="mi">3</span>:]:
+        px = load([p]); w, ph, r = fit(px, f)
+        s = source_index(len(px), f, ph); keep = np.r_[<span class="kc">True</span>, np.diff(s) &gt; <span class="mi">0</span>]
+        k = px[keep]; out.append(k)
+        print(os.path.basename(p), len(px), <span class="s2">&quot;-&gt;&quot;</span>, len(k), <span class="s2">&quot;phase </span>%.3f<span class="s2">&quot;</span> % ph, <span class="s2">&quot;changes at a repeat: </span>%.4f<span class="s2"> (chance </span>%.3f<span class="s2">)&quot;</span> % (w, r))
+    a = np.concatenate(out); a.astype(np.uint8).tofile(sys.argv[<span class="mi">2</span>]); print(<span class="s2">&quot;total&quot;</span>, len(a), <span class="s2">&quot;side&quot;</span>, len(a) ** <span class="mf">.5</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lanyard_cycle.py"><meta property="og:description" content="Shows that the pictures of the video LANYARD run through a cycle of about 1.9 seconds, with five faster swings in it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lanyard/lanyard_cycle.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lanyard_cycle.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the pictures of the video LANYARD run through a cycle of about 1.9 seconds, with five faster swings in it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lanyard/">checks/lanyard/</a></p><h1>lanyard_cycle.py</h1><p>Shows that the pictures of the video LANYARD run through a cycle of about 1.9 seconds, with five faster swings in it.</p><p class="dim">98 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lanyard/lanyard_cycle.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lanyard_cycle.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the pictures of the video LANYARD run through a cycle of about 1.9 seconds, with five</span>
+<span class="sd">faster swings in it. Written to be read.</span>
+
+<span class="sd">    python3 lanyard_cycle.py LANYARD.mp4</span>
+
+<span class="sd">with the name that the file has. It must be the copy from the archive of 2023; the older copy holds</span>
+<span class="sd">many pictures too long.</span>
+
+<span class="sd">HOW. The video has 15 frames a second, but only ten new pictures: every third frame, whose number</span>
+<span class="sd">leaves 1 when divided by 3, repeats the one before (frame_rhythm.py shows this). The repeats and</span>
+<span class="sd">the 14 black frames at the start are taken out. 291 pictures are left, a tenth of a second each.</span>
+
+<span class="sd">  1. RETURN. How much do two pictures differ that lie so many pictures apart? If the film runs in a</span>
+<span class="sd">     cycle, pictures a whole number of cycles apart are more alike than the others.</span>
+<span class="sd">  2. SWINGS. Every point of the picture is a row of brightnesses in time. The program measures how</span>
+<span class="sd">     strongly all points together swing with each period from 0.25 to 3 seconds (the Fourier</span>
+<span class="sd">     transform). The strength 1 is the average over all periods.</span>
+
+<span class="sd">GIVEN. The part from picture 98 to 257, 0:10.7 to 0:26.6, in which the cycle keeps its length. In</span>
+<span class="sd">the first part it is a little shorter, in the last longer. No period is given.</span>
+
+<span class="sd">CONTROLS. For the slow cycle: the same pictures in 500 random orders. For the fast swings a harder</span>
+<span class="sd">one, because they might come from the slow cycle: only pictures within groups of four neighbors</span>
+<span class="sd">change places, 500 times. This leaves the slow cycle and destroys the fast swings.</span>
+
+<span class="sd">EXPECTED. 1: pictures 19, 38, 58 and 77 apart are more alike than those around them, 77 most of all.</span>
+<span class="sd">2: a cycle of 1.93 seconds at strength 11.6 (random orders 2.0 at most) and swings of 0.384 seconds</span>
+<span class="sd">at 5.3 (1.8 at most), so 5.0 swings in a cycle.</span>
+
+<span class="sd">The program shows a regular change. It does not show whether the same pictures return, nor what</span>
+<span class="sd">causes it. Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, pictures
+
+BLACK = <span class="mi">14</span>                                             <span class="c1"># frames at the start</span>
+PART = slice(<span class="mi">98</span>, <span class="mi">258</span>)                                  <span class="c1"># pictures in which the cycle is steady</span>
+PERIODS = <span class="mi">1</span> / np.linspace(<span class="mi">1</span> / <span class="mi">30</span>, <span class="mi">1</span> / <span class="mf">2.5</span>, <span class="mi">1500</span>)       <span class="c1"># in pictures, 0.25 to 3 seconds</span>
+SLOW = PERIODS &gt; <span class="mi">12</span>
+FAST = (PERIODS &gt; <span class="mi">3</span>) &amp; (PERIODS &lt; <span class="mi">5</span>)
+
+
+<span class="k">def</span> <span class="nf">swings</span>(film):
+    <span class="sd">&quot;&quot;&quot;The strength of all periods, for all points of the picture together.&quot;&quot;&quot;</span>
+    change = film - film.mean(axis=<span class="mi">0</span>)
+    times = np.arange(len(film))
+    waves = np.exp(-<span class="mi">2</span>j * np.pi * times[<span class="kc">None</span>, :] / PERIODS[:, <span class="kc">None</span>])
+    <span class="c1"># The products of all pairs of pictures hold everything that is needed of the points</span>
+    pairs = change @ change.T
+    power = np.einsum(<span class="s2">&quot;pt,tu,pu-&gt;p&quot;</span>, waves, pairs, waves.conj(), optimize=<span class="kc">True</span>).real
+    <span class="k">return</span> power / power.mean()
+
+
+<span class="k">def</span> <span class="nf">show_return</span>(film):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. HOW MUCH PICTURES DIFFER THAT LIE SO MANY APART (levels of 255)&quot;</span>)
+    apart = {k: np.abs(film[k:] - film[:-k]).mean() <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">5</span>, <span class="mi">91</span>)}
+    <span class="c1"># The usual difference near this distance, to which each is compared</span>
+    lower = {k: apart[k] - np.median([apart[j] <span class="k">for</span> j <span class="ow">in</span> range(max(<span class="mi">5</span>, k - <span class="mi">9</span>), min(<span class="mi">90</span>, k + <span class="mi">9</span>) + <span class="mi">1</span>)])
+             <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">10</span>, <span class="mi">86</span>)}
+    lows = [k <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">11</span>, <span class="mi">85</span>) <span class="k">if</span> lower[k] &lt; -<span class="mf">0.5</span>
+            <span class="ow">and</span> lower[k] == min(lower[j] <span class="k">for</span> j <span class="ow">in</span> range(max(<span class="mi">10</span>, k - <span class="mi">6</span>), min(<span class="mi">85</span>, k + <span class="mi">6</span>) + <span class="mi">1</span>))]
+    print(<span class="s2">&quot;   more alike than those around them: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{k}<span class="s2"> apart (</span>{lower[k]:<span class="s2">+.1f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> k <span class="ow">in</span> lows))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    frames = np.array(list(pictures(video, <span class="mi">50</span>, grey=<span class="kc">True</span>)), dtype=np.float32)
+    kept = [k <span class="k">for</span> k <span class="ow">in</span> range(BLACK, len(frames)) <span class="k">if</span> k % <span class="mi">3</span> != <span class="mi">1</span>]
+    film = frames[kept].reshape(len(kept), -<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(frames)}<span class="s2"> frames, </span>{len(film)}<span class="s2"> pictures without the repeats&quot;</span>)
+    <span class="k">if</span> len(film) != <span class="mi">291</span>:
+        print(<span class="s2">&quot;NOTE: 291 were expected. Is it the copy from the archive of 2023?&quot;</span>)
+    show_return(film[PART])
+
+    print(<span class="s2">&quot;</span>\n<span class="s2">2. SWINGS&quot;</span>)
+    steady = film[PART]
+    strength = swings(steady)
+    slow, fast = PERIODS[SLOW][strength[SLOW].argmax()], PERIODS[FAST][strength[FAST].argmax()]
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    shuffled = [swings(steady[chance.permutation(len(steady))]).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   slow cycle: </span>{slow / <span class="mi">10</span>:<span class="s2">.2f</span>}<span class="s2"> seconds, strength </span>{strength[SLOW].max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, any period in 500 random orders: </span>{max(shuffled):<span class="s2">.1f</span>}<span class="s2"> at most&quot;</span>)
+    in_fours = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">500</span>):
+        order = np.arange(len(steady)).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)
+        order = chance.permuted(order, axis=<span class="mi">1</span>).ravel()
+        in_fours.append(swings(steady[order])[FAST].max())
+    print(<span class="sa">f</span><span class="s2">&quot;   fast swings: </span>{fast / <span class="mi">10</span>:<span class="s2">.3f</span>}<span class="s2"> seconds, strength </span>{strength[FAST].max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 500 orders that keep the slow cycle: </span>{max(in_fours):<span class="s2">.1f</span>}<span class="s2"> at most&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   swings in a cycle: </span>{slow / fast:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

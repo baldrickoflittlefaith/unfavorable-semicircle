@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="blocks.py"><meta property="og:description" content="Shows that the sound of the long BRILL 49999 was joined from equal blocks, and tests the published order of these blocks."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brill-49999/blocks.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>blocks.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of the long BRILL 49999 was joined from equal blocks, and tests the published order of these blocks.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brill-49999/">checks/brill-49999/</a></p><h1>blocks.py</h1><p>Shows that the sound of the long BRILL 49999 was joined from equal blocks, and tests the published order of these blocks.</p><p class="dim">184 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brill-49999/blocks.py">Open the plain file</a> · <button type="button" class="site-save" data-save="blocks.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of the long BRILL 49999 was joined from equal blocks, and tests the published</span>
+<span class="sd">order of these blocks. Written to be read.</span>
+
+<span class="sd">    python3 blocks.py &quot;♐BRILL 49999-D9X9r2QYFlc.webm&quot; placed.tsv jfxwebkit.dll</span>
+
+<span class="sd">The program does NOT find the order. It tests one that a longer search found: placed.tsv, from</span>
+<span class="sd">analysis/brill-blocks. Each line of it names a stretch of blocks, the places they take in the uncut</span>
+<span class="sd">sound, and whether they are played backward. The library jfxwebkit.dll is part of Java 8 update 66</span>
+<span class="sd">for Windows, 64 bits (Oracle&#39;s archive). The program reads it as numbers, and never runs it.</span>
+
+<span class="sd">STEP 1, the blocks. The right side of the sound is divided every 0.78331644 seconds from 0.71512</span>
+<span class="sd">seconds on, 1,690 times. Each block is compared with all others, forward and backward. Expected:</span>
+<span class="sd">711 have a twin with a likeness of at least 0.9. CONTROL: the blocks compared with pieces that</span>
+<span class="sd">begin a third of a block later, of which next to none should be a twin. So the sound was copied and</span>
+<span class="sd">turned in units of exactly these blocks. This uses only the video.</span>
+
+<span class="sd">STEP 2, the order, without the library. When placed.tsv puts two blocks on one place of the uncut</span>
+<span class="sd">sound, they should be equal, or mirror images where only one is backward. The program counts how</span>
+<span class="sd">many of the twins of step 1 the table explains. Expected: 445 of 456. CONTROL: the same table with</span>
+<span class="sd">the places of all stretches exchanged at random.</span>
+
+<span class="sd">STEP 3, the order, with the library. The library plays at 5,000 bytes a second. Each stretch is</span>
+<span class="sd">laid as one piece, with the loudness evened, on every place of the whole file, 39 million bytes,</span>
+<span class="sd">forward and backward. The likeness at the place from the table is given, and as CONTROL the best</span>
+<span class="sd">at any other place. Counted are the stretches that reach 1.25 times the best other place. Expected:</span>
+<span class="sd">30 of the 31 stretches lie better at their own place than at any other: all but blocks 296 to 311,</span>
+<span class="sd">which the table calls OPEN. 1,539 blocks lie in stretches with 1.25 times.</span>
+
+<span class="sd">GIVEN. The length and the beginning of a block, the table, 5,000 bytes a second, and byte</span>
+<span class="sd">16,362,787 of the library at the first moment of the video.</span>
+
+<span class="sd">NOT SHOWN. That nothing but known files sounds: in 153 blocks something else may, and 43 blocks</span>
+<span class="sd">have no place. The two Unreal files that play at the same time are only named in the table&#39;s log.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder. Memory: 2.5 GB.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+A_SECOND = <span class="mi">5000</span>
+BEGIN, BLOCK, COUNT = <span class="mf">0.71512</span>, <span class="mf">0.78331644</span>, <span class="mi">1690</span>    <span class="c1"># seconds, seconds, blocks</span>
+LONG = int(BLOCK * A_SECOND)                       <span class="c1"># heights compared in each block</span>
+FIRST_BYTE = <span class="mi">16362787</span>
+PITCHES = (<span class="mi">200</span>, <span class="mi">2200</span>)                              <span class="c1"># hertz: what is compared</span>
+NEAR = <span class="mi">5</span>                                           <span class="c1"># heights around the place from the table</span>
+FINER = <span class="mi">4</span>                                          <span class="c1"># places tried for each height, in step 1</span>
+SHIFTS = range(-<span class="mi">6</span>, <span class="mi">7</span>, <span class="mi">2</span>)
+
+
+<span class="k">def</span> <span class="nf">only_pitches</span>(wave, rate):
+    <span class="sd">&quot;&quot;&quot;The wave without the pitches that are too low or too high, with a middle power of 1.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(wave))))
+    spectrum = np.fft.rfft(wave.astype(<span class="s2">&quot;f4&quot;</span>), size)
+    hertz = np.fft.rfftfreq(size, <span class="mi">1</span> / rate)
+    spectrum[(hertz &lt; PITCHES[<span class="mi">0</span>]) | (hertz &gt; PITCHES[<span class="mi">1</span>])] = <span class="mi">0</span>
+    result = np.fft.irfft(spectrum, size)[:len(wave)].astype(<span class="s2">&quot;f4&quot;</span>)
+    <span class="k">return</span> result / result.std()
+
+
+<span class="k">def</span> <span class="nf">even</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The wave with the same loudness everywhere: each height divided by the strength of the block</span>
+<span class="sd">    around it. Otherwise a few loud passages would decide.&quot;&quot;&quot;</span>
+    sums = np.r_[<span class="mi">0</span>, np.cumsum(wave.astype(float) ** <span class="mi">2</span>)]
+    places = np.arange(len(wave))
+    begin, end = np.maximum(places - LONG // <span class="mi">2</span>, <span class="mi">0</span>), np.minimum(places + LONG // <span class="mi">2</span>, len(wave))
+    <span class="k">return</span> (wave / np.sqrt((sums[end] - sums[begin]) / (end - begin) + <span class="mf">1e-4</span>)).astype(<span class="s2">&quot;f4&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">blocks</span>(fine, later, shift=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;All blocks as rows of heights with a length of 1, so that products are likenesses.&quot;&quot;&quot;</span>
+    places = np.round((BEGIN + BLOCK * (np.arange(COUNT) + later)) * A_SECOND * FINER).astype(int)
+    rows = np.zeros((COUNT, LONG), <span class="s2">&quot;f4&quot;</span>)
+    <span class="k">for</span> k, place <span class="ow">in</span> enumerate(places + shift):
+        some = fine[place:place + LONG * FINER:FINER]
+        rows[k, :len(some)] = some
+    <span class="k">return</span> rows / np.maximum(np.linalg.norm(rows, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>), <span class="mf">1e-3</span>)
+
+
+<span class="k">def</span> <span class="nf">twins</span>(fine, later):
+    <span class="sd">&quot;&quot;&quot;The likeness of every block with every other, forward and with one of them backward. The</span>
+<span class="sd">    others can be cut a part of a block later.&quot;&quot;&quot;</span>
+    first = blocks(fine, later)
+    result = []
+    <span class="k">for</span> row <span class="ow">in</span> (first, first[:, ::-<span class="mi">1</span>].copy()):
+        alike = np.full((COUNT, COUNT), -<span class="mi">1</span>, <span class="s2">&quot;f4&quot;</span>)
+        <span class="k">for</span> shift <span class="ow">in</span> SHIFTS:
+            np.maximum(alike, blocks(fine, <span class="mi">0</span>, shift) @ row.T, out=alike)
+        alike[np.abs(np.arange(COUNT)[:, <span class="kc">None</span>] - np.arange(COUNT)) &lt; <span class="mi">2</span>] = -<span class="mi">1</span>
+        result.append(alike)
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">read_table</span>(name):
+    table = []
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        <span class="k">for</span> line <span class="ow">in</span> list(file)[<span class="mi">1</span>:]:
+            first, last, begin, _, turned, state = line.split()
+            table.append((int(first), int(last), float(begin), int(turned), state))
+    <span class="k">return</span> table
+
+
+<span class="k">def</span> <span class="nf">explained</span>(table, pairs):
+    <span class="sd">&quot;&quot;&quot;How many of the pairs of twins stand on one place of the uncut sound.&quot;&quot;&quot;</span>
+    place = {first + k: (begin + (-k <span class="k">if</span> turned <span class="k">else</span> k), turned)
+             <span class="k">for</span> first, last, begin, turned, _ <span class="ow">in</span> table <span class="k">for</span> k <span class="ow">in</span> range(last - first + <span class="mi">1</span>)}
+    known = [(place[a], place[b], mirror) <span class="k">for</span> a, b, mirror <span class="ow">in</span> pairs <span class="k">if</span> a <span class="ow">in</span> place <span class="ow">and</span> b <span class="ow">in</span> place]
+    good = sum(abs(a[<span class="mi">0</span>] - b[<span class="mi">0</span>]) &lt; <span class="mf">0.01</span> <span class="ow">and</span> (a[<span class="mi">1</span>] != b[<span class="mi">1</span>]) == mirror <span class="k">for</span> a, b, mirror <span class="ow">in</span> known)
+    <span class="k">return</span> good, len(known)
+
+
+<span class="k">def</span> <span class="nf">in_library</span>(wave, data, table):
+    <span class="sd">&quot;&quot;&quot;For each stretch as one long piece: its likeness at its own place, and at the best other.&quot;&quot;&quot;</span>
+    longest = max(last - first + <span class="mi">1</span> <span class="k">for</span> first, last, *_ <span class="ow">in</span> table) * BLOCK * A_SECOND + <span class="mi">1</span>
+    part, size = <span class="mi">2</span> ** <span class="mi">23</span> - int(longest), <span class="mi">2</span> ** <span class="mi">23</span>
+    starts = range(<span class="mi">0</span>, len(data), part)
+    spectra = [np.fft.rfft(data[start:start + size], size) <span class="k">for</span> start <span class="ow">in</span> starts]
+    power = np.r_[<span class="mi">0</span>, np.cumsum(data.astype(float) ** <span class="mi">2</span>)]
+    result = []
+    <span class="k">for</span> first, last, begin, turned, _ <span class="ow">in</span> table:
+        count = last - first + <span class="mi">1</span>
+        long = int(count * BLOCK * A_SECOND)
+        place = round((BEGIN + BLOCK * first) * A_SECOND)
+        piece = wave[place:place + long]
+        <span class="c1"># Played backwards, the stretch ends where its first block begins in the uncut sound</span>
+        blocks_on = begin - (count - <span class="mi">1</span> <span class="k">if</span> turned <span class="k">else</span> <span class="mi">0</span>)
+        wanted = FIRST_BYTE + A_SECOND * (BEGIN + BLOCK * blocks_on)
+        own = rival = -<span class="mf">1.0</span>
+        <span class="k">for</span> way <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>):
+            row = piece[::-<span class="mi">1</span>] <span class="k">if</span> way <span class="k">else</span> piece
+            other = np.conj(np.fft.rfft(row, size)) / np.linalg.norm(row)
+            <span class="k">for</span> start, spectrum <span class="ow">in</span> zip(starts, spectra):
+                stop = min(part, len(data) - long - start)
+                <span class="k">if</span> stop &lt;= <span class="mi">0</span>:
+                    <span class="k">continue</span>
+                fits = np.fft.irfft(spectrum * other, size)[:stop]
+                energy = power[start + long:start + long + stop] - power[start:start + stop]
+                fits = fits / np.sqrt(np.maximum(energy, long / <span class="mi">10</span>))
+                near = int(round(wanted)) - start
+                <span class="k">if</span> way == turned <span class="ow">and</span> -NEAR &lt; near &lt; stop + NEAR:
+                    here = slice(max(<span class="mi">0</span>, near - NEAR), near + NEAR + <span class="mi">1</span>)
+                    own = max(own, float(fits[here].max(initial=-<span class="mi">1</span>)))
+                    fits[here] = -<span class="mi">1</span>
+                rival = max(rival, float(fits.max()))
+        result.append((own, rival))
+    <span class="k">return</span> np.array(result).T
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, table_name, library):
+    fine = only_pitches(sound(video, A_SECOND * FINER, <span class="mi">1</span>), A_SECOND * FINER)
+    table = read_table(table_name)
+    pairs = []
+    <span class="k">for</span> name, later <span class="ow">in</span> ((<span class="s2">&quot;the blocks&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;CONTROL, against pieces cut a third later&quot;</span>, <span class="mi">1</span> / <span class="mi">3</span>)):
+        straight, mirrored = twins(fine, later)
+        found = np.maximum(straight.max(axis=<span class="mi">1</span>), mirrored.max(axis=<span class="mi">1</span>)) &gt;= <span class="mf">0.9</span>
+        print(<span class="sa">f</span><span class="s2">&quot;1. </span>{name}<span class="s2">: </span>{found.sum():<span class="s2">,</span>}<span class="s2"> of </span>{COUNT:<span class="s2">,</span>}<span class="s2"> have a twin of 0.9 or more&quot;</span>)
+        <span class="k">if</span> later == <span class="mi">0</span>:
+            <span class="k">for</span> alike, mirror <span class="ow">in</span> ((straight, <span class="kc">False</span>), (mirrored, <span class="kc">True</span>)):
+                pairs += [(a, b, mirror) <span class="k">for</span> a, b <span class="ow">in</span> np.argwhere(alike &gt;= <span class="mf">0.9</span>) <span class="k">if</span> a &lt; b]
+    good, known = explained(table, pairs)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    begins = [line[<span class="mi">2</span>] <span class="k">for</span> line <span class="ow">in</span> table]
+    random = max(explained([(*line[:<span class="mi">2</span>], begin, *line[<span class="mi">3</span>:]) <span class="k">for</span> line, begin
+                            <span class="ow">in</span> zip(table, chance.permutation(begins))], pairs)[<span class="mi">0</span>]
+                 <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;2. The table puts </span>{good}<span class="s2"> of </span>{known}<span class="s2"> pairs of twins on one place, in the right direction; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;CONTROL, stretches exchanged, 200 times: </span>{random}<span class="s2"> at most&quot;</span>)
+    <span class="k">with</span> open(library, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        data = only_pitches(np.frombuffer(file.read(), np.uint8), A_SECOND)
+    own, rival = in_library(even(fine[::FINER]), even(data), table)
+    print(<span class="s2">&quot;3. first   last  place  way        likeness  best other place, CONTROL   in the table&quot;</span>)
+    clear = <span class="mi">0</span>
+    <span class="k">for</span> (first, last, begin, turned, state), here, other <span class="ow">in</span> zip(table, own, rival):
+        clear += (last - first + <span class="mi">1</span>) * (here &gt;= <span class="mf">1.25</span> * other)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{first:<span class="s2">5</span>}<span class="s2">  </span>{last:<span class="s2">5</span>}<span class="s2">  </span>{begin:<span class="s2">7.1f</span>}<span class="s2">  </span>{<span class="s1">&#39;backwards&#39;</span> <span class="k">if</span> turned <span class="k">else</span> <span class="s1">&#39;forward &#39;</span>:<span class="s2">9</span>}<span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{here:<span class="s2">6.3f</span>}<span class="s2">   </span>{other:<span class="s2">6.3f</span>}<span class="s2">   </span>{state}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{clear:<span class="s2">,</span>}<span class="s2"> blocks of </span>{COUNT:<span class="s2">,</span>}<span class="s2"> lie in stretches with 1.25 times the best other place&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">4</span>], __doc__, least=<span class="mi">3</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">4</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="point_letters.py"><meta property="og:description" content="Shows that the community&#x27;s transcript of POINT names the right character for the saved clips."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/point/point_letters.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>point_letters.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the community&#x27;s transcript of POINT names the right character for the saved clips.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/point/">checks/point/</a></p><h1>point_letters.py</h1><p>Shows that the community&#x27;s transcript of POINT names the right character for the saved clips.</p><p class="dim">84 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/point/point_letters.py">Open the plain file</a> · <button type="button" class="site-save" data-save="point_letters.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the community&#39;s transcript of POINT names the right character for the saved clips.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 point_letters.py FOLDER point.txt</span>
+
+<span class="sd">FOLDER holds the clips of POINT: 3,250, and three second copies marked (1), which are passed over.</span>
+<span class="sd">Their names are the times at which they were posted and not numbers, so nobody can look up a clip&#39;s</span>
+<span class="sd">place in the transcript.</span>
+
+<span class="sd">HOW. 1. Each clip is slid along the known recording of the voice, as in one_recording.py, whose</span>
+<span class="sd">functions are used. The place where it fits names the character. The transcript plays no part in this.</span>
+<span class="sd">2. The clips, in the order of their posting, are laid on the transcript so that as many as possible</span>
+<span class="sd">agree. The order is kept, and places of the transcript may stay empty, as clips are missing.</span>
+<span class="sd">CONTROL. The same with the clips in backward order, and with the characters of the transcript in</span>
+<span class="sd">random order. Such a free fit makes many clips agree by chance, and the control shows how many.</span>
+
+<span class="sd">EXPECTED. All 3,250 clips agree with the transcript. Each fits its place in the recording at 0.976 or</span>
+<span class="sd">more, and any other at 0.884 at most. In the two controls 960 and 950 agree.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, one_recording.py in the same folder, and the video 100453, which</span>
+<span class="sd">one_recording.py fetches if it is not there.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">import</span> one_recording <span class="k">as</span> voice
+
+voice.RATE = <span class="mi">4000</span>                           <span class="c1"># heights a second: enough for this voice, and faster</span>
+
+
+<span class="k">def</span> <span class="nf">most_agreeing</span>(heard, transcript):
+    <span class="sd">&quot;&quot;&quot;The place of each clip in the transcript, in rising order, with the most agreements.&quot;&quot;&quot;</span>
+    best = np.zeros(len(transcript) + <span class="mi">1</span>, int)          <span class="c1"># best[j]: using the first j places only</span>
+    taken = []
+    <span class="k">for</span> character <span class="ow">in</span> heard:
+        here = np.full(len(best), -<span class="mi">10</span> ** <span class="mi">6</span>)
+        here[<span class="mi">1</span>:] = best[:-<span class="mi">1</span>] + (transcript == character)
+        best = np.maximum.accumulate(here)
+        taken.append(here &gt;= best)
+    places, j = [], len(transcript)
+    <span class="k">for</span> row <span class="ow">in</span> taken[::-<span class="mi">1</span>]:
+        <span class="k">while</span> <span class="ow">not</span> row[j]:
+            j -= <span class="mi">1</span>
+        j -= <span class="mi">1</span>
+        places.append(j)
+    <span class="k">return</span> np.array(places[::-<span class="mi">1</span>])
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder, table):
+    reading = voice.load_sound(voice.fetch(*voice.READING))
+    words = voice.find_words(reading)
+    names = sorted(name <span class="k">for</span> name <span class="ow">in</span> os.listdir(folder) <span class="k">if</span> re.fullmatch(<span class="sa">r</span><span class="s2">&quot;\d</span>{12}<span class="s2">\.mp4&quot;</span>, name))
+    heard, best, others = [], [], []
+    <span class="k">for</span> name <span class="ow">in</span> names:
+        character, _, _, likeness, elsewhere = voice.locate(
+            voice.load_sound(os.path.join(folder, name)), reading, words)
+        heard.append(character)
+        best.append(likeness)
+        others.append(elsewhere)
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        transcript = np.array(list(<span class="s2">&quot;&quot;</span>.join(file.read().split()).upper()))
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(names):<span class="s2">,</span>}<span class="s2"> clips; each fits its place in the recording at </span>{min(best):<span class="s2">.3f</span>}<span class="s2"> or more, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;and any other at </span>{max(others):<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+    heard = np.array(heard)
+    places = most_agreeing(heard, transcript)
+    wrong = np.flatnonzero(transcript[places] != heard)
+    blank = [k <span class="k">for</span> k <span class="ow">in</span> wrong <span class="k">if</span> transcript[places[k]] == <span class="s2">&quot;-&quot;</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;agree with the transcript: </span>{len(heard) - len(wrong):<span class="s2">,</span>}<span class="s2"> of </span>{len(heard):<span class="s2">,</span>}<span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{len(blank)}<span class="s2"> fill a blank, </span>{len(wrong) - len(blank)}<span class="s2"> differ&quot;</span>)
+    <span class="k">for</span> k <span class="ow">in</span> wrong[:<span class="mi">10</span>]:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{names[k]}<span class="s2">: heard </span>{heard[k]}<span class="s2">, listed </span>{transcript[places[k]]}<span class="s2">&quot;</span>)
+    mixed = np.random.default_rng(<span class="mi">0</span>).permutation(transcript)
+    <span class="k">for</span> name, one, other <span class="ow">in</span> ((<span class="s2">&quot;clips backward&quot;</span>, heard[::-<span class="mi">1</span>], transcript),
+                             (<span class="s2">&quot;transcript in random order&quot;</span>, heard, mixed)):
+        agree = np.sum(other[most_agreeing(one, other)] == one)
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{name}<span class="s2">: </span>{agree:<span class="s2">,</span>}<span class="s2"> agree&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isdir(sys.argv[<span class="mi">1</span>]) <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">2</span>]):
+        sys.exit(__doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="marks_of_harvest.py"><meta property="og:description" content="Shows that the first row of HARVEST comes again twice: in its last row and in JALVINSACH."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/true-sizes/marks_of_harvest.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>marks_of_harvest.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the first row of HARVEST comes again twice: in its last row and in JALVINSACH.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/true-sizes/">checks/true-sizes/</a></p><h1>marks_of_harvest.py</h1><p>Shows that the first row of HARVEST comes again twice: in its last row and in JALVINSACH.</p><p class="dim">83 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/true-sizes/marks_of_harvest.py">Open the plain file</a> · <button type="button" class="site-save" data-save="marks_of_harvest.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the first row of HARVEST comes again twice: in its last row and in JALVINSACH.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 marks_of_harvest.py HARVEST-picture.png JALVINSACH-picture.png</span>
+
+<span class="sd">The pictures are written by picture_size.py from the videos.</span>
+
+<span class="sd">WHAT IT SHOWS. The first row of HARVEST consists of 700 white and black pixels, called marks here.</span>
+<span class="sd">1. The last row is the same row turned by 180 degrees, with the colors exchanged.</span>
+<span class="sd">2. JALVINSACH, posted later, is a field of scattered dots. In its rows 2 to 44 the dots stand</span>
+<span class="sd">almost only where the marks are black, once the marks are moved sideways. The marks begin again</span>
+<span class="sd">after the 700th.</span>
+
+<span class="sd">GIVEN. That a dot is a pixel in which red, green or blue reaches 50. The sideways moves are found</span>
+<span class="sd">by the program, for each row by itself.</span>
+
+<span class="sd">CONTROLS. For 1, the last row in 10,000 random orders. For 2, all other moves from 40 to the left</span>
+<span class="sd">to 40 to the right, and the marks in a random order, each row again at its best move.</span>
+
+<span class="sd">EXPECTED. 1: 700 of 700 pixels agree, in random order 57% at most. 2: in rows 2 to 29, 3.4% of the</span>
+<span class="sd">dots lie on white marks; at the next best moves 36%, and with the marks shuffled 43%.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+MOVES = range(-<span class="mi">40</span>, <span class="mi">41</span>)
+
+
+<span class="k">def</span> <span class="nf">load</span>(name):
+    <span class="k">return</span> np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(int)
+
+
+<span class="k">def</span> <span class="nf">on_white</span>(dots, white):
+    <span class="sd">&quot;&quot;&quot;For each move the number of dots of one row that lie on white marks.&quot;&quot;&quot;</span>
+    places = np.flatnonzero(dots)
+    <span class="k">return</span> [int(white[(places - move) % len(white)].sum()) <span class="k">for</span> move <span class="ow">in</span> MOVES]
+
+
+<span class="k">def</span> <span class="nf">compare</span>(jalvinsach, white):
+    <span class="sd">&quot;&quot;&quot;Every row at its best move: dots, dots on white marks there, and the moves.&quot;&quot;&quot;</span>
+    total, hits, next_best, moves = <span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">0</span>, []
+    <span class="k">for</span> row <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">29</span>):                                    <span class="c1"># rows 2 to 29</span>
+        dots = jalvinsach[row].max(axis=<span class="mi">1</span>) &gt;= <span class="mi">50</span>
+        counts = on_white(dots, white)
+        best = int(np.argmin(counts))
+        moves.append(MOVES[best])
+        total += dots.sum()
+        hits += counts[best]
+        next_best += min(count <span class="k">for</span> k, count <span class="ow">in</span> enumerate(counts) <span class="k">if</span> abs(k - best) &gt; <span class="mi">1</span>)
+    <span class="k">return</span> total, hits, next_best, moves
+
+
+<span class="k">def</span> <span class="nf">main</span>(harvest_name, jalvinsach_name):
+    harvest, jalvinsach = load(harvest_name), load(jalvinsach_name)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    first, last = harvest[<span class="mi">0</span>], harvest[-<span class="mi">1</span>]
+    white = first.mean(axis=<span class="mi">1</span>) &gt; <span class="mi">128</span>
+    <span class="c1"># In the last row dark yellow stands for black and black for white</span>
+    turned = last[::-<span class="mi">1</span>].max(axis=<span class="mi">1</span>) &lt; <span class="mi">40</span>
+    print(<span class="sa">f</span><span class="s2">&quot;1. first row: </span>{white.sum()}<span class="s2"> white and </span>{(~white).sum()}<span class="s2"> black pixels&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   the last row, turned and exchanged, agrees at </span>{(white == turned).sum()}<span class="s2"> of 700&quot;</span>)
+    chance = max((white == random.permutation(turned)).mean() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">10000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, best of 10,000 random orders: </span>{chance:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+    total, hits, next_best, moves = compare(jalvinsach, white)
+    print(<span class="sa">f</span><span class="s2">&quot;2. JALVINSACH, rows 2 to 29, </span>{total:<span class="s2">,</span>}<span class="s2"> dots. On white marks: </span>{hits:<span class="s2">,</span>}<span class="s2">, or &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{hits / total:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;   moves found, in pixels to the right: &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{move:<span class="s2">+d</span>}<span class="s2">&quot;</span> <span class="k">for</span> move <span class="ow">in</span> moves))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the best other move of each row: </span>{next_best / total:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    _, shuffled, _, _ = compare(jalvinsach, random.permutation(white))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the marks in a random order: </span>{shuffled / total:<span class="s2">.1%</span>}<span class="s2">; share of white &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;marks </span>{white.mean():<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> all(os.path.isfile(name) <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]):
+        sys.exit(__doc__)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

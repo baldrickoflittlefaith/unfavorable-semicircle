@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="breadth_width.py"><meta property="og:description" content="Shows that the second picture in the hues of BREADTH is 1,024 pixels wide and 128 high, and that the three flat discs of the 3D shape come from it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/breadth/breadth_width.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>breadth_width.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the second picture in the hues of BREADTH is 1,024 pixels wide and 128 high, and that the three flat discs of the 3D shape come from it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/breadth/">checks/breadth/</a></p><h1>breadth_width.py</h1><p>Shows that the second picture in the hues of BREADTH is 1,024 pixels wide and 128 high, and that the three flat discs of the 3D shape come from it.</p><p class="dim">109 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/breadth/breadth_width.py">Open the plain file</a> · <button type="button" class="site-save" data-save="breadth_width.py" hidden>Download</button> (6 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the second picture in the hues of BREADTH is 1,024 pixels wide and 128 high, and that</span>
+<span class="sd">the three flat discs of the 3D shape come from it. Written to be read.</span>
+
+<span class="sd">    python3 breadth_width.py &quot;♐BREADTH 0-4PKz7utHdsg.webm&quot;</span>
+
+<span class="sd">THE IDEA. A picture that is enlarged without smoothing repeats some of its columns and rows. In the</span>
+<span class="sd">list of BREADTH the hidden picture has rows of 1,376 (breadth_hues.py shows this). If it was 1,024</span>
+<span class="sd">wide before, 352 of its 1,376 columns must be copies of the one before, at places that a rule gives.</span>
+
+<span class="sd">TEST 1, THE WIDTH. For each two neighboring columns the program counts how often their hues are</span>
+<span class="sd">equal. All widths from 900 to 1,200 are tried, enlarged first to a width between 1,300 and 1,420 and</span>
+<span class="sd">then to 1,376, and scored on the even rows. The best rule is then tested on the odd rows, which had</span>
+<span class="sd">no part in the choice.</span>
+<span class="sd">TEST 2, THE HEIGHT. The same for the rows, with all heights from 100 to 160 enlarged to 200 to 230</span>
+<span class="sd">rows. The list has 213 rows; the first row of the picture lies before the list begins. The rule is</span>
+<span class="sd">chosen on the even columns and tested on the odd ones.</span>
+<span class="sd">TEST 3, THE DISCS. Red, green and blue are taken as a place in space. The model ends 87 levels from</span>
+<span class="sd">the middle. How many colors lie more than 95 levels away, in the part with the hidden picture and in</span>
+<span class="sd">the rest of the video, and how many of them lie in one of the three planes where two of the three</span>
+<span class="sd">numbers are equal?</span>
+
+<span class="sd">CONTROLS. 1 and 2: the same search after the columns, or the rows, were put in random order. 3: the</span>
+<span class="sd">rest of the video, and all colors of the first part for the planes.</span>
+
+<span class="sd">EXPECTED. 1: a width of 1,024, enlarged to 1,370, makes 352 copied columns. On the odd rows they</span>
+<span class="sd">equal the column before in 96.7% of the places, the other columns in 50.4%; in the control 20.0%</span>
+<span class="sd">and 21.8%. 2: a height of 128, enlarged to 214, makes 85 copied rows, 90.6% and 8.9%; control 22.4%</span>
+<span class="sd">and 23.1%. 3: 6,361 colors of the first part lie farther out than 95 levels, and one in the rest.</span>
+<span class="sd">97% of them lie near one of the three planes, against 69% of the colors of the first part between</span>
+<span class="sd">70 and 95 levels.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and breadth_hues.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> breadth_hues <span class="kn">import</span> HIDDEN_FRAMES, frame_colours, hues_of
+
+WIDE, HIGH = <span class="mi">1376</span>, <span class="mi">213</span>
+MIDDLE = (<span class="mf">111.2</span>, <span class="mi">107</span>, <span class="mi">109</span>)                  <span class="c1"># of the balls: red, green, blue</span>
+
+
+<span class="k">def</span> <span class="nf">equal_neighbors</span>(hues, use):
+    <span class="sd">&quot;&quot;&quot;For each column and the next: how many of the rows in `use` have a hue in both, and in how</span>
+<span class="sd">    many it is the same.&quot;&quot;&quot;</span>
+    one, other = hues[use, :-<span class="mi">1</span>], hues[use, <span class="mi">1</span>:]
+    known = (one &gt; <span class="mi">0</span>) &amp; (other &gt; <span class="mi">0</span>)
+    <span class="k">return</span> known.sum(axis=<span class="mi">0</span>), (known &amp; (one == other)).sum(axis=<span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">copied_columns</span>(small, large):
+    <span class="sd">&quot;&quot;&quot;True where column c + 1 shows the same column of the small picture as column c.&quot;&quot;&quot;</span>
+    middle = (<span class="mi">2</span> * np.arange(WIDE) + <span class="mi">1</span>) * large // (<span class="mi">2</span> * WIDE)
+    <span class="k">return</span> np.diff((<span class="mi">2</span> * middle + <span class="mi">1</span>) * small // (<span class="mi">2</span> * large)) == <span class="mi">0</span>
+
+
+<span class="k">def</span> <span class="nf">copied_rows</span>(small, large):
+    <span class="sd">&quot;&quot;&quot;The same for the rows. Row 0 of the list is row 1 of the enlarged picture.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.diff((<span class="mi">2</span> * (np.arange(HIGH) + <span class="mi">1</span>) + <span class="mi">1</span>) * small // (<span class="mi">2</span> * large)) == <span class="mi">0</span>
+
+
+<span class="k">def</span> <span class="nf">search</span>(hues, rule, smalls, larges):
+    <span class="sd">&quot;&quot;&quot;Chooses the rule on the even lines. A copy should be equal in 93% of the cases, others</span>
+<span class="sd">    as often as all pairs together; the score adds up how well each pair fits a copy (as a logarithm</span>
+<span class="sd">    of the chance).&quot;&quot;&quot;</span>
+    known, equal = equal_neighbors(hues, np.s_[::<span class="mi">2</span>])
+    usual = equal.sum() / known.sum()
+    score = equal * np.log(<span class="mf">0.93</span> / usual) + (known - equal) * np.log(<span class="mf">0.07</span> / (<span class="mi">1</span> - usual))
+    small, large = max(((s, l) <span class="k">for</span> s <span class="ow">in</span> smalls <span class="k">for</span> l <span class="ow">in</span> larges), key=<span class="k">lambda</span> r: score[rule(*r)].sum())
+    known, equal = equal_neighbors(hues, np.s_[<span class="mi">1</span>::<span class="mi">2</span>])
+    copies = rule(small, large)
+    shares = [equal[k].sum() / known[k].sum() <span class="k">for</span> k <span class="ow">in</span> (copies, ~copies)]
+    <span class="k">return</span> (<span class="sa">f</span><span class="s2">&quot;</span>{small:<span class="s2">,</span>}<span class="s2"> enlarged to </span>{large:<span class="s2">,</span>}<span class="s2">; </span>{copies.sum()}<span class="s2"> copies. In the lines not used: copies &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;equal in </span>{shares[<span class="mi">0</span>]:<span class="s2">.1%</span>}<span class="s2">, others in </span>{shares[<span class="mi">1</span>]:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    colors = frame_colours(video)
+    hues = hues_of(colors[:HIDDEN_FRAMES], <span class="mi">0</span>)
+    hues = np.r_[hues, np.zeros(WIDE * HIGH, int)][:WIDE * HIGH].reshape(HIGH, WIDE)
+    chance = np.random.default_rng(<span class="mi">0</span>)
+    mixed = chance.permutation(hues, axis=<span class="mi">1</span>), chance.permutation(hues, axis=<span class="mi">0</span>)
+    widths, heights = (copied_columns, range(<span class="mi">900</span>, <span class="mi">1201</span>), range(<span class="mi">1300</span>, <span class="mi">1421</span>)), (
+        copied_rows, range(<span class="mi">100</span>, <span class="mi">161</span>), range(<span class="mi">200</span>, <span class="mi">231</span>))
+    print(<span class="s2">&quot;1. width: &quot;</span>, search(hues, *widths))
+    print(<span class="s2">&quot;   CONTROL, columns in random order:&quot;</span>, search(mixed[<span class="mi">0</span>], *widths))
+    print(<span class="s2">&quot;2. height:&quot;</span>, search(hues.T, *heights))
+    print(<span class="s2">&quot;   CONTROL, rows in random order:&quot;</span>, search(mixed[<span class="mi">1</span>].T, *heights))
+
+    away = np.linalg.norm(colors - np.array(MIDDLE), axis=<span class="mi">1</span>)
+    apart = np.abs(colors - np.roll(colors, <span class="mi">1</span>, axis=<span class="mi">1</span>)).min(axis=<span class="mi">1</span>) / np.sqrt(<span class="mi">2</span>)
+    first = np.arange(len(colors)) &lt; HIDDEN_FRAMES
+    far = away &gt; <span class="mi">95</span>
+    print(<span class="sa">f</span><span class="s2">&quot;3. more than 95 levels from the middle: </span>{np.sum(far &amp; first):<span class="s2">,</span>}<span class="s2"> of </span>{first.sum():<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;colors in the first part&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the rest of the video: </span>{np.sum(far &amp; ~first):<span class="s2">,</span>}<span class="s2"> of </span>{(~first).sum():<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   of the far ones </span>{np.mean(apart[far &amp; first] &lt; <span class="mi">4</span>):<span class="s2">.0%</span>}<span class="s2"> lie within 4 levels of a plane &quot;</span>
+          <span class="s2">&quot;where two numbers are equal&quot;</span>)
+    shell = first &amp; (away &gt; <span class="mi">70</span>) &amp; (away &lt;= <span class="mi">95</span>)
+    rest = ~first &amp; (away &gt; <span class="mi">70</span>) &amp; (away &lt;= <span class="mi">95</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, colors 70 to 95 levels away, in the first part </span>{np.mean(apart[shell] &lt; <span class="mi">4</span>):<span class="s2">.0%</span>}<span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;, in the rest </span>{np.mean(apart[rest] &lt; <span class="mi">4</span>):<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

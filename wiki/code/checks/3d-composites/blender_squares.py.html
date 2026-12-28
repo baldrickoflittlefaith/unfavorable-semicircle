@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="blender_squares.py"><meta property="og:description" content="Tests whether the small faces of CULLET and POINT stand in the order in which the 3D program Blender lists them when it cuts a face into smaller ones."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/3d-composites/blender_squares.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>blender_squares.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the small faces of CULLET and POINT stand in the order in which the 3D program Blender lists them when it cuts a face into smaller ones.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/3d-composites/">checks/3d-composites/</a></p><h1>blender_squares.py</h1><p>Tests whether the small faces of CULLET and POINT stand in the order in which the 3D program Blender lists them when it cuts a face into smaller ones.</p><p class="dim">260 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/3d-composites/blender_squares.py">Open the plain file</a> · <button type="button" class="site-save" data-save="blender_squares.py" hidden>Download</button> (10 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/cullet.html">CULLET</a></li><li><a href="../../../../wiki/point.html">POINT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the small faces of CULLET and POINT stand in the order in which the 3D program</span>
+<span class="sd">Blender lists them when it cuts a face into smaller ones. Written to be read.</span>
+
+<span class="sd">    python3 blender_squares.py VIDEO        CULLET, if the video is in the folder</span>
+<span class="sd">    python3 blender_squares.py download     fetches CULLET (236 MB) from the Internet Archive first</span>
+<span class="sd">    python3 blender_squares.py POINT_composite.full.png</span>
+<span class="sd">                                            POINT, from the community&#39;s picture of its colours</span>
+
+<span class="sd">THE IDEA. Red, green and blue of a frame are the place of a point in space. Six colours are one</span>
+<span class="sd">small face: its corners 1, 2, 3, 3, 4, 1. The faces come in groups: 64 of them (CULLET) or 16</span>
+<span class="sd">(POINT) are one larger face that was halved three times or twice in both directions. A 3D program</span>
+<span class="sd">that halves faces writes the small ones in an order of its own. Blender 2.76 to 2.79 does it like</span>
+<span class="sd">this:</span>
+
+<span class="sd">    - It takes the four quarters of the larger face one after another, one at each corner.</span>
+<span class="sd">    - In a quarter it begins at the middle of the larger face and goes outwards, row by row.</span>
+<span class="sd">    - Each small face begins with the corner that is nearest to the middle of the larger face.</span>
+
+<span class="sd">THE TEST. The rule says for each group which corners of which small faces are one and the same</span>
+<span class="sd">point: 322 pairs in a group of 64, 66 pairs in a group of 16. These must have the same colour.</span>
+<span class="sd">Nothing is fitted, and nothing is assumed about the form of the thing that is shown.</span>
+
+<span class="sd">THE CONTROLS. Other rules for the same small faces: plain rows across the whole face, another</span>
+<span class="sd">corner first, the other way round, quarters in another order, no order. And Blender&#39;s rule on</span>
+<span class="sd">groups that begin at a wrong place of the list.</span>
+
+<span class="sd">Other rules name partly the same pairs as Blender&#39;s. So of their pairs only those are counted that</span>
+<span class="sd">Blender&#39;s rule does not name.</span>
+
+<span class="sd">EXPECTED: with Blender&#39;s rule 90% of the pairs are equal in CULLET and 99% in POINT; of the pairs</span>
+<span class="sd">that only another rule names, at most 15% and 5%. Groups begun one face late give 63% in CULLET.</span>
+<span class="sd">That control does not fall far, because most pairs are neighbours in a short row, and stay</span>
+<span class="sd">neighbours if all groups are moved. CULLET does not reach 100%, because the video has errors, and</span>
+<span class="sd">because a few larger faces have not four corners but 5, 6 or 32. Another program that copied</span>
+<span class="sd">Blender&#39;s rule would give the same result.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. Blender is not needed.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+EQUAL = <span class="mf">1.0</span>  <span class="c1"># two corners are the same if they are nearer than this, in steps of a colour</span>
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/other/&quot;</span>
+CULLET = <span class="s2">&quot;</span>\u2650\u2650<span class="s2">CULLET.mp4&quot;</span>
+SHA1 = <span class="s2">&quot;b249089549110e02c22bde0154951cce45cacd2f&quot;</span>  <span class="c1"># the checksum that the Internet Archive states</span>
+
+
+<span class="c1"># ------------------------------------------------ The rule of Blender</span>
+
+
+<span class="k">def</span> <span class="nf">blender_rule</span>(halvings):
+    <span class="sd">&quot;&quot;&quot;Returns the small faces in Blender&#39;s order. A face is written as its four corners, and a</span>
+<span class="sd">    corner as its place (across, down) on a larger face that is `size` steps wide.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span>**halvings
+    half = size // <span class="mi">2</span>
+    corners = [(<span class="mi">0</span>, <span class="mi">0</span>), (size, <span class="mi">0</span>), (size, size), (<span class="mi">0</span>, size)]
+    faces = []
+    <span class="k">for</span> quarter <span class="ow">in</span> range(<span class="mi">4</span>):
+        corner = np.array(corners[quarter])
+        <span class="c1"># One step from the middle towards the middle of the next side, and one towards that of</span>
+        <span class="c1"># the side before</span>
+        towards_next = ((corner + corners[(quarter + <span class="mi">1</span>) % <span class="mi">4</span>]) // <span class="mi">2</span> - half) // half
+        towards_last = ((corner + corners[quarter - <span class="mi">1</span>]) // <span class="mi">2</span> - half) // half
+
+        <span class="k">def</span> <span class="nf">point</span>(a, b):
+            <span class="k">return</span> tuple((half + a * towards_next + b * towards_last).tolist())
+
+        <span class="k">for</span> row <span class="ow">in</span> range(half):
+            <span class="k">for</span> place <span class="ow">in</span> range(half):
+                faces.append(
+                    [
+                        point(place, row),
+                        point(place, row + <span class="mi">1</span>),
+                        point(place + <span class="mi">1</span>, row + <span class="mi">1</span>),
+                        point(place + <span class="mi">1</span>, row),
+                    ]
+                )
+    <span class="k">return</span> faces
+
+
+<span class="k">def</span> <span class="nf">other_rules</span>(faces):
+    <span class="sd">&quot;&quot;&quot;The same small faces in other orders. Each could be the rule of some other program.&quot;&quot;&quot;</span>
+    quarter = len(faces) // <span class="mi">4</span>
+    shuffled = [faces[k] <span class="k">for</span> k <span class="ow">in</span> np.random.default_rng(<span class="mi">0</span>).permutation(len(faces))]
+    <span class="k">return</span> {
+        <span class="s2">&quot;plain rows across the whole face&quot;</span>: sorted(
+            faces, key=<span class="k">lambda</span> f: (min(y <span class="k">for</span> x, y <span class="ow">in</span> f), min(x <span class="k">for</span> x, y <span class="ow">in</span> f))
+        ),
+        <span class="s2">&quot;each face begun one corner later&quot;</span>: [f[<span class="mi">1</span>:] + f[:<span class="mi">1</span>] <span class="k">for</span> f <span class="ow">in</span> faces],
+        <span class="s2">&quot;each face the other way round&quot;</span>: [[f[<span class="mi">0</span>], f[<span class="mi">3</span>], f[<span class="mi">2</span>], f[<span class="mi">1</span>]] <span class="k">for</span> f <span class="ow">in</span> faces],
+        <span class="s2">&quot;quarters 1, 3, 2, 4&quot;</span>: faces[:quarter]
+        + faces[<span class="mi">2</span> * quarter : <span class="mi">3</span> * quarter]
+        + faces[quarter : <span class="mi">2</span> * quarter]
+        + faces[<span class="mi">3</span> * quarter :],
+        <span class="s2">&quot;small faces shuffled&quot;</span>: shuffled,
+    }
+
+
+<span class="k">def</span> <span class="nf">pairs_of_one_point</span>(faces):
+    <span class="sd">&quot;&quot;&quot;All pairs of corners that are the same point by the rule. Corners are counted through the</span>
+<span class="sd">    group.&quot;&quot;&quot;</span>
+    points = [corner <span class="k">for</span> face <span class="ow">in</span> faces <span class="k">for</span> corner <span class="ow">in</span> face]
+    <span class="k">return</span> np.array(
+        [(i, j) <span class="k">for</span> i <span class="ow">in</span> range(len(points)) <span class="k">for</span> j <span class="ow">in</span> range(i) <span class="k">if</span> points[i] == points[j]]
+    )
+
+
+<span class="c1"># ------------------------------------------------ The colours</span>
+
+
+<span class="k">def</span> <span class="nf">video_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;One colour for each frame, the average of the whole picture.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">8</span> * <span class="mi">8</span> * <span class="mi">3</span> * <span class="mi">4000</span>):  <span class="c1"># 4,000 frames at a time</span>
+        colours.append(
+            np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>, dtype=np.float32)
+        )
+    <span class="k">if</span> ffmpeg.wait() <span class="ow">or</span> <span class="ow">not</span> colours:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.concatenate(colours)
+
+
+<span class="k">def</span> <span class="nf">picture_colours</span>(picture):
+    <span class="sd">&quot;&quot;&quot;POINT is 5,819 short clips. The community put their colours into one picture, 44 pixels for</span>
+<span class="sd">    a clip. Where a clip is missing the picture is transparent, and the colours are marked as</span>
+<span class="sd">    unknown (NaN).&quot;&quot;&quot;</span>
+    pixels = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            picture,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgba&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+        check=<span class="kc">True</span>,
+    ).stdout
+    pixels = np.frombuffer(pixels, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">4</span>)[: <span class="mi">5819</span> * <span class="mi">44</span>]
+    colours = pixels[:, :<span class="mi">3</span>].astype(np.float32)
+    colours[pixels[:, <span class="mi">3</span>] == <span class="mi">0</span>] = np.nan
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">cut_into_groups</span>(colours, small_faces, begin=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;Returns groups x corners x 3. Of the six colours of a face, the 4th and 6th repeat the 3rd</span>
+<span class="sd">    and 1st.&quot;&quot;&quot;</span>
+    colours = colours[<span class="mi">6</span> * begin :]
+    length = <span class="mi">6</span> * small_faces
+    groups = colours[: len(colours) // length * length].reshape(-<span class="mi">1</span>, small_faces, <span class="mi">6</span>, <span class="mi">3</span>)
+    <span class="k">return</span> groups[:, :, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]].reshape(len(groups), -<span class="mi">1</span>, <span class="mi">3</span>)
+
+
+<span class="c1"># ------------------------------------------------ The test</span>
+
+
+<span class="k">def</span> <span class="nf">share_of_equal_pairs</span>(groups, pairs):
+    apart = np.linalg.norm(groups[:, pairs[:, <span class="mi">0</span>]] - groups[:, pairs[:, <span class="mi">1</span>]], axis=<span class="mi">2</span>)
+    known = ~np.isnan(apart)
+    <span class="k">return</span> np.mean(apart[known] &lt; EQUAL)
+
+
+<span class="k">def</span> <span class="nf">test</span>(name, colours, halvings):
+    faces = blender_rule(halvings)
+    groups = cut_into_groups(colours, len(faces))
+    pairs = pairs_of_one_point(faces)
+    known = set(map(tuple, pairs.tolist()))
+    print(
+        <span class="sa">f</span><span class="s2">&quot;</span>\n{name}<span class="s2">: </span>{len(groups):<span class="s2">,</span>}<span class="s2"> groups of </span>{len(faces)}<span class="s2"> small faces; &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span>{len(pairs)}<span class="s2"> pairs of corners in a &quot;</span>
+        <span class="s2">&quot;group must be equal&quot;</span>
+    )
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;Blender&#39;</span>:<span class="s2">42</span>}{share_of_equal_pairs(groups, pairs):<span class="s2">6.1%</span>}<span class="s2"> are equal&quot;</span>)
+    <span class="k">for</span> rule, others <span class="ow">in</span> other_rules(faces).items():
+        only_here = [
+            pair <span class="k">for</span> pair <span class="ow">in</span> pairs_of_one_point(others).tolist() <span class="k">if</span> tuple(pair) <span class="ow">not</span> <span class="ow">in</span> known
+        ]
+        share = share_of_equal_pairs(groups, np.array(only_here))
+        print(
+            <span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, &#39;</span> + rule:<span class="s2">42</span>}{share:<span class="s2">6.1%</span>}<span class="s2"> of </span>{len(only_here)}<span class="s2"> pairs &quot;</span>
+            <span class="s2">&quot;that only this rule names&quot;</span>
+        )
+    moved = cut_into_groups(colours, len(faces), begin=<span class="mi">1</span>)
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;CONTROL, groups begun one face late&#39;</span>:<span class="s2">42</span>}{share_of_equal_pairs(moved, pairs):<span class="s2">6.1%</span>}<span class="s2">&quot;</span>
+    )
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(CULLET):
+        address = ADDRESS + urllib.parse.quote(CULLET)
+        print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, CULLET + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>)
+        os.rename(CULLET + <span class="s2">&quot;.part&quot;</span>, CULLET)
+    <span class="k">with</span> open(CULLET, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != SHA1:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{CULLET}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> CULLET
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> <span class="ow">not</span> words <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">for</span> word <span class="ow">in</span> [download()] <span class="k">if</span> words == [<span class="s2">&quot;download&quot;</span>] <span class="k">else</span> words:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(word):
+            sys.exit(
+                <span class="sa">f</span><span class="s2">&quot;There is no file </span>{word!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+            )
+        <span class="k">if</span> word.lower().endswith(<span class="s2">&quot;.png&quot;</span>):
+            test(<span class="s2">&quot;POINT&quot;</span>, picture_colours(word), halvings=<span class="mi">2</span>)
+        <span class="k">else</span>:
+            test(<span class="s2">&quot;CULLET&quot;</span>, video_colours(word), halvings=<span class="mi">3</span>)
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">If Blender&#39;s rule is right, nearly all pairs it names are equal, &quot;</span>
+        <span class="s2">&quot;up to the errors of the video.&quot;</span>
+        <span class="s2">&quot;</span>\n<span class="s2">The pairs that only another rule names are then hardly ever equal.&quot;</span>
+    )
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

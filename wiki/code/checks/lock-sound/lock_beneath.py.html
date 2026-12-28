@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_beneath.py"><meta property="og:description" content="Shows that LOCK&#x27;s sound breaks off on both sides while the voice speaks, and that another sound lies beneath the voice."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/lock_beneath.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_beneath.py · Unfavorable Semicircle</title><meta name="description" content="Shows that LOCK&#x27;s sound breaks off on both sides while the voice speaks, and that another sound lies beneath the voice.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>lock_beneath.py</h1><p>Shows that LOCK&#x27;s sound breaks off on both sides while the voice speaks, and that another sound lies beneath the voice.</p><p class="dim">162 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/lock_beneath.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_beneath.py" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/lock-sound.html">LOCK&#x27;s soundtrack</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that LOCK&#39;s sound breaks off on both sides while the voice speaks, and that another sound</span>
+<span class="sd">lies beneath the voice. Written to be read.</span>
+
+<span class="sd">    python3 lock_beneath.py ♐LOCK.mkv ♐100453-9zdcg1wzGYU.mp4</span>
+
+<span class="sd">♐100453 is a clip of the first channel in which the same voice reads the alphabet.</span>
+
+<span class="sd">GIVEN. Where the pauses between the letters L, O, C and K lie: four stretches of about a second</span>
+<span class="sd">each, in PAUSES. They can be heard. No letter sounds in them.</span>
+
+<span class="sd">STEP 1, the break. The right side of LOCK repeats itself every 11,815 heights (0.246 seconds). The</span>
+<span class="sd">program measures this likeness every 0.05 seconds, and the loudness of the left side.</span>
+<span class="sd">Expected: the likeness is 0.9 or more up to 26.2 seconds and again from 33.9 on, but not in between,</span>
+<span class="sd">and the left side is 7 to 10 decibels quieter in the pauses than outside. If the voice had only been</span>
+<span class="sd">laid over a sound that went on, the likeness would return in the pauses.</span>
+
+<span class="sd">STEP 2, something sounds in the pauses. The loudness of the pauses from 20 to 100 hertz on the</span>
+<span class="sd">right and from 300 to 700 hertz on the left. CONTROL: the pauses in the clip of the same voice,</span>
+<span class="sd">set to the loudness that its letters have in LOCK. Expected: LOCK is louder by 40 decibels or more.</span>
+
+<span class="sd">STEP 3, one tone runs through all four pauses. The program lays one steady tone on the four pauses</span>
+<span class="sd">at once, tries every length of its wave from 700 to 960 heights, and notes how much of the power from</span>
+<span class="sd">40 to 75 hertz it explains. Then it fits the tone in each pause alone: if it runs on beneath the</span>
+<span class="sd">letters, it is at the same point of its wave each time. Expected: 825.95 heights (58.1 hertz) explain</span>
+<span class="sd">half of the power, and the four pauses differ by 0.01 of a wave. CONTROL: the same fit at 40 other</span>
+<span class="sd">places of LOCK&#39;s right side, where the best tone of any length explains 0.37 at most.</span>
+
+<span class="sd">STEP 4, the tone is switched on and off. The loudness from 20 to 330 hertz is laid on one steady</span>
+<span class="sd">beat in the same way. Expected: a beat of about 11,820 heights, or 4.1 a second, explains nine tenths</span>
+<span class="sd">of the rise and fall of the loudness.</span>
+
+<span class="sd">NOT SHOWN. What the sound beneath the voice is. That the voice was cut in, and not a gap left</span>
+<span class="sd">for it, is a conclusion from step 1.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">48000</span>
+PAUSES = [(<span class="mi">1259403</span>, <span class="mi">1310283</span>), (<span class="mi">1350564</span>, <span class="mi">1406244</span>), (<span class="mi">1449121</span>, <span class="mi">1497121</span>), (<span class="mi">1544221</span>, <span class="mi">1595101</span>)]
+REPEAT = <span class="mi">11815</span>                                     <span class="c1"># heights, the repeat of LOCK&#39;s right side</span>
+PIECE = <span class="mi">6000</span>                                       <span class="c1"># heights that are compared with their repeat</span>
+HALF = RATE // <span class="mi">2</span>
+WAVES = np.arange(<span class="mi">700</span>, <span class="mi">960</span>, <span class="mf">0.05</span>)                   <span class="c1"># lengths of a wave that are tried, in heights</span>
+
+
+<span class="k">def</span> <span class="nf">only</span>(heights, low, high):
+    <span class="sd">&quot;&quot;&quot;The sound with nothing but the pitches from low to high hertz.&quot;&quot;&quot;</span>
+    parts = np.fft.rfft(heights)
+    hertz = np.fft.rfftfreq(len(heights), <span class="mi">1</span> / RATE)
+    parts[(hertz &lt; low) | (hertz &gt; high)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(parts, len(heights))
+
+
+<span class="k">def</span> <span class="nf">decibels</span>(heights):
+    <span class="k">return</span> <span class="mi">20</span> * np.log10(heights.std() + <span class="mf">1e-12</span>)
+
+
+<span class="k">def</span> <span class="nf">one_tone</span>(heights, places, wave):
+    <span class="sd">&quot;&quot;&quot;The best tone with this length of wave: the share of the power that it explains, and the</span>
+<span class="sd">    point of the wave at which it stands.&quot;&quot;&quot;</span>
+    turn = <span class="mi">2</span> * np.pi * places / wave
+    both = np.column_stack([np.cos(turn), np.sin(turn)])
+    size = np.linalg.solve(both.T @ both, both.T @ heights)
+    rest = heights - both @ size
+    <span class="k">return</span> <span class="mi">1</span> - (rest @ rest) / (heights @ heights), np.arctan2(size[<span class="mi">1</span>], size[<span class="mi">0</span>]) / (<span class="mi">2</span> * np.pi)
+
+
+<span class="k">def</span> <span class="nf">best_tone</span>(heights, shift):
+    <span class="sd">&quot;&quot;&quot;The tone that explains most in four stretches at once, `shift` heights after the pauses.&quot;&quot;&quot;</span>
+    places = np.concatenate([np.arange(a, b, <span class="mi">16</span>) <span class="k">for</span> a, b <span class="ow">in</span> PAUSES]) + shift
+    there = heights[places]
+    shares = [one_tone(there, places.astype(float), wave)[<span class="mi">0</span>] <span class="k">for</span> wave <span class="ow">in</span> WAVES]
+    <span class="k">return</span> max(shares), WAVES[int(np.argmax(shares))]
+
+
+<span class="k">def</span> <span class="nf">the_break</span>(left, right):
+    deep, icon = only(right, <span class="mi">20</span>, <span class="mi">330</span>), only(left, <span class="mi">300</span>, <span class="mi">2000</span>)
+    times = np.arange(<span class="mf">25.0</span>, <span class="mf">36.0</span>, <span class="mf">0.05</span>)
+    alike = []
+    <span class="k">for</span> time <span class="ow">in</span> times:
+        a = int(time * RATE)
+        alike.append(max(np.corrcoef(deep[a:a + PIECE], deep[a + d:a + d + PIECE])[<span class="mi">0</span>, <span class="mi">1</span>]
+                         <span class="k">for</span> d <span class="ow">in</span> range(REPEAT - <span class="mi">8</span>, REPEAT + <span class="mi">9</span>)))
+    alike = np.array(alike)
+    apart = times[alike &lt; <span class="mf">0.9</span>]
+    inside = alike[(times &gt; <span class="mf">26.3</span>) &amp; (times &lt; <span class="mf">33.3</span>)]
+    <span class="c1"># a piece compared with its repeat needs all the sound up to the end of the repeat</span>
+    reach = (REPEAT + PIECE) / RATE
+    print(<span class="s2">&quot;1. The right side, likeness to itself 0.246 s later:&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   0.9 or more up to </span>{apart[<span class="mi">0</span>] - <span class="mf">0.05</span> + reach:<span class="s2">.2f</span>}<span class="s2"> s and again from &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{apart[-<span class="mi">1</span>] + <span class="mf">0.05</span>:<span class="s2">.2f</span>}<span class="s2"> s on; in between </span>{np.median(inside):<span class="s2">.2f</span>}<span class="s2"> usually, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{inside.max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+    around = np.r_[icon[int(<span class="mi">20</span> * RATE):int(<span class="mi">26</span> * RATE)], icon[int(<span class="mf">34.2</span> * RATE):int(<span class="mi">40</span> * RATE)]]
+    between = np.concatenate([icon[a:b] <span class="k">for</span> a, b <span class="ow">in</span> PAUSES])
+    print(<span class="sa">f</span><span class="s2">&quot;   The left side in the pauses is </span>{decibels(around) - decibels(between):<span class="s2">.1f</span>}<span class="s2"> decibels &quot;</span>
+          <span class="s2">&quot;quieter than before and after&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">level</span>(pieces, low, high):
+    <span class="sd">&quot;&quot;&quot;The loudness between two pitches, in decibels, over pieces of half a second.&quot;&quot;&quot;</span>
+    fade = np.hanning(HALF)
+    power = np.abs(np.fft.rfft(np.array(pieces) * fade)) ** <span class="mi">2</span> * <span class="mi">2</span> / HALF / (fade ** <span class="mi">2</span>).sum()
+    hertz = np.fft.rfftfreq(HALF, <span class="mi">1</span> / RATE)
+    <span class="k">return</span> <span class="mi">10</span> * np.log10(power[:, (hertz &gt;= low) &amp; (hertz &lt;= high)].sum(axis=<span class="mi">1</span>).mean() + <span class="mf">1e-20</span>)
+
+
+<span class="k">def</span> <span class="nf">loudness</span>(left, right, clip):
+    letters = np.concatenate([left[PAUSES[k][<span class="mi">1</span>]:PAUSES[k + <span class="mi">1</span>][<span class="mi">0</span>]] <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)])
+    steps = clip[:len(clip) // HALF * HALF].reshape(-<span class="mi">1</span>, HALF)
+    loud = steps.std(axis=<span class="mi">1</span>)
+    speaking = steps[loud &gt; loud.max() / <span class="mi">2</span>].ravel()
+    clip = clip * (only(letters, <span class="mi">700</span>, <span class="mi">3000</span>).std() / only(speaking, <span class="mi">700</span>, <span class="mi">3000</span>).std())
+    pieces = [clip[a:a + HALF] <span class="k">for</span> a <span class="ow">in</span> range(<span class="mi">0</span>, len(clip) - HALF, HALF // <span class="mi">5</span>)]
+    calm = np.quantile([piece.std() <span class="k">for</span> piece <span class="ow">in</span> pieces], <span class="mf">0.2</span>)
+    calm = [piece <span class="k">for</span> piece <span class="ow">in</span> pieces <span class="k">if</span> piece.std() &lt;= calm]
+    print(<span class="s2">&quot;2. Loudness of the pauses, in decibels:&quot;</span>)
+    <span class="k">for</span> name, side, low, high <span class="ow">in</span> ((<span class="s2">&quot;right, 20 to 100 Hz&quot;</span>, right, <span class="mi">20</span>, <span class="mi">100</span>),
+                                  (<span class="s2">&quot;left, 300 to 700 Hz&quot;</span>, left, <span class="mi">300</span>, <span class="mi">700</span>)):
+        here = [side[a + k * HALF:a + (k + <span class="mi">1</span>) * HALF] <span class="k">for</span> a, _ <span class="ow">in</span> PAUSES <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">2</span>)]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: LOCK </span>{level(here, low, high):<span class="s2">.0f</span>}<span class="s2">; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, the clip&#39;s own pauses </span>{level(calm, low, high):<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">the_tone</span>(right):
+    deep = only(right, <span class="mi">40</span>, <span class="mi">75</span>)
+    share, wave = best_tone(deep, <span class="mi">0</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;3. Best single tone in all four pauses: a wave of </span>{wave:<span class="s2">.2f</span>}<span class="s2"> heights &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;(</span>{RATE / wave:<span class="s2">.1f</span>}<span class="s2"> Hz) explains </span>{share:<span class="s2">.2f</span>}<span class="s2"> of the power&quot;</span>)
+    points = [one_tone(deep[a:b], np.arange(a, b, dtype=float), wave)[<span class="mi">1</span>] <span class="k">for</span> a, b <span class="ow">in</span> PAUSES]
+    print(<span class="s2">&quot;   Its point in each pause alone, in waves: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{p:<span class="s2">+.3f</span>}<span class="s2">&quot;</span> <span class="k">for</span> p <span class="ow">in</span> points))
+    others = [best_tone(deep, int((<span class="mf">8.5</span> + <span class="mi">2</span> * k) * RATE)) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">40</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 40 other places: the best tone explains </span>{max(s <span class="k">for</span> s, _ <span class="ow">in</span> others):<span class="s2">.2f</span>}<span class="s2"> at &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;most, </span>{np.median([s <span class="k">for</span> s, _ <span class="ow">in</span> others]):<span class="s2">.2f</span>}<span class="s2"> usually&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">the_beat</span>(right):
+    places = np.concatenate([np.arange(a, b, <span class="mi">16</span>) <span class="k">for</span> a, b <span class="ow">in</span> PAUSES])
+    loud = only(only(right, <span class="mi">20</span>, <span class="mi">330</span>) ** <span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">12</span>)[places]
+    loud = loud - loud.mean()
+    beats = np.arange(<span class="mi">8000</span>, <span class="mi">16000</span>, <span class="mi">5</span>)
+    shares = [one_tone(loud, places.astype(float), beat)[<span class="mi">0</span>] <span class="k">for</span> beat <span class="ow">in</span> beats]
+    beat = beats[int(np.argmax(shares))]
+    print(<span class="sa">f</span><span class="s2">&quot;4. The loudness rises and falls every </span>{beat:<span class="s2">,</span>}<span class="s2"> heights, </span>{RATE / beat:<span class="s2">.2f</span>}<span class="s2"> times a &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;second: this beat explains </span>{max(shares):<span class="s2">.2f</span>}<span class="s2"> of it&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(lock, clip):
+    left, right = (sound(lock, RATE, side, <span class="mi">0</span>, <span class="mi">125</span>) <span class="k">for</span> side <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>))
+    the_break(left, right)
+    loudness(left, right, sound(clip, RATE))
+    the_tone(right)
+    the_beat(right)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, <span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

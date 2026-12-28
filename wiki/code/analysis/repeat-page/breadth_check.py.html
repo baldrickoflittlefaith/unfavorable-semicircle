@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="breadth_check.py"><meta property="og:description" content="Tests whether the video BREADTH 1 is the list of faces that Blender makes in nine steps, and whether other random selections would do as well."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/breadth_check.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>breadth_check.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the video BREADTH 1 is the list of faces that Blender makes in nine steps, and whether other random selections would do as well.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>breadth_check.py</h1><p>Tests whether the video BREADTH 1 is the list of faces that Blender makes in nine steps, and whether other random selections would do as well.</p><p class="dim">410 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/breadth_check.py">Open the plain file</a> · <button type="button" class="site-save" data-save="breadth_check.py" hidden>Download</button> (18 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/breadth.html">BREADTH</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the video BREADTH 1 is the list of faces that Blender makes in nine steps, and</span>
+<span class="sd">whether other random selections would do as well. Written to be read.</span>
+
+<span class="sd">    python3 breadth_check.py VIDEO                BREADTH 1, or BREADTH 0</span>
+<span class="sd">    python3 breadth_check.py                      BREADTH 1, downloaded (62 MB) if it is not there</span>
+<span class="sd">    python3 breadth_check.py start noise.c        only calculates RANDOM_START below, from Blender&#39;s</span>
+<span class="sd">                                                  source code</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg, and the small file breadth_cube.txt in the same folder. Blender is</span>
+<span class="sd">not needed.</span>
+
+<span class="sd">breadth_cube.txt is the model after step 1, a cube whose faces were divided three times: 386</span>
+<span class="sd">corners. Blender 2.79b wrote it with the program tools/repeat/breadth_blender.py of this project,</span>
+<span class="sd">which makes the file again. Steps 2 to 9 are calculated here, with Blender&#39;s own random numbers and</span>
+<span class="sd">order of edges. The steps are listed on the wiki&#39;s page about BREADTH.</span>
+
+<span class="sd">WHERE THE CONSTANTS COME FROM</span>
+<span class="sd">  AXIS          measured on 60,000 frames of BREADTH 1, before the steps in Blender were known</span>
+<span class="sd">  102 for 90    102 corners fill 90 frames, so 12 are left out; seen from the pairs of equal frames</span>
+<span class="sd">  CLAMP, SHRINK, UNIT and REGIONS   FITTED to the first half of the edges after the replaced hues.</span>
+<span class="sd">                Nothing outside the videos supports these numbers</span>
+<span class="sd">  EXTRA         corner 113 has the random number 0.638 with seed 1, so that Blender keeps it, but it</span>
+<span class="sd">                is missing in the videos. The reason is NOT KNOWN. It is taken out here</span>
+<span class="sd">  RANDOM_START  from the source code of Blender:</span>
+<span class="sd">      https://raw.githubusercontent.com/blender/blender/v2.79b/source/blender/blenlib/intern/noise.c</span>
+<span class="sd">                and rand.c in the same folder</span>
+<span class="sd">The three seeds 1, 2 and 4 were found from the videos.</span>
+
+<span class="sd">TWO FIGURES. &quot;in order&quot; is the share of the video&#39;s edges that stand in the calculated order. It does</span>
+<span class="sd">not see edges that are calculated but missing in the video. &quot;surplus&quot; counts these: of the calculated</span>
+<span class="sd">edges, from the first to the last that BREADTH 1 needs, the share that is paired with no edge of the</span>
+<span class="sd">video in that order. Step 8, the deleted regions, is tested by the second figure only.</span>
+
+<span class="sd">EXPECTED: 96.2% in order. CONTROL: each of the seven other seeds from 1 to 8 in each of the three</span>
+<span class="sd">selections, 9% to 29%. If corner 113 is kept, 12%.</span>
+<span class="sd">Surplus: 4.2%. CONTROL: 76% without step 8, which leaves the first figure at 96.2%; 71% or more with</span>
+<span class="sd">every other seed.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> bisect
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)  <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+ITEM = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/&quot;</span>
+PATH = <span class="s2">&quot;youtube2/</span>\u2650<span class="s2">BREADTH 1-YjNPCIEXtEU.webm&quot;</span>
+CHECKSUM = <span class="s2">&quot;9522833cf65f081026941ba166df130b883452df&quot;</span>  <span class="c1"># SHA-1, as the archive states it</span>
+EXTRA = <span class="mi">113</span>  <span class="c1"># step 2: one more corner deleted, see above</span>
+CLAMP = <span class="mf">0.16886502</span>  <span class="c1"># step 3: how near a second corner must stay, see edges_of_two_layers()</span>
+AXIS = (<span class="mf">111.2</span>, <span class="mf">107.0</span>)  <span class="c1"># red and green of the axis of the last turn</span>
+UNIT = <span class="mf">20.99</span>  <span class="c1"># levels of colour in one unit of Blender</span>
+SHRINK = <span class="mf">0.56570718</span>  <span class="c1"># the scaling in step 7</span>
+STEPS = <span class="mi">16</span>  <span class="c1"># steps in a full turn</span>
+REGIONS = [  <span class="c1"># step 8, corners deleted by hand: from x, to x, from y, to y</span>
+    (-<span class="mf">1.65262539</span>, <span class="mf">8.59219099</span>, -<span class="mf">10.35761584</span>, <span class="mi">95</span>),
+    (-<span class="mi">95</span>, <span class="mi">95</span>, <span class="mf">2.67386598</span>, <span class="mf">4.98458704</span>),
+    (<span class="mf">38.27259109</span>, <span class="mf">47.69297527</span>, -<span class="mi">78</span>, <span class="mi">78</span>),
+    (-<span class="mi">95</span>, <span class="mi">95</span>, -<span class="mf">22.6</span>, -<span class="mf">21.8</span>),
+]
+<span class="c1"># Where the random numbers of Blender 2.7 start for the seeds 1 to 8, see random_start()</span>
+RANDOM_START = {
+    <span class="mi">1</span>: <span class="mi">1707707254</span>,
+    <span class="mi">2</span>: <span class="mi">1542441363</span>,
+    <span class="mi">3</span>: <span class="mi">1391943494</span>,
+    <span class="mi">4</span>: <span class="mi">863046735</span>,
+    <span class="mi">5</span>: <span class="mi">1306930830</span>,
+    <span class="mi">6</span>: <span class="mi">1203206575</span>,
+    <span class="mi">7</span>: <span class="mi">742126910</span>,
+    <span class="mi">8</span>: <span class="mi">1898909611</span>,
+}
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by</span>
+<span class="sd">    hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;under the name </span>{name}<span class="s2">.&quot;</span>
+        )
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    name = os.path.basename(PATH)
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{name}<span class="s2">, 62 MB&quot;</span>, flush=<span class="kc">True</span>)
+        fetch(ITEM + urllib.parse.quote(PATH), name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != CHECKSUM:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;The mean colour of each frame.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=50:50&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">50</span> * <span class="mi">50</span> * <span class="mi">3</span> * <span class="mi">1000</span>):  <span class="c1"># 1,000 frames at a time</span>
+        colours.append(np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">2500</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>))
+    <span class="k">return</span> np.concatenate(colours)
+
+
+<span class="c1"># ------------------------------------------------------------------ What the video sends</span>
+
+
+<span class="k">def</span> <span class="nf">turn_about_blue</span>(points, angle):
+    cos, sin = np.cos(angle), np.sin(angle)
+    x, y, z = points.T
+    <span class="k">return</span> np.stack([cos * x - sin * y, sin * x + cos * y, z], axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">edges_sent</span>(colours):
+    <span class="sd">&quot;&quot;&quot;The edges that were given the last turn. A face is sent as its corners 1 2 3 3 4 1. Corners</span>
+<span class="sd">    1 and 2 are the two ends of an edge at one step of the turn, corners 4 and 3 the same two ends</span>
+<span class="sd">    one step later. Every frame is turned back to step 0, and the 32 positions of each end are</span>
+<span class="sd">    averaged.&quot;&quot;&quot;</span>
+    entry = (
+        <span class="mi">102</span> * np.arange(len(colours)) + <span class="mi">414</span>
+    ) // <span class="mi">90</span>  <span class="c1"># the place of each frame in the full list of corners</span>
+    face = entry // <span class="mi">6</span>
+    corner = np.array([<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">0</span>])[entry % <span class="mi">6</span>]
+    end = np.array([<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span>, <span class="mi">0</span>])[corner]  <span class="c1"># which end of the edge</span>
+    later = np.array([<span class="mi">0</span>, <span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">1</span>])[corner]  <span class="c1"># 1 if it is one step later</span>
+    points = colours - np.array([*AXIS, np.median(colours[:, <span class="mi">2</span>])])
+
+    best = <span class="kc">None</span>
+    <span class="k">for</span> first <span class="ow">in</span> range(STEPS):  <span class="c1"># at which face does a ring of 16 begin?</span>
+        since = face - first
+        used = since &gt;= <span class="mi">0</span>
+        edge = since[used] // STEPS
+        which = <span class="mi">2</span> * edge + end[used]  <span class="c1"># one number for each end of each edge</span>
+        count = <span class="mi">2</span> * (edge.max() + <span class="mi">1</span>)
+        back = turn_about_blue(
+            points[used], -<span class="mi">2</span> * np.pi * (since[used] % STEPS + later[used]) / STEPS
+        )
+        frames = np.maximum(np.bincount(which, minlength=count), <span class="mi">1</span>)
+        mean = (
+            np.stack([np.bincount(which, back[:, i], count) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">3</span>)], axis=<span class="mi">1</span>)
+            / frames[:, <span class="kc">None</span>]
+        )
+        squares = np.bincount(which // <span class="mi">2</span>, ((back - mean[which]) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>), count // <span class="mi">2</span>)
+        error = np.sqrt(squares / np.maximum(np.bincount(which // <span class="mi">2</span>, minlength=count // <span class="mi">2</span>), <span class="mi">1</span>))
+        <span class="k">if</span> (
+            best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> np.median(error) &lt; best[<span class="mi">0</span>]
+        ):  <span class="c1"># the right beginning leaves the least error</span>
+            best = (np.median(error), first, mean.reshape(-<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>), error)
+    typical, first, edges, error = best
+    good = error &lt; <span class="mi">5</span>
+    print(
+        <span class="sa">f</span><span class="s2">&quot;a ring begins at face </span>{first + <span class="mi">1</span>}<span class="s2">. </span>{len(good)}<span class="s2"> edges, &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;typical error </span>{typical:<span class="s2">.1f</span>}<span class="s2"> levels;&quot;</span>
+    )
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{good.sum()}<span class="s2"> of them with an error under 5 levels&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">return</span> edges[good]
+
+
+<span class="c1"># ------------------------------------------------------------------ What Blender would make</span>
+
+
+<span class="k">def</span> <span class="nf">random_start</span>(noise_file):
+    <span class="sd">&quot;&quot;&quot;RANDOM_START from the table of 512 numbers in Blender&#39;s noise.c, by the rule in its rand.c</span>
+<span class="sd">    (BLI_rng_srandom): the seed is changed twice by a number of the table and one random step.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(noise_file) <span class="k">as</span> file:
+        text = file.read()
+    text = text[text.index(<span class="s2">&quot;hash[512] = {&quot;</span>) + <span class="mi">13</span>:]
+    table = [int(number, <span class="mi">0</span>) <span class="k">for</span> number <span class="ow">in</span> re.findall(<span class="sa">r</span><span class="s2">&quot;0x[0-9A-Fa-f]+|\d+&quot;</span>, text[:text.index(<span class="s2">&quot;}&quot;</span>)])]
+    start = {}
+    <span class="k">for</span> seed <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">9</span>):
+        number = seed
+        <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):
+            number = (number + table[number &amp; <span class="mi">255</span>]) &amp; 0xFFFFFFFF
+            state = (0x5DEECE66D * (number &lt;&lt; <span class="mi">16</span> | 0x330E) + 0xB) &amp; (<span class="mi">1</span> &lt;&lt; <span class="mi">48</span>) - <span class="mi">1</span>
+            number = state &gt;&gt; <span class="mi">17</span> &amp; 0xFFFFFFFF
+        start[seed] = (number + table[number &amp; <span class="mi">255</span>]) &amp; 0xFFFFFFFF
+    <span class="k">return</span> start
+
+
+<span class="k">def</span> <span class="nf">random_numbers</span>(seed, count):
+    <span class="sd">&quot;&quot;&quot;The random numbers from 0 to 1 that Blender 2.7 gives for a seed (the drand48 rule).&quot;&quot;&quot;</span>
+    state = RANDOM_START[seed] &lt;&lt; <span class="mi">16</span> | 0x330E
+    numbers = np.empty(count)
+    <span class="k">for</span> i <span class="ow">in</span> range(count):
+        state = (0x5DEECE66D * state + 0xB) &amp; (<span class="mi">1</span> &lt;&lt; <span class="mi">48</span>) - <span class="mi">1</span>
+        numbers[i] = (state &gt;&gt; <span class="mi">17</span>) / <span class="mi">2</span>**<span class="mi">31</span>
+    <span class="k">return</span> numbers
+
+
+<span class="k">def</span> <span class="nf">screw</span>(corners, edges, axis):
+    <span class="sd">&quot;&quot;&quot;Blender&#39;s Screw modifier, a full turn in 16 steps. It lists the corners step by step. Of</span>
+<span class="sd">    the edges it lists first the old ones, then those along the circle, then the turned copies of</span>
+<span class="sd">    the old ones.&quot;&quot;&quot;</span>
+    count = len(corners)
+    i, j = [(<span class="mi">1</span>, <span class="mi">2</span>), (<span class="mi">2</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">1</span>)][axis]
+    turned = []
+    <span class="k">for</span> step <span class="ow">in</span> range(STEPS):
+        cos, sin = np.cos(<span class="mi">2</span> * np.pi * step / STEPS), np.sin(<span class="mi">2</span> * np.pi * step / STEPS)
+        copy = corners.copy()
+        copy[:, i] = cos * corners[:, i] - sin * corners[:, j]
+        copy[:, j] = sin * corners[:, i] + cos * corners[:, j]
+        turned.append(copy)
+    number = np.arange(STEPS * count)
+    around = np.stack([number, (number + count) % (STEPS * count)], axis=<span class="mi">1</span>)
+    copies = (edges[:, <span class="kc">None</span>] + count * np.arange(<span class="mi">1</span>, STEPS)[<span class="kc">None</span>, :, <span class="kc">None</span>]).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+    <span class="k">return</span> np.concatenate(turned), np.concatenate([edges, around, copies])
+
+
+<span class="k">def</span> <span class="nf">read_cube</span>(name):
+    <span class="k">with</span> open(name) <span class="k">as</span> file:
+        rows = [line.split() <span class="k">for</span> line <span class="ow">in</span> file <span class="k">if</span> line[<span class="mi">0</span>] <span class="ow">in</span> <span class="s2">&quot;vef&quot;</span>]
+    corners = np.array([row[<span class="mi">1</span>:] <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="mi">0</span>] == <span class="s2">&quot;v&quot;</span>], float)
+    edges = np.array([row[<span class="mi">1</span>:] <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="mi">0</span>] == <span class="s2">&quot;e&quot;</span>], int)
+    faces = np.array([row[<span class="mi">1</span>:] <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="mi">0</span>] == <span class="s2">&quot;f&quot;</span>], int)
+    <span class="k">return</span> corners, edges, faces
+
+
+<span class="k">def</span> <span class="nf">thinned_out</span>(cube, seed, extra):
+    <span class="sd">&quot;&quot;&quot;Step 2: corners with a random number under 0.5 are deleted, and with them every edge and</span>
+<span class="sd">    face that has lost a corner. Those left are numbered anew, in the same order.&quot;&quot;&quot;</span>
+    corners, edges, faces = cube
+    keep = random_numbers(seed, len(corners)) &gt;= <span class="mf">0.5</span>
+    <span class="k">if</span> extra <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>:
+        keep[extra] = <span class="kc">False</span>
+    number = np.cumsum(keep) - <span class="mi">1</span>
+    <span class="k">return</span> (corners[keep], number[edges[keep[edges].all(axis=<span class="mi">1</span>)]],
+            number[faces[keep[faces].all(axis=<span class="mi">1</span>)]])
+
+
+<span class="k">def</span> <span class="nf">two_layers</span>(corners, edges, faces):
+    <span class="sd">&quot;&quot;&quot;Step 3, Blender&#39;s Solidify with a thickness of 5: every corner gets a second one, 5 units</span>
+<span class="sd">    away through the middle, or at most its shortest edge / CLAMP. The direction is that of the</span>
+<span class="sd">    faces at the corner, or of the corner itself if it has no face. Listed are the old edges, their</span>
+<span class="sd">    copies, and one edge between the layers for each corner at an open side of a face.&quot;&quot;&quot;</span>
+    count = len(corners)
+    lengths = np.linalg.norm(corners[edges[:, <span class="mi">0</span>]] - corners[edges[:, <span class="mi">1</span>]], axis=<span class="mi">1</span>)
+    shortest = np.full(count, np.inf)
+    np.minimum.at(shortest, edges.ravel(), np.repeat(lengths, <span class="mi">2</span>))
+    outwards, sides = np.zeros((count, <span class="mi">3</span>)), Counter()
+    <span class="k">for</span> face <span class="ow">in</span> faces:
+        a, b, c, d = corners[face]
+        upright = np.cross(c - a, d - b)
+        upright /= np.linalg.norm(upright)
+        <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">4</span>):
+            here, before, after = corners[face[k]], corners[face[k - <span class="mi">1</span>]], corners[face[(k + <span class="mi">1</span>) % <span class="mi">4</span>]]
+            one, two = before - here, after - here
+            angle = np.arccos(one @ two / np.linalg.norm(one) / np.linalg.norm(two))
+            outwards[face[k]] += upright * angle
+            sides[tuple(sorted((int(face[k - <span class="mi">1</span>]), int(face[k]))))] += <span class="mi">1</span>
+    alone = ~outwards.any(axis=<span class="mi">1</span>)
+    outwards[alone] = corners[alone]
+    outwards /= np.linalg.norm(outwards, axis=<span class="mi">1</span>)[:, <span class="kc">None</span>]
+    second = corners - outwards * np.minimum(<span class="mi">5</span>, shortest / CLAMP)[:, <span class="kc">None</span>]
+    rim = sorted({corner <span class="k">for</span> side, faces_there <span class="ow">in</span> sides.items() <span class="k">if</span> faces_there == <span class="mi">1</span>
+                  <span class="k">for</span> corner <span class="ow">in</span> side})
+    between = np.array([(corner, corner + count) <span class="k">for</span> corner <span class="ow">in</span> rim], int).reshape(-<span class="mi">1</span>, <span class="mi">2</span>)
+    <span class="k">return</span> np.concatenate([corners, second]), np.concatenate([edges, edges + count, between])
+
+
+<span class="k">def</span> <span class="nf">edges_made</span>(cube, seed_2, seed_6, seed_7, extra=EXTRA, regions=REGIONS):
+    <span class="sd">&quot;&quot;&quot;Steps 2 to 8: the list of edges that is given the last turn, in levels of colour from the</span>
+<span class="sd">    middle.&quot;&quot;&quot;</span>
+    corners, edges = two_layers(*thinned_out(cube, seed_2, extra))  <span class="c1"># steps 2 and 3</span>
+    corners, edges = screw(
+        *screw(corners, edges, axis=<span class="mi">2</span>), axis=<span class="mi">1</span>
+    )  <span class="c1"># steps 4 and 5: two full turns</span>
+    keep = (
+        random_numbers(seed_6, len(corners)) &gt;= <span class="mf">0.5</span>
+    )  <span class="c1"># step 6: those under 50% are selected and deleted</span>
+    left = np.flatnonzero(keep)
+    chosen = left[
+        random_numbers(seed_7, len(left)) &lt; <span class="mf">0.5</span>
+    ]  <span class="c1"># step 7: half of the rest is drawn together</span>
+    middle = corners[chosen].mean(axis=<span class="mi">0</span>)
+    corners[chosen] = middle + (corners[chosen] - middle) * SHRINK
+    corners *= UNIT
+    x, y = corners[:, <span class="mi">0</span>], corners[:, <span class="mi">1</span>]
+    <span class="k">for</span> from_x, to_x, from_y, to_y <span class="ow">in</span> regions:  <span class="c1"># step 8</span>
+        keep &amp;= ~((x &gt; from_x) &amp; (x &lt; to_x) &amp; (y &gt; from_y) &amp; (y &lt; to_y))
+    <span class="k">return</span> corners[edges[keep[edges].all(axis=<span class="mi">1</span>)]]  <span class="c1"># an edge stays if both its corners stay</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ The comparison</span>
+
+
+<span class="k">def</span> <span class="nf">pairs</span>(some, others):
+    <span class="sd">&quot;&quot;&quot;For each of some edges the places in the list of others whose edge lies at the same place:</span>
+<span class="sd">    both ends within 2 levels, whichever end comes first.&quot;&quot;&quot;</span>
+    both_ways = np.concatenate([others, others[:, ::-<span class="mi">1</span>]])
+    by_red = np.argsort(both_ways[:, <span class="mi">0</span>, <span class="mi">0</span>])  <span class="c1"># sorted by red, so that few need be looked at</span>
+    both_ways = both_ways[by_red]
+    low = np.searchsorted(both_ways[:, <span class="mi">0</span>, <span class="mi">0</span>], some[:, <span class="mi">0</span>, <span class="mi">0</span>] - <span class="mi">2</span>)
+    high = np.searchsorted(both_ways[:, <span class="mi">0</span>, <span class="mi">0</span>], some[:, <span class="mi">0</span>, <span class="mi">0</span>] + <span class="mi">2</span>)
+    <span class="k">for</span> edge, a, b <span class="ow">in</span> zip(some, low, high):
+        is_pair = (((both_ways[a:b] - edge) ** <span class="mi">2</span>).sum(axis=<span class="mi">2</span>) &lt; <span class="mi">4</span>).all(axis=<span class="mi">1</span>)
+        <span class="k">yield</span> set((by_red[a + np.flatnonzero(is_pair)] % len(others)).tolist())
+
+
+<span class="k">def</span> <span class="nf">in_order</span>(sent, made):
+    <span class="sd">&quot;&quot;&quot;Returns three shares. In order: the longest run of pairs that rises in both lists (the</span>
+<span class="sd">    longest increasing subsequence), of the edges sent. Near: the edges sent that have any pair.</span>
+<span class="sd">    Surplus: the calculated edges that are not in the run, of those between the places where it</span>
+<span class="sd">    begins and ends. One pair in a hundred is left out at each end of the run, because a single</span>
+<span class="sd">    chance pair there would move it.&quot;&quot;&quot;</span>
+    last, chain, near = [], [], <span class="mi">0</span>  <span class="c1"># chain: (place, the chain before it) for each length of a run</span>
+    <span class="k">for</span> places <span class="ow">in</span> pairs(sent, made):
+        near += len(places) &gt; <span class="mi">0</span>
+        <span class="k">for</span> place <span class="ow">in</span> sorted(places, reverse=<span class="kc">True</span>):
+            k = bisect.bisect_left(last, place)
+            last[k : k + <span class="mi">1</span>] = [place]
+            chain[k : k + <span class="mi">1</span>] = [(place, chain[k - <span class="mi">1</span>] <span class="k">if</span> k <span class="k">else</span> <span class="kc">None</span>)]
+    run, link = [], chain[-<span class="mi">1</span>]
+    <span class="k">while</span> link:
+        run.append(link[<span class="mi">0</span>])
+        link = link[<span class="mi">1</span>]
+    cut = len(run) // <span class="mi">100</span>
+    stretch = run[cut] - run[-<span class="mi">1</span> - cut] + <span class="mi">1</span>
+    surplus = <span class="mi">1</span> - (len(run) - <span class="mi">2</span> * cut) / stretch
+    <span class="k">return</span> len(run) / len(sent), near / len(sent), surplus
+
+
+<span class="k">if</span> sys.argv[<span class="mi">1</span>:<span class="mi">2</span>] == [<span class="s2">&quot;start&quot;</span>] <span class="ow">and</span> len(sys.argv) == <span class="mi">3</span>:
+    calculated = random_start(sys.argv[<span class="mi">2</span>])
+    print(*(<span class="sa">f</span><span class="s2">&quot;seed </span>{seed}<span class="s2">: </span>{start}<span class="s2">&quot;</span> <span class="k">for</span> seed, start <span class="ow">in</span> calculated.items()), sep=<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;The same as in this program.&quot;</span> <span class="k">if</span> calculated == RANDOM_START <span class="k">else</span> <span class="s2">&quot;NOT the same.&quot;</span>)
+    sys.exit()
+
+CUBE = <span class="s2">&quot;breadth_cube.txt&quot;</span>
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(CUBE):  <span class="c1"># before a long download</span>
+    sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{CUBE}<span class="s2"> is not in this folder. It is on the same page as this program.&quot;</span>)
+video = sys.argv[<span class="mi">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="mi">1</span> <span class="k">else</span> download()
+<span class="k">if</span> <span class="ow">not</span> os.path.isfile(video):
+    sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{video!r}<span class="s2"> in this folder. Run the program with -h for help.&quot;</span>)
+cube = read_cube(CUBE)
+numbers = random_numbers(<span class="mi">1</span>, len(cube[<span class="mi">0</span>]))
+print(<span class="sa">f</span><span class="s2">&quot;</span>{len(numbers)}<span class="s2"> corners in the cube. Seed 1 keeps </span>{(numbers &gt;= <span class="mf">0.5</span>).sum()}<span class="s2">, corner </span>{EXTRA}<span class="s2"> &quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;among them (random number </span>{numbers[EXTRA]:<span class="s2">.3f</span>}<span class="s2">), which is taken out&quot;</span>)
+colours = frame_colours(video)
+print(len(colours), <span class="s2">&quot;frames&quot;</span>, flush=<span class="kc">True</span>)
+sent = edges_sent(colours)
+
+table_row = <span class="s2">&quot;</span>{:34}{:&gt;18}{:&gt;11}{:&gt;15}{:&gt;10}<span class="s2">&quot;</span>.format
+print(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span> + table_row(<span class="s2">&quot;seeds of steps 2, 6 and 7&quot;</span>, <span class="s2">&quot;edges calculated&quot;</span>, <span class="s2">&quot;in order&quot;</span>, <span class="s2">&quot;near any edge&quot;</span>, <span class="s2">&quot;surplus&quot;</span>))
+
+
+<span class="k">def</span> <span class="nf">compare</span>(name, made, edges=sent):
+    in_line, near, surplus = in_order(edges, made)
+    print(table_row(name, len(made), <span class="sa">f</span><span class="s2">&quot;</span>{in_line:<span class="s2">.1%</span>}<span class="s2">&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{near:<span class="s2">.1%</span>}<span class="s2">&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{surplus:<span class="s2">.1%</span>}<span class="s2">&quot;</span>), flush=<span class="kc">True</span>)
+    <span class="k">return</span> in_line
+
+
+right = edges_made(cube, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>)
+found = compare(<span class="s2">&quot;1, 2 and 4&quot;</span>, right)
+<span class="c1"># The regions were fitted to edges that end about 1,530 edges after the beginning of BREADTH 1</span>
+compare(<span class="s2">&quot;the same, edges not fitted to&quot;</span>, right, sent[<span class="mi">1600</span>:])
+controls = {
+    <span class="s2">&quot;CONTROL, list shuffled&quot;</span>: right[np.random.default_rng(<span class="mi">0</span>).permutation(len(right))],
+    <span class="sa">f</span><span class="s2">&quot;CONTROL, corner </span>{EXTRA}<span class="s2"> kept&quot;</span>: edges_made(cube, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>, extra=<span class="kc">None</span>),
+    <span class="s2">&quot;CONTROL, step 8 left out&quot;</span>: edges_made(cube, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>, regions=[]),
+}
+<span class="k">for</span> name, made <span class="ow">in</span> controls.items():
+    compare(name, made)
+<span class="k">for</span> place, step <span class="ow">in</span> enumerate((<span class="mi">2</span>, <span class="mi">6</span>, <span class="mi">7</span>)):
+    others = []
+    <span class="k">for</span> seed <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">9</span>):
+        seeds = [<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]
+        <span class="k">if</span> seed != seeds[place]:
+            seeds[place] = seed
+            others.append(compare(<span class="s2">&quot;CONTROL, </span>{}<span class="s2">, </span>{}<span class="s2"> and </span>{}<span class="s2">&quot;</span>.format(*seeds), edges_made(cube, *seeds)))
+    print(<span class="sa">f</span><span class="s2">&quot;   step </span>{step}<span class="s2">: seed </span>{(<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>)[place]}<span class="s2"> gives </span>{found:<span class="s2">.1%</span>}<span class="s2">, the seven others &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{min(others):<span class="s2">.1%</span>}<span class="s2"> to </span>{max(others):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

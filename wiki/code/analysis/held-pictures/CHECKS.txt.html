@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/held-pictures/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/held-pictures/">analysis/held-pictures/</a></p><h1>CHECKS.txt</h1><p class="dim">143 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/held-pictures/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (25 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/delock.html">DELOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>HELD PICTURES, work of 24 December 2026. Marks written before each run.
+Question: for which videos whose frames are pictures does a second copy already held show more than the copy the player uses, and does it bring out something new?
+Known beforehand: LANYARD (analysis/lanyard-page): the player&#39;s copy holds old pictures, the 2023 archive&#39;s MP4 has ten pictures a second and a rhythm of 1.78 to 1.97 s.
+ HULL: 4 frames to a picture. UPRIGHT: 2. The 40-moment comparison (analysis/better-copies/picture-verdict.tsv) had been read: large differences of colour in LOVE (35), DDR DONE (58), DELOCK (6.8),
+ UPRIGHT (1.1), BRING (1.5), WINGSET (0.4), RATE (0.7). RATE.mp4 of one-offs is a small file with less detail. So these are no blind tests.
+
+0. SELECTION (select_videos.py). Every video of better-copies/groups.tsv with two copies that have a picture, 40 moments, all copies. &quot;Holds detail&quot; = at 10% or more of the moments the grey values of one frame
+   spread over more than 10 of 255 levels from their 10th to their 90th percentile. The videos named in the task are taken in any case. RECOVER is left out (another agent has it), LANYARD is the control.
+
+1. STEP COMPARISON (steps.py). Every frame decoded, no frame repeated or dropped by ffmpeg (-fps_mode passthrough), red, green and blue. Frames of the copies are matched by number; the shift from -5 to 5 frames
+   (one for the whole video) with the smallest mean difference is used and listed.
+   Change of a step = mean difference between a frame and the one before (0 to 255). &quot;Stands still&quot; = under 1. &quot;Goes on&quot; = 4 or more (the mark of LANYARD&#39;s page).
+   A frame of B is &quot;new and lacking in A&quot; when B goes on, A stands still, and no frame of A from 5 before to 5 after is nearer to it than half of B&#39;s step.
+   BETTER = at least 10% of all frames (black ones at the start and end left out) are new and lacking in the other copy.
+   Weaker list, no verdict: the same with 0.25 and 1, for videos whose pictures change little.
+   Must hold: LANYARD&#39;s archive copy is better than the player&#39;s, and not the reverse.
+   Rival: a copy that &quot;goes on&quot; only refreshes its noise. A refresh changes nothing that lasts, so for each better copy the new pictures must differ from the held one by more than the two copies
+   differ at frames where both have just changed.
+   Also listed: difference of each copy to the average of both (half the difference of the copies); fine detail (mean square of neighbour differences); share of frames identical to the one before.
+
+OUTCOME of step 1 for the single videos and part of the Stabilitory Newing series (24 December, before anything below was written). The control holds: LANYARD 18.1% against 5.5%. No other video reaches 10%. The nearest is UPRIGHT
+ (7.7% in the MP4). Looked at frame by frame, its MP4 needs two frames for a change that the WebM makes in one, and has less fine detail (6,211 against 8,590): it corrects itself late, it has no other pictures.
+CHANGE 1. LOVE, DELOCK and DDR DONE have copies of 128 x 128. A look at 12 frames of each showed that these are the same small pictures unscaled in the middle of a black frame. They are cut out and compared as in step 1
+ (steps_cut.py); the place is the one with the smallest difference within 3 pixels of the middle.
+CHANGE 2. As no other copy is &quot;better&quot;, step 2 would have nothing to do. It is run instead on the copy with more detail of every video whose picture moves, because &quot;a repeating order&quot; had only been tested for LANYARD and HULL.
+
+2. ORDER (order.py). Written before it was run. Seen before: twelve to seventy frames of each video.
+ Videos: LANYARD (positive control), RATE (positive control: the picture hidden in it has rows of 128 frames), HULL (control for a distance of 4), UPRIGHT (2), LOVE, CREM, CRIMP, REDLOC, LONE, WINGSET, RETIO, DELOCK.
+ a) Fixed distance. For m = 2 to 12 the share of all change at each remainder, as a multiple of the even share; the largest over all m and remainders, against 1,000 random orders of the steps.
+    PASS = under 1% of the random orders as high in BOTH copies, with the same m (or a multiple) and the same remainder. Compression is the rival; the two copies were compressed by different programs (VP8 and H.264),
+    so a distance made by one of them would not be in the other. RETIO, WINGSET and LONE have few changes; there the test is weak.
+ b) Return. Pictures = the first frame of the video and every frame that differs from the last one kept by 1 level or more, the first 4,000. Each is freed of the average picture and brought to length 1. Mean likeness by distance (in pictures, 1 to 45% of
+    their number). &quot;Returns&quot; = a peak (highest within 6 to each side, distance 4 or more) that is higher than the highest value at ANY distance in 99% of 200 random orders, and that stands above the lowest value at a smaller distance by the same amount.
+    Slow drift alone gives no peak. PASS needs it in both copies, or in the only good one for LANYARD.
+ If something passes, the pictures at that distance are laid over each other as in 4.
+
+3. CLEANED PICTURES (clean.py). For pictures that stand still, both copies and all frames of the same state are averaged.
+   Measure: half A = average from one copy, half B = average from the other copy (independent compression). &quot;Fine detail&quot; = the part of a picture that is left when the average of the 3 x 3 pixels round each pixel is taken away.
+   For one frame of each copy, and for the averages: likeness of the fine detail between the two copies. CLEARER = the likeness of the averages is higher than that of single frames (middle of 200 pairs drawn at the same moments) by 0.05 or more.
+   Rival: the error of compression that lasts for the whole still is shared by all frames of one copy and is not removed by averaging frames; it is seen as the remaining difference between the two averages.
+   Sets: LIMIT (WebM, MP4), RESQEN, SQEN (one copy only, no measure), WINGSET (patch dim, patch bright; frames whose patch, rows 10 to 12, is under 224 or over), RETIO (the longest of the 50 grids), LONE (all frames), UPRIGHT (frames 166 to 235),
+   HULL (the longest stretch without a change over 1 level), DELOCK (all frames, the two copies of step 1), CRIMP and REDLOC (all frames).
+
+4. LANYARD (phase.py). 291 pictures (frames whose number leaves 0 or 2 when divided by 3). The rhythm: periods 17.82, 19.00 and 19.74 pictures at the middles of the three parts (pictures 48, 145, 242), a curve of the second degree through them, added up to a phase.
+   These figures come from the same pictures (course.txt). To keep that from deciding the result:
+   a) Two halves: pictures of the odd and of the even cycles are averaged separately, in 10 equal pieces of the rhythm. Score 1 = likeness of the two sets of averages, after each half&#39;s own average of all is taken away, over all pieces and pixels.
+      Score 2 = fine detail (as in 3) that both halves share: mean product of the two, for the averages as they are.
+      CLEARER THAN THE AVERAGE OF ALL = scores 1 and 2 both higher than in 99% of 1,000 random groupings of equal size, and score 1 higher than for every wrong rhythm: the same curve times 0.70 to 1.40 in steps of 0.01, leaving out 0.95 to 1.05
+      and, as listed, 0.5 and 2. Rival: neighbours in time are alike; the wrong rhythms keep that.
+   b) Clearer than one picture: each picture is predicted by (i) the average of all others, (ii) the picture one cycle later or earlier, (iii) the average of the pictures in its piece from all other cycles, (iv) an equal number of random others. Mean likeness and mean difference.
+      PASS = (iii) predicts better than each of the others in 95% of 1,000 draws of the pictures with replacement.
+   c) The same with 19 pieces, listed only.
+   d) The same on the player&#39;s copy, listed only: expected weaker.
+   Pictures: the ten averages, one picture of each, the average of all, and one group of random pictures, enlarged without smoothing and all with the same brightness scale.
+
+OUTCOME of step 1, complete for all named videos and both Stabilitory Newing series: no copy but LANYARD&#39;s is &quot;better&quot; (SN BROTHER at most 0.35%, ⊕BELT 0, the reuploads of 128 x 128 at most 0.94%). They are blurred versions, not better ones.
+OUTCOME of step 2 (order.txt). a) PASS in both copies: HULL (4, known), UPRIGHT (2, known), DELOCK (3, remainder 2: 70% and 73% of the change; not known). LANYARD as known. RETIO misses by a little (8: 0.3% and 1.1%).
+   CREM, REDLOC, WINGSET and LONE have a distance in one copy only: compression. b) PASS: RATE at 128 (control), CRIMP (41 to 42, known from the wiki), LANYARD in its better copy only. Nothing for the others.
+CHANGE 3. Looked at, without marks: DELOCK&#39;s steps of 6 levels or more. All 86 leave 2 when divided by 3; the other changes fall on every 30th frame, where the file stores whole pictures. The picture under the grid is a different one after each of the 86 steps;
+   it is the same in the two copies (0.906, median of the 87 states, with the average of all taken away; wrong states -0.05). The wiki says &quot;a still picture lies under the grid&quot;. Neighbouring states are alike (0.36), others not (-0.01).
+   Written before the runs that follow (delock.py):
+   a) Counting. By chance a step falls on one remainder of three in a third of the cases. &quot;Ten pictures a second&quot; = all steps of 6 or more at one remainder, in both copies. The rival, whole pictures stored at fixed places, would give frames 0, 30, 60 ..., which leave 0.
+   b) Does the picture slide? For each of the 86 pairs of neighbours the brightness outside the lines (4 pixels away) is compared at every shift from -12 to 12, only where both are free. &quot;Slides&quot; = in at least half of the pairs the best shift is not 0 and has a likeness
+      above the highest that 86 pairs of states 10 apart reach in 95% of the cases.
+   c) What changes: the share of each state explained by the average of all states; the same for the brightness alone and for the two colour differences alone.
+   d) Return: any two states 3 or more apart whose likeness, in both copies, is above the highest of 1,000 pairs in which one state is turned by 180 degrees. Listed.
+
+OUTCOME of delock.py. a) PASS in the copy in use: all 86 steps of 6 or more at one remainder. In the reupload 67 of 68, the other on a 30th frame. b) PASS, and far beyond the mark: in 86 of 86 pairs the brightness is that of the state before, moved 3 (sometimes 2) pixels to the right
+   (likeness about 0.65; unmoved 0.36; limit 0.349). Not foreseen in this strength. c) The average of all states explains only about a third of a state. d) no state returns.
+   So a picture slides behind the grid, and something else stands still. The wiki knows only the still part.
+CHANGE 4. Written before mosaic.py was run. Each state is taken as STILL (one value for each place of the frame) + SLIDING (one value for each place of a wide strip, moved by the sum of the steps). Both are solved together by least squares, for red, green and blue,
+   from pixels that are not on a line (2 pixels away or more, tried also with 4). Offsets: the steps found by pairs, on brightness, checked with the pairs two and three states apart.
+   a) Held out: every fifth state is left out of the solution and predicted. PASS = the prediction is nearer to it (likeness over free pixels) than STILL alone in all left-out states, and nearer than with the steps in the reverse direction and than with the order of the steps&#39; states mixed.
+   b) The strips made from the two copies separately must be alike (likeness; limit: one of them turned by 180 degrees or mirrored).
+   c) Pictures: STILL and SLIDING, each as it is and enlarged. No name is given to what they show.
+   Rival: a horizontal blur or the lines&#39; spilled light. Neither moves by 3 pixels at the moments of the steps, and the copies would not agree.
+
+OUTCOME of mosaic.py, first run (mosaic-sideways-only.txt): a) MISSED, 13 of 17. The four failures are late states. The pair test had printed only its first 30 shifts, all sideways. From the 52nd state on the best sideways step is 0, while delock.py had found no pair
+   that is best unmoved: the picture must move up or down there. The two copies agree (0.935 for the sliding strip).
+CHANGE 5. Written before the second run. Steps are searched in both directions, up to 12 pixels, and the strip becomes a field in two directions. Marks a) and b) as before. Added: c) the prediction from one copy&#39;s solution is judged on the OTHER copy&#39;s left-out states as well.
+   Controls as before: reverse, still alone, offsets mixed.
+
+OUTCOME of the second run of mosaic.py. a) PASS: 17 of 17, likeness 0.796 against 0.595 for the still part alone, 0.55 in reverse, 0.54 mixed. b) PASS: 0.928 (sliding) and 0.964 (still) between the copies, turned or mirrored at most 0.06. c) judged on the other copy 0.749 against 0.574.
+   The path: 51 steps to the right, then 35 steps down, about 147 and 100.6 pixels, so about 2.88 pixels a step each time. The sliding picture looks like small patches of random colour about 3 pixels wide. No shape was recognised.
+CHANGE 6. Written before cells.py was run. Guess: the frame shows a window of 35 x 35 cells, 100 / 35 = 2.857 pixels each, which moves by one cell at a step (35 steps down = 100 pixels = one full window).
+   a) Constant step v, from 2.60 to 3.15 by 0.005, with the sideways and the downward part separately; states moved back by interpolation; score = mean likeness of neighbours 1 to 6 apart (average of all taken away). PASS = best v within 0.02 of 2.857 in both parts and both copies.
+   b) Cells: the held-out test of mosaic.py with the sliding part made of square cells of width v, for widths 2.0 to 4.0 by 0.05 and all phases in steps of an eighth of a cell; the number of unknown values falls to an eighth. PASS = best width within 0.05 of the step, and a likeness at least that of the free solution less 0.02.
+      Rival: compression in blocks of 4 or 8 pixels stands still in the frame; it cannot make cells that move with the picture.
+   c) Is it noise? Of the cells: likeness of neighbours at 1 to 8 cells, sideways and down; the same after mixing the cells. &quot;Holds a picture&quot; = likeness of neighbours above that of 99% of 1,000 mixed orders AND not explained by leakage between neighbours (tested by a made field of random cells, sent through the same frames,
+      the same lines and an H.264 compression of like strength, and recovered in the same way).
+   d) Does the sliding field return, or hold the still part? Every window of it against the still part, and against itself.
+
+OUTCOME of cells.py, first run (cells-first.txt). a) MISSED: the step is 2.885 to 2.900 pixels in both parts and both copies, not 2.857. The window is therefore not 35 whole cells wide (100 / 2.89 = 34.6). b) MISSED: finer cells predict a little better (2.0: 0.768). There is, however, a rise at 2.857 to 2.900
+   (0.759 and 0.760, against 0.747 at 2.80 and 0.754 at 2.95). The step used there was the wrong one, 2.857.
+CHANGE 7. Written before the second run. Step 2.89. Widths 2.60 to 3.20 by 0.02, all phases in eighths. &quot;Cells as wide as the step&quot; = the highest value lies within 0.03 of 2.89 and exceeds the values at 2.70 and 3.10 by 0.01 or more, in both copies. The free solution (one value per pixel) stays the reference.
+   Then change 6 c) and d) with the cells, or with the free solution if this fails.
+
+OUTCOME of phase.py. a) PASS: halves alike 0.736 (random groups at most 0.131, wrong rhythms at most 0.253), shared fine detail 325 against 279. b) PASS in 100% of the draws: 0.939 and 14.3 levels, against 0.931 and 15.3 for the average of all, 0.896 and 17.8 for one picture. The gain over the average of all is small.
+   d) the player&#39;s copy: 0.344, weaker as expected.
+CHANGE 8. Written before harmonic.py was run. In lanyard-cleaned.png a grey patch left of the middle is bright in every second tenth of the rhythm, five times in a cycle. The page knows a second rhythm of about 0.38 seconds, about a fifth of 1.9. Are the two one rhythm?
+   Each pixel is fitted with swings of 1 to 9 per cycle, on the odd and on the even cycles separately. Mark: &quot;five to a cycle&quot; = the product of the two fits at 5 is above that at 4 and at 6, and above 99% of 500 random orders in which whole cycles are turned by a random part of the rhythm.
+   Limit: at 19 pictures a cycle, more than 9 swings cannot be seen, and 14 would look like 5.
+
+OUTCOME of harmonic.py. PASS, narrowly: at 5 swings a cycle 11,955, at 4 and 6 about 3,000, chance under 10,725 in 99%. The two rhythms of LANYARD are probably one cycle with a fast part five times in it.
+OUTCOME of the second run of cells.py (copy in use; the reupload is listed in cells.txt). b) PASS: a sharp peak at 2.90 pixels (0.785), against 0.755 at 2.70 and 0.743 at 3.10. The sliding picture is made of square cells of 2.9 pixels and moves by exactly one cell at each step.
+CHANGE 9. Written before blend.py was run. piecat wrote in 2016 that the colours stay in place while the brightness moves. How are the two parts joined? Models, each fitted on four fifths of the states and judged on the rest (likeness and mean square error, red, green, blue together), cells of 2.89:
+   ADD: still colour + sliding colour. TIMES 3: still colour x sliding colour. TIMES 1: still colour x one sliding brightness. ADD 1: still colour + one sliding brightness.
+   &quot;Joined by multiplying&quot; = TIMES (3 or 1) has the smaller error in at least 15 of 17 left-out states in both copies. &quot;Only brightness moves&quot; = TIMES 1 is no more than 2% worse in error than TIMES 3.
+
+OUTCOME of clean.py. Correction made after the first run: WINGSET&#39;s page counts columns and rows from 1, the program had counted from 0 and split the frames wrongly (2,756 and 2,347). With the right place both copies give the same 42 switches at the same frames. CLEARER are only the pictures listed so in clean.txt.
+   &quot;Not clearer&quot; means here that one frame is already as good as the average: these pictures stand still, so the compression had time to complete them.
+   For CRIMP the mark is empty: two frames drawn at random hold different strokes, and most are black. Its loop of 42 frames is treated by itself:
+CHANGE 10. Written before crimp.py was run. The wiki knows that CRIMP repeats every 42 frames. Averaging the same frame of all rounds and both copies gives 42 clean pictures. The page notes 0.92 to 0.998 between a stretch and itself. order.txt also shows a second return after 17 pictures (0.28 and 0.25).
+   a) The loop of the copy in use against the loop of the MP4: likeness for each of the 42, wrong frames as the limit. b) Are frames j and j + 17 of the loop alike, and by which part of the picture? Limit: the highest mean likeness of all other distances from 5 to 21. Listed, no verdict.
+
+OUTCOME of cells.py, second run, the reupload: the same peak at 2.90 (0.770, against 0.756 at 2.70 and 0.748 at 3.10). PASS in both copies.
+OUTCOME of blend.py. PASS and clear: &quot;joined by multiplying&quot;, TIMES 3 has the smaller error in 17 of 17 left-out states in both copies (error 86 against 200; likeness 0.914 against 0.785). &quot;Only brightness moves&quot; fails: the moving layer has colours of its own (error 240).
+   DELOCK&#39;s ground is therefore a still coloured layer multiplied by a moving coloured layer of cells. 3,905 cells of the moving layer can be read.
+CHANGE 11. Written before layers.py was run. Seen before: both layers as pictures (coloured patches, no shape recognised); neighbouring cells of the moving layer alike by 0.48, two apart 0.13, four to five apart -0.1 to -0.16; red, green and blue nearly independent (0.07 to 0.16).
+   a) Is the likeness of neighbours made by the method? A made video: both layers of independent random cells with the same spread of values, the same path, lines and states, drawn large and made smaller, H.264 with two strengths, recovered by blend.py&#39;s method. &quot;Neighbours are really alike&quot; = real value above the made one by 0.1.
+   b) Are the two layers one picture, laid over itself? The still layer (logarithm, average over red, green, blue taken separately and summed) against every window of the moving layer, at every quarter of a cell, also turned by 90, 180, 270 degrees and mirrored. &quot;One picture&quot; = the best place is above the best of all seven turned or mirrored versions by 0.1,
+      and all three colours give the same place.
+   c) A picture or noise? The moving layer&#39;s likeness of cells at larger distances (6 to 30), sideways, down and on both diagonals, against 200 layers of noise with the same likeness of near neighbours (same spectrum, random phases). &quot;More than noise&quot; = outside all 200 at the largest value.
+      Also the distribution of values. Without a pass the layers are called noise-like, no more.
+
+OUTCOME of layers.py. a) MISSED: a made video of independent cells gives neighbours alike by 0.28 to 0.54, the real one 0.49. The likeness of neighbours is not evidence of shapes. b) PASS, very strong: the still layer is found in the moving layer at one place, likeness 0.842 (red 0.84, green 0.89, blue 0.80); the seven turned or mirrored versions reach 0.143.
+   So DELOCK&#39;s ground is ONE picture multiplied by a displaced copy of itself. c) 0.091 at 6 cells against 0.088 at most: passes by a hair, but the noise was modelled only up to 5 cells, so this is no evidence. Called noise-like.
+CHANGE 12. Written before one.py was run. One picture P for both layers: brightness = factor x P(place) x P(place moved). The displacement at the start (rows, columns) is searched over 33 to 39 rows and 34 to 40 columns, judged on the left-out states as before.
+   PASS = the best whole-cell displacement is alone (error at least 10% under the next) and the same in both copies; and the error is no more than 10% above that of TIMES 3, which has two free layers.
+   Then: P is compared with every flat picture of the project (viewer/composites through analysis/shared-sources/set.npz), one cell to one pixel, at every place, in 8 turned or mirrored forms. &quot;Found&quot; = likeness (mean of the three colours) of 0.3 or more over 1,000 or more cells, and 1.5 times the highest of the other seven forms.
+
+OUTCOME of one.py and search.py. The best start displacement is 36 rows and 37 columns in both copies, but its error is 11% and 7% under the next (10% asked in both), and 25 to 46% above that of two free layers: MISSED. One picture times itself is right in the main (0.842), the exact rule of blending is not known (factor, limits and curve of brightness were not fitted).
+   Search: found nowhere (best 0.175 in SN BELT with the next form at 0.169); a planted copy under noise of its own strength was found at 0.692. Limit: only one cell to one pixel, and only the project&#39;s own pictures.
+CHANGE 13. Written before slant.py was run. Smoothed, the picture shows streaks that rise to the right. Seen first, so the control decides: the likeness of cells along the rising diagonal less that along the falling one, 1 to 6 cells apart. The path, the lines and the blocks of compression have no such slant. &quot;Slanted&quot; = the difference, summed over 1 to 4 cells, is above that of all
+   20 made videos of independent cells sent through the same steps, in both copies, and in the still layer alone.
+
+OUTCOME of slant.py. PASS in the moving layer: rising less falling 0.83 and 0.95 in the two copies, 20 made videos -0.06 to 0.08; still layer 0.28 and 0.38 against at most 0.15. The picture under the grid has streaks that rise to the right. It is not plain random colour. What makes them is unknown.
+OUTCOME of second_check.py (single frames, no fitting). 1. The difference of neighbouring states slides 3 pixels right 51 times, then 3 down 34 times (of 85 comparisons). 2. In the last states the moving layer is found as a displaced copy of the still one: likeness 0.54 and 0.61, elsewhere at most 0.24, turned at most 0.18. In states 71 and 76 the overlap is too small to show it.
+WHO SAW IT FIRST (looked up afterwards in the saved Reddit threads). tomasfra, 1 March 2016 (48gv41): 86 images, all durations divisible by 3 frames, and a &quot;switch to vertical scrolling&quot;. piecat, 5 March 2016 (490f0m): the colours stand still and the brightness moves, like a paper with holes moving over a picture.
+   aeroredbaron (4fvflf, thread of 21 April 2016): movement of pixels against a fixed foreground. Fiddlerblue (4kgnas, thread of 22 May 2016): the background moves right exactly 50 times and down exactly 35 times. This project counts 51 and 35. So the movement and the tenths of a second are NOT new.
+   New here, as far as the saved threads show: the two layers are multiplied; the moving layer is the still picture itself, displaced; it moves by exactly one cell; and 3,730 cells of it can be read. The wiki itself knew only the still part.
+
+LAST. RAPID, N* BRILL and STEM compared to the end: at most 0.24% of the frames are new in one copy. LANYARD stays the only video with a better copy. DIAGONAL&#39;s MP4 has 43,913 frames, the WebM all 44,100 (2% of the frames are new in the WebM): the WebM stays in use.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

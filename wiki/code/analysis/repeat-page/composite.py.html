@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="composite.py"><meta property="og:description" content="Turns a video of plain colors into the picture that it holds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/repeat-page/composite.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>composite.py · Unfavorable Semicircle</title><meta name="description" content="Turns a video of plain colors into the picture that it holds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/repeat-page/">analysis/repeat-page/</a></p><h1>composite.py</h1><p>Turns a video of plain colors into the picture that it holds.</p><p class="dim">174 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/repeat-page/composite.py">Open the plain file</a> · <button type="button" class="site-save" data-save="composite.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/tools.html">Tools</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Turns a video of plain colours into the picture that it holds. Written to be read.</span>
+
+<span class="sd">    python3 composite.py LOCK            downloads LOCK (43 MB) and draws it</span>
+<span class="sd">    python3 composite.py                 the same for LOCK, PORT and BRILL 49999 (129 MB)</span>
+<span class="sd">    python3 composite.py FILE            the same for any video file of the kind</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg. Writes one picture (PNG) for each video into the current folder.</span>
+
+<span class="sd">ASSUMED: each frame of the video is one pixel, the pixels are in reading order, and a pixel resembles</span>
+<span class="sd">the one above it. NOT assumed: the length of a row, and whether frames are repeated. Both are measured.</span>
+
+<span class="sd">LIMITS: the length printed is the one of the highest peak. For GOLDEN this is about two rows (1540 for 769), and for</span>
+<span class="sd">RAPID one frame less than a row (499 for 500), because these pictures resemble themselves more there.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> socket
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">if</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> sys.argv <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> sys.argv:
+    sys.exit(print(__doc__))
+
+socket.setdefaulttimeout(<span class="mi">120</span>)      <span class="c1"># a download that is silent for this many seconds is given up</span>
+<span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+    sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+
+<span class="c1"># The Internet Archive gives out single files from inside this large packed file.</span>
+PACKED = <span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/Unfavorable%20Semicircle%20Archive.rar/&quot;</span>
+VIDEOS = {                         <span class="c1"># name: (path inside, checksum CRC-32 stated by the packed file, size)</span>
+    <span class="s2">&quot;LOCK&quot;</span>: (<span class="s2">&quot;First Youtube/</span>\u2650<span class="s2">LOCK.mkv&quot;</span>, <span class="s2">&quot;8272544b&quot;</span>, <span class="s2">&quot;43 MB&quot;</span>),
+    <span class="s2">&quot;PORT&quot;</span>: (<span class="s2">&quot;Third YouTube/</span>\u2650<span class="s2">PORT.mp4&quot;</span>, <span class="s2">&quot;d1726836&quot;</span>, <span class="s2">&quot;64 MB&quot;</span>),
+    <span class="s2">&quot;BRILL 49999&quot;</span>: (<span class="s2">&quot;Second YouTube/</span>\u2650<span class="s2">BRILL 49999.mp4&quot;</span>, <span class="s2">&quot;a43dd9b9&quot;</span>, <span class="s2">&quot;22 MB&quot;</span>),
+}
+ENLARGE = <span class="mi">3</span>                        <span class="c1"># each pixel is drawn as 3 x 3, so that the picture is easy to see</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(address, name):
+    <span class="sd">&quot;&quot;&quot;Downloads one file. If that fails, the address is printed, so that the file can be saved by hand.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;The download of </span>{name}<span class="s2"> failed: </span>{error}\n<span class="s2">Its address is </span>{address}\n<span class="s2">&quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;Start the program again later, or save the file in this folder under the name </span>{name}<span class="s2">.&quot;</span>)
+    os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+
+
+<span class="k">def</span> <span class="nf">download</span>(name):
+    path, checksum, size = VIDEOS[name]
+    file_name = name + os.path.splitext(path)[<span class="mi">1</span>]
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(file_name):
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{file_name}<span class="s2">, </span>{size}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+        address = PACKED + urllib.parse.quote(<span class="s2">&quot;Unfavorable Semicircle Archive/&quot;</span> + path, safe=<span class="s2">&quot;&quot;</span>)
+        fetch(address, file_name)
+    <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{file_name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> file_name
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;Step 1. One colour for each frame: the middle value (median) of its pixels. A small dot, as in LOCK,</span>
+<span class="sd">    does not change the median. Returns the colours and the number of frames a second.&quot;&quot;&quot;</span>
+    answer = subprocess.run(
+        [<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>,
+         <span class="s2">&quot;-show_entries&quot;</span>, <span class="s2">&quot;stream=width,height,r_frame_rate&quot;</span>, video],
+        stdout=subprocess.PIPE, check=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    width, height, rate = answer.strip().strip(<span class="s2">&quot;,&quot;</span>).split(<span class="s2">&quot;,&quot;</span>)
+    pixels = int(width) * int(height)
+    ffmpeg = subprocess.Popen(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>,
+         <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE)
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(pixels * <span class="mi">3</span> * <span class="mi">500</span>):               <span class="c1"># 500 frames at a time</span>
+        frames = np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, pixels, <span class="mi">3</span>)
+        colours.append(np.median(frames, axis=<span class="mi">1</span>))
+    above, below = rate.split(<span class="s2">&quot;/&quot;</span>)
+    <span class="k">return</span> np.concatenate(colours), int(above) / int(below)
+
+
+<span class="k">def</span> <span class="nf">without_repeats</span>(colours):
+    <span class="sd">&quot;&quot;&quot;Step 2. A video made at 25 frames a second and saved at 30 shows every fifth frame twice. Look for</span>
+<span class="sd">    any such rhythm: a place in every k frames where the colour stays the same, although it changes at the</span>
+<span class="sd">    other places.&quot;&quot;&quot;</span>
+    change = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)
+    best_ratio, best_k, best_place = <span class="mf">1.0</span>, <span class="mi">0</span>, <span class="mi">0</span>
+    <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">2</span>, <span class="mi">31</span>):
+        by_place = np.array([change[place::k].mean() <span class="k">for</span> place <span class="ow">in</span> range(k)])
+        ratio = by_place.min() / np.median(by_place) <span class="k">if</span> np.median(by_place) &gt; <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="k">if</span> ratio + <span class="mf">0.02</span> &lt; best_ratio * <span class="mf">0.8</span>:
+            best_ratio, best_k, best_place = ratio, k, (int(by_place.argmin()) + <span class="mi">1</span>) % k
+    <span class="k">if</span> best_ratio &gt; <span class="mf">0.2</span>:
+        print(<span class="s2">&quot;   no repeated frames&quot;</span>)
+        <span class="k">return</span> colours
+    print(<span class="sa">f</span><span class="s2">&quot;   one frame in </span>{best_k}<span class="s2"> repeats the frame before it (number </span>{best_place}<span class="s2"> of every </span>{best_k}<span class="s2">, from 0)&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   there the colour changes </span>{best_ratio:<span class="s2">.3f</span>}<span class="s2"> times as much as elsewhere&quot;</span>)
+    <span class="k">return</span> colours[np.arange(len(colours)) % best_k != best_place]
+
+
+<span class="k">def</span> <span class="nf">row_length</span>(colours):
+    <span class="sd">&quot;&quot;&quot;Step 3. Compare the brightness of every pixel with that of the pixel n later, for every n.</span>
+<span class="sd">    A likeness of 1 is identical and 0 is unrelated. One row later is the pixel below, which is similar,</span>
+<span class="sd">    so there the likeness rises to a peak. Two rows later there is another peak, and so on.&quot;&quot;&quot;</span>
+    bright = colours.mean(axis=<span class="mi">1</span>) - colours.mean()
+    count = len(bright)
+    <span class="c1"># The sums of products for every n at once, by the Fourier transform</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * count)))
+    like = np.fft.irfft(np.abs(np.fft.rfft(bright, size)) ** <span class="mi">2</span>, size)[:count // <span class="mi">4</span>]
+    <span class="c1"># Divide by the strength of the two stretches compared, which brings the likeness between -1 and 1</span>
+    strength = np.cumsum(bright * bright)
+    n = np.arange(<span class="mi">1</span>, len(like))
+    like[<span class="mi">1</span>:] /= np.sqrt(strength[count - <span class="mi">1</span> - n] * (strength[-<span class="mi">1</span>] - strength[n - <span class="mi">1</span>]))
+    like[<span class="mi">0</span>] = <span class="mi">1</span>
+    <span class="c1"># The peak that stands highest above the 50 lengths around it</span>
+    around = np.array([np.median(like[max(<span class="mi">1</span>, i - <span class="mi">25</span>):i + <span class="mi">26</span>]) <span class="k">for</span> i <span class="ow">in</span> range(len(like))])
+    lengths = np.arange(<span class="mi">30</span>, len(like) - <span class="mi">1</span>)
+    row = int(lengths[np.argmax((like - around)[lengths])])
+    print(<span class="sa">f</span><span class="s2">&quot;   row length </span>{row}<span class="s2">: likeness </span>{like[row]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      ten frames shorter or longer: </span>{like[row - <span class="mi">10</span>]:<span class="s2">.2f</span>}<span class="s2"> and </span>{like[row + <span class="mi">10</span>]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      middle of all lengths from 30 to </span>{len(like)}<span class="s2">: </span>{np.median(like[<span class="mi">30</span>:]):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="c1"># A row need not be a whole number of frames. Take the fraction whose multiples 1 to 5 fit best</span>
+    tries = np.arange(row - <span class="mi">1</span>, row + <span class="mi">1</span>, <span class="mf">0.01</span>)
+    rows_later = np.arange(<span class="mi">1</span>, <span class="mi">6</span>)
+    rows_later = rows_later[rows_later * (row + <span class="mi">1</span>) &lt; len(like)]
+    heights = np.interp(np.outer(tries, rows_later), np.arange(len(like)), like)
+    <span class="k">return</span> float(tries[np.argmax(heights.sum(axis=<span class="mi">1</span>))])
+
+
+<span class="k">def</span> <span class="nf">say_size</span>(count, row, rate):
+    rows = count / row
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{count}<span class="s2"> pixels / </span>{row:<span class="s2">.2f</span>}<span class="s2"> = </span>{rows:<span class="s2">.2f</span>}<span class="s2"> rows&quot;</span>)
+    <span class="k">if</span> abs(row - round(row)) &lt; <span class="mf">0.02</span> <span class="ow">and</span> abs(rows - round(rows)) &lt; <span class="mf">0.02</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;   the picture is </span>{round(row)}<span class="s2"> x </span>{round(rows)}<span class="s2">&quot;</span>)
+        <span class="k">return</span>
+    side = round(rows)
+    print(<span class="s2">&quot;   a row is not a whole number of frames: pixels were skipped when the video was saved&quot;</span>)
+    <span class="k">if</span> side ** <span class="mi">2</span> &lt; count:
+        print(<span class="sa">f</span><span class="s2">&quot;   it is not square: </span>{side}<span class="s2"> x </span>{side}<span class="s2"> has fewer pixels than the video has frames&quot;</span>)
+    <span class="k">else</span>:
+        print(<span class="sa">f</span><span class="s2">&quot;   IF the picture is square it is </span>{side}<span class="s2"> x </span>{side}<span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;and was played at </span>{side * rate / row:<span class="s2">.2f</span>}<span class="s2"> pixels a second&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   IF it was played at 38 pixels a second, a row has </span>{row * <span class="mi">38</span> / rate:<span class="s2">.1f</span>}<span class="s2"> pixels&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(colours, row, name):
+    <span class="sd">&quot;&quot;&quot;Step 4. Lay the colours in rows. Row r begins at pixel r x row length, rounded.&quot;&quot;&quot;</span>
+    height, width = int(np.ceil(len(colours) / row)), int(round(row))
+    starts = np.round(np.arange(height) * row).astype(int)
+    places = starts[:, <span class="kc">None</span>] + np.arange(width)
+    padded = np.vstack([colours, np.zeros((height * width, <span class="mi">3</span>))])       <span class="c1"># black after the last frame</span>
+    subprocess.run(
+        [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>,
+         <span class="s2">&quot;-s&quot;</span>, <span class="sa">f</span><span class="s2">&quot;</span>{width}<span class="s2">x</span>{height}<span class="s2">&quot;</span>, <span class="s2">&quot;-i&quot;</span>, <span class="s2">&quot;-&quot;</span>, <span class="s2">&quot;-frames:v&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+         <span class="s2">&quot;-vf&quot;</span>, <span class="sa">f</span><span class="s2">&quot;scale=iw*</span>{ENLARGE}<span class="s2">:ih*</span>{ENLARGE}<span class="s2">:flags=neighbor&quot;</span>, <span class="s2">&quot;file:&quot;</span> + name],
+        input=padded[places].astype(np.uint8).tobytes(), check=<span class="kc">True</span>)
+    print(<span class="s2">&quot;   wrote&quot;</span>, name, flush=<span class="kc">True</span>)
+
+
+<span class="k">for</span> wanted <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="ow">or</span> VIDEOS:
+    <span class="k">if</span> wanted <span class="ow">not</span> <span class="ow">in</span> VIDEOS <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(wanted):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{wanted!r}<span class="s2"> in this folder. The names LOCK, PORT and BRILL 49999 are downloaded.&quot;</span>)
+    video = download(wanted) <span class="k">if</span> wanted <span class="ow">in</span> VIDEOS <span class="k">else</span> wanted
+    print(os.path.basename(video), flush=<span class="kc">True</span>)
+    colours, rate = frame_colours(video)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(colours)}<span class="s2"> frames, </span>{rate:<span class="s2">g</span>}<span class="s2"> a second&quot;</span>)
+    colours = without_repeats(colours)
+    row = row_length(colours)
+    say_size(len(colours), row, rate)
+    write_picture(colours, row, os.path.splitext(os.path.basename(video))[<span class="mi">0</span>] + <span class="s2">&quot;.png&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

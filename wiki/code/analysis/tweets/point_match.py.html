@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="point_match.py"><meta property="og:description" content="Line up the saved POINT clips (named by the time they were posted) with the community transcript, and count disagreements."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/tweets/point_match.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>point_match.py · Unfavorable Semicircle</title><meta name="description" content="Line up the saved POINT clips (named by the time they were posted) with the community transcript, and count disagreements.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/tweets/">analysis/tweets/</a></p><h1>point_match.py</h1><p>Line up the saved POINT clips (named by the time they were posted) with the community transcript, and count disagreements.</p><p class="dim">35 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/tweets/point_match.py">Open the plain file</a> · <button type="button" class="site-save" data-save="point_match.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/point.html">POINT</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-letters.html#nil-and-point-against-the-communitys-transcripts">NIL and POINT against the community&#x27;s transcripts</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Line up the saved POINT clips (named by the time they were posted) with the community transcript, and count disagreements.</span>
+
+<span class="sd">    python3 -I analysis/tweets/point_match.py transcripts/twitter/point.csv transcripts/point.txt OUT.csv</span>
+
+<span class="sd">Finds the assignment of clips to positions, in time order, with the fewest disagreements. Writes: file, position, ours, community.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv, re, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+rows = sorted(csv.DictReader(open(sys.argv[<span class="mi">1</span>], encoding=<span class="s2">&quot;utf-8&quot;</span>)), key=<span class="k">lambda</span> r: r[<span class="s2">&quot;file&quot;</span>])
+rows = [r <span class="k">for</span> r <span class="ow">in</span> rows <span class="k">if</span> re.fullmatch(<span class="sa">r</span><span class="s2">&quot;\d</span>{12}<span class="s2">\.mp4&quot;</span>, r[<span class="s2">&quot;file&quot;</span>])] <span class="ow">or</span> rows
+text = np.array(list(re.sub(<span class="sa">r</span><span class="s2">&quot;\s&quot;</span>, <span class="s2">&quot;&quot;</span>, open(sys.argv[<span class="mi">2</span>], encoding=<span class="s2">&quot;utf-8&quot;</span>).read()).upper()))
+n, m = len(rows), len(text)
+best = np.zeros(m + <span class="mi">1</span>)                      <span class="c1"># best[j]: most agreements placing the clips so far in the first j positions</span>
+take = np.zeros((n, m + <span class="mi">1</span>), bool)
+<span class="k">for</span> i, r <span class="ow">in</span> enumerate(rows):
+    here = np.full(m + <span class="mi">1</span>, -<span class="mf">1e9</span>)
+    here[<span class="mi">1</span>:] = best[:-<span class="mi">1</span>] + (text == r[<span class="s2">&quot;transcript&quot;</span>])
+    new = np.maximum.accumulate(here)
+    take[i] = here &gt;= new
+    best = new
+j, place = m, []
+<span class="k">for</span> i <span class="ow">in</span> range(n - <span class="mi">1</span>, -<span class="mi">1</span>, -<span class="mi">1</span>):
+    <span class="k">while</span> <span class="ow">not</span> take[i, j]:
+        j -= <span class="mi">1</span>
+    j -= <span class="mi">1</span>
+    place.append(j)
+place.reverse()
+bad = [(r[<span class="s2">&quot;file&quot;</span>], p, r[<span class="s2">&quot;transcript&quot;</span>], text[p]) <span class="k">for</span> r, p <span class="ow">in</span> zip(rows, place) <span class="k">if</span> text[p] != r[<span class="s2">&quot;transcript&quot;</span>]]
+<span class="k">with</span> open(sys.argv[<span class="mi">3</span>], <span class="s2">&quot;w&quot;</span>, newline=<span class="s2">&quot;&quot;</span>, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    w = csv.writer(f); w.writerow([<span class="s2">&quot;file&quot;</span>, <span class="s2">&quot;position&quot;</span>, <span class="s2">&quot;ours&quot;</span>, <span class="s2">&quot;community&quot;</span>])
+    w.writerows([r[<span class="s2">&quot;file&quot;</span>], p, r[<span class="s2">&quot;transcript&quot;</span>], text[p]] <span class="k">for</span> r, p <span class="ow">in</span> zip(rows, place))
+print(n, <span class="s2">&quot;clips,&quot;</span>, n - len(bad), <span class="s2">&quot;agree;&quot;</span>, sum(b[<span class="mi">3</span>] == <span class="s2">&quot;-&quot;</span> <span class="k">for</span> b <span class="ow">in</span> bad), <span class="s2">&quot;fill blanks;&quot;</span>, sum(b[<span class="mi">3</span>] != <span class="s2">&quot;-&quot;</span> <span class="k">for</span> b <span class="ow">in</span> bad), <span class="s2">&quot;differ&quot;</span>)
+print(bad[:<span class="mi">40</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

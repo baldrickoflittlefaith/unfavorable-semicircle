@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="row_length.py"><meta property="og:description" content="Looks for a row length in the video FOLD."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/fold/row_length.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>row_length.py · Unfavorable Semicircle</title><meta name="description" content="Looks for a row length in the video FOLD.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/fold/">checks/fold/</a></p><h1>row_length.py</h1><p>Looks for a row length in the video FOLD.</p><p class="dim">73 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/fold/row_length.py">Open the plain file</a> · <button type="button" class="site-save" data-save="row_length.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Looks for a row length in the video FOLD. Written to be read.</span>
+
+<span class="sd">    python3 row_length.py ♐FOLD-C2a46R3xjVQ.webm</span>
+<span class="sd">    python3 row_length.py ♐CRIMP-Oh5MZWl2S8o.webm</span>
+
+<span class="sd">BACKGROUND. In many of these videos each frame is one pixel of a picture, and the pixels follow</span>
+<span class="sd">row by row. Pixels one row apart lie below each other and are usually alike. The number of frames</span>
+<span class="sd">to a row can therefore be found by comparing each frame with the one a given distance later.</span>
+
+<span class="sd">HOW. The brightness of each frame is compared with that of the frame 5, 6, 7 and so on places</span>
+<span class="sd">later, up to half of the video. LIKENESS is 1 for equal and about 0 for unrelated rows of numbers.</span>
+<span class="sd">This is done once with the brightness as it is, and once after the average of the 9 frames around</span>
+<span class="sd">each frame is taken off, so that slow changes do not count.</span>
+
+<span class="sd">CONTROL. Neighbors in FOLD often have the same shade. The runs of equal frames are therefore kept</span>
+<span class="sd">whole and put into random order, 300 times. If the best likeness of the video is no higher than</span>
+<span class="sd">that of most random orders, no row length stands out. The second command does the same with CRIMP,</span>
+<span class="sd">whose rows have 42 pixels.</span>
+
+<span class="sd">EXPECTED. FOLD: 0.10 and 0.11 at best, reached by about nine in ten random orders or more. CRIMP:</span>
+<span class="sd">0.8 at 42, reached by none.</span>
+<span class="sd">The test does not notice a picture whose rows are unlike each other, or one that lost many frames.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours
+
+SHORTEST, ORDERS, WINDOW = <span class="mi">5</span>, <span class="mi">300</span>, <span class="mi">9</span>
+
+
+<span class="k">def</span> <span class="nf">scores</span>(bright, longest):
+    <span class="sd">&quot;&quot;&quot;Likeness of the frames with those 5 to `longest` places later.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> distance <span class="ow">in</span> range(SHORTEST, longest):
+        one, two = bright[:-distance], bright[distance:]
+        one, two = one - one.mean(), two - two.mean()
+        found.append((one @ two) / np.sqrt((one @ one) * (two @ two)))
+    <span class="k">return</span> np.array(found)
+
+
+<span class="k">def</span> <span class="nf">without_slow_changes</span>(bright):
+    <span class="k">return</span> bright - np.convolve(bright, np.ones(WINDOW) / WINDOW, <span class="s2">&quot;same&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    bright = colours(video).astype(float) @ (<span class="mf">0.299</span>, <span class="mf">0.587</span>, <span class="mf">0.114</span>)
+    longest = len(bright) // <span class="mi">2</span>
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(bright):<span class="s2">,</span>}<span class="s2"> frames; distances </span>{SHORTEST}<span class="s2"> to </span>{longest - <span class="mi">1</span>}<span class="s2">&quot;</span>)
+    <span class="c1"># Runs of frames that differ by less than 3 of 255 levels stay together</span>
+    runs = np.split(bright, np.flatnonzero(np.abs(np.diff(bright)) &gt;= <span class="mi">3</span>) + <span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(runs):<span class="s2">,</span>}<span class="s2"> runs of equal frames&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    orders = [np.concatenate([runs[k] <span class="k">for</span> k <span class="ow">in</span> random.permutation(len(runs))])
+              <span class="k">for</span> _ <span class="ow">in</span> range(ORDERS)]
+    <span class="k">for</span> title, prepare <span class="ow">in</span> ((<span class="s2">&quot;as it is&quot;</span>, <span class="k">lambda</span> row: row),
+                           (<span class="s2">&quot;without slow changes&quot;</span>, without_slow_changes)):
+        found = scores(prepare(bright), longest)
+        best = np.argsort(-found)[:<span class="mi">5</span>]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: best &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{found[k]:<span class="s2">.3f</span>}<span class="s2"> at </span>{k + SHORTEST}<span class="s2">&quot;</span> <span class="k">for</span> k <span class="ow">in</span> best))
+        chance = np.array([scores(prepare(order), longest).max() <span class="k">for</span> order <span class="ow">in</span> orders])
+        print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, random orders: best </span>{np.median(chance):<span class="s2">.3f</span>}<span class="s2"> in the middle; &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{(chance &gt;= found.max()).mean():<span class="s2">.0%</span>}<span class="s2"> of </span>{ORDERS}<span class="s2"> reach </span>{found.max():<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

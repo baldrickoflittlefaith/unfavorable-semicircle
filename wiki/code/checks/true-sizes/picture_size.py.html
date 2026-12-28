@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="picture_size.py"><meta property="og:description" content="Tests the stated size of a picture that is sent as one pixel in each frame."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/true-sizes/picture_size.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>picture_size.py · Unfavorable Semicircle</title><meta name="description" content="Tests the stated size of a picture that is sent as one pixel in each frame.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/true-sizes/">checks/true-sizes/</a></p><h1>picture_size.py</h1><p>Tests the stated size of a picture that is sent as one pixel in each frame.</p><p class="dim">186 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/true-sizes/picture_size.py">Open the plain file</a> · <button type="button" class="site-save" data-save="picture_size.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/golden.html">GOLDEN</a></li><li><a href="../../../../wiki/lock.html">LOCK</a></li><li><a href="../../../../wiki/rapid.html">RAPID</a></li><li><a href="../../../../wiki/relock.html">RELOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests the stated size of a picture that is sent as one pixel in each frame. Written to be read.</span>
+
+<span class="sd">    python3 picture_size.py PORT VIDEO                  one video</span>
+<span class="sd">    python3 picture_size.py BROTHER VIDEO0 VIDEO1 ...   a series, in the order of the numbers</span>
+<span class="sd">    python3 picture_size.py                             lists the names that it knows</span>
+
+<span class="sd">WHAT IT SHOWS. The picture has exactly the size given below in SIZES: the number of its pixels is</span>
+<span class="sd">that of the frames, once repeated frames are taken out, and a row has the stated length.</span>
+
+<span class="sd">HOW. 1. Every frame becomes one color, the mean of all its points. 2. Some videos were made at</span>
+<span class="sd">one number of pixels a second and saved at another. If 25 a second are saved as 30 frames a</span>
+<span class="sd">second, one frame in six shows the pixel before it again. The program calculates which frames</span>
+<span class="sd">these are. It tries every way in which the rhythm can begin, keeps the best, and takes them out.</span>
+<span class="sd">3. A pixel resembles the one beneath it. The likeness (correlation) of the brightness of all</span>
+<span class="sd">pixels with that of the pixels one row later is 1 if they are the same and 0 if unrelated. It is</span>
+<span class="sd">calculated for the stated row, for rows one pixel shorter and longer, and for all other lengths.</span>
+
+<span class="sd">GIVEN. The size and the speed. Both are tested: a wrong speed takes out frames that are not</span>
+<span class="sd">repeats, and a wrong length gives a lower likeness. For BROTHER also that the first color of each</span>
+<span class="sd">of videos 16 to 31 is one too many and is left out; its page gives the reason. In FOND the last frame of each video</span>
+<span class="sd">begins one pixel more, which is left out too.</span>
+
+<span class="sd">CONTROLS. The change of color at the frames taken out, beside that at all other frames. The</span>
+<span class="sd">likeness with the frames in random order.</span>
+
+<span class="sd">EXPECTED. &quot;pixels&quot; and &quot;size&quot; agree. At the frames taken out the color hardly changes. The</span>
+<span class="sd">stated row is the best length but for whole multiples, and near 0 with the frames shuffled. RAPID</span>
+<span class="sd">is an exception: 499 fits better than 500, because its background leans, and only the count</span>
+<span class="sd">decides. RAPID and LOYAL have one frame more than pixels: the first is shown twice. JALVINSACH</span>
+<span class="sd">consists of scattered dots with a repeating pattern, so that other lengths fit as well.</span>
+<span class="sd">LOCK was made faster than it was saved, so that one pixel in about five never reached the video.</span>
+<span class="sd">The place of each pixel is calculated by the same rule. Missing pixels become the average of the</span>
+<span class="sd">two beside them.</span>
+
+<span class="sd">WRITES NAME-picture.png, one point for each pixel, which copied_parts.py reads. It is written only if</span>
+<span class="sd">the number of pixels is that of the size. Two may differ by one: LOCK, whose last pixel is not sent, and</span>
+<span class="sd">GEN, which sends one pixel too many. It is left out of the picture.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow and ffmpeg. The videos are fetched with get_files.py and files.tsv.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="c1"># name: (pixels in a row, rows, pixels a second when made, frames a second as saved)</span>
+SIZES = {
+    <span class="s2">&quot;PORT&quot;</span>: (<span class="mi">332</span>, <span class="mi">332</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;RUN&quot;</span>: (<span class="mi">449</span>, <span class="mi">449</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;NODE&quot;</span>: (<span class="mi">699</span>, <span class="mi">299</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;CFO&quot;</span>: (<span class="mi">365</span>, <span class="mi">271</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;GEN&quot;</span>: (<span class="mi">240</span>, <span class="mi">208</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;REVI&quot;</span>: (<span class="mi">32</span>, <span class="mi">32</span>, <span class="mi">25</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;HARVEST&quot;</span>: (<span class="mi">700</span>, <span class="mi">700</span>, <span class="mi">14</span>, <span class="mi">15</span>),
+    <span class="s2">&quot;BROTHER&quot;</span>: (<span class="mi">512</span>, <span class="mi">512</span>, <span class="mi">23</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;FOND&quot;</span>: (<span class="mi">200</span>, <span class="mi">228</span>, <span class="mi">4</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;GOLDEN&quot;</span>: (<span class="mi">769</span>, <span class="mi">769</span>, <span class="mi">30</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;BROAD&quot;</span>: (<span class="mi">1000</span>, <span class="mi">1000</span>, <span class="mi">30</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;JALVINSACH&quot;</span>: (<span class="mi">1000</span>, <span class="mi">250</span>, <span class="mi">30</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;LOYAL&quot;</span>: (<span class="mi">256</span>, <span class="mi">256</span>, <span class="mi">30</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;RAPID&quot;</span>: (<span class="mi">500</span>, <span class="mi">500</span>, <span class="mi">30</span>, <span class="mi">30</span>),
+    <span class="s2">&quot;LOCK&quot;</span>: (<span class="mi">250</span>, <span class="mi">250</span>, <span class="mi">38</span>, <span class="mi">30</span>),
+}
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;One color for each frame: red, green and blue, from 0 to 255.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:v:0&quot;</span>,
+               <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=1:1:flags=area&quot;</span>,
+               <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the pictures of </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(result.stdout, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">take_out_repeats</span>(colours, made, saved):
+    <span class="sd">&quot;&quot;&quot;Frame number f shows pixel number f * made / saved, without the fraction. A frame that</span>
+<span class="sd">    shows the same pixel as the one before it is a repeat.&quot;&quot;&quot;</span>
+    change = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)       <span class="c1"># from each frame to the next</span>
+    best = <span class="kc">None</span>
+    <span class="k">for</span> begin <span class="ow">in</span> range(saved):                                    <span class="c1"># where the rhythm can begin</span>
+        pixel = (np.arange(len(colours)) * made + begin) // saved
+        repeat = np.diff(pixel) == <span class="mi">0</span>
+        at_repeats = change[repeat].mean()
+        <span class="k">if</span> best <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> at_repeats &lt; best[<span class="mi">0</span>]:
+            best = at_repeats, begin, repeat
+    at_repeats, begin, repeat = best
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{repeat.sum():<span class="s2">,</span>}<span class="s2"> frames repeat the one before. There the color changes by &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{at_repeats:<span class="s2">.2f</span>}<span class="s2"> levels&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, at all other frames: by </span>{change[~repeat].mean():<span class="s2">.2f</span>}<span class="s2"> levels&quot;</span>)
+    <span class="k">return</span> colours[np.r_[<span class="kc">True</span>, ~repeat]]
+
+
+<span class="k">def</span> <span class="nf">put_in_place</span>(colours, made, saved):
+    <span class="sd">&quot;&quot;&quot;If more pixels were made than saved, frame number f shows pixel f * made / saved + 0.35,</span>
+<span class="sd">    without the fraction, and the pixels between are missing. They become the average of the two</span>
+<span class="sd">    beside them. The 0.35 was measured on LOCK; lock_picture.py tests this rule.&quot;&quot;&quot;</span>
+    pixel = (np.arange(len(colours)) * made / saved + <span class="mf">0.35</span>).astype(int)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(colours):<span class="s2">,</span>}<span class="s2"> pixels sent of </span>{pixel[-<span class="mi">1</span>] + <span class="mi">1</span>:<span class="s2">,</span>}<span class="s2">; </span>{pixel[-<span class="mi">1</span>] + <span class="mi">1</span> - len(colours):<span class="s2">,</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;are missing&quot;</span>)
+    every = np.arange(pixel[-<span class="mi">1</span>] + <span class="mi">1</span>)
+    <span class="k">return</span> np.stack([np.interp(every, pixel, colours[:, k]) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">3</span>)], axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">write_picture</span>(name, pixels, columns, rows):
+    picture = np.zeros((rows * columns, <span class="mi">3</span>), np.uint8)
+    count = min(len(pixels), rows * columns)
+    picture[:count] = np.round(pixels[:count])
+    Image.fromarray(picture.reshape(rows, columns, <span class="mi">3</span>)).save(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">-picture.png&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   wrote </span>{name}<span class="s2">-picture.png&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">likeness</span>(bright, distance):
+    <span class="sd">&quot;&quot;&quot;How much each pixel resembles the one so many pixels later.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.corrcoef(bright[:-distance], bright[distance:])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+<span class="k">def</span> <span class="nf">all_distances</span>(bright, longest):
+    <span class="sd">&quot;&quot;&quot;The same for every distance from 0 to the longest, nearly exact, by the Fourier</span>
+<span class="sd">    transform.&quot;&quot;&quot;</span>
+    bright = bright - bright.mean()
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * len(bright))))
+    products = np.fft.irfft(np.abs(np.fft.rfft(bright, size)) ** <span class="mi">2</span>, size)[:longest + <span class="mi">1</span>]
+    pairs = len(bright) - np.arange(longest + <span class="mi">1</span>)
+    <span class="k">return</span> products / pairs / bright.var()
+
+
+<span class="k">def</span> <span class="nf">main</span>(name, videos):
+    columns, rows, made, saved = SIZES[name]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">, </span>{len(videos)}<span class="s2"> video</span>{<span class="s1">&#39;s&#39;</span> <span class="k">if</span> len(videos) &gt; <span class="mi">1</span> <span class="k">else</span> <span class="s1">&#39;&#39;</span>}<span class="s2">&quot;</span>)
+    parts = []
+    <span class="k">for</span> number, video <span class="ow">in</span> enumerate(videos):
+        colours = read_colours(video)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{os.path.basename(video)}<span class="s2">: </span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>)
+        <span class="k">if</span> made &gt; saved:
+            colours = put_in_place(colours, made, saved)
+        <span class="k">elif</span> made &lt; saved:
+            colours = take_out_repeats(colours, made, saved)
+        <span class="k">elif</span> name <span class="ow">in</span> (<span class="s2">&quot;RAPID&quot;</span>, <span class="s2">&quot;LOYAL&quot;</span>) <span class="ow">and</span> np.abs(colours[<span class="mi">1</span>] - colours[<span class="mi">0</span>]).max() &lt;= <span class="mi">1</span>:
+            print(<span class="s2">&quot;   the first frame is shown twice and is counted once&quot;</span>)
+            colours = colours[<span class="mi">1</span>:]
+        <span class="k">if</span> name == <span class="s2">&quot;BROTHER&quot;</span> <span class="ow">and</span> number &gt;= <span class="mi">16</span>:
+            colours = colours[<span class="mi">1</span>:]
+        <span class="k">if</span> name == <span class="s2">&quot;FOND&quot;</span>:
+            colours = colours[:-<span class="mi">1</span>]
+        parts.append(colours)
+    pixels = np.concatenate(parts)
+    size = columns * rows
+    print(<span class="sa">f</span><span class="s2">&quot;   pixels </span>{len(pixels):<span class="s2">,</span>}<span class="s2">; size </span>{columns:<span class="s2">,</span>}<span class="s2"> x </span>{rows:<span class="s2">,</span>}<span class="s2"> = </span>{size:<span class="s2">,</span>}<span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;difference </span>{len(pixels) - size:<span class="s2">+,</span>}<span class="s2">&quot;</span>)
+
+    bright = pixels.mean(axis=<span class="mi">1</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   likeness with the pixel below, at </span>{columns:<span class="s2">,</span>}<span class="s2"> to a row: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{likeness(bright, columns):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      one pixel shorter </span>{likeness(bright, columns - <span class="mi">1</span>):<span class="s2">.2f</span>}<span class="s2">, one longer &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{likeness(bright, columns + <span class="mi">1</span>):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    longest = min(<span class="mi">3</span> * columns, len(bright) // <span class="mi">2</span>)
+    others = all_distances(bright, longest)
+    lengths = np.arange(longest + <span class="mi">1</span>)
+    <span class="c1"># Left out: very short distances, where neighbours in a row are compared, and whole rows</span>
+    far = (lengths &gt; <span class="mi">20</span>) &amp; (np.abs(lengths / columns - np.round(lengths / columns)) * columns &gt; <span class="mi">5</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      best of the </span>{far.sum():<span class="s2">,</span>}<span class="s2"> other lengths from 21 to </span>{longest:<span class="s2">,</span>}<span class="s2">: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{others[far].max():<span class="s2">.2f</span>}<span class="s2">, at </span>{lengths[far][others[far].argmax()]:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    shuffled = np.random.default_rng(<span class="mi">1</span>).permutation(bright)
+    print(<span class="sa">f</span><span class="s2">&quot;      CONTROL, the pixels in random order: </span>{likeness(shuffled, columns):<span class="s2">+.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">if</span> len(pixels) - size <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">0</span>, {<span class="s2">&quot;LOCK&quot;</span>: -<span class="mi">1</span>, <span class="s2">&quot;GEN&quot;</span>: <span class="mi">1</span>}.get(name)):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;   NOT </span>{columns:<span class="s2">,</span>}<span class="s2"> x </span>{rows:<span class="s2">,</span>}<span class="s2">: the number of pixels differs. No picture was written, and a &quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">-picture.png</span>\n<span class="s2">   that is in the folder already was left as it is. Is this the video &quot;</span>
+                 <span class="sa">f</span><span class="s2">&quot;of </span>{name}<span class="s2">?&quot;</span>)
+    write_picture(name, pixels, columns, rows)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">not</span> <span class="ow">in</span> SIZES:
+        sys.exit(__doc__ + <span class="s2">&quot;</span>\n<span class="s2">Names: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(SIZES))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> file_name <span class="ow">in</span> sys.argv[<span class="mi">2</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2"> in this folder.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>], sys.argv[<span class="mi">2</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

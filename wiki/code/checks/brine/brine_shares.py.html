@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="brine_shares.py"><meta property="og:description" content="Counts how much of BRINE&#x27;s sound comes from each of two Windows program files."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brine/brine_shares.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>brine_shares.py · Unfavorable Semicircle</title><meta name="description" content="Counts how much of BRINE&#x27;s sound comes from each of two Windows program files.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brine/">checks/brine/</a></p><h1>brine_shares.py</h1><p>Counts how much of BRINE&#x27;s sound comes from each of two Windows program files.</p><p class="dim">85 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brine/brine_shares.py">Open the plain file</a> · <button type="button" class="site-save" data-save="brine_shares.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/brine.html">BRINE</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Counts how much of BRINE&#39;s sound comes from each of two Windows program files. Written to be</span>
+<span class="sd">read.</span>
+
+<span class="sd">    python3 brine_shares.py Qt5WebKit.dll libcef.dll &quot;BRINE 0-cSHu0M0jJRI.webm&quot; ...</span>
+
+<span class="sd">with any of the 16 videos of BRINE, 0 to 15, under their names in the archive.</span>
+
+<span class="sd">WHAT IT SHOWS. brine_libraries.py finds the two files in two videos, BRINE 4 and 6. This program</span>
+<span class="sd">listens to all 16, every 20 seconds from 0:05 on, at nine moments in each. It says which file is</span>
+<span class="sd">played at each moment and counts them. It uses the steps of brine_libraries.py, which also says</span>
+<span class="sd">where the two files are lawfully found. They are read as numbers and never run.</span>
+
+<span class="sd">HOW. At each moment two short pieces are read, one 6,000 bytes after the other, and each is laid on</span>
+<span class="sd">every place of both files. A file counts as played if the two best places are 6,000 bytes apart,</span>
+<span class="sd">give or take two. Pieces that fit by chance would lie anywhere.</span>
+
+<span class="sd">GIVEN. 5,000 bytes a second, and that a second recording lies over the file and is subtracted.</span>
+
+<span class="sd">CONTROL. The same pieces read backwards.</span>
+
+<span class="sd">WHAT IT CANNOT SHOW. A moment at which the sound changes from one place to another, or at which the</span>
+<span class="sd">file holds long runs of equal numbers, is counted as &quot;neither&quot;. 144 moments give each share to</span>
+<span class="sd">within about 7 percentage points. The page has the shares measured without gaps.</span>
+
+<span class="sd">EXPECTED. Qt5WebKit.dll at 33 of 144 moments (23%) and libcef.dll at 110 (76%), neither at one,</span>
+<span class="sd">in BRINE 12 at 1:45. Backwards none. The run takes half an hour on a busy computer.</span>
+<span class="sd">Needs Python 3, numpy, ffmpeg, and brine_libraries.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> brine_libraries <span class="kn">import</span> APART, VALUES_A_SECOND, file_to_numbers, read_piece, recognise
+<span class="kn">from</span> brine_libraries <span class="kn">import</span> remove_slow_changes, search
+
+MOMENTS = range(<span class="mi">5</span>, <span class="mi">176</span>, <span class="mi">20</span>)
+AT_ONCE = <span class="mi">32</span>                      <span class="c1"># pieces sought together, so that the memory stays small</span>
+
+
+<span class="k">def</span> <span class="nf">places_of</span>(pieces, file_numbers):
+    <span class="sd">&quot;&quot;&quot;The best place of each piece in the file.&quot;&quot;&quot;</span>
+    found = []
+    <span class="k">for</span> first <span class="ow">in</span> range(<span class="mi">0</span>, len(pieces), AT_ONCE):
+        found += search(pieces[first:first + AT_ONCE], file_numbers)
+    <span class="k">return</span> np.array([place <span class="k">for</span> _, place <span class="ow">in</span> found])
+
+
+<span class="k">def</span> <span class="nf">main</span>(files, videos):
+    videos.sort(key=<span class="k">lambda</span> name: int(re.search(<span class="sa">r</span><span class="s2">&quot;BRINE (\d+)&quot;</span>, name)[<span class="mi">1</span>]))
+    names, pieces = [], []
+    <span class="k">for</span> video <span class="ow">in</span> videos:
+        <span class="k">for</span> second <span class="ow">in</span> MOMENTS:
+            pieces += [read_piece(video, second + part * APART / VALUES_A_SECOND)
+                       <span class="k">for</span> part <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+    played = {}
+    <span class="k">for</span> file_name <span class="ow">in</span> files:
+        data, (public_name, _, _) = recognise(file_name)
+        names.append(public_name.split(<span class="s2">&quot; &quot;</span>)[<span class="mi">0</span>])
+        numbers = remove_slow_changes(file_to_numbers(np.frombuffer(data, np.uint8)))
+        forwards = places_of(pieces, numbers)
+        backwards = places_of([piece[::-<span class="mi">1</span>] <span class="k">for</span> piece <span class="ow">in</span> pieces], numbers)
+        played[names[-<span class="mi">1</span>]] = np.abs(forwards[<span class="mi">1</span>::<span class="mi">2</span>] - forwards[::<span class="mi">2</span>] - APART) &lt;= <span class="mi">2</span>
+        wrong = np.abs(backwards[::<span class="mi">2</span>] - backwards[<span class="mi">1</span>::<span class="mi">2</span>] - APART) &lt;= <span class="mi">2</span>
+        print(<span class="sa">f</span><span class="s2">&quot;CONTROL, </span>{names[-<span class="mi">1</span>]}<span class="s2"> backwards: at </span>{wrong.sum()}<span class="s2"> of </span>{len(wrong)}<span class="s2"> moments&quot;</span>, flush=<span class="kc">True</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">Every 20 seconds: Q for Qt5WebKit.dll, c for libcef.dll, - for neither&quot;</span>)
+    signs = np.where(played[<span class="s2">&quot;Qt5WebKit.dll&quot;</span>], <span class="s2">&quot;Q&quot;</span>, np.where(played[<span class="s2">&quot;libcef.dll&quot;</span>], <span class="s2">&quot;c&quot;</span>, <span class="s2">&quot;-&quot;</span>))
+    <span class="k">for</span> number, video <span class="ow">in</span> enumerate(videos):
+        row = signs[number * len(MOMENTS):(number + <span class="mi">1</span>) * len(MOMENTS)]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{re.search(<span class="sa">r</span><span class="s1">&#39;BRINE [0-9]+&#39;</span>, video)[<span class="mi">0</span>]:<span class="s2">9</span>}<span class="s2"> </span>{<span class="s1">&#39; &#39;</span>.join(row)}<span class="s2">&quot;</span>)
+    <span class="k">for</span> name, sign <span class="ow">in</span> ((<span class="s2">&quot;Qt5WebKit.dll&quot;</span>, <span class="s2">&quot;Q&quot;</span>), (<span class="s2">&quot;libcef.dll&quot;</span>, <span class="s2">&quot;c&quot;</span>), (<span class="s2">&quot;neither&quot;</span>, <span class="s2">&quot;-&quot;</span>)):
+        count = (signs == sign).sum()
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name:<span class="s2">14</span>}<span class="s2"> </span>{count:<span class="s2">4</span>}<span class="s2"> of </span>{len(signs)}<span class="s2"> moments, </span>{count / len(signs):<span class="s2">.0%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    dlls = [name <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="k">if</span> name.endswith(<span class="s2">&quot;.dll&quot;</span>)]
+    films = [name <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:] <span class="k">if</span> <span class="ow">not</span> name.endswith(<span class="s2">&quot;.dll&quot;</span>)]
+    <span class="k">if</span> len(dlls) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> films:
+        sys.exit(__doc__)
+    <span class="k">for</span> needed <span class="ow">in</span> dlls + films:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(needed):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{needed!r}<span class="s2"> in this folder.&quot;</span>)
+    main(dlls, films)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

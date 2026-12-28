@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="dual_sentence.py"><meta property="og:description" content="Reads the sentence in the quiet parts of the sound of DUAL 5."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/dual/dual_sentence.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dual_sentence.py · Unfavorable Semicircle</title><meta name="description" content="Reads the sentence in the quiet parts of the sound of DUAL 5.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/dual/">checks/dual/</a></p><h1>dual_sentence.py</h1><p>Reads the sentence in the quiet parts of the sound of DUAL 5.</p><p class="dim">248 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/dual/dual_sentence.py">Open the plain file</a> · <button type="button" class="site-save" data-save="dual_sentence.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/repeat.html">Repeating the work</a></li><li><a href="../../../../wiki/dual.html">DUAL</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the sentence in the quiet parts of the sound of DUAL 5. Written to be read.</span>
+
+<span class="sd">    python3 dual_sentence.py download   fetches DUAL 5 (60 MB) from the Internet Archive</span>
+<span class="sd">    python3 dual_sentence.py FILE       uses a copy of DUAL 5 (MP4) that is already there</span>
+
+<span class="sd">WHAT IT SHOWS. Between bursts of noise the wave of DUAL&#39;s sound does not swing. It rests at one</span>
+<span class="sd">height for about two seconds and then steps to the next. Each height is the number of a letter, as</span>
+<span class="sd">computers store it: A is 65, B is 66, C is 67 and so on.</span>
+
+<span class="sd">HOW. 1. Every place where the wave rests is found and its height measured. 2. If the heights are</span>
+<span class="sd">letters, all of them are whole multiples of one small step, counted from silence. The program</span>
+<span class="sd">tries 5,500 sizes of the step and keeps the one that fits best. It is given no letter. 3. The</span>
+<span class="sd">multiples are written as letters.</span>
+
+<span class="sd">WHAT IT IS GIVEN. Silence is the number 128, the middle of 0 to 255. Step 4 shows what other</span>
+<span class="sd">values give.</span>
+
+<span class="sd">EXPECTED. THEREISALWAYSMORE, 22 times, in two of them with a burst of noise in the middle. Near</span>
+<span class="sd">the end, after 58 minutes, the sound is cut up and only parts of the sentence are left. The</span>
+<span class="sd">control replaces the heights by random ones, 200 times. The best step then always fits worse.</span>
+
+<span class="sd">SECOND CONTROL. The first 17 heights are turned into letters with every step and every value of</span>
+<span class="sd">silence that give capitals only. Each result is compared with the 1,000 commonest words of the book</span>
+<span class="sd">in neo.txt, Pride and Prejudice. Only the sentence should consist of such words, and random heights</span>
+<span class="sd">should give none. This step is left out if neo.txt is not in the folder.</span>
+<span class="sd">The loud noise between the quiet parts is not examined here.</span>
+
+<span class="sd">The MP4 copy is needed. In the WebM copy of the same video the heights are slightly shifted. Needs</span>
+<span class="sd">Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> collections
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+NAME = <span class="s2">&quot;</span>\u2650<span class="s2">DUAL 5-yRm1LNID5sc.mp4&quot;</span>
+<span class="c1"># the checksum that the Internet Archive states</span>
+SHA1 = <span class="s2">&quot;4bcfe5f58daccbb87ed46df313ddc742c3736f73&quot;</span>
+
+<span class="c1"># heights a second: enough for a wave that rests for a second or more</span>
+RATE = <span class="mi">200</span>
+SHORTEST_REST = <span class="mi">120</span>              <span class="c1"># heights, that is 0.6 seconds</span>
+<span class="c1"># two heights closer than this count as the same (full height is 1)</span>
+SAME_HEIGHT = <span class="mf">0.004</span>
+SILENCE = <span class="mi">128</span>
+STEPS = np.arange(<span class="mf">0.001</span>, <span class="mf">0.012</span>, <span class="mf">0.000002</span>)               <span class="c1"># the sizes of the step that are tried</span>
+
+
+<span class="k">def</span> <span class="nf">read_wave</span>(video):
+    <span class="sd">&quot;&quot;&quot;The left side of the sound. Both sides are the same. Silence is 0 here, and full height is</span>
+<span class="sd">    1.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>,
+               <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    <span class="k">if</span> result.returncode <span class="ow">or</span> <span class="ow">not</span> result.stdout:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read the sound of </span>{video!r}<span class="s2">.&quot;</span>)
+    wave = np.frombuffer(result.stdout, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+    <span class="k">return</span> np.convolve(wave, np.ones(<span class="mi">10</span>) / <span class="mi">10</span>, <span class="s2">&quot;same&quot;</span>)   <span class="c1"># smoothed over 0.05 seconds</span>
+
+
+<span class="k">def</span> <span class="nf">find_rests</span>(wave):
+    <span class="sd">&quot;&quot;&quot;Every stretch in which the wave stays level: (when it begins in seconds, its height).&quot;&quot;&quot;</span>
+    rests = []
+    start = <span class="mi">0</span>
+    <span class="k">while</span> start + SHORTEST_REST &lt;= len(wave):
+        end = start + SHORTEST_REST
+        <span class="k">if</span> np.ptp(wave[start:end]) &gt; SAME_HEIGHT:        <span class="c1"># the highest less the lowest</span>
+            start += <span class="mi">5</span>
+            <span class="k">continue</span>
+        height = np.median(wave[start:end])
+        <span class="k">while</span> end &lt; len(wave) <span class="ow">and</span> abs(wave[end] - height) &lt; SAME_HEIGHT:
+            end += <span class="mi">1</span>
+        rests.append((start / RATE, np.median(wave[start + <span class="mi">15</span>:end - <span class="mi">15</span>])))
+        start = end
+    <span class="c1"># silence is left out</span>
+    <span class="k">return</span> [(when, height) <span class="k">for</span> when, height <span class="ow">in</span> rests <span class="k">if</span> abs(height) &gt; <span class="mf">0.02</span>]
+
+
+<span class="k">def</span> <span class="nf">average_miss</span>(heights, step):
+    <span class="sd">&quot;&quot;&quot;How far the heights lie from whole multiples of a step: 0 is exact, and luck gives 0.25.&quot;&quot;&quot;</span>
+    multiples = heights / step
+    <span class="k">return</span> np.abs(multiples - np.round(multiples)).mean()
+
+
+<span class="k">def</span> <span class="nf">find_step</span>(heights):
+    <span class="sd">&quot;&quot;&quot;The step that fits best, with its miss, and the best miss of a step that is not related to</span>
+<span class="sd">    it.&quot;&quot;&quot;</span>
+    misses = np.array([average_miss(heights, step) <span class="k">for</span> step <span class="ow">in</span> STEPS])
+    best = STEPS[np.argmin(misses)]
+    <span class="c1"># If all heights are multiples of a step, they are also multiples of its half, its third and</span>
+    <span class="c1"># so on. Such steps would fit too and are no rivals, so only the others are compared</span>
+    unrelated = [miss <span class="k">for</span> step, miss <span class="ow">in</span> zip(STEPS, misses)
+                 <span class="k">if</span> abs(best / step - round(best / step)) &gt; <span class="mf">0.01</span>]
+    <span class="k">return</span> best, misses.min(), min(unrelated)
+
+
+<span class="k">def</span> <span class="nf">control_with_random_heights</span>(heights, step, tries=<span class="mi">200</span>):
+    <span class="sd">&quot;&quot;&quot;There are only a few different heights, and few heights are easier to fit than many. So</span>
+<span class="sd">    each control has as many different ones, used as often, but at random places between the</span>
+<span class="sd">    lowest and the highest.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    letters, which = np.unique(np.round(heights / step), return_inverse=<span class="kc">True</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    misses = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(tries):
+        places = chance.uniform(heights.min(), heights.max(), len(letters))
+        misses.append(find_step(places[which])[<span class="mi">1</span>])
+    <span class="k">return</span> len(letters), min(misses), np.median(misses)
+
+
+<span class="k">def</span> <span class="nf">common_words</span>(name):
+    <span class="sd">&quot;&quot;&quot;The 1,000 commonest words of a book. Of the words of one letter only A and I are kept.&quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;latin-1&quot;</span>) <span class="k">as</span> file:
+        words = collections.Counter(re.findall(<span class="s2">&quot;[A-Z]+&quot;</span>, file.read().upper()))
+    commonest = [word <span class="k">for</span> word, _ <span class="ow">in</span> words.most_common() <span class="k">if</span> len(word) &gt; <span class="mi">1</span> <span class="ow">or</span> word <span class="ow">in</span> <span class="s2">&quot;AI&quot;</span>]
+    <span class="k">return</span> set(commonest[:<span class="mi">1000</span>])
+
+
+<span class="k">def</span> <span class="nf">is_words</span>(text, words):
+    <span class="sd">&quot;&quot;&quot;Whether the whole text can be cut into at most six of the words.&quot;&quot;&quot;</span>
+    fewest = [<span class="mi">0</span>] + [<span class="mi">99</span>] * len(text)
+    <span class="k">for</span> end <span class="ow">in</span> range(<span class="mi">1</span>, len(text) + <span class="mi">1</span>):
+        <span class="k">for</span> begin <span class="ow">in</span> range(max(<span class="mi">0</span>, end - <span class="mi">14</span>), end):
+            <span class="k">if</span> text[begin:end] <span class="ow">in</span> words:
+                fewest[end] = min(fewest[end], fewest[begin] + <span class="mi">1</span>)
+    <span class="k">return</span> fewest[-<span class="mi">1</span>] &lt;= <span class="mi">6</span>
+
+
+<span class="k">def</span> <span class="nf">readings</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Everything that the heights can spell in capitals, with any step and any value of silence.&quot;&quot;&quot;</span>
+    found = set()
+    <span class="k">for</span> step <span class="ow">in</span> STEPS[::<span class="mi">5</span>]:
+        numbers = np.round(heights / step).astype(int)
+        <span class="k">for</span> silence <span class="ow">in</span> range(<span class="mi">65</span> - numbers.min(), <span class="mi">91</span> - numbers.max()):
+            found.add(<span class="s2">&quot;&quot;</span>.join(chr(silence + number) <span class="k">for</span> number <span class="ow">in</span> numbers))
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">control_with_words</span>(heights, step, book, tries=<span class="mi">300</span>):
+    words = common_words(book)
+    found = readings(heights)
+    made_of_words = sorted(text <span class="k">for</span> text <span class="ow">in</span> found <span class="k">if</span> is_words(text, words))
+    print(<span class="sa">f</span><span class="s2">&quot;5. with any step and any silence the 17 heights spell </span>{len(found):<span class="s2">,</span>}<span class="s2"> different rows of &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;capitals.</span>\n<span class="s2">   Made of at most six common words: </span>{<span class="s1">&#39;, &#39;</span>.join(made_of_words) <span class="ow">or</span> <span class="s1">&#39;none&#39;</span>}<span class="s2">&quot;</span>)
+    letters, which = np.unique(np.round(heights / step), return_inverse=<span class="kc">True</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    hits = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(tries):
+        places = chance.uniform(heights.min(), heights.max(), len(letters))
+        hits += [text <span class="k">for</span> text <span class="ow">in</span> readings(places[which]) <span class="k">if</span> is_words(text, words)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{tries}<span class="s2"> times 17 random heights that repeat at the same places: </span>{len(hits)}<span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;such rows </span>{<span class="s1">&#39; &#39;</span>.join(hits[:<span class="mi">3</span>])}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">as_text</span>(numbers):
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(chr(number) <span class="k">if</span> <span class="mi">32</span> &lt;= number &lt; <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> number <span class="ow">in</span> numbers)
+
+
+<span class="k">def</span> <span class="nf">print_passages</span>(rests, numbers):
+    <span class="sd">&quot;&quot;&quot;A pause of more than ten seconds begins a new line. There the loud noise is heard.&quot;&quot;&quot;</span>
+    text, began, last = <span class="s2">&quot;&quot;</span>, rests[<span class="mi">0</span>][<span class="mi">0</span>], rests[<span class="mi">0</span>][<span class="mi">0</span>]
+    <span class="k">for</span> (when, _), letter <span class="ow">in</span> zip(rests, as_text(numbers)):
+        <span class="k">if</span> when - last &gt; <span class="mi">10</span>:
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{int(began // <span class="mi">60</span>):<span class="s2">2d</span>}<span class="s2">:</span>{began % <span class="mi">60</span>:<span class="s2">04.1f</span>}<span class="s2">  </span>{text}<span class="s2">&quot;</span>)
+            text, began = <span class="s2">&quot;&quot;</span>, when
+        text += letter
+        last = when
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{int(began // <span class="mi">60</span>):<span class="s2">2d</span>}<span class="s2">:</span>{began % <span class="mi">60</span>:<span class="s2">04.1f</span>}<span class="s2">  </span>{text}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    rests = find_rests(read_wave(video))
+    heights = np.array([height <span class="k">for</span> _, height <span class="ow">in</span> rests])
+    print(<span class="sa">f</span><span class="s2">&quot;1. the wave rests </span>{len(rests)}<span class="s2"> times. The first 17 heights, where full height is 1:&quot;</span>)
+    print(<span class="s2">&quot;  &quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{height:<span class="s2">.4f</span>}<span class="s2">&quot;</span> <span class="k">for</span> height <span class="ow">in</span> heights[:<span class="mi">17</span>]])
+
+    kinds = <span class="mi">0</span> <span class="k">if</span> len(heights) &lt; <span class="mi">17</span> <span class="k">else</span> <span class="mi">1</span> + np.sum(np.diff(np.sort(heights)) &gt; SAME_HEIGHT / <span class="mi">2</span>)
+    <span class="k">if</span> kinds &lt; <span class="mi">6</span>:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There are </span>{len(heights)}<span class="s2"> rests with </span>{kinds}<span class="s2"> different heights. At least 17 rests and 6 heights &quot;</span>
+                 <span class="s2">&quot;are needed: a few heights</span>\n<span class="s2">fit some step by luck. This sound holds no text of the kind that is &quot;</span>
+                 <span class="s2">&quot;read here.&quot;</span>)
+
+    step, miss, unrelated = find_step(heights)
+    print(<span class="sa">f</span><span class="s2">&quot;2. the heights are whole multiples of </span>{step:<span class="s2">.6f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   they miss by </span>{miss:<span class="s2">.3f</span>}<span class="s2"> of a step on average; the best unrelated step misses by &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{unrelated:<span class="s2">.3f</span>}<span class="s2">, and luck gives 0.25&quot;</span>)
+    different, best_control, middle_control = control_with_random_heights(heights, step)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, random heights in place of the </span>{different}<span class="s2"> different ones, 200 times:&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;      the best step misses by </span>{middle_control:<span class="s2">.3f</span>}<span class="s2"> (middle) and &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{best_control:<span class="s2">.3f</span>}<span class="s2"> (lowest)&quot;</span>)
+
+    multiples = heights / step
+    print(<span class="sa">f</span><span class="s2">&quot;3. counted from silence at </span>{SILENCE}<span class="s2">, the first 17 are&quot;</span>)
+    print(<span class="s2">&quot;  &quot;</span>, *[<span class="sa">f</span><span class="s2">&quot;</span>{SILENCE + multiple:<span class="s2">.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> multiple <span class="ow">in</span> multiples[:<span class="mi">17</span>]])
+    numbers = np.round(multiples).astype(int)
+    print(<span class="s2">&quot;   and as letters, a line for each quiet part:&quot;</span>)
+    print_passages(rests, SILENCE + numbers)
+    text = as_text(SILENCE + numbers)
+    print(<span class="sa">f</span><span class="s2">&quot;   THEREISALWAYSMORE occurs </span>{text.count(<span class="s1">&#39;THEREISALWAYSMORE&#39;</span>)}<span class="s2"> times. Where a line ends&quot;</span>
+          <span class="s2">&quot;</span>\n<span class="s2">   inside it, a burst of noise interrupts it&quot;</span>)
+
+    print(<span class="s2">&quot;4. the one thing that is given. With silence at another number, the first 17 would be&quot;</span>)
+    <span class="k">for</span> silence <span class="ow">in</span> (<span class="mi">126</span>, <span class="mi">127</span>, <span class="mi">128</span>, <span class="mi">129</span>, <span class="mi">130</span>):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{silence}<span class="s2">: </span>{as_text(silence + numbers[:<span class="mi">17</span>])}<span class="s2">&quot;</span>)
+    <span class="k">if</span> os.path.isfile(<span class="s2">&quot;neo.txt&quot;</span>):
+        control_with_words(heights[:<span class="mi">17</span>], step, <span class="s2">&quot;neo.txt&quot;</span>)
+    <span class="k">else</span>:
+        print(<span class="s2">&quot;5. left out, because neo.txt is not in this folder&quot;</span>)
+    print(<span class="s2">&quot;</span>\n<span class="s2">The reading is right if one step fits far better than all others and better than &quot;</span>
+          <span class="s2">&quot;every</span>\n<span class="s2">control, and if the letters then form words. The program &quot;</span>
+          <span class="s2">&quot;is given no word of the sentence.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(NAME):
+        address = ADDRESS + urllib.parse.quote(NAME)
+        print(<span class="sa">f</span><span class="s2">&quot;downloading </span>{address}<span class="s2"> (60 MB)&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, NAME + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">&quot;</span>
+                     <span class="s2">&quot;The file can be saved by hand from that address.&quot;</span>)
+        os.rename(NAME + <span class="s2">&quot;.part&quot;</span>, NAME)
+    <span class="k">return</span> NAME
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> sys.argv[<span class="mi">1</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    file_name = download() <span class="k">if</span> sys.argv[<span class="mi">1</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> sys.argv[<span class="mi">1</span>]
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(file_name):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{file_name!r}<span class="s2">. Run the program without a file name for help.&quot;</span>)
+    <span class="k">with</span> open(file_name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.sha1(file.read()).hexdigest() != SHA1:
+            print(<span class="s2">&quot;NOTE: this is not the copy that the published figures come from. &quot;</span>
+                  <span class="s2">&quot;They may differ.&quot;</span>)
+    main(file_name)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

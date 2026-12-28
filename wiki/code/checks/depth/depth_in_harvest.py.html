@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="depth_in_harvest.py"><meta property="og:description" content="Shows that the picture of DEPTH is the top of the picture of HARVEST."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/depth/depth_in_harvest.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>depth_in_harvest.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the picture of DEPTH is the top of the picture of HARVEST.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/depth/">checks/depth/</a></p><h1>depth_in_harvest.py</h1><p>Shows that the picture of DEPTH is the top of the picture of HARVEST.</p><p class="dim">95 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/depth/depth_in_harvest.py">Open the plain file</a> · <button type="button" class="site-save" data-save="depth_in_harvest.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the picture of DEPTH is the top of the picture of HARVEST.</span>
+
+<span class="sd">    python3 depth_in_harvest.py HARVEST.webm DEPTH_composite.png</span>
+
+<span class="sd">HOW. HARVEST shows one pixel of a picture in each frame, and every 15th frame repeats the one</span>
+<span class="sd">before. The program takes the first 172 rows from the video, leaves the repeats out, and</span>
+<span class="sd">compares them, pixel by pixel, with the picture that Tomas F made from the clips of DEPTH on</span>
+<span class="sd">Twitter. A pixel agrees if red, green and blue are all within 12 levels of 255.</span>
+
+<span class="sd">CONTROL. The picture of DEPTH moved to 200 wrong places in the same 172 rows. Black pixels agree by</span>
+<span class="sd">chance in many places, so in the control only those that are not black in DEPTH are counted.</span>
+
+<span class="sd">NEEDED. Python 3, numpy, Pillow, ffmpeg and two files. Nothing is downloaded here.</span>
+<span class="sd">  HARVEST.webm          389 MB, from the Internet Archive. Its first quarter is read</span>
+<span class="sd">  DEPTH_composite.png   tomasf.se/projects/semi/DEPTH_composite.png, 700 x 172 pixels, empty where</span>
+<span class="sd">                        a clip was not found</span>
+
+<span class="sd">EXPECTED. 118,986 of 118,988 pixels agree, and the two others differ by 13 levels. In wrong</span>
+<span class="sd">places at most 8.3% of the pixels that are not black agree.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+WIDTH, ROWS = <span class="mi">700</span>, <span class="mi">172</span>
+GROUP = <span class="mi">15</span>                                     <span class="c1"># one frame in so many is a repeat</span>
+NEAR = <span class="mi">12</span>                                      <span class="c1"># levels of 255</span>
+BLACK = <span class="mi">40</span>
+
+
+<span class="k">def</span> <span class="nf">read_colours</span>(video, frames):
+    <span class="sd">&quot;&quot;&quot;One color for each frame. The median of the frame ignores its stray dots.&quot;&quot;&quot;</span>
+    size = subprocess.run([<span class="s2">&quot;ffprobe&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-select_streams&quot;</span>, <span class="s2">&quot;v:0&quot;</span>, <span class="s2">&quot;-show_entries&quot;</span>,
+                           <span class="s2">&quot;stream=width,height&quot;</span>, <span class="s2">&quot;-of&quot;</span>, <span class="s2">&quot;csv=p=0&quot;</span>, video],
+                          stdout=subprocess.PIPE, check=<span class="kc">True</span>, text=<span class="kc">True</span>).stdout
+    width, height = (int(number) <span class="k">for</span> number <span class="ow">in</span> size.strip().split(<span class="s2">&quot;,&quot;</span>)[:<span class="mi">2</span>])
+    process = subprocess.Popen([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-threads&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video,
+                                <span class="s2">&quot;-frames:v&quot;</span>, str(frames), <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>,
+                                <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                               stdout=subprocess.PIPE)
+    colours = np.zeros((frames, <span class="mi">3</span>), np.int16)
+    <span class="k">for</span> k <span class="ow">in</span> range(frames):                    <span class="c1"># one frame at a time, to save memory</span>
+        frame = process.stdout.read(width * height * <span class="mi">3</span>)
+        <span class="k">if</span> len(frame) &lt; width * height * <span class="mi">3</span>:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The video has only </span>{k}<span class="s2"> frames, and </span>{frames}<span class="s2"> are needed. Is it HARVEST?&quot;</span>)
+        colours[k] = np.median(np.frombuffer(frame, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>)
+    <span class="k">return</span> colours
+
+
+<span class="k">def</span> <span class="nf">leave_out_repeats</span>(colours):
+    <span class="sd">&quot;&quot;&quot;The place in every 15 at which the color changes least is the repeat.&quot;&quot;&quot;</span>
+    change = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).mean(axis=<span class="mi">1</span>)
+    places = np.arange(<span class="mi">1</span>, len(colours)) % GROUP
+    changes = [change[places == place].mean() <span class="k">for</span> place <span class="ow">in</span> range(GROUP)]
+    repeat = int(np.argmin(changes))
+    print(<span class="sa">f</span><span class="s2">&quot;every </span>{GROUP}<span class="s2">th frame of HARVEST, number </span>{repeat}<span class="s2"> of the group, changes the color by &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{changes[repeat]:<span class="s2">.2f</span>}<span class="s2"> levels, the others by </span>{np.median(changes):<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    <span class="k">return</span> colours[np.arange(len(colours)) % GROUP != repeat]
+
+
+<span class="k">def</span> <span class="nf">share_that_agrees</span>(harvest, depth, counted):
+    <span class="k">return</span> (np.abs(harvest - depth).max(axis=<span class="mi">2</span>) &lt;= NEAR)[counted].mean()
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, composite):
+    colours = leave_out_repeats(read_colours(video, WIDTH * ROWS * GROUP // (GROUP - <span class="mi">1</span>)))
+    harvest = colours.reshape(ROWS, WIDTH, <span class="mi">3</span>)
+    picture = np.asarray(Image.open(composite).convert(<span class="s2">&quot;RGBA&quot;</span>)).astype(np.int16)
+    <span class="k">if</span> picture.shape[:<span class="mi">2</span>] != (ROWS, WIDTH):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{composite!r}<span class="s2"> is not </span>{WIDTH}<span class="s2"> x </span>{ROWS}<span class="s2"> pixels&quot;</span>)
+    depth, known = picture[..., :<span class="mi">3</span>], picture[..., <span class="mi">3</span>] &gt; <span class="mi">0</span>
+    differences = np.abs(harvest - depth).max(axis=<span class="mi">2</span>)[known]
+    print(<span class="sa">f</span><span class="s2">&quot;in place: </span>{(differences &lt;= NEAR).sum():<span class="s2">,</span>}<span class="s2"> of the </span>{known.sum():<span class="s2">,</span>}<span class="s2"> known pixels agree. &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;The largest difference is </span>{differences.max()}<span class="s2"> levels&quot;</span>)
+    bright = known &amp; (depth.max(axis=<span class="mi">2</span>) &gt; BLACK)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    shares = []
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>):
+        moves = (int(random.integers(<span class="mi">3</span>, ROWS - <span class="mi">3</span>)), int(random.integers(<span class="mi">0</span>, WIDTH)))
+        shares.append(share_that_agrees(np.roll(harvest, moves, axis=(<span class="mi">0</span>, <span class="mi">1</span>)), depth, bright))
+    print(<span class="sa">f</span><span class="s2">&quot;CONTROL, 200 wrong places: of the </span>{bright.sum():<span class="s2">,</span>}<span class="s2"> pixels that are not black at most &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{max(shares):<span class="s2">.1%</span>}<span class="s2"> agree, typically </span>{np.median(shares):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   in place, the same pixels: </span>{share_that_agrees(harvest, depth, bright):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">3</span>:
+        sys.exit(print(__doc__))
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2">. Without arguments the program prints help.&quot;</span>)
+    main(*sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="two_directions.py"><meta property="og:description" content="Asks whether other pictures of the channel have two slanted directions, as BROTHER has."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brother/two_directions.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>two_directions.py · Unfavorable Semicircle</title><meta name="description" content="Asks whether other pictures of the channel have two slanted directions, as BROTHER has.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brother/">checks/brother/</a></p><h1>two_directions.py</h1><p>Asks whether other pictures of the channel have two slanted directions, as BROTHER has.</p><p class="dim">75 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brother/two_directions.py">Open the plain file</a> · <button type="button" class="site-save" data-save="two_directions.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Asks whether other pictures of the channel have two slanted directions, as BROTHER has.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 two_directions.py BROTHER-picture.png LOCK-picture.png PORT-picture.png ...</span>
+
+<span class="sd">The pictures are written by picture_size.py from the videos.</span>
+
+<span class="sd">BACKGROUND. The lines of BROTHER run at 45 and 135 degrees, so that the picture looks level when it is</span>
+<span class="sd">turned. This program applies the first step of slanted_lines.py to any picture.</span>
+
+<span class="sd">HOW. The largest square in the middle of the picture is cut into overlapping tiles of 64 pixels, and</span>
+<span class="sd">the strength of the detail along each of 180 directions is measured in each tile. The strongest</span>
+<span class="sd">direction is noted, taken out, and the strongest of the rest noted as well. 0 is level and 90</span>
+<span class="sd">upright.</span>
+
+<span class="sd">THE RULE. A picture counts as BROTHER does if both directions are stronger than their control, stand</span>
+<span class="sd">at right angles to within 3 degrees, and lie more than 5 degrees from level and upright.</span>
+
+<span class="sd">CONTROL. The tiles are turned at random against each other, 1,000 times. The limit is what 99 of 100</span>
+<span class="sd">of these cases stay under. BROTHER itself is the control that the rule finds what it should.</span>
+
+<span class="sd">EXPECTED. &quot;two slanted directions&quot; for BROTHER only.</span>
+
+<span class="sd">LIMITS. The method is weak: of 20 pictures that this project turned for a test, a longer form of it</span>
+<span class="sd">recognized four. GOLDEN and HARVEST consist of panels and need to be taken apart first; the</span>
+<span class="sd">longer program did so (analysis/turned/measure.py). Nothing here excludes a turned picture without</span>
+<span class="sd">straight lines.</span>
+
+<span class="sd">Needs Python 3, numpy and Pillow, and slanted_lines.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">import</span> slanted_lines <span class="k">as</span> steps
+
+
+<span class="k">def</span> <span class="nf">two_directions</span>(grey):
+    <span class="sd">&quot;&quot;&quot;Both directions, each with its strength and its control.&quot;&quot;&quot;</span>
+    rows = steps.strength_by_direction(grey)
+    side = int(np.sqrt(len(rows)))
+    block = (np.arange(side)[:, <span class="kc">None</span>] // <span class="mi">4</span> * <span class="mi">100</span> + np.arange(side) // <span class="mi">4</span>).ravel()
+    block = np.unique(block, return_inverse=<span class="kc">True</span>)[<span class="mi">1</span>]          <span class="c1"># 4 x 4 tiles are turned together</span>
+    first = steps.strongest(rows, block)
+    near = np.abs((np.arange(<span class="mi">180</span>) - first[<span class="mi">0</span>] + <span class="mi">90</span>) % <span class="mi">180</span> - <span class="mi">90</span>) &lt;= <span class="mi">15</span>
+    rest = rows / rows[:, ~near].mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+    rest[:, near] = <span class="mi">1</span>
+    <span class="k">return</span> first, steps.strongest(rest, block)
+
+
+<span class="k">def</span> <span class="nf">main</span>(names):
+    print(<span class="s2">&quot;picture                 first direction            second direction&quot;</span>)
+    <span class="k">for</span> name <span class="ow">in</span> names:
+        grey = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float).mean(axis=<span class="mi">2</span>)
+        steps.SIZE = min(grey.shape) // steps.STEP * steps.STEP
+        top, left = ((length - steps.SIZE) // <span class="mi">2</span> <span class="k">for</span> length <span class="ow">in</span> grey.shape)
+        found = two_directions(grey[top:top + steps.SIZE, left:left + steps.SIZE])
+        angles = [direction <span class="k">for</span> direction, _, _ <span class="ow">in</span> found]
+        clear = all(strength &gt; limit <span class="k">for</span> _, strength, limit <span class="ow">in</span> found)
+        square = abs(abs(angles[<span class="mi">0</span>] - angles[<span class="mi">1</span>]) - <span class="mi">90</span>) &lt;= <span class="mi">3</span>
+        slanted = all(<span class="mi">5</span> &lt; angle % <span class="mi">90</span> &lt; <span class="mi">85</span> <span class="k">for</span> angle <span class="ow">in</span> angles)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(name):<span class="s2">22</span>}<span class="s2"> &quot;</span> + <span class="s2">&quot;   &quot;</span>.join(
+            <span class="sa">f</span><span class="s2">&quot;</span>{direction:<span class="s2">3</span>}<span class="s2"> degrees, </span>{strength:<span class="s2">.2f</span>}<span class="s2"> (</span>{limit:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>
+            <span class="k">for</span> direction, strength, limit <span class="ow">in</span> found)
+            + (<span class="s2">&quot;   two slanted directions&quot;</span> <span class="k">if</span> clear <span class="ow">and</span> square <span class="ow">and</span> slanted <span class="k">else</span> <span class="s2">&quot;   no&quot;</span>),
+            flush=<span class="kc">True</span>)
+    print(<span class="s2">&quot;in parentheses: the CONTROL, tiles turned at random&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> all(os.path.isfile(name) <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

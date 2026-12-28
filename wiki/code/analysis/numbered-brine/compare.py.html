@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="compare.py"><meta property="og:description" content="Are the ten numbered videos of July 2016 the BRINE videos again?"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/numbered-brine/compare.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>compare.py · Unfavorable Semicircle</title><meta name="description" content="Are the ten numbered videos of July 2016 the BRINE videos again?">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/numbered-brine/">analysis/numbered-brine/</a></p><h1>compare.py</h1><p>Are the ten numbered videos of July 2016 the BRINE videos again?</p><p class="dim">35 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/numbered-brine/compare.py">Open the plain file</a> · <button type="button" class="site-save" data-save="compare.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/numbered-second-channel.html">Ten numbered videos</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Are the ten numbered videos of July 2016 the BRINE videos again?</span>
+<span class="sd">Reduces each numbered video to one average colour per frame, as viewer/composites.py does for BRINE, and compares it with</span>
+<span class="sd">all 16 BRINE videos, frame by frame: brightness, and each channel after the colours are mirrored green to magenta.</span>
+<span class="sd">Run: python3 -I analysis/numbered-brine/compare.py      (from the project folder; about a minute)&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, os, subprocess, json
+<span class="kn">import</span> numpy <span class="k">as</span> np
+V = <span class="s2">&quot;archive-org/unfavorablesemicircle_201912/youtube2/&quot;</span>
+ORDER = <span class="s2">&quot;260265 673624 160096 629096 544105 537539 953125 254167 347862 113450&quot;</span>.split()
+CACHE = os.environ.get(<span class="s2">&quot;NB_CACHE&quot;</span>, <span class="s2">&quot;/tmp/numbered-brine/&quot;</span>); os.makedirs(CACHE, exist_ok=<span class="kc">True</span>)      <span class="c1"># reduced videos, made again when missing</span>
+
+
+<span class="k">def</span> <span class="nf">numbered</span>(n):
+    c = CACHE + n + <span class="s2">&quot;.rgb&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(c):
+        subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-y&quot;</span>, <span class="s2">&quot;-i&quot;</span>, glob.glob(V + n + <span class="s2">&quot;-*&quot;</span>)[<span class="mi">0</span>], <span class="s2">&quot;-vf&quot;</span>, <span class="s2">&quot;scale=1:1:flags=area&quot;</span>, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, c], check=<span class="kc">True</span>)
+    <span class="k">return</span> np.fromfile(c, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">corr</span>(a, b):
+    n = min(len(a), len(b)); <span class="k">return</span> np.corrcoef(a[:n], b[:n])[<span class="mi">0</span>, <span class="mi">1</span>]
+
+
+audio = {}
+<span class="k">for</span> v <span class="ow">in</span> json.load(open(<span class="s2">&quot;viewer/web/manifest.json&quot;</span>))[<span class="s2">&quot;videos&quot;</span>]:
+    <span class="k">if</span> v[<span class="s2">&quot;coll&quot;</span>] == <span class="s2">&quot;brine&quot;</span>: audio.setdefault(v[<span class="s2">&quot;audio&quot;</span>], []).append(<span class="s2">&quot;BRINE &quot;</span> + v[<span class="s2">&quot;slug&quot;</span>])
+sound = {v[<span class="s2">&quot;slug&quot;</span>][<span class="mi">9</span>:]: v[<span class="s2">&quot;audio&quot;</span>] <span class="k">for</span> v <span class="ow">in</span> json.load(open(<span class="s2">&quot;viewer/web/manifest.json&quot;</span>))[<span class="s2">&quot;videos&quot;</span>] <span class="k">if</span> v[<span class="s2">&quot;slug&quot;</span>].startswith(<span class="s2">&quot;numbered-&quot;</span>)}
+B = [np.fromfile(<span class="sa">f</span><span class="s2">&quot;viewer/composites/brine/</span>{i}<span class="s2">.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float) <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">16</span>)]
+<span class="k">for</span> n <span class="ow">in</span> ORDER:
+    a = numbered(n)
+    r = [corr(a.mean(<span class="mi">1</span>), b.mean(<span class="mi">1</span>)) <span class="k">for</span> b <span class="ow">in</span> B]
+    o = np.argsort(r)[::-<span class="mi">1</span>]
+    b = B[o[<span class="mi">0</span>]]; m = min(len(a), len(b))
+    ch = <span class="s2">&quot; &quot;</span>.join(<span class="s2">&quot;</span>%s<span class="s2">-</span>%s<span class="s2"> </span>%+.2f<span class="s2">&quot;</span> % (p, q, corr(a[:, i], b[:, j])) <span class="k">for</span> i, p <span class="ow">in</span> enumerate(<span class="s2">&quot;RGB&quot;</span>) <span class="k">for</span> j, q <span class="ow">in</span> enumerate(<span class="s2">&quot;RGB&quot;</span>))
+    ctl = max(abs(corr(np.roll(a[:m].mean(<span class="mi">1</span>), s), b[:m].mean(<span class="mi">1</span>))) <span class="k">for</span> s <span class="ow">in</span> np.random.default_rng(<span class="mi">1</span>).integers(<span class="mi">50</span>, m - <span class="mi">50</span>, <span class="mi">200</span>))
+    print(n, len(a), <span class="s2">&quot;frames | same soundtrack:&quot;</span>, audio.get(sound[n]), <span class="s2">&quot;| brightness best: BRINE </span>%d<span class="s2"> </span>%.3f<span class="s2">, next BRINE </span>%d<span class="s2"> </span>%.3f<span class="s2">, slid out of step </span>%.3f<span class="s2"> |&quot;</span> % (o[<span class="mi">0</span>], r[o[<span class="mi">0</span>]], o[<span class="mi">1</span>], r[o[<span class="mi">1</span>]], ctl), ch)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

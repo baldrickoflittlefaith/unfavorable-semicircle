@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="get_fonts.py"><meta property="og:description" content="Downloads the 20 font files with which small texts in the videos were compared, and puts them into analysis/ramps/data/fonts."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/tools/get_fonts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>get_fonts.py · Unfavorable Semicircle</title><meta name="description" content="Downloads the 20 font files with which small texts in the videos were compared, and puts them into analysis/ramps/data/fonts.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../viewer.html">Player</a><a href="../../../viewer.html#composites">Composite maker</a><a href="../../../3d.html">3D viewer</a><a href="../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../wiki/files.html">All project files</a> › <a href="../../../wiki/files.html#tools/">tools/</a></p><h1>get_fonts.py</h1><p>Downloads the 20 font files with which small texts in the videos were compared, and puts them into analysis/ramps/data/fonts.</p><p class="dim">195 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/tools/get_fonts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="get_fonts.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../wiki/downloading.html">Downloading the videos</a></li><li><a href="../../../wiki/golden.html">GOLDEN</a></li><li><a href="../../../wiki/tools.html">Tools</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../wiki/test-log-colours.html#are-the-marks-under-brothers-bars-very-small-digits">Are the marks under BROTHER&#x27;s bars very small digits?</a></li><li><a href="../../../wiki/test-log-colours.html#what-are-the-colors-in-moth-fend-dual-locus-breadth-and-golden">What are the colors in MOTH, FEND, DUAL, LOCUS, BREADTH and GOLDEN?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/usr/bin/env python3
+<span class="sd">&quot;&quot;&quot;Downloads the 20 font files with which small texts in the videos were compared, and puts them into analysis/ramps/data/fonts.</span>
+
+<span class="sd">    python3 tools/get_fonts.py                fetches the fonts that are missing, 20 MB to download</span>
+<span class="sd">    python3 tools/get_fonts.py --list         shows the fonts with version, license and address. Fetches nothing</span>
+<span class="sd">    python3 tools/get_fonts.py --to FOLDER    writes them into another folder</span>
+
+<span class="sd">The fonts are free, but they are other people&#39;s work, so the repository does not hold them. Each comes from the project that</span>
+<span class="sd">makes it, or from the package archive of Arch Linux, in a fixed version. All 20 are exactly the files used in the tests: the</span>
+<span class="sd">SHA-256 of every archive and of every font is compared with the table below. A font that is there and right is not fetched</span>
+<span class="sd">again. Only the fonts named are taken out of an archive, and nothing else of it is written to the disk.</span>
+
+<span class="sd">They are read by analysis/ramps/golden_text.py, golden_words.py and golden_drawn.py there, by analysis/bar-digits/draw.py, and</span>
+<span class="sd">by checks/harvest/art_line.py (DejaVuSans.ttf).</span>
+
+<span class="sd">Other programs in analysis/, most of them for drawing figures, look for fonts under /usr/share/fonts, at the places where Arch</span>
+<span class="sd">Linux has them. They need the packages ttf-dejavu, ttf-liberation and noto-fonts; a few tests also need ttf-droid,</span>
+<span class="sd">ttf-inconsolata, gsfonts, adobe-source-sans-fonts and adwaita-fonts. Other systems have the same fonts in other folders, and</span>
+<span class="sd">the path in the program must then be changed. Tests that take every installed font give other numbers on another computer.</span>
+
+<span class="sd">Verdana belongs to Microsoft and is not fetched. The tests that use it (analysis/golden-page/v2/text.py and</span>
+<span class="sd">analysis/verdana-search) need a copy of your own; Windows and macOS contain it.</span>
+
+<span class="sd">Needs Python 3.9 or later and nothing else. Two of the archives are packed with Zstandard, which Python can undo from version</span>
+<span class="sd">3.14. An older Python needs the program zstd, or bsdtar, for these two.&quot;&quot;&quot;</span>
+<span class="kn">import</span> argparse
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> io
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> tarfile
+<span class="kn">import</span> time
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zipfile
+<span class="kn">from</span> pathlib <span class="kn">import</span> Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FOLDER = ROOT / <span class="s2">&quot;analysis/ramps/data/fonts&quot;</span>
+AGENT = <span class="s2">&quot;get_fonts.py (Python)&quot;</span>                            <span class="c1"># what the servers are told. No person and no address</span>
+PAUSE = <span class="mi">2</span>                                                  <span class="c1"># seconds between two requests</span>
+
+ARCH = <span class="s2">&quot;https://archive.archlinux.org/packages/&quot;</span>
+NOTO = <span class="s2">&quot;https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/&quot;</span>
+OFL = <span class="s2">&quot;SIL Open Font License 1.1&quot;</span>
+
+<span class="c1"># Version, license, address, bytes and SHA-256 of what is downloaded, folder inside it (None: the download is the font itself),</span>
+<span class="c1"># and the fonts with their SHA-256.</span>
+SOURCES = [
+    (<span class="s2">&quot;DejaVu 2.37+18+g9b5d1b2f, Arch Linux package 8&quot;</span>, <span class="s2">&quot;Bitstream Vera license, with changes in the public domain&quot;</span>,
+     ARCH + <span class="s2">&quot;t/ttf-dejavu/ttf-dejavu-2.37%2B18%2Bg9b5d1b2f-8-any.pkg.tar.zst&quot;</span>, <span class="mi">2734601</span>,
+     <span class="s2">&quot;d46da489e776dd3d74def85d6d613509db408e9de7a7e3445c63832fd3798e65&quot;</span>, <span class="s2">&quot;usr/share/fonts/TTF/&quot;</span>, {
+         <span class="s2">&quot;DejaVuSans-Bold.ttf&quot;</span>: <span class="s2">&quot;b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f&quot;</span>,
+         <span class="s2">&quot;DejaVuSans.ttf&quot;</span>: <span class="s2">&quot;6038a160b491e121c1f12c7bccb4a9c8730296e3adc1086a059404ed84b7451c&quot;</span>,
+         <span class="s2">&quot;DejaVuSansCondensed-Bold.ttf&quot;</span>: <span class="s2">&quot;586556501565e46ad356a5efcc2f6e81375230323ad5a2a1c4cc8211a6c5ef2e&quot;</span>,
+         <span class="s2">&quot;DejaVuSansCondensed.ttf&quot;</span>: <span class="s2">&quot;309fbf4d74e8ed6884269716677d45811dcb2d8edea13d7df31efda4807d2df5&quot;</span>,
+         <span class="s2">&quot;DejaVuSansMono.ttf&quot;</span>: <span class="s2">&quot;b5babc084554ebdd142fe099d8b7c573ff161738bca913723d3e84f5c3df1c78&quot;</span>,
+         <span class="s2">&quot;DejaVuSerif-Bold.ttf&quot;</span>: <span class="s2">&quot;8061b471398f4903262c0050d2c9eeb96a78bdbaee759710fe1cec9386bfbe03&quot;</span>,
+         <span class="s2">&quot;DejaVuSerif.ttf&quot;</span>: <span class="s2">&quot;ae665174c5b7fdb9b457d112db098cbe651dff847bfcf8bcb711172856d0c6b1&quot;</span>,
+     }),
+    (<span class="s2">&quot;Liberation 2.1.5, Arch Linux package 2&quot;</span>, OFL,
+     ARCH + <span class="s2">&quot;t/ttf-liberation/ttf-liberation-2.1.5-2-any.pkg.tar.zst&quot;</span>, <span class="mi">1603926</span>,
+     <span class="s2">&quot;cf3c0ae816f6086fc29481e6d82a928d35abde22924fb8cd936f13dd9fe4bd05&quot;</span>, <span class="s2">&quot;usr/share/fonts/liberation/&quot;</span>, {
+         <span class="s2">&quot;LiberationMono-Bold.ttf&quot;</span>: <span class="s2">&quot;1d8d631105d4cb6c562a0d90f591d6393007d71350c089aec81c37dc8da293ed&quot;</span>,
+         <span class="s2">&quot;LiberationMono-Regular.ttf&quot;</span>: <span class="s2">&quot;47ed5b5fcfe6b3c9228937b05de9c769f5fa55b777d539af0f65172f0a24c90b&quot;</span>,
+         <span class="s2">&quot;LiberationSans-Bold.ttf&quot;</span>: <span class="s2">&quot;769673c4355020b1e28a14c366a152da410ab6b16239fe883ebc35b73624835b&quot;</span>,
+         <span class="s2">&quot;LiberationSans-Regular.ttf&quot;</span>: <span class="s2">&quot;baccc64becc3eb7d104b7c84d99f5314a0a1f896e2b3ea6c2f22fc08d2003bee&quot;</span>,
+         <span class="s2">&quot;LiberationSerif-Bold.ttf&quot;</span>: <span class="s2">&quot;28f2d4300ee366d1ff9ca95df967a27e77987c87857fad0d9c85034405aae39d&quot;</span>,
+         <span class="s2">&quot;LiberationSerif-Regular.ttf&quot;</span>: <span class="s2">&quot;86b9ea1c2f41bed9d7c09ccad4abc2894b33df5de60e5bbbece5d48610911870&quot;</span>,
+     }),
+    (<span class="s2">&quot;Droid Sans of 2012-10-17, Arch Linux package 7&quot;</span>, <span class="s2">&quot;Apache License 2.0&quot;</span>,
+     ARCH + <span class="s2">&quot;t/ttf-droid/ttf-droid-20121017-7-any.pkg.tar.xz&quot;</span>, <span class="mi">3704044</span>,
+     <span class="s2">&quot;12a96b41cdd12f0720ae8bd810f723f4605153c0ae96b609350827a3ab25559f&quot;</span>, <span class="s2">&quot;usr/share/fonts/droid/&quot;</span>, {
+         <span class="s2">&quot;DroidSans-Bold.ttf&quot;</span>: <span class="s2">&quot;2f529a3e60c007979d95d29794c3660694217fb882429fb33919d2245fe969e9&quot;</span>,
+     }),
+    (<span class="s2">&quot;Hack 3.003&quot;</span>, <span class="s2">&quot;MIT License and Bitstream Vera license&quot;</span>,
+     <span class="s2">&quot;https://github.com/source-foundry/Hack/releases/download/v3.003/Hack-v3.003-ttf.tar.xz&quot;</span>, <span class="mi">360136</span>,
+     <span class="s2">&quot;d9ed5d0a07525c7e7bd587b4364e4bc41021dd668658d09864453d9bb374a78d&quot;</span>, <span class="s2">&quot;./&quot;</span>, {
+         <span class="s2">&quot;Hack-Bold.ttf&quot;</span>: <span class="s2">&quot;5bbf531eff7f8a0c2559c9a0656718e2828a012a9b1f60b5f54006d59a4de8d4&quot;</span>,
+     }),
+    (<span class="s2">&quot;Source Sans Pro 3.006&quot;</span>, OFL,
+     <span class="s2">&quot;https://github.com/adobe-fonts/source-sans/releases/download/3.006R/source-sans-pro-3.006R.zip&quot;</span>, <span class="mi">9935058</span>,
+     <span class="s2">&quot;b22c7a4c45050ed8ae1b5293a9fd3b886d6f5150eb1e2ded429b9a11ac1602c5&quot;</span>, <span class="s2">&quot;source-sans-pro-3.006R/OTF/&quot;</span>, {
+         <span class="s2">&quot;SourceSansPro-Black.otf&quot;</span>: <span class="s2">&quot;024579a918bd01d2cef7a616d85be994f8a3fa0d51f0cd0484e3eda98a163bf7&quot;</span>,
+         <span class="s2">&quot;SourceSansPro-Bold.otf&quot;</span>: <span class="s2">&quot;daccddbe3dd60fe10f6e8a785eda187925da6b611141024dffa43626998dfc7c&quot;</span>,
+     }),
+    (<span class="s2">&quot;Nimbus Sans Narrow, URW base 35 fonts 20200910&quot;</span>, <span class="s2">&quot;GNU Affero General Public License 3, with an exception for documents&quot;</span>,
+     <span class="s2">&quot;https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/20200910/fonts/NimbusSansNarrow-Bold.otf&quot;</span>, <span class="mi">81340</span>,
+     <span class="s2">&quot;6d7cec07f5a9035e208532dab35a51312aef4a7f26eb524dd614c9fcd97c3264&quot;</span>, <span class="kc">None</span>, {
+         <span class="s2">&quot;NimbusSansNarrow-Bold.otf&quot;</span>: <span class="s2">&quot;6d7cec07f5a9035e208532dab35a51312aef4a7f26eb524dd614c9fcd97c3264&quot;</span>,
+     }),
+    (<span class="s2">&quot;Noto Sans Black, Noto release 2026.12.01&quot;</span>, OFL,
+     NOTO + <span class="s2">&quot;NotoSans-Black.ttf&quot;</span>, <span class="mi">646360</span>,
+     <span class="s2">&quot;5d4d9e0ded710a4603e10afebfce2c2d56fa0d216890e8915511d2a53a004c1c&quot;</span>, <span class="kc">None</span>, {
+         <span class="s2">&quot;NotoSans-Black.ttf&quot;</span>: <span class="s2">&quot;5d4d9e0ded710a4603e10afebfce2c2d56fa0d216890e8915511d2a53a004c1c&quot;</span>,
+     }),
+    (<span class="s2">&quot;Noto Sans Bold, Noto release 2026.12.01&quot;</span>, OFL,
+     NOTO + <span class="s2">&quot;NotoSans-Bold.ttf&quot;</span>, <span class="mi">631484</span>,
+     <span class="s2">&quot;1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913&quot;</span>, <span class="kc">None</span>, {
+         <span class="s2">&quot;NotoSans-Bold.ttf&quot;</span>: <span class="s2">&quot;1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913&quot;</span>,
+     }),
+]
+
+
+<span class="k">class</span> <span class="nc">Failed</span>(Exception):
+    <span class="sd">&quot;&quot;&quot;This source cannot be used; the reason is the text.&quot;&quot;&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">sha256</span>(data):
+    <span class="k">return</span> hashlib.sha256(data).hexdigest()
+
+
+<span class="k">def</span> <span class="nf">download</span>(address, size, check):
+    <span class="k">try</span>:
+        <span class="k">with</span> urllib.request.urlopen(urllib.request.Request(address, headers={<span class="s2">&quot;User-Agent&quot;</span>: AGENT}), timeout=<span class="mi">90</span>) <span class="k">as</span> answer:
+            data = answer.read(size + <span class="mi">1</span>)
+    <span class="k">except</span> OSError <span class="k">as</span> error:
+        <span class="k">raise</span> Failed(<span class="sa">f</span><span class="s2">&quot;the download failed: </span>{error}<span class="s2">&quot;</span>)
+    <span class="k">if</span> len(data) != size <span class="ow">or</span> sha256(data) != check:
+        <span class="k">raise</span> Failed(<span class="s2">&quot;the download is not the file that is expected&quot;</span>)
+    <span class="k">return</span> data
+
+
+<span class="k">def</span> <span class="nf">without_zstandard</span>(data):
+    <span class="sd">&quot;&quot;&quot;The .tar inside a .tar.zst, or None if neither this Python nor the program zstd can undo it.&quot;&quot;&quot;</span>
+    <span class="k">try</span>:
+        <span class="kn">from</span> compression <span class="kn">import</span> zstd
+        <span class="k">return</span> zstd.decompress(data)
+    <span class="k">except</span> ImportError:
+        <span class="k">if</span> program := shutil.which(<span class="s2">&quot;zstd&quot;</span>):
+            <span class="k">return</span> subprocess.run([program, <span class="s2">&quot;-dc&quot;</span>], input=data, stdout=subprocess.PIPE, check=<span class="kc">True</span>).stdout
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span> <span class="nf">take</span>(address, data, path):
+    <span class="sd">&quot;&quot;&quot;The bytes of one file in an archive. Nothing is unpacked to the disk.&quot;&quot;&quot;</span>
+    <span class="k">if</span> address.endswith(<span class="s2">&quot;.zip&quot;</span>):
+        <span class="k">with</span> zipfile.ZipFile(io.BytesIO(data)) <span class="k">as</span> archive:
+            <span class="k">return</span> archive.read(path)
+    <span class="k">if</span> address.endswith(<span class="s2">&quot;.zst&quot;</span>):
+        tar = without_zstandard(data)
+        <span class="k">if</span> tar <span class="ow">is</span> <span class="kc">None</span>:
+            program = shutil.which(<span class="s2">&quot;bsdtar&quot;</span>) <span class="ow">or</span> shutil.which(<span class="s2">&quot;tar&quot;</span>)
+            out = program <span class="ow">and</span> subprocess.run([program, <span class="s2">&quot;-xOf&quot;</span>, <span class="s2">&quot;-&quot;</span>, path], input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+            <span class="k">if</span> <span class="ow">not</span> out:
+                <span class="k">raise</span> Failed(<span class="s2">&quot;unpacking needs Python 3.14 or later, or the program zstd or bsdtar&quot;</span>)
+            <span class="k">return</span> out
+        data = tar
+    <span class="k">with</span> tarfile.open(fileobj=io.BytesIO(data)) <span class="k">as</span> archive:
+        <span class="k">return</span> archive.extractfile(path).read()
+
+
+<span class="k">def</span> <span class="nf">main</span>():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument(<span class="s2">&quot;--list&quot;</span>, action=<span class="s2">&quot;store_true&quot;</span>, help=<span class="s2">&quot;show the fonts and fetch nothing&quot;</span>)
+    p.add_argument(<span class="s2">&quot;--to&quot;</span>, type=Path, default=FOLDER, metavar=<span class="s2">&quot;FOLDER&quot;</span>, help=<span class="s2">&quot;write the fonts into this folder&quot;</span>)
+    a = p.parse_args()
+    good = <span class="k">lambda</span> name, check: (a.to / name).is_file() <span class="ow">and</span> sha256((a.to / name).read_bytes()) == check
+    failed = asked = <span class="mi">0</span>
+    <span class="k">for</span> version, terms, address, size, check, inside, fonts <span class="ow">in</span> SOURCES:
+        missing = {n: c <span class="k">for</span> n, c <span class="ow">in</span> fonts.items() <span class="k">if</span> <span class="ow">not</span> good(n, c)}
+        <span class="k">if</span> a.list:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{version}<span class="s2">. License: </span>{terms}\n<span class="s2">  </span>{address}<span class="s2"> (</span>{size / <span class="mf">1e6</span>:<span class="s2">.1f</span>}<span class="s2"> MB)&quot;</span>)
+            <span class="k">for</span> n <span class="ow">in</span> fonts:
+                print(<span class="sa">f</span><span class="s2">&quot;    </span>{n:<span class="s2">30</span>}{<span class="s1">&#39;missing&#39;</span> <span class="k">if</span> n <span class="ow">in</span> missing <span class="k">else</span> <span class="s1">&#39;here&#39;</span>}<span class="s2">&quot;</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="ow">not</span> missing:
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{version}<span class="s2">: here&quot;</span>)
+            <span class="k">continue</span>
+        <span class="k">if</span> asked:
+            time.sleep(PAUSE)
+        asked += <span class="mi">1</span>
+        <span class="k">try</span>:
+            data = download(address, size, check)
+            <span class="k">for</span> n, c <span class="ow">in</span> missing.items():
+                font = data <span class="k">if</span> inside <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> take(address, data, inside + n)
+                <span class="k">if</span> sha256(font) != c:
+                    <span class="k">raise</span> Failed(<span class="sa">f</span><span class="s2">&quot;</span>{n}<span class="s2"> is not the file that was used&quot;</span>)
+                a.to.mkdir(parents=<span class="kc">True</span>, exist_ok=<span class="kc">True</span>)
+                part = a.to / (n + <span class="s2">&quot;.part&quot;</span>)
+                part.write_bytes(font)
+                os.replace(part, a.to / n)
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{version}<span class="s2">: </span>{<span class="s1">&#39;, &#39;</span>.join(missing)}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+        <span class="k">except</span> (Failed, KeyError, tarfile.TarError, zipfile.BadZipFile, subprocess.CalledProcessError) <span class="k">as</span> error:
+            failed += len(missing)
+            print(<span class="sa">f</span><span class="s2">&quot;</span>{version}<span class="s2">: NOT FETCHED, </span>{error}\n<span class="s2">  </span>{address}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    <span class="k">if</span> <span class="ow">not</span> a.list:
+        total = sum(len(s[-<span class="mi">1</span>]) <span class="k">for</span> s <span class="ow">in</span> SOURCES)
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{total - failed}<span class="s2"> of </span>{total}<span class="s2"> fonts are in </span>{a.to}<span class="s2">, each with the SHA-256 of the file that was used&quot;</span>)
+    <span class="k">return</span> <span class="mi">1</span> <span class="k">if</span> failed <span class="k">else</span> <span class="mi">0</span>
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    sys.exit(main())
+</pre></div>
+<footer><a href="../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

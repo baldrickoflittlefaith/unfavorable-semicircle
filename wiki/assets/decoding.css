@@ -1,0 +1,32 @@
+/* "Decoding, step by step" (/wiki/decoding). Without scripts none of the interactive parts exist, and every step is shown in full. */
+.dc { margin: 20px 0 48px; }
+.dc-live { border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px 16px; scroll-margin-top: 10px; }
+.dc-step h3 { margin: 22px 0 6px; font-size: 20px; scroll-margin-top: 10px; } .dc-live h3 { margin-top: 14px; }
+.dc-io { margin: 0 0 10px; color: var(--dim); font-size: 16px; } .dc-io b { font-weight: 600; color: var(--ink); } .dc-step h3:focus { outline: 0; }
+.dc-if { padding-left: 14px; border-left: 2px solid var(--line); color: #d6d6d3; }
+.dc-nav { display: flex; gap: 6px; } .dc-nav button { flex: 1 1 0; min-width: 0; padding: 5px 8px; line-height: 1.25; text-align: left; }
+.dc-nav span { display: block; font-weight: 600; } .dc-nav small { display: block; font-size: 13px; } .dc-nav [aria-pressed=true], .dc-presets [aria-pressed=true] { background: var(--ink); color: var(--bg); } .dc-nav [aria-pressed=true] small { color: var(--bg); }
+.dc-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.dc-stage { margin: 12px 0 16px; } .dc-stage > div > * { margin-bottom: 12px; } .dc-save { font-size: 15px; } .dc-stage > div > button { margin-right: 8px; } .dc-pair > div { display: flex; flex-direction: column; } .dc-pair .dc-save { order: 1; margin-top: 8px; padding: 6px 10px; }
+.dc-control { background: var(--panel); border-radius: 4px; padding: 10px 12px; } .dc-name { font-size: 16px; margin-bottom: 6px; } .dc-name output { font-weight: 650; }
+.dc-slide { display: flex; gap: 10px; align-items: center; } .dc-slide input { flex: 1; min-height: 44px; accent-color: var(--ink); } .dc-slide button { width: 44px; padding: 0; background: var(--bg); }
+.dc-presets { display: flex; flex-wrap: wrap; gap: 6px; } .dc-slide + .dc-presets { margin-top: 6px; } .dc-presets button { font-size: 15px; background: var(--bg); }
+.dc-say { margin: 0; font-variant-numeric: tabular-nums; } .dc-say b { color: #e76624; } .dc-key { color: var(--dim); font-size: 15px; line-height: 1.45; margin: 0; }
+.dc-draw { display: block; width: 100%; }
+.dc-rows { overflow: hidden; background: #000; } .dc-rows canvas { display: block; height: auto; }
+.dc-cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; font-size: 14px; line-height: 1.35; text-align: center; font-variant-numeric: tabular-nums; }
+.dc-cells div { padding: 3px 0; border: 2px solid transparent; border-radius: 4px; overflow-wrap: normal; } .dc-cells .dc-mark { border-color: #e76624; } .dc-cells i { display: block; height: 34px; margin: 0 3px 4px; border: 1px solid #55555a; } .dc-cells span { display: block; } .dc-cells span:first-of-type { color: var(--dim); font-size: 12px; } .dc-cells span:only-of-type { color: inherit; }
+.dc-space { width: 100%; aspect-ratio: 4/3; }
+.dc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .dc-pair figure { margin: 0; } .dc-pair figure img { width: 100%; cursor: auto; } .dc-pair .dc-key, .dc-pair figcaption { margin-top: 8px; }
+.dc-lines { font-size: 16px; } .dc-line > span { color: var(--dim); font-size: 15px; } .dc-line p { margin: 0 0 8px; font: 21px/1.4 ui-monospace, monospace; } .dc-line b { font-weight: 400; padding: 0 1px; color: #e76624; } .dc-line .dc-good { color: var(--ink); } .dc-word { white-space: pre-wrap; }
+.dc-codes { font-size: 15px; margin: 0; color: var(--dim); }
+.dc-page { height: 380px; margin: 0; padding: 10px; font-size: 14px; line-height: 1.25; } .dc-page i { font-style: normal; color: #55555a; } .dc-page b { font-weight: 600; } .dc-page .dc-on { color: #0c0c0c; background: #e76624; }
+.dc-text { margin: 0; white-space: pre-wrap; font-size: 15px; } .dc-text b { color: #0c0c0c; background: #e76624; }
+.dc-seq { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; font-size: 14px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; } .dc-seq span { border: 1px solid transparent; background: var(--panel); border-radius: 3px; } .dc-seq .dc-mark { border-color: #e76624; }
+.dc-stage .dc-line:has(+ .dc-read) { margin-bottom: 0; } .dc-read { margin-top: 0; font: 16px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .dc-read b, .dc-flow b { color: #0c0c0c; background: #e76624; font-weight: 400; } .dc-read i, .dc-flow i { color: #8a8a90; font-style: normal; } .dc-big { font-size: 26px; letter-spacing: .1em; }
+.dc-flow { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; line-height: 1.5; }
+@media (max-width: 620px) {
+  .dc-seq { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .dc-live { margin-inline: -8px; padding-inline: 10px; } .dc-nav small { display: none; } .dc-nav button { text-align: center; padding: 0; }
+  .dc-cells { grid-template-columns: repeat(6, minmax(0, 1fr)); } .dc-foot button { padding: 0 10px; } .dc-space { aspect-ratio: 1; } .dc-line p { font-size: 19px; } .dc-page { font-size: 12px; }
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="common.py"><meta property="og:description" content="Shared: planted solids, DUAL&#x27;s sampling, the video errors, the measure."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/dual-two-reliefs/common.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>common.py · Unfavorable Semicircle</title><meta name="description" content="Shared: planted solids, DUAL&#x27;s sampling, the video errors, the measure.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/dual-two-reliefs/">analysis/dual-two-reliefs/</a></p><h1>common.py</h1><p>Shared: planted solids, DUAL&#x27;s sampling, the video errors, the measure.</p><p class="dim">206 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/dual-two-reliefs/common.py">Open the plain file</a> · <button type="button" class="site-save" data-save="common.py" hidden>Download</button> (9 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html">Test log: pictures and their sources</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-pictures.html#can-duals-solid-be-written-as-two-height-pictures">Can DUAL&#x27;s solid be written as two height pictures?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shared: planted solids, DUAL&#39;s sampling, the video errors, the measure.  The marks are in CHECKS.txt.  Run from the project folder.&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv, os, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> scipy <span class="kn">import</span> ndimage <span class="k">as</span> nd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:<span class="mi">0</span>] = [os.path.join(HERE, <span class="s2">&quot;..&quot;</span>, d) <span class="k">for</span> d <span class="ow">in</span> (<span class="s2">&quot;dual-solid&quot;</span>, <span class="s2">&quot;dual-faces&quot;</span>)]
+_argv, sys.argv = sys.argv, [<span class="s2">&quot;x&quot;</span>, <span class="s2">&quot;.&quot;</span>]      <span class="c1"># decode.py wants an argument when it is loaded</span>
+<span class="kn">import</span> solid <span class="k">as</span> field_program
+<span class="kn">from</span> decode <span class="kn">import</span> rgb
+<span class="kn">from</span> ourvideo <span class="kn">import</span> send
+<span class="kn">from</span> work <span class="kn">import</span> SIDE, box, unit
+sys.argv = _argv
+
+H = field_program.h = SIDE / <span class="mi">256</span>            <span class="c1"># Remesh at depth 8</span>
+DENSITY = <span class="mi">197120</span> / <span class="mi">109330</span>                   <span class="c1"># DUAL&#39;s triangles on a square level (dual-solid/solid-d.txt)</span>
+SIZES, EDGE, LEAST = (<span class="mi">3</span>, <span class="mi">4</span>, <span class="mi">5</span>), <span class="mi">6</span>, <span class="mi">36</span>
+ORG = np.array([-<span class="mf">8.0</span>, -<span class="mf">8.0</span>, -<span class="mf">8.0</span>]) + np.array([<span class="mf">.21</span>, <span class="mf">.37</span>, <span class="mf">.13</span>]) * H
+SHAPE = (<span class="mi">277</span>, <span class="mi">277</span>, <span class="mi">146</span>)
+X, Y = [ORG[a] + H * np.arange(SHAPE[a]) <span class="k">for</span> a <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>)]
+Z = ORG[<span class="mi">2</span>] + H * np.arange(SHAPE[<span class="mi">2</span>])
+
+
+<span class="c1"># ---------------------------------------------------------------- the measure</span>
+<span class="k">def</span> <span class="nf">solid</span>(points, c):
+    <span class="sd">&quot;&quot;&quot;as in dual-raw/depths.py&quot;&quot;&quot;</span>
+    g = np.zeros((<span class="mi">256</span> // c + <span class="mi">8</span>,) * <span class="mi">3</span>, bool)
+    q = points // c + <span class="mi">4</span>
+    g[q[:, <span class="mi">0</span>], q[:, <span class="mi">1</span>], q[:, <span class="mi">2</span>]] = <span class="mi">1</span>
+    <span class="k">return</span> nd.binary_fill_holes(nd.binary_closing(g, nd.generate_binary_structure(<span class="mi">3</span>, <span class="mi">3</span>), iterations=<span class="mi">1</span>))
+
+
+<span class="k">def</span> <span class="nf">pieces_met</span>(s, axis):
+    s = np.moveaxis(s, axis, <span class="mi">2</span>)
+    <span class="k">return</span> (np.diff(np.pad(s, ((<span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">1</span>))).astype(np.int8), axis=<span class="mi">2</span>) == <span class="mi">1</span>).sum(<span class="mi">2</span>)
+
+
+<span class="k">def</span> <span class="nf">lasting</span>(counts):
+    <span class="sd">&quot;&quot;&quot;counts: for each cube size the number of pieces met. Gives the kept squares, their area, the largest area, the silhouette&quot;&quot;&quot;</span>
+    p = np.arange(<span class="mi">256</span>)
+    big = [n[np.ix_(p // c + <span class="mi">4</span>, p // c + <span class="mi">4</span>)] <span class="k">for</span> c, n <span class="ow">in</span> zip(SIZES, counts)]
+    whole = np.all([b &gt;= <span class="mi">1</span> <span class="k">for</span> b <span class="ow">in</span> big], <span class="mi">0</span>)
+    away = nd.distance_transform_edt(np.pad(whole, <span class="mi">1</span>))[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>] &gt; EDGE
+    lab, n = nd.label(np.all([b &gt;= <span class="mi">2</span> <span class="k">for</span> b <span class="ow">in</span> big], <span class="mi">0</span>) &amp; away)
+    size = np.bincount(lab.ravel(), minlength=n + <span class="mi">1</span>)
+    size[<span class="mi">0</span>] = <span class="mi">0</span>
+    keep = size &gt;= LEAST
+    <span class="k">return</span> keep[lab], int(size[keep].sum()), int(size.max()), whole
+
+
+<span class="k">def</span> <span class="nf">measure</span>(points, axes=(<span class="mi">2</span>, <span class="mi">0</span>, <span class="mi">1</span>)):
+    u = np.unique(points, axis=<span class="mi">0</span>)
+    s = [solid(u, c) <span class="k">for</span> c <span class="ow">in</span> SIZES]
+    <span class="k">return</span> {a: lasting([pieces_met(x, a) <span class="k">for</span> x <span class="ow">in</span> s]) <span class="k">for</span> a <span class="ow">in</span> axes}
+
+
+<span class="k">def</span> <span class="nf">held_out</span>(points):
+    <span class="sd">&quot;&quot;&quot;even triangles make the two reliefs, odd ones are scored: share more than 6 levels inside&quot;&quot;&quot;</span>
+    t = points[:len(points) // <span class="mi">3</span> * <span class="mi">3</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">3</span>)
+    s = solid(np.unique(t[::<span class="mi">2</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>), axis=<span class="mi">0</span>), <span class="mi">3</span>)
+    hull = np.maximum.accumulate(s, <span class="mi">2</span>) &amp; np.maximum.accumulate(s[:, :, ::-<span class="mi">1</span>], <span class="mi">2</span>)[:, :, ::-<span class="mi">1</span>]
+    deep = nd.distance_transform_edt(np.pad(hull, <span class="mi">1</span>))[<span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>, <span class="mi">1</span>:-<span class="mi">1</span>] &gt; <span class="mf">2.5</span>     <span class="c1"># 2.5 cubes from the first empty middle: over 6 levels from the skin</span>
+    q = t[<span class="mi">1</span>::<span class="mi">2</span>].reshape(-<span class="mi">1</span>, <span class="mi">3</span>) // <span class="mi">3</span> + <span class="mi">4</span>
+    <span class="k">return</span> float(deep[tuple(q.T)].mean())
+
+
+<span class="c1"># ---------------------------------------------------------------- planted solids</span>
+<span class="k">def</span> <span class="nf">thicknesses</span>():
+    rows = list(csv.DictReader(open(os.path.join(HERE, <span class="s2">&quot;..&quot;</span>, <span class="s2">&quot;dual-raw&quot;</span>, <span class="s2">&quot;dual-pieces-raw.tsv&quot;</span>)), delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>))
+    layer = <span class="k">lambda</span> f: <span class="mi">0</span> <span class="k">if</span> f &lt; <span class="mi">25</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> f &lt; <span class="mi">47</span> <span class="k">else</span> <span class="mi">2</span> <span class="k">if</span> f &lt; <span class="mi">75</span> <span class="k">else</span> <span class="mi">3</span>
+    out = [[], [], [], []]
+    <span class="k">for</span> r <span class="ow">in</span> rows:
+        out[layer(int(r[<span class="s2">&quot;front&quot;</span>]))].append(max(<span class="mi">5</span>, int(r[<span class="s2">&quot;thickness&quot;</span>])))
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">pieces</span>(seed):
+    <span class="sd">&quot;&quot;&quot;each piece: distance inside its outline, front, back (all over the X, Y grid)&quot;&quot;&quot;</span>
+    r = np.random.default_rng(seed)
+    T = thicknesses()
+    x, y = np.meshgrid(X, Y, indexing=<span class="s2">&quot;ij&quot;</span>)
+    out = []
+
+    <span class="k">def</span> <span class="nf">blob</span>(cx, cy, radius, flat=<span class="mf">1.0</span>, wave=<span class="mf">.12</span>):
+        a = r.uniform(<span class="mi">0</span>, np.pi)
+        u, v = (x - cx) * np.cos(a) + (y - cy) * np.sin(a), (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / flat
+        w = np.arctan2(v, u)
+        <span class="k">return</span> np.hypot(u, v) &lt; radius * (<span class="mi">1</span> + wave * np.sin(<span class="mi">3</span> * w + r.uniform(<span class="mi">0</span>, <span class="mi">6</span>)) + wave * np.sin(<span class="mi">5</span> * w + r.uniform(<span class="mi">0</span>, <span class="mi">6</span>)))
+
+    <span class="k">def</span> <span class="nf">spike</span>(angle, start, end, width):
+        dx, dy = x - <span class="mi">124</span>, y - <span class="mi">132</span>
+        u, v = dx * np.cos(angle) + dy * np.sin(angle), -dx * np.sin(angle) + dy * np.cos(angle)
+        <span class="k">return</span> (u &gt; start) &amp; (u &lt; end) &amp; (np.abs(v) &lt; width * (end - u) / (end - start))
+
+    <span class="k">def</span> <span class="nf">add</span>(mask, layer):
+        front = (<span class="mi">12</span>, <span class="mi">34</span>, <span class="mi">55</span>, <span class="mi">81</span>)[layer] + r.uniform(-<span class="mi">2</span>, <span class="mi">2</span>)
+        thick = r.choice(T[layer])
+        d = nd.distance_transform_edt(mask) * H - nd.distance_transform_edt(~mask) * H
+        curve = <span class="mi">5</span> * np.clip(<span class="mi">1</span> - d / <span class="mi">8</span>, <span class="mi">0</span>, <span class="mi">1</span>) ** <span class="mi">2</span>
+        cx, cy = x[mask].mean(), y[mask].mean()
+        s = r.uniform(-<span class="mf">.15</span>, <span class="mf">.15</span>, <span class="mi">2</span>)
+        back = np.clip(front + thick + s[<span class="mi">0</span>] * (x - cx) + s[<span class="mi">1</span>] * (y - cy), front + <span class="mi">5</span>, <span class="mi">121</span>)
+        out.append((d, front + np.minimum(curve, thick / <span class="mi">3</span>), back))
+
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">4</span>):
+        add(blob(<span class="mi">124</span> + r.uniform(-<span class="mi">45</span>, <span class="mi">45</span>), <span class="mi">132</span> + r.uniform(-<span class="mi">45</span>, <span class="mi">45</span>), r.uniform(<span class="mi">15</span>, <span class="mi">27</span>), r.uniform(<span class="mf">.6</span>, <span class="mi">1</span>)), <span class="mi">0</span>)
+    add(blob(<span class="mi">124</span>, <span class="mi">128</span>, r.uniform(<span class="mi">68</span>, <span class="mi">80</span>)), <span class="mi">1</span>)
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">2</span>):
+        a = r.uniform(<span class="mi">0</span>, <span class="mf">6.28</span>)
+        add(blob(<span class="mi">124</span> + <span class="mi">70</span> * np.cos(a), <span class="mi">128</span> + <span class="mi">70</span> * np.sin(a), r.uniform(<span class="mi">24</span>, <span class="mi">34</span>), r.uniform(<span class="mf">.6</span>, <span class="mi">1</span>)), <span class="mi">1</span>)
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">5</span>):
+        a = r.uniform(<span class="mi">0</span>, <span class="mf">6.28</span>)
+        add(blob(<span class="mi">124</span> + <span class="mi">72</span> * np.cos(a), <span class="mi">130</span> + <span class="mi">72</span> * np.sin(a), r.uniform(<span class="mi">18</span>, <span class="mi">38</span>), r.uniform(<span class="mf">.4</span>, <span class="mf">.9</span>)), <span class="mi">2</span>)
+    n = int(r.integers(<span class="mi">5</span>, <span class="mi">7</span>))
+    <span class="k">for</span> i <span class="ow">in</span> range(n):
+        add(spike(<span class="mf">6.283</span> * (i + r.uniform(-<span class="mf">.3</span>, <span class="mf">.3</span>)) / n, r.uniform(<span class="mi">35</span>, <span class="mi">60</span>), r.uniform(<span class="mi">100</span>, <span class="mi">112</span>), r.uniform(<span class="mi">18</span>, <span class="mi">32</span>)), <span class="mi">3</span>)
+    <span class="k">return</span> out
+
+
+<span class="k">def</span> <span class="nf">stack_field</span>(ps):
+    f = np.full(SHAPE, -<span class="mf">50.0</span>, np.float32)
+    <span class="k">for</span> d, a, b <span class="ow">in</span> ps:
+        np.maximum(f, np.minimum(np.minimum(Z - a[..., <span class="kc">None</span>], b[..., <span class="kc">None</span>] - Z), d[..., <span class="kc">None</span>]), out=f)
+    <span class="k">return</span> f
+
+
+<span class="k">def</span> <span class="nf">relief_field</span>(front, back, inside):
+    <span class="k">return</span> np.minimum(np.minimum(Z - front[..., <span class="kc">None</span>], back[..., <span class="kc">None</span>] - Z), inside[..., <span class="kc">None</span>]).astype(np.float32)
+
+
+<span class="k">def</span> <span class="nf">hull_field</span>(ps):
+    front = np.min([np.where(d &gt; <span class="mi">0</span>, a, <span class="mi">999</span>) <span class="k">for</span> d, a, b <span class="ow">in</span> ps], <span class="mi">0</span>)
+    back = np.max([np.where(d &gt; <span class="mi">0</span>, b, -<span class="mi">999</span>) <span class="k">for</span> d, a, b <span class="ow">in</span> ps], <span class="mi">0</span>)
+    m = front &lt; <span class="mi">900</span>
+    inside = nd.distance_transform_edt(m) * H - nd.distance_transform_edt(~m) * H
+    i = nd.distance_transform_edt(~m, return_distances=<span class="kc">False</span>, return_indices=<span class="kc">True</span>)
+    <span class="k">return</span> relief_field(front[tuple(i)], back[tuple(i)], inside)
+
+
+<span class="k">def</span> <span class="nf">true_double</span>(f):
+    <span class="sd">&quot;&quot;&quot;by the model alone: square levels with a gap over 6 levels, away from the outline&quot;&quot;&quot;</span>
+    s = f &gt; <span class="mi">0</span>
+    m = s.any(<span class="mi">2</span>)
+    away = nd.distance_transform_edt(m) * H &gt; EDGE
+    before = np.maximum.accumulate(s, <span class="mi">2</span>)
+    after = np.maximum.accumulate(s[:, :, ::-<span class="mi">1</span>], <span class="mi">2</span>)[:, :, ::-<span class="mi">1</span>]
+    gap = before &amp; after &amp; ~s
+    run = np.zeros(m.shape, int)
+    best = run.copy()
+    <span class="k">for</span> k <span class="ow">in</span> range(s.shape[<span class="mi">2</span>]):
+        run = np.where(gap[:, :, k], run + <span class="mi">1</span>, <span class="mi">0</span>)
+        best = np.maximum(best, run)
+    <span class="k">return</span> int((away &amp; (best * H &gt; <span class="mi">6</span>)).sum() * H * H)
+
+
+<span class="c1"># ---------------------------------------------------------------- DUAL&#39;s sampling</span>
+<span class="k">def</span> <span class="nf">sample</span>(f, seed):
+    <span class="sd">&quot;&quot;&quot;the corners in the order sent, three a triangle, and the area of the surface&quot;&quot;&quot;</span>
+    r = np.random.default_rng(<span class="mi">1000</span> + seed)
+    V, Q = field_program.nets(f, ORG)
+    area = field_program.area(V, Q).sum()
+    Q = Q[np.argsort(box(unit(V[Q].mean(<span class="mi">1</span>)), <span class="mi">8</span>), kind=<span class="s2">&quot;stable&quot;</span>)]
+    drop = r.random(len(V)) &lt; <span class="mi">1</span> - DENSITY * area / (<span class="mi">2</span> * len(Q))
+    <span class="c1"># each dropped corner goes to a neighbor that stays</span>
+    e = np.concatenate([Q[:, [i, (i + <span class="mi">1</span>) % <span class="mi">4</span>]] <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">4</span>)])
+    e = np.concatenate([e, e[:, ::-<span class="mi">1</span>]])
+    e = e[drop[e[:, <span class="mi">0</span>]] &amp; ~drop[e[:, <span class="mi">1</span>]]]
+    e = e[r.permutation(len(e))]
+    to = np.arange(len(V))
+    to[e[:, <span class="mi">0</span>]] = e[:, <span class="mi">1</span>]
+    T = to[Q][:, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">0</span>]].reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    T = T[(T[:, <span class="mi">0</span>] != T[:, <span class="mi">1</span>]) &amp; (T[:, <span class="mi">1</span>] != T[:, <span class="mi">2</span>]) &amp; (T[:, <span class="mi">2</span>] != T[:, <span class="mi">0</span>])]
+    <span class="k">return</span> V[T].reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(float), float(area)
+
+
+<span class="c1"># ---------------------------------------------------------------- the video</span>
+<span class="k">def</span> <span class="nf">film</span>(points, scratch, seed):
+    q, kb = send(os.path.join(scratch, <span class="sa">f</span><span class="s2">&quot;v</span>{os.getpid()}<span class="s2">.webm&quot;</span>), np.repeat(points, <span class="mi">2</span>, <span class="mi">0</span>), <span class="mf">13.4</span>, seed=seed)
+    <span class="k">return</span> rgb(q).reshape(-<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>).mean(<span class="mi">1</span>), kb
+
+
+<span class="k">def</span> <span class="nf">steps</span>(p):
+    a = np.zeros((len(p), <span class="mi">7</span>))
+    a[<span class="mi">1</span>:, :<span class="mi">3</span>] = p[:-<span class="mi">1</span>] - p[<span class="mi">1</span>:]
+    a[:-<span class="mi">1</span>, <span class="mi">3</span>:<span class="mi">6</span>] = p[<span class="mi">1</span>:] - p[:-<span class="mi">1</span>]
+    a[:, <span class="mi">6</span>] = <span class="mi">1</span>
+    <span class="k">return</span> a
+
+
+<span class="k">def</span> <span class="nf">errors</span>(points, scratch, seed, parts=<span class="mi">8</span>, length=<span class="mi">2500</span>, block=<span class="mi">60</span>):
+    <span class="sd">&quot;&quot;&quot;errors of the whole list, learned from stretches that were really sent&quot;&quot;&quot;</span>
+    r = np.random.default_rng(<span class="mi">2000</span> + seed)
+    start = (np.linspace(<span class="mi">0</span>, len(points) - length, parts)).astype(int)
+    p = np.concatenate([points[s:s + length] <span class="k">for</span> s <span class="ow">in</span> start])
+    got, kb = film(p, scratch, seed)
+    e, a = got - p, steps(p)
+    fit = np.linalg.lstsq(a, e, rcond=<span class="kc">None</span>)[<span class="mi">0</span>]
+    rest = e - a @ fit
+    n = len(points) // block + <span class="mi">1</span>
+    b = (r.integers(<span class="mi">0</span>, len(rest) - block, n)[:, <span class="kc">None</span>] + np.arange(block)).ravel()[:len(points)]
+    new = steps(points) @ fit + rest[b]
+    rms = <span class="k">lambda</span> v: float(np.sqrt((v ** <span class="mi">2</span>).sum(<span class="mi">1</span>).mean()))
+    <span class="k">return</span> new, dict(kbit=kb, sent=rms(e), made=rms(new))
+
+
+whole = <span class="k">lambda</span> p: np.clip(np.rint(p), <span class="mi">0</span>, <span class="mi">255</span>).astype(int)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

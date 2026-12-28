@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/data-signals/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/data-signals/">analysis/data-signals/</a></p><h1>CHECKS.txt</h1><p class="dim">58 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/data-signals/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-sound.html">Test log: voices and text in the sound</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-sound.html#standard-signals-with-detectors-tried-on-real-recordings">Standard signals, with detectors tried on real recordings</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>Standard data signals in the soundtracks: marks, written 24 December 2026 before any detector here was written or any soundtrack was run.
+
+Seen before writing this: the wiki pages on the soundtracks and the handshake, the old test (&quot;Standard signals in the soundtracks&quot;, analysis/signals/scan.py), and the titles, lengths and licences
+ of candidate control recordings on Wikimedia Commons (search only, nothing downloaded or heard).
+
+QUESTION. Does any soundtrack hold touch tones, a telephone modem, fax, Morse, teletype, slow-scan television, an amateur radio data mode, or home-computer tape, at any speed from 1/16 to 16?
+
+CONTROLS
+ Real: about ten freely licensed recordings, listed with address, licence, length and sha256 in controls.tsv. Kept outside the project.
+ Ours: one or more of each kind, made by make.py from known text or bytes. Labelled &quot;ours&quot;.
+ Each is played at 1/16, 1/8, 1/4, 1/2, 1, 2, 4 and at uneven speeds (0.37, 0.71, 1.37, 2.9), then compressed: Vorbis and AAC at 64 and 128 kbit/s, 44,100 a second; also Opus at 64 kbit/s, which YouTube uses too.
+ Also mixed with other sound (noise, and music-like sound from soundtracks) at 20, 10 and 0 dB below the signal.
+ Not data: every detector also runs on speech, music, noise, square waves and loops made or fetched for the purpose, for false alarms.
+
+WHAT COUNTS AS RECOGNISED (controls and soundtracks alike)
+ A HIT needs a decoded message that passes a check belonging to the signal itself:
+  start/stop signals   20 or more characters in a row with 95 % right stop bits, at least 8 different characters
+  HDLC (fax, packet)   a frame with a right 16-bit checksum
+  touch tones          4 or more digits, at least 3 different, each a clean pair of one row and one column tone, all at one speed within 1.5 %
+  slow-scan TV         10 or more line pulses in a row on one line period, and line period x pulse frequency right for a known mode within 2 %; or a start code with right parity
+  Morse                15 or more signs, 90 % of them real Morse signs, dots, dashes and gaps in the proportions 1:3 and 1:3:7, and readable text
+  PSK31                60 or more signs with two clean phases and a steady clock, and readable text
+  tape                 a block with right parity or checksum
+ A LEAD is anything that passes a detector&#39;s timing test without a message: tone pair, steady clock, two phases, symbol rate with no decoding. A lead is opened by hand and is not a hit.
+ Fast modems and fax pages (phase and amplitude keyed) can only give leads, unless a scrambler or a frame check is passed. Their reach is stated apart.
+
+REACH. For each kind and speed: how many of the controls are recognised, after compression. &quot;None&quot; is claimed for a kind only at speeds where every real recording of it that decodes at normal speed uncompressed
+ is still recognised in at least 3 of 4 compressed versions. Kinds with no real recording are marked as tested on our own sounds only.
+ORDER. The detectors may be changed as often as needed on the controls. Then they are frozen (sha256 in this file) and run on the soundtracks. A later change is noted here and the reach is measured again.
+FALSE ALARMS. Hits on the non-data sounds must be 0. The number of leads there is reported beside the number in the soundtracks.
+
+HANDSHAKE. The reference (right channel of ZUFCHO from 2.81 s, 0.98 s) against each real modem and fax recording, at 1/16 to 16, forwards and backwards, by wave and by the pattern of loudness over pitch and time.
+ Control: 40 or more unrelated sounds (soundtracks without the handshake, speech, music) of like length, same search. &quot;Resembles&quot; = the best modem or fax score is above the best of all unrelated sounds.
+ &quot;Name deserved&quot; = it resembles, or it decodes. Known positive: a second of the modem recording hidden in another copy, changed in speed, must be found.
+----
+CHANGED while trying the detectors on the controls, 24 December 2026, before any soundtrack was judged. (HULL and WINGSET, and BRINE 4 by name, were run once to time the program; no finding counted, no hit appeared.)
+ 1. PSK31: the real &quot;PSK31&quot; sample is the four-phase kind (QPSK31). Its own error code is now the check: right in 95 % of 100 or more signs. For the two-phase kind 40 signs are enough instead of 60 (the text of a short sample), with two phases of 0.9 or more.
+ 2. Added kinds, each with a check of its own. Start message of a modem call (V.8): ten ones, the fixed pattern 0000001111, right start and stop bits, and the same message twice, as the receiver itself demands,
+    at the right ratio of beat to tones. Answer tone of a modem or fax: four or more phase turns, one every 945 waves within 1.5 %.
+ 3. Start/stop signals: right stop bits must be more than chance given how often the line is &quot;up&quot;; single pulses of one side only do not count; nor does a row that only repeats itself (a loop). HDLC: 7 bytes or more, or two frames.
+ 4. One of the dial-up calls (dial1), the 14,400 one (an older kind without a start message) and a Morse sample with 11 signs never give a hit, at any speed. They are kept in the table as misses. The shortwave recording found as &quot;possible fax&quot; is not clearly one, so it is not a control.
+ 5. Wikimedia Commons refused after ten files, so its weather fax, packet radio, Apple I tape and Sinclair tape recordings are missing. Weather fax, packet radio, Sinclair and Kansas City tape are tested on our own sounds only.
+ 6. Weather fax, many-tone modes (MFSK16, FT8) and fast modems have no check here: leads only. A loose test for the symbol rate of fast modems found none of the real ones; it is not used on the soundtracks.
+ 7. Opus only at normal speed (each slowed version takes minutes); samples cut to 30 seconds.
+ False hits left on sounds that are no message, made to provoke them: a loop of random bits sent in two tones (10 findings, all &quot;start/stop&quot;, from 10 such sounds at 4 speeds). None on random two-tone bits, random phase keying, held bits, clicks, noise, music or speech.
+FROZEN 24 December 2026:
+5e4bc015ff3d043ea1479450fa97fcc24d07b7bd1c08a621ec41e777a56cfa94  det.py
+7409aca1404f45d9cdf106071ed5382d3c62bacf3a2fbc9ac85d350614076542  levels.py
+a82eab376effcdd0739bf057764990920361ca8b8d2ba5601c2cf5e3156371e7  survey.py
+CHANGE after the start of the survey, 24 December: survey.py stopped while saving the result of file 502 of the 552 shorter ones (a number type that json does not take), so 51 files were not scanned in the first run.
+ Only the saving was mended (default=float); det.py and levels.py are as frozen. survey.py is now cb70f6a0707326890650d6d110be8c79615cbde955484c74ec75b061644c1200. The 51 files were then scanned.
+JUDGING, written after the first hits were seen (so not a mark set beforehand):
+ A start/stop hit is opened again (open_hits.py). A message uses all its data bits; a data bit that is the same in 85 % or more of the characters is &quot;frozen&quot;. Real teletype: 0 of 5 frozen. Our own 300-baud text: 1 of 8 (the top bit).
+ A first idea, that a real signal passes in one way of reading only, was wrong: the second real teletype recording passes in 7 of 14. It is not used.
+ The PSK31 limit of 90 % common letters is too weak: the commonest letters have the shortest codes, so random turns pass it nearly (82 to 91 %), and a signal with few ones passes it. Hits are therefore also judged by the text and the mean length of the codes.
+ survey.py gives moments up to 64 seconds too late for the right channel and for left minus right. What was scanned is complete. open_hits.py puts it right.
+CHANGE to the run, 24 December 2026: the survey was stopped by hand after 546 of the 552 shorter files, because the last six are long. Not scanned: RESET STRANGE YD, AZO 3, AZO 2, AZO 1, AZO 0 and a second upload of AZO 0 (10.1 hours). HOLDOUT, whose recording RESET STRANGE YD repeats, was scanned.
+JUDGING, tape: every &quot;Sinclair&quot; hit was opened (open_tape.py). All ten hold 19 bytes of zero, whose check byte is right by itself. The rule should have asked for two different bytes. det.py is left as frozen.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

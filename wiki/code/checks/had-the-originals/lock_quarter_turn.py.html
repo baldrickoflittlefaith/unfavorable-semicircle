@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_quarter_turn.py"><meta property="og:description" content="Tests whether the pixels of LOCK that no video shows belong to the original picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/had-the-originals/lock_quarter_turn.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_quarter_turn.py · Unfavorable Semicircle</title><meta name="description" content="Tests whether the pixels of LOCK that no video shows belong to the original picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/had-the-originals/">checks/had-the-originals/</a></p><h1>lock_quarter_turn.py</h1><p>Tests whether the pixels of LOCK that no video shows belong to the original picture.</p><p class="dim">109 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/had-the-originals/lock_quarter_turn.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_quarter_turn.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests whether the pixels of LOCK that no video shows belong to the original picture. Written to</span>
+<span class="sd">be read.</span>
+
+<span class="sd">    python3 lock_quarter_turn.py ♐LOCK.mkv june_22_LOCK_version.png OUR-FAKE-lock-better-not-original.png</span>
+
+<span class="sd">BACKGROUND. Each frame of LOCK is one pixel of a picture of 250 x 250. The picture was made at 38</span>
+<span class="sd">pixels a second and saved at 30 frames a second, so that about one pixel in five is in no frame. In</span>
+<span class="sd">June 2022 a Twitter account posted a copy with all 62,500 pixels. The third file is a forgery made</span>
+<span class="sd">by this project from the video alone. Two lines of words are written across it, so that nobody</span>
+<span class="sd">takes it for an original; the places under them are left out here.</span>
+
+<span class="sd">WHAT IT SHOWS. If LOCK is turned by 90 degrees, its colors resemble the unturned ones slightly. The</span>
+<span class="sd">pixels that the video lacks have the same property in the copy of 2022, and not in the forgery.</span>
+
+<span class="sd">HOW. 1. Each frame becomes one color. Frame number k shows pixel (38 x k + start) / 30, without the</span>
+<span class="sd">fraction. The start from 0 to 23 is taken at which frames and copy agree best. The pixels that no</span>
+<span class="sd">frame shows are the unseen ones. 2. From each pixel green is taken from red, and blue from green,</span>
+<span class="sd">and then the mean of the 24 pixels around it is taken away. 3. The result is compared with itself,</span>
+<span class="sd">turned by 90 degrees, at all places where at least one of the two pixels is unseen. The likeness</span>
+<span class="sd">(correlation) is 1 for the same picture and 0 for unrelated ones.</span>
+
+<span class="sd">GIVEN. The size, the two speeds, and that a quarter turn is to be tried.</span>
+
+<span class="sd">CONTROLS. The turned picture moved by up to 10 pixels each way, 440 moves. A half turn. The</span>
+<span class="sd">forgery.</span>
+
+<span class="sd">EXPECTED. 13,158 unseen pixels. Copy of 2022: 0.102 and 0.106, and 0.024 at most when moved.</span>
+<span class="sd">Forgery: 0.001 and 0.012, no more than when moved.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. Who posted the copy, who made the video, and why LOCK has this property. The</span>
+<span class="sd">property is public since December 2026, so a copy published later could have been given it.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+<span class="kn">from</span> PIL <span class="kn">import</span> Image
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, colours, likeness
+
+SIDE = <span class="mi">250</span>
+WORDS = ((<span class="mi">55</span>, <span class="mi">71</span>, <span class="mi">50</span>, <span class="mi">200</span>), (<span class="mi">181</span>, <span class="mi">197</span>, <span class="mi">50</span>, <span class="mi">200</span>))   <span class="c1"># rows and columns with words on the forgery</span>
+
+
+<span class="k">def</span> <span class="nf">read_picture</span>(name):
+    <span class="sd">&quot;&quot;&quot;The picture, one point for a pixel. The forgery is stored three times enlarged, beneath a line</span>
+<span class="sd">    of words that says what it is.&quot;&quot;&quot;</span>
+    picture = np.asarray(Image.open(name).convert(<span class="s2">&quot;RGB&quot;</span>)).astype(float)
+    <span class="k">if</span> picture.shape[<span class="mi">0</span>] &gt; SIDE:
+        picture = picture[-<span class="mi">3</span> * SIDE:, :<span class="mi">3</span> * SIDE][<span class="mi">1</span>::<span class="mi">3</span>, <span class="mi">1</span>::<span class="mi">3</span>]
+    <span class="k">return</span> picture
+
+
+<span class="k">def</span> <span class="nf">free_of_words</span>(is_forgery):
+    <span class="sd">&quot;&quot;&quot;True at the pixels that can be compared.&quot;&quot;&quot;</span>
+    free = np.ones((SIDE, SIDE), bool)
+    <span class="k">for</span> top, bottom, left, right <span class="ow">in</span> WORDS <span class="k">if</span> is_forgery <span class="k">else</span> ():
+        free[top:bottom, left:right] = <span class="kc">False</span>
+    <span class="k">return</span> free
+
+
+<span class="k">def</span> <span class="nf">less_surroundings</span>(values):
+    <span class="sd">&quot;&quot;&quot;Each value less the mean of the 24 around it.&quot;&quot;&quot;</span>
+    wide = np.pad(values, <span class="mi">2</span>, mode=<span class="s2">&quot;reflect&quot;</span>)
+    total = sum(wide[y:y + SIDE, x:x + SIDE] <span class="k">for</span> y <span class="ow">in</span> range(<span class="mi">5</span>) <span class="k">for</span> x <span class="ow">in</span> range(<span class="mi">5</span>))
+    <span class="k">return</span> values - (total - values) / <span class="mi">24</span>
+
+
+<span class="k">def</span> <span class="nf">compare</span>(values, unseen, free, turns, down=<span class="mi">0</span>, right=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;The likeness with the turned picture where at least one of the two pixels is unseen.&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">turn</span>(each):
+        <span class="k">return</span> np.roll(np.rot90(each, turns), (down, right), (<span class="mi">0</span>, <span class="mi">1</span>))
+
+    turned = turn(values)
+    counted = (unseen | turn(unseen)) &amp; free &amp; turn(free)
+    <span class="k">return</span> likeness(values[counted], turned[counted]), counted.sum()
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, copy_name, forgery_name):
+    frames = colours(video)
+    copy = read_picture(copy_name)
+    pixels = copy.reshape(-<span class="mi">1</span>, <span class="mi">3</span>)
+    number = np.arange(len(frames))
+    fits = [likeness(frames, pixels[(<span class="mi">38</span> * number + start) // <span class="mi">30</span>]) <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">24</span>)]
+    start = int(np.argmax(fits))
+    unseen = np.ones(len(pixels), bool)
+    unseen[(<span class="mi">38</span> * number + start) // <span class="mi">30</span>] = <span class="kc">False</span>
+    unseen = unseen.reshape(SIDE, SIDE)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(frames):<span class="s2">,</span>}<span class="s2"> frames, </span>{len(pixels):<span class="s2">,</span>}<span class="s2"> pixels in the copy. Best start </span>{start}<span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;likeness </span>{fits[start]:<span class="s2">.4f</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;pixels that no frame shows: </span>{unseen.sum():<span class="s2">,</span>}<span class="s2">&quot;</span>)
+
+    moves = [(y, x) <span class="k">for</span> y <span class="ow">in</span> range(-<span class="mi">10</span>, <span class="mi">11</span>) <span class="k">for</span> x <span class="ow">in</span> range(-<span class="mi">10</span>, <span class="mi">11</span>) <span class="k">if</span> y <span class="ow">or</span> x]
+    <span class="k">for</span> title, picture <span class="ow">in</span> ((<span class="s2">&quot;copy of 2022&quot;</span>, copy), (<span class="s2">&quot;forgery&quot;</span>, read_picture(forgery_name))):
+        print(title)
+        free = free_of_words(title == <span class="s2">&quot;forgery&quot;</span>)
+        <span class="k">for</span> name, first <span class="ow">in</span> ((<span class="s2">&quot;red less green&quot;</span>, <span class="mi">0</span>), (<span class="s2">&quot;green less blue&quot;</span>, <span class="mi">1</span>)):
+            values = less_surroundings(picture[..., first] - picture[..., first + <span class="mi">1</span>])
+            result, pairs = compare(values, unseen, free, <span class="mi">1</span>)
+            highest = max(compare(values, unseen, free, <span class="mi">1</span>, *move)[<span class="mi">0</span>] <span class="k">for</span> move <span class="ow">in</span> moves)
+            half = compare(values, unseen, free, <span class="mi">2</span>)[<span class="mi">0</span>]
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name:<span class="s2">15</span>}<span class="s2"> quarter turn </span>{result:<span class="s2">+.3f</span>}<span class="s2"> (</span>{pairs:<span class="s2">,</span>}<span class="s2"> pairs). CONTROLS: highest of &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{len(moves)}<span class="s2"> moves </span>{highest:<span class="s2">+.3f</span>}<span class="s2">, half turn </span>{half:<span class="s2">+.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">4</span>], __doc__, least=<span class="mi">3</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">4</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

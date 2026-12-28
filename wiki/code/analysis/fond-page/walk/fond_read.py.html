@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="fond_read.py"><meta property="og:description" content="Makes the picture of FOND from its eight videos, separates it into its two pictures, and finds the repeat in its left sound channel."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/fond-page/walk/fond_read.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fond_read.py · Unfavorable Semicircle</title><meta name="description" content="Makes the picture of FOND from its eight videos, separates it into its two pictures, and finds the repeat in its left sound channel.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/fond-page/walk/">analysis/fond-page/walk/</a></p><h1>fond_read.py</h1><p>Makes the picture of FOND from its eight videos, separates it into its two pictures, and finds the repeat in its left sound channel.</p><p class="dim">58 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/fond-page/walk/fond_read.py">Open the plain file</a> · <button type="button" class="site-save" data-save="fond_read.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/fond.html">FOND</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the picture of FOND from its eight videos, separates it into its two pictures, and finds the repeat in its left sound channel.</span>
+<span class="sd">Needs Python with numpy, and ffmpeg.      python3 fond_read.py FOLDER      FOLDER holds FOND 0 to 7.</span>
+<span class="sd">Writes FOND.ppm, FOND-odd.ppm and FOND-even.ppm into the folder in which it is started.&quot;&quot;&quot;</span>
+<span class="kn">import</span> glob, os, subprocess, sys
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> <span class="nf">ffmpeg</span>(*options):
+    <span class="k">return</span> subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, *options, <span class="s2">&quot;-&quot;</span>], capture_output=<span class="kc">True</span>, check=<span class="kc">True</span>).stdout
+
+<span class="k">def</span> <span class="nf">video</span>(number):
+    <span class="k">return</span> sorted(glob.glob(os.path.join(sys.argv[<span class="mi">1</span>], <span class="s2">&quot;*FOND </span>%d<span class="s2">[-.]*&quot;</span> % number)))[<span class="mi">0</span>]
+
+<span class="k">def</span> <span class="nf">likeness</span>(a, b):                      <span class="c1"># correlation, averaged over red, green and blue: 1 identical, 0 unrelated</span>
+    <span class="k">return</span> np.mean([np.corrcoef(a[..., c].ravel(), b[..., c].ravel())[<span class="mi">0</span>, <span class="mi">1</span>] <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">3</span>)])
+
+<span class="c1"># 1. One colour for each saved frame. Four colours a second in 30 frames a second: colour k ends 7.5 x (k + 1) frames after the first frame.</span>
+colours = []
+<span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">8</span>):
+    raw = ffmpeg(<span class="s2">&quot;-i&quot;</span>, video(number), <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+    frames = np.frombuffer(raw, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">50</span> * <span class="mi">50</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+    which = np.maximum(np.ceil(np.arange(len(frames)) / <span class="mf">7.5</span>).astype(int) - <span class="mi">1</span>, <span class="mi">0</span>)      <span class="c1"># the colour that each frame should show</span>
+    step = np.abs(np.diff(frames, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>)
+    due = np.diff(which) == <span class="mi">1</span>
+    held = np.bincount(which)
+    print(<span class="s2">&quot;FOND </span>%d<span class="s2">: </span>%d<span class="s2"> frames, </span>%d<span class="s2"> colours, held for </span>%s<span class="s2"> ... </span>%s<span class="s2"> frames; steps over 4 levels: </span>%d<span class="s2"> of </span>%d<span class="s2"> where a colour should stay, </span>%d<span class="s2"> of </span>%d<span class="s2"> where a new one is due&quot;</span>
+          % (number, len(frames), len(held), <span class="s2">&quot; &quot;</span>.join(map(str, held[:<span class="mi">6</span>])), held[-<span class="mi">1</span>], (step[~due] &gt; <span class="mi">4</span>).sum(), (~due).sum(), (step[due] &gt; <span class="mi">4</span>).sum(), due.sum()))
+    colours.append(np.stack([np.bincount(which, frames[:, c]) / held <span class="k">for</span> c <span class="ow">in</span> range(<span class="mi">3</span>)], axis=<span class="mi">1</span>))
+colours = np.concatenate(colours)
+print(<span class="s2">&quot;colours in all:&quot;</span>, len(colours), <span class="s2">&quot;= 200 x&quot;</span>, len(colours) / <span class="mi">200</span>)
+
+<span class="c1"># 2. The row length: colours one row apart lie one above the other and should be alike.</span>
+score = {d: likeness(colours[:-d], colours[d:]) <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">1001</span>)}
+print(<span class="s2">&quot;likeness of colours at a distance:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="s2">&quot;</span>%d<span class="s2">: </span>%.2f<span class="s2">&quot;</span> % (d, score[d]) <span class="k">for</span> d <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">198</span>, <span class="mi">199</span>, <span class="mi">200</span>, <span class="mi">201</span>, <span class="mi">202</span>, <span class="mi">400</span>, <span class="mi">600</span>)))
+print(<span class="s2">&quot;best distances:&quot;</span>, sorted(score, key=score.get)[:-<span class="mi">6</span>:-<span class="mi">1</span>])
+
+<span class="c1"># 3. The picture, and its odd and even columns.</span>
+picture = colours.reshape(-<span class="mi">1</span>, <span class="mi">200</span>, <span class="mi">3</span>)
+<span class="k">for</span> name, part <span class="ow">in</span> ((<span class="s2">&quot;FOND&quot;</span>, picture), (<span class="s2">&quot;FOND-odd&quot;</span>, picture[:, <span class="mi">0</span>::<span class="mi">2</span>]), (<span class="s2">&quot;FOND-even&quot;</span>, picture[:, <span class="mi">1</span>::<span class="mi">2</span>])):
+    <span class="k">with</span> open(name + <span class="s2">&quot;.ppm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="sa">b</span><span class="s2">&quot;P6 </span>%d<span class="s2"> </span>%d<span class="s2"> 255</span>\n<span class="s2">&quot;</span> % (part.shape[<span class="mi">1</span>], part.shape[<span class="mi">0</span>]) + part.round().astype(np.uint8).tobytes())
+print(<span class="s2">&quot;columns: neighbours </span>%.2f<span class="s2">, two apart </span>%.2f<span class="s2">&quot;</span> % (likeness(picture[:, :-<span class="mi">1</span>], picture[:, <span class="mi">1</span>:]), likeness(picture[:, :-<span class="mi">2</span>], picture[:, <span class="mi">2</span>:])))
+print(<span class="s2">&quot;rows:    neighbours </span>%.2f<span class="s2">, two apart </span>%.2f<span class="s2">&quot;</span> % (likeness(picture[:-<span class="mi">1</span>], picture[<span class="mi">1</span>:]), likeness(picture[:-<span class="mi">2</span>], picture[<span class="mi">2</span>:])))
+
+<span class="c1"># 4. The left sound channel at 8,000 values a second. Four seconds from 0:20 are laid on every place of the channel.</span>
+RATE = <span class="mi">8000</span>
+left = np.frombuffer(ffmpeg(<span class="s2">&quot;-i&quot;</span>, video(<span class="mi">0</span>), <span class="s2">&quot;-af&quot;</span>, <span class="s2">&quot;pan=mono|c0=c0&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>), <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+left = left - left.mean()
+piece = left[<span class="mi">20</span> * RATE:<span class="mi">24</span> * RATE]
+size = <span class="mi">1</span> &lt;&lt; int(np.ceil(np.log2(len(left) + len(piece))))
+products = np.fft.irfft(np.fft.rfft(left, size) * np.conj(np.fft.rfft(piece, size)), size)[:len(left) - len(piece) + <span class="mi">1</span>]
+energy = np.concatenate([[<span class="mi">0</span>], np.cumsum(left ** <span class="mi">2</span>)])
+found = products / np.sqrt((energy[len(piece):] - energy[:-len(piece)]) * (piece ** <span class="mi">2</span>).sum())
+print(<span class="s2">&quot;the four seconds from 0:20 are heard at:&quot;</span>)
+<span class="k">for</span> turn <span class="ow">in</span> range(<span class="mi">8</span>):
+    at = int(found.argmax())
+    print(<span class="s2">&quot;  </span>%8.3f<span class="s2"> s, likeness </span>%.3f%s<span class="s2">&quot;</span> % (at / RATE, found[at], <span class="s2">&quot;&quot;</span> <span class="k">if</span> found[at] &gt; <span class="mf">.5</span> <span class="k">else</span> <span class="s2">&quot;   (the best of all other places)&quot;</span>))
+    <span class="k">if</span> found[at] &lt; <span class="mf">.5</span>: <span class="k">break</span>
+    found[max(<span class="mi">0</span>, at - RATE):at + RATE] = -<span class="mi">1</span>
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

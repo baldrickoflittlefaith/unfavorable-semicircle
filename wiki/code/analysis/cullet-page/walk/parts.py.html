@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="parts.py"><meta property="og:description" content="CULLET&#x27;s faces joined into pieces by shared borders only."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/cullet-page/walk/parts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>parts.py · Unfavorable Semicircle</title><meta name="description" content="CULLET&#x27;s faces joined into pieces by shared borders only.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/cullet-page/walk/">analysis/cullet-page/walk/</a></p><h1>parts.py</h1><p>CULLET&#x27;s faces joined into pieces by shared borders only.</p><p class="dim">59 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/cullet-page/walk/parts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="parts.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/cullet.html">CULLET</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;CULLET&#39;s faces joined into pieces by shared borders only. Marks and method: parts.txt.   nice python3 -B parts.py TEXT &gt;&gt; parts.txt     TEXT: cullet_C.txt of analysis/sound-files/cullet_read.py&quot;&quot;&quot;</span>
+<span class="kn">import</span> re, sys, numpy <span class="k">as</span> np
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+C = np.fromfile(<span class="s2">&quot;viewer/composites/one-offs/cullet.rgb&quot;</span>, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(int); N = len(C) // <span class="mi">6</span>; V = C[:N * <span class="mi">6</span>].copy()
+<span class="k">for</span> i, l <span class="ow">in</span> enumerate(open(sys.argv[<span class="mi">1</span>], <span class="s2">&quot;rb&quot;</span>).read().split(<span class="sa">b</span><span class="s2">&quot;</span>\r\n<span class="s2">&quot;</span>)):
+    <span class="k">if</span> i &lt; len(V) <span class="ow">and</span> re.fullmatch(<span class="sa">rb</span><span class="s2">&quot;\d{1,3},\d{1,3},\d{1,3}&quot;</span>, l):
+        t = np.array([int(x) <span class="k">for</span> x <span class="ow">in</span> l.split(<span class="sa">b</span><span class="s2">&quot;,&quot;</span>)])
+        <span class="k">if</span> np.abs(t - V[i]).max() &lt;= <span class="mi">4</span>: V[i] = t
+F = V.reshape(N, <span class="mi">6</span>, <span class="mi">3</span>)[:, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]]
+<span class="k">class</span> <span class="nc">Union</span>:
+    <span class="k">def</span> __init__(s, n): s.p = np.arange(n)
+    <span class="k">def</span> <span class="nf">top</span>(s, a):
+        <span class="k">while</span> s.p[a] != a: s.p[a] = s.p[s.p[a]]; a = s.p[a]
+        <span class="k">return</span> a
+    <span class="k">def</span> <span class="nf">join</span>(s, a, b): s.p[s.top(a)] = s.top(b)
+    <span class="k">def</span> <span class="nf">all</span>(s): <span class="k">return</span> np.array([s.top(i) <span class="k">for</span> i <span class="ow">in</span> range(len(s.p))])
+<span class="k">def</span> <span class="nf">corners</span>(f, r, c, F):
+    <span class="sd">&quot;&quot;&quot;The (r + 1) x (c + 1) corners of a block of r rows of c faces from face f on, and the largest gap inside it&quot;&quot;&quot;</span>
+    g = np.full((r + <span class="mi">1</span>, c + <span class="mi">1</span>, <span class="mi">3</span>), np.nan); gap = <span class="mi">0</span>
+    <span class="k">for</span> i <span class="ow">in</span> range(r * c):
+        y, x = divmod(i, c)
+        <span class="k">for</span> (dy, dx), p <span class="ow">in</span> zip(((<span class="mi">0</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">0</span>), (<span class="mi">1</span>, <span class="mi">1</span>), (<span class="mi">0</span>, <span class="mi">1</span>)), F[f + i]):
+            <span class="k">if</span> np.isnan(g[y + dy, x + dx, <span class="mi">0</span>]): g[y + dy, x + dx] = p
+            <span class="k">else</span>: gap = max(gap, np.abs(g[y + dy, x + dx] - p).max())
+    <span class="k">return</span> g, gap
+<span class="k">def</span> <span class="nf">units</span>(F):
+    out = []
+    <span class="k">for</span> f <span class="ow">in</span> range(<span class="mi">0</span>, N, <span class="mi">16</span>):
+        g, gap = corners(f, <span class="mi">4</span>, <span class="mi">4</span>, F)
+        <span class="k">if</span> gap &lt;= <span class="mi">4</span>: out.append((f, <span class="mi">16</span>, g)); <span class="k">continue</span>
+        <span class="k">for</span> h <span class="ow">in</span> (f, f + <span class="mi">8</span>): out.append((h, <span class="mi">8</span>, min((corners(h, <span class="mi">4</span>, <span class="mi">2</span>, F), corners(h, <span class="mi">2</span>, <span class="mi">4</span>, F)), key=<span class="k">lambda</span> x: x[<span class="mi">1</span>])[<span class="mi">0</span>]))
+    <span class="k">return</span> out
+k = -<span class="mi">1</span>      <span class="c1"># the first program&#39;s pieces, face by face, put back in the order sent</span>
+names = []; G = []; X = []; Q = []
+<span class="k">for</span> l <span class="ow">in</span> open(<span class="s2">&quot;analysis/cullet-shape/cullet.obj&quot;</span>):
+    <span class="k">if</span> l[<span class="mi">0</span>] == <span class="s2">&quot;v&quot;</span>: X.append([float(x) <span class="k">for</span> x <span class="ow">in</span> l.split()[<span class="mi">1</span>:<span class="mi">4</span>]])
+    <span class="k">elif</span> l[<span class="mi">0</span>] == <span class="s2">&quot;g&quot;</span>: k += <span class="mi">1</span>
+    <span class="k">elif</span> l[<span class="mi">0</span>] == <span class="s2">&quot;f&quot;</span>: G.append(k); Q.append([int(x) - <span class="mi">1</span> <span class="k">for</span> x <span class="ow">in</span> l.split()[<span class="mi">1</span>:<span class="mi">5</span>]])
+X, Q, G = np.array(X), np.array(Q), np.array(G); que = [list(np.flatnonzero(G == g)) <span class="k">for</span> g <span class="ow">in</span> range(k + <span class="mi">1</span>)]; head = [<span class="mi">0</span>] * (k + <span class="mi">1</span>); ref = np.zeros(N, int); v4 = C[:N * <span class="mi">6</span>].reshape(N, <span class="mi">6</span>, <span class="mi">3</span>)[:, [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">4</span>]]
+<span class="k">for</span> i <span class="ow">in</span> range(N): d = [np.abs(X[Q[q[h]]] - v4[i]).max() <span class="k">if</span> h &lt; len(q) <span class="k">else</span> <span class="mf">1e9</span> <span class="k">for</span> q, h <span class="ow">in</span> zip(que, head)]; g = int(np.argmin(d)); ref[i] = g; head[g] += <span class="mi">1</span>
+<span class="k">def</span> <span class="nf">report</span>(U, tag):
+    <span class="kn">from</span> scipy.spatial <span class="kn">import</span> cKDTree
+    B = {<span class="mi">3</span>: [], <span class="mi">5</span>: []}
+    <span class="k">for</span> i, (_, _, g) <span class="ow">in</span> enumerate(U):
+        <span class="k">for</span> e <span class="ow">in</span> (g[:, <span class="mi">0</span>], g[-<span class="mi">1</span>], g[::-<span class="mi">1</span>, -<span class="mi">1</span>], g[<span class="mi">0</span>, ::-<span class="mi">1</span>]): B[len(e)].append((i, e))       <span class="c1"># one way round the block</span>
+    <span class="k">for</span> T <span class="ow">in</span> (<span class="mi">1</span>, <span class="mf">1.5</span>, <span class="mi">2</span>, <span class="mi">3</span>, <span class="mi">4</span>):
+        u = Union(len(U))
+        <span class="k">for</span> L <span class="ow">in</span> B.values():
+            <span class="k">if</span> <span class="ow">not</span> L: <span class="k">continue</span>
+            own = np.array([i <span class="k">for</span> i, _ <span class="ow">in</span> L]); E = np.array([e.ravel() <span class="k">for</span> _, e <span class="ow">in</span> L]); R = np.array([e[::-<span class="mi">1</span>].ravel() <span class="k">for</span> _, e <span class="ow">in</span> L])
+            near = [[(np.abs(E[i] - R[j]).sum(), abs(int(own[i]) - int(own[j])), j) <span class="k">for</span> j <span class="ow">in</span> q <span class="k">if</span> own[j] != own[i]] <span class="k">for</span> i, q <span class="ow">in</span> enumerate(cKDTree(E).query_ball_tree(cKDTree(R), T + <span class="mf">.01</span>, p=np.inf))]
+            best = [min(q)[<span class="mi">2</span>] <span class="k">if</span> q <span class="k">else</span> -<span class="mi">1</span> <span class="k">for</span> q <span class="ow">in</span> near]
+            <span class="k">for</span> i, j <span class="ow">in</span> enumerate(best):
+                <span class="k">if</span> j &gt;= <span class="mi">0</span> <span class="ow">and</span> best[j] == i: u.join(own[i], own[j])
+        W = u.all(); r = np.array([ref[f] <span class="k">for</span> f, _, _ <span class="ow">in</span> U]); pairs = set(zip(W, r)); n = len(set(W))
+        cut, run = (sum(c &gt; <span class="mi">1</span> <span class="k">for</span> c <span class="ow">in</span> Counter(p[k] <span class="k">for</span> p <span class="ow">in</span> pairs).values()) <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">0</span>))
+        print(<span class="s2">&quot;</span>%s<span class="s2">, T </span>%.1f<span class="s2">: </span>%d<span class="s2"> pieces; the same blocks together as in the first program: </span>%s<span class="s2">; its pieces cut up: </span>%d<span class="s2">; pieces that mix several of its: </span>%d<span class="s2">&quot;</span> % (tag, T, n, n == len(set(ref)) == len(pairs), cut, run), flush=<span class="kc">True</span>)
+U = units(F); print(<span class="s2">&quot;</span>%d<span class="s2"> blocks of 16 and </span>%d<span class="s2"> halves of 8; blocks whose faces the first program puts in two pieces: </span>%d<span class="s2">&quot;</span> % (sum(n == <span class="mi">16</span> <span class="k">for</span> _, n, _ <span class="ow">in</span> U), sum(n == <span class="mi">8</span> <span class="k">for</span> _, n, _ <span class="ow">in</span> U), sum(len(set(ref[f:f + n])) &gt; <span class="mi">1</span> <span class="k">for</span> f, n, _ <span class="ow">in</span> U)))
+report(U, <span class="s2">&quot;CULLET&quot;</span>); rng = np.random.default_rng(<span class="mi">0</span>); report([(f, n, g + rng.uniform(-<span class="mi">10</span>, <span class="mi">10</span>, <span class="mi">3</span>)) <span class="k">for</span> f, n, g <span class="ow">in</span> U], <span class="s2">&quot;control, blocks moved&quot;</span>)
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

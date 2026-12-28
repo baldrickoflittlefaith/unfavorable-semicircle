@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="belt_order.py"><meta property="og:description" content="Shows that the soundtracks of BELT 4, 14, 15 and 9 follow one another."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/belt/belt_order.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>belt_order.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the soundtracks of BELT 4, 14, 15 and 9 follow one another.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/belt/">checks/belt/</a></p><h1>belt_order.py</h1><p>Shows that the soundtracks of BELT 4, 14, 15 and 9 follow one another.</p><p class="dim">117 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/belt/belt_order.py">Open the plain file</a> · <button type="button" class="site-save" data-save="belt_order.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/belt.html">⊕BELT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the soundtracks of BELT 4, 14, 15 and 9 follow one another. Written to be read.</span>
+
+<span class="sd">    python3 belt_order.py &quot;BELT 4.mp4&quot; &quot;BELT 14.mp4&quot; &quot;BELT 15.mp4&quot; &quot;BELT 2.mp4&quot; &quot;BELT 9.mp4&quot;</span>
+
+<span class="sd">The five files are given in this order.</span>
+
+<span class="sd">THE DIFFICULTY. The music repeats itself every 4.5 seconds, so the beginning of one soundtrack can</span>
+<span class="sd">resemble the end of another at any loop, although the two do not belong together. Likeness alone</span>
+<span class="sd">therefore proves nothing.</span>
+
+<span class="sd">WHAT COUNTS. If soundtrack B goes on where A stops, the beginning of B, found again near the end of</span>
+<span class="sd">A, lies a whole number of loops before that end, less a short overlap. The files were all made in</span>
+<span class="sd">one way, so the overlap must be the same at every true join. Two soundtracks that only share loops</span>
+<span class="sd">can leave any remainder between 0 and the 4,545 thousandths of a second of a loop.</span>
+
+<span class="sd">HOW. 1. The length of the loop is measured at the end of BELT 14: the displacement from 2 to 12</span>
+<span class="sd">seconds at which the last 40 seconds resemble themselves best. If this is two loops, it is halved.</span>
+<span class="sd">2. For 4 and 14, and for 14 and 15, seconds 0.5 to 3 of the later sound are laid on every place of</span>
+<span class="sd">the last 40 seconds of the earlier one. Likeness is 1 for the same wave and 0 for unrelated ones.</span>
+<span class="sd">The distance of the best place from the end is divided by the loop, and the remainder is printed.</span>
+<span class="sd">3. BELT 15 and 9 do not fit each other directly. BELT 2 lies across this join: it begins inside 15</span>
+<span class="sd">and goes on into 9. Its beginning is found in 15 and the beginning of 9 in it, which gives the</span>
+<span class="sd">place of 9 against the end of 15 without any loop. Here the first 30 seconds are compared, because</span>
+<span class="sd">a longer piece also shows which of the loops is meant.</span>
+
+<span class="sd">4. Every file begins with a short silence. Its length is measured, up to the first height above</span>
+<span class="sd">0.002, where 1 is full height.</span>
+
+<span class="sd">CONTROL. Step 2 for the 15 other ordered pairs of 2, 4, 9, 14 and 15 that are no claimed join. Their remainders should be spread between 0 and 4,545.</span>
+
+<span class="sd">EXPECTED. The three joins leave 55.2 thousandths each: the later file begins that long before the</span>
+<span class="sd">end of the earlier one. Its first 46 to 47 thousandths are silent, so that the two sounds meet with</span>
+<span class="sd">hardly any overlap, and nothing is missing between them. Of the 15 other pairs none comes within 80</span>
+<span class="sd">thousandths of it. The four soundtracks together last 24 minutes 42 seconds, without the overlaps.</span>
+
+<span class="sd">GIVEN. The order to be tested, which mnat published on December 25, 2026.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">22050</span>
+END = <span class="mi">40</span>                                   <span class="c1"># seconds at the end of a soundtrack that are searched</span>
+FIRST, LAST = <span class="mf">0.5</span>, <span class="mf">3.0</span>                     <span class="c1"># part of the beginning that is looked for, in seconds</span>
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, whole):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with every place of a longer sound.&quot;&quot;&quot;</span>
+    count, size = len(piece), len(whole) + len(piece)
+    piece = piece - piece.mean()
+    products = np.fft.irfft(np.fft.rfft(whole, size) * np.conj(np.fft.rfft(piece, size)), size)
+    sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(whole)], np.r_[<span class="mi">0</span>, np.cumsum(whole ** <span class="mi">2</span>)]
+    power = squares[count:] - squares[:-count] - (sums[count:] - sums[:-count]) ** <span class="mi">2</span> / count
+    <span class="k">return</span> products[:len(power)] / np.sqrt(np.maximum(power, <span class="mf">1e-9</span>) * (piece @ piece))
+
+
+<span class="k">def</span> <span class="nf">length_of_loop</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The displacement at which the end of a sound resembles itself best, in heights.&quot;&quot;&quot;</span>
+    end = wave[-END * RATE:] - wave[-END * RATE:].mean()
+    products = np.fft.irfft(np.abs(np.fft.rfft(end, <span class="mi">2</span> * len(end))) ** <span class="mi">2</span>)[:len(end)]
+    products = products / (len(end) - np.arange(len(end)))         <span class="c1"># fewer pairs at long distances</span>
+    best = <span class="mi">2</span> * RATE + int(products[<span class="mi">2</span> * RATE:<span class="mi">12</span> * RATE].argmax())
+    <span class="k">return</span> best / <span class="mi">2</span> <span class="k">if</span> best &gt; <span class="mi">8</span> * RATE <span class="k">else</span> best
+
+
+<span class="k">def</span> <span class="nf">begins_in</span>(later, earlier, from_end, last=LAST):
+    <span class="sd">&quot;&quot;&quot;Where the beginning of one sound lies in another, in heights from its start, and the</span>
+<span class="sd">    likeness. Only the last `from_end` heights are searched. The piece ends at `last` seconds.&quot;&quot;&quot;</span>
+    start = len(earlier) - from_end
+    likeness = slide(later[int(FIRST * RATE):int(last * RATE)], earlier[start:])
+    best = int(likeness.argmax())
+    <span class="k">return</span> start + best - int(FIRST * RATE), likeness[best]
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    names = [<span class="mi">4</span>, <span class="mi">14</span>, <span class="mi">15</span>, <span class="mi">2</span>, <span class="mi">9</span>]
+    waves = {name: sound(video, RATE, <span class="mi">0</span>).astype(float) <span class="k">for</span> name, video <span class="ow">in</span> zip(names, videos)}
+    loop = length_of_loop(waves[<span class="mi">14</span>])
+    print(<span class="sa">f</span><span class="s2">&quot;1. a loop lasts </span>{loop / RATE:<span class="s2">.4f</span>}<span class="s2"> s&quot;</span>)
+
+    <span class="k">def</span> <span class="nf">remainder</span>(earlier, later):
+        place, likeness = begins_in(waves[later], waves[earlier], END * RATE)
+        <span class="k">return</span> (len(waves[earlier]) - place) % loop / RATE * <span class="mi">1000</span>, likeness
+
+    print(<span class="s2">&quot;2. what is left when whole loops are taken off, in thousandths of a second&quot;</span>)
+    <span class="k">for</span> earlier, later <span class="ow">in</span> ((<span class="mi">4</span>, <span class="mi">14</span>), (<span class="mi">14</span>, <span class="mi">15</span>)):
+        rest, likeness = remainder(earlier, later)
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{earlier}<span class="s2"> and </span>{later}<span class="s2">: </span>{rest:<span class="s2">.1f</span>}<span class="s2">, likeness </span>{likeness:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    in_15, likeness_15 = begins_in(waves[<span class="mi">2</span>], waves[<span class="mi">15</span>], END * RATE, <span class="mi">30</span>)
+    in_2, likeness_2 = begins_in(waves[<span class="mi">9</span>], waves[<span class="mi">2</span>], len(waves[<span class="mi">2</span>]), <span class="mi">30</span>)
+    overlap = (len(waves[<span class="mi">15</span>]) - in_15 - in_2) / RATE * <span class="mi">1000</span>
+    print(<span class="sa">f</span><span class="s2">&quot;3. BELT 2 begins </span>{in_15 / RATE:<span class="s2">.4f</span>}<span class="s2"> s into 15 (likeness </span>{likeness_15:<span class="s2">.2f</span>}<span class="s2">), and 9 &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;begins </span>{in_2 / RATE:<span class="s2">.4f</span>}<span class="s2"> s into 2 (</span>{likeness_2:<span class="s2">.2f</span>}<span class="s2">)</span>\n<span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;   15 and 9 therefore overlap by </span>{overlap:<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+    others = {}
+    <span class="k">for</span> earlier <span class="ow">in</span> names:
+        <span class="k">for</span> later <span class="ow">in</span> names:
+            <span class="k">if</span> earlier != later <span class="ow">and</span> (earlier, later) <span class="ow">not</span> <span class="ow">in</span> ((<span class="mi">4</span>, <span class="mi">14</span>), (<span class="mi">14</span>, <span class="mi">15</span>), (<span class="mi">15</span>, <span class="mi">9</span>), (<span class="mi">15</span>, <span class="mi">2</span>),
+                                                             (<span class="mi">2</span>, <span class="mi">9</span>)):
+                others[earlier, later] = remainder(earlier, later)[<span class="mi">0</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, </span>{len(others)}<span class="s2"> other pairs: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{rest:<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> rest <span class="ow">in</span> sorted(others.values())))
+    silence = {name: np.flatnonzero(abs(waves[name]) &gt; <span class="mf">0.002</span>)[<span class="mi">0</span>] / RATE * <span class="mi">1000</span>
+               <span class="k">for</span> name <span class="ow">in</span> (<span class="mi">14</span>, <span class="mi">15</span>, <span class="mi">9</span>)}
+    print(<span class="s2">&quot;4. silence at the beginning of the later files, in thousandths of a second: &quot;</span>
+          + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{length:<span class="s2">.1f</span>}<span class="s2">&quot;</span> <span class="k">for</span> name, length <span class="ow">in</span> silence.items()))
+    total = sum(len(waves[name]) <span class="k">for</span> name <span class="ow">in</span> (<span class="mi">4</span>, <span class="mi">14</span>, <span class="mi">15</span>, <span class="mi">9</span>)) / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;5. the four together last </span>{total // <span class="mi">60</span>:<span class="s2">.0f</span>}<span class="s2"> minutes </span>{total % <span class="mi">60</span>:<span class="s2">.1f</span>}<span class="s2"> seconds&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">5</span>)
+    main(sys.argv[<span class="mi">1</span>:<span class="mi">6</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

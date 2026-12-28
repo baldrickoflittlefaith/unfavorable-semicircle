@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="holdout_order.py"><meta property="og:description" content="Shows that the sound of HOLDOUT was joined from 23 blocks in the wrong order: 0, 1, 10 to 19, 2, 20 to 22, 3 to 9."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/holdout/holdout_order.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>holdout_order.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of HOLDOUT was joined from 23 blocks in the wrong order: 0, 1, 10 to 19, 2, 20 to 22, 3 to 9.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/holdout/">checks/holdout/</a></p><h1>holdout_order.py</h1><p>Shows that the sound of HOLDOUT was joined from 23 blocks in the wrong order: 0, 1, 10 to 19, 2, 20 to 22, 3 to 9.</p><p class="dim">104 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/holdout/holdout_order.py">Open the plain file</a> · <button type="button" class="site-save" data-save="holdout_order.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of HOLDOUT was joined from 23 blocks in the wrong order: 0, 1, 10 to 19, 2,</span>
+<span class="sd">20 to 22, 3 to 9. A computer puts numbers in this order when it sorts them as text, letter by</span>
+<span class="sd">letter. Written to be read.</span>
+
+<span class="sd">    python3 read_holdout.py HOLDOUT.webm text.txt      reads the sound and saves the bare text</span>
+<span class="sd">    python3 holdout_order.py text.txt                  this program</span>
+
+<span class="sd">HOW. HOLDOUT says a text of 708 characters over and over, one character a second. 1. The program</span>
+<span class="sd">finds one round of this text in text.txt itself: after every 14 characters it takes the character</span>
+<span class="sd">that follows them most often, until it is back at the beginning. 2. It follows the 5,495</span>
+<span class="sd">characters along the round and notes every place where the next character is not the expected one:</span>
+<span class="sd">one character is missing, or the text jumps. These places divide the sound into blocks. 3. For</span>
+<span class="sd">each block it notes at which of the 708 characters it begins. If the text was cut into pieces of</span>
+<span class="sd">240 characters, block number k must begin at character 240 x k, counted round and round. This</span>
+<span class="sd">tells the number of each block. 240 characters last four minutes.</span>
+
+<span class="sd">GIVEN. That blocks have 240 characters. The poem is not given.</span>
+
+<span class="sd">CONTROLS. The blocks in the order in which they are played; numbers that begin at 1; and 100,000</span>
+<span class="sd">random orders.</span>
+
+<span class="sd">EXPECTED. 23 blocks of 237 to 242 characters. In the order of text all 23 begin within 3 characters</span>
+<span class="sd">of 240 x k. As played 2, numbered from 1 13, random orders 8 at most.</span>
+
+<span class="sd">Needs Python 3 only.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> random
+<span class="kn">import</span> sys
+<span class="kn">from</span> collections <span class="kn">import</span> Counter
+
+BEFORE = <span class="mi">14</span>                                        <span class="c1"># characters that decide the next one</span>
+LENGTH = <span class="mi">240</span>                                       <span class="c1"># characters in a block</span>
+NEAR = <span class="mi">3</span>
+
+
+<span class="k">def</span> <span class="nf">one_round</span>(text):
+    <span class="sd">&quot;&quot;&quot;The text that is repeated, found by the most frequent continuation.&quot;&quot;&quot;</span>
+    follows = {}
+    <span class="k">for</span> place <span class="ow">in</span> range(len(text) - BEFORE):
+        follows.setdefault(text[place:place + BEFORE], Counter())[text[place + BEFORE]] += <span class="mi">1</span>
+    start = text[:BEFORE]
+    result = start
+    <span class="k">while</span> result[-BEFORE:] != start <span class="ow">or</span> len(result) == BEFORE:
+        <span class="k">if</span> len(result) &gt; len(text) <span class="ow">or</span> result[-BEFORE:] <span class="ow">not</span> <span class="ow">in</span> follows:
+            sys.exit(<span class="s2">&quot;No round was found. Is this the text saved by read_holdout.py?&quot;</span>)
+        result += follows[result[-BEFORE:]].most_common(<span class="mi">1</span>)[<span class="mi">0</span>][<span class="mi">0</span>]
+    <span class="k">return</span> result[:-BEFORE]
+
+
+<span class="k">def</span> <span class="nf">find_blocks</span>(text, turn):
+    <span class="sd">&quot;&quot;&quot;For each block: its first place in the text, and the character of the round there.&quot;&quot;&quot;</span>
+    twice = turn * <span class="mi">2</span>
+    blocks, at = [(<span class="mi">0</span>, <span class="mi">0</span>)], <span class="mi">0</span>
+    <span class="k">for</span> place, character <span class="ow">in</span> enumerate(text):
+        <span class="k">if</span> character != twice[at]:
+            following = text[place:place + BEFORE]
+            at = twice.find(following)
+            <span class="k">if</span> at &lt; <span class="mi">0</span>:
+                sys.exit(<span class="sa">f</span><span class="s2">&quot;The text at character </span>{place}<span class="s2"> was not recognized.&quot;</span>)
+            blocks.append((place, at))
+        at = (at + <span class="mi">1</span>) % len(turn)
+    <span class="k">return</span> blocks
+
+
+<span class="k">def</span> <span class="nf">fitting</span>(begins, numbers, turn):
+    <span class="sd">&quot;&quot;&quot;How many blocks begin at 240 x their number, within 3 characters.&quot;&quot;&quot;</span>
+    apart = [(begin - LENGTH * number) % turn <span class="k">for</span> begin, number <span class="ow">in</span> zip(begins, numbers)]
+    <span class="k">return</span> sum(min(distance, turn - distance) &lt;= NEAR <span class="k">for</span> distance <span class="ow">in</span> apart)
+
+
+<span class="k">def</span> <span class="nf">main</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        text = file.read().strip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    turn = one_round(text)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(text):<span class="s2">,</span>}<span class="s2"> characters, a round of </span>{len(turn)}<span class="s2">&quot;</span>)
+    blocks = find_blocks(text, turn)
+    places = [place <span class="k">for</span> place, _ <span class="ow">in</span> blocks] + [len(text)]
+    begins = [begin <span class="k">for</span> _, begin <span class="ow">in</span> blocks]
+    lengths = [after - before <span class="k">for</span> before, after <span class="ow">in</span> zip(places, places[<span class="mi">1</span>:])]
+    count = len(blocks)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{count}<span class="s2"> blocks of </span>{min(lengths)}<span class="s2"> to </span>{max(lengths)}<span class="s2"> characters&quot;</span>)
+    as_text = sorted(range(count), key=str)
+    print(<span class="s2">&quot;   played   minute   begins at character   number   240 x number, less whole rounds&quot;</span>)
+    <span class="k">for</span> k, (place, begin) <span class="ow">in</span> enumerate(blocks):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{k:<span class="s2">6</span>}<span class="s2">   </span>{place / <span class="mi">60</span>:<span class="s2">6.1f</span>}<span class="s2">   </span>{begin:<span class="s2">19</span>}<span class="s2">   </span>{as_text[k]:<span class="s2">6</span>}<span class="s2">   &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{LENGTH * as_text[k] % len(turn):<span class="s2">12</span>}<span class="s2">&quot;</span>)
+    from_one = [number - <span class="mi">1</span> <span class="k">for</span> number <span class="ow">in</span> sorted(range(<span class="mi">1</span>, count + <span class="mi">1</span>), key=str)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">blocks that begin where their number says, of </span>{count}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   numbers in the order of text, from 0: </span>{fitting(begins, as_text, len(turn))}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, as played: </span>{fitting(begins, range(count), len(turn))}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, in the order of text, but from 1: </span>{fitting(begins, from_one, len(turn))}<span class="s2">&quot;</span>)
+    chance = random.Random(<span class="mi">1</span>)
+    best = max(fitting(begins, chance.sample(range(count), count), len(turn))
+               <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">100000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the best of 100,000 random orders: </span>{best}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span>:
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{sys.argv[<span class="mi">1</span>]!r}<span class="s2">. read_holdout.py makes it from the video.&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

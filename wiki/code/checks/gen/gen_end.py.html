@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="gen_end.py"><meta property="og:description" content="Shows that the faint end of the sound of GEN is a single wandering tone."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/gen/gen_end.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>gen_end.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the faint end of the sound of GEN is a single wandering tone.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/gen/">checks/gen/</a></p><h1>gen_end.py</h1><p>Shows that the faint end of the sound of GEN is a single wandering tone.</p><p class="dim">59 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/gen/gen_end.py">Open the plain file</a> · <button type="button" class="site-save" data-save="gen_end.py" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/gen.html">GEN</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the faint end of the sound of GEN is a single wandering tone. Written to be read.</span>
+
+<span class="sd">    python3 gen_end.py GEN.mp4</span>
+
+<span class="sd">BACKGROUND. The picture of GEN ends at 33:17. The sound goes on to 38:08, from 36:33 on so faintly that</span>
+<span class="sd">nobody hears it (sound_length.py).</span>
+
+<span class="sd">HOW. For every second of a stretch the strength of each pitch from 100 to 4,000 hertz is measured. The</span>
+<span class="sd">program notes the strongest pitch and what share of all the power lies within 20 hertz of it. If a</span>
+<span class="sd">second holds one tone, nearly all of it does. A noise spreads it over all pitches.</span>
+
+<span class="sd">GIVEN. The stretch, 36:35 to 38:05.</span>
+
+<span class="sd">CONTROLS. Noise made by this program, equally strong at all pitches. The loud part of GEN.</span>
+
+<span class="sd">EXPECTED. The middle of the shares is 0.98 at the end, 0.6 to 0.8 in the loud part and under 0.1 for</span>
+<span class="sd">noise. The strongest pitch wanders between about 100 and 190 hertz.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+LOWEST, HIGHEST, NEAR = <span class="mi">100</span>, <span class="mi">4000</span>, <span class="mi">20</span>                               <span class="c1"># hertz</span>
+
+
+<span class="k">def</span> <span class="nf">strongest</span>(second):
+    <span class="sd">&quot;&quot;&quot;The strongest pitch of one second, and the share of the power that lies near it. A second</span>
+<span class="sd">    of sound gives one number for each whole hertz.&quot;&quot;&quot;</span>
+    power = np.abs(np.fft.rfft(second * np.hanning(len(second)))) ** <span class="mi">2</span>
+    pitch = LOWEST + int(power[LOWEST:HIGHEST].argmax())
+    <span class="k">return</span> pitch, power[max(LOWEST, pitch - NEAR):pitch + NEAR + <span class="mi">1</span>].sum() / power[
+        LOWEST:HIGHEST].sum()
+
+
+<span class="k">def</span> <span class="nf">describe</span>(title, wave):
+    pitches, shares = zip(*(strongest(second) <span class="k">for</span> second <span class="ow">in</span>
+                            wave[:len(wave) // RATE * RATE].reshape(-<span class="mi">1</span>, RATE)))
+    loud = <span class="mi">10</span> * np.log10((wave ** <span class="mi">2</span>).mean() + <span class="mf">1e-20</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{title}<span class="s2">: loudness </span>{loud:<span class="s2">.0f</span>}<span class="s2"> decibels. Share of the power near the strongest pitch &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{np.median(shares):<span class="s2">.2f</span>}\n<span class="s2">   that pitch, second by second: &quot;</span>
+          + <span class="s2">&quot; &quot;</span>.join(map(str, pitches[:<span class="mi">25</span>])))
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    <span class="k">for</span> title, start, end <span class="ow">in</span> ((<span class="s2">&quot;the end, 36:35 to 38:05&quot;</span>, <span class="mi">2195</span>, <span class="mi">2285</span>),
+                              (<span class="s2">&quot;loud part, 1:00 to 2:00&quot;</span>, <span class="mi">60</span>, <span class="mi">120</span>),
+                              (<span class="s2">&quot;loud part, 33:20 to 34:20&quot;</span>, <span class="mi">2000</span>, <span class="mi">2060</span>)):
+        describe(title, sound(video, RATE, <span class="mi">0</span>, start=start, seconds=end - start).astype(float))
+    describe(<span class="s2">&quot;CONTROL, noise&quot;</span>, np.random.default_rng(<span class="mi">1</span>).normal(<span class="mi">0</span>, <span class="mf">1e-4</span>, <span class="mi">60</span> * RATE))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

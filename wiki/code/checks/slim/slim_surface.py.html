@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="slim_surface.py"><meta property="og:description" content="Tests the surface that the wiki has read from the four videos of SLIM, against the videos themselves."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/slim/slim_surface.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>slim_surface.py · Unfavorable Semicircle</title><meta name="description" content="Tests the surface that the wiki has read from the four videos of SLIM, against the videos themselves.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/slim/">checks/slim/</a></p><h1>slim_surface.py</h1><p>Tests the surface that the wiki has read from the four videos of SLIM, against the videos themselves.</p><p class="dim">283 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/slim/slim_surface.py">Open the plain file</a> · <button type="button" class="site-save" data-save="slim_surface.py" hidden>Download</button> (12 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/slim.html">SLIM</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Tests the surface that the wiki has read from the four videos of SLIM, against the videos</span>
+<span class="sd">themselves. Written to be read.</span>
+
+<span class="sd">    python3 slim_surface.py FOLDER       the folder holds the videos SLIM 0, 1, 2 and 3</span>
+<span class="sd">    python3 slim_surface.py download     fetches them (36 MB) from the Internet Archive first</span>
+
+<span class="sd">It needs the small file slim_surface.obj beside it: 4,710 squares with 4,035 corners. That is the</span>
+<span class="sd">result to be tested. 3D programs open the file.</span>
+
+<span class="sd">THE IDEA. Each frame of SLIM is one plain colour and stands for one corner of a small square;</span>
+<span class="sd">three frames in a row are three corners of one square. The colours do not say WHERE a corner is.</span>
+<span class="sd">But a corner that belongs to several squares is sent several times, and within one passage through</span>
+<span class="sd">the list always in the same colour. So the colours say WHICH corners are the same, and that is</span>
+<span class="sd">enough to join the squares.</span>
+
+<span class="sd">THE TESTS</span>
+<span class="sd">  1. Does the surface close? Every side must belong to two squares, which pass it in opposite</span>
+<span class="sd">     directions. This looks only at the file. CONTROL: two corners exchanged in every tenth</span>
+<span class="sd">     square.</span>
+<span class="sd">  2. Do the videos agree? All frames that show one corner by the file must have one colour. The</span>
+<span class="sd">     list of 14,130 frames is sent about six times (&quot;rounds&quot;), so each round is a test of its own.</span>
+<span class="sd">     CONTROL: the list moved by some hundreds of frames.</span>
+<span class="sd">  3. How many corners pass, each taken by itself? A corner passes if its frames are more alike</span>
+<span class="sd">     than 99 of 100 corners are with a list that was moved. A wrongly joined patch would show</span>
+<span class="sd">     here.</span>
+<span class="sd">  4. Does a corner keep its colour in later rounds? In rounds 2 to 5 it has a new one each time.</span>
+<span class="sd">     In round 6 the colours of round 1 come back, turned as a whole. The turn is measured on half</span>
+<span class="sd">     of the corners and tested on the other half. CONTROL: the same for the other rounds.</span>
+
+<span class="sd">EXPECTED. 1: no open side; control, 1,835. 2: 5 to 10 steps of a colour between two frames of a</span>
+<span class="sd">corner in every round, and 36 to 41 in the control. 3: 3,230 of 3,232. 4: likeness 0.8 for round 6</span>
+<span class="sd">and 0.02 at most for the others; the turn is 51 degrees.</span>
+
+<span class="sd">LIMIT. The program tests the surface but does not find it. The search is described on the wiki.</span>
+<span class="sd">Two frames at the start of each video are left out: they do not belong to the list. A tint, which</span>
+<span class="sd">darkens single colours in part of the frames, is not removed. It causes most of the 5 to 10 steps.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> collections
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SURFACE = <span class="s2">&quot;slim_surface.obj&quot;</span>
+SURPLUS = <span class="mi">2</span>  <span class="c1"># frames at the start of each video that are not in the list</span>
+SENT = [<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">3</span>]  <span class="c1"># which corners of a square its three frames show; 2 is never sent</span>
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/youtube2/&quot;</span>
+VIDEOS = {
+    <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 0-TZzDa-e1nJs.webm&quot;</span>: <span class="s2">&quot;ac5bc1bc2d264914b276870ec25b95897146f323&quot;</span>,
+    <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 1-7aTUD2s0lDA.webm&quot;</span>: <span class="s2">&quot;16ed954714d646ae9dcf92a0ec425adbddca971e&quot;</span>,
+    <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 2-lIx4kwmklU4.webm&quot;</span>: <span class="s2">&quot;e4ec49d0f6a001da9cb5798d1f18075b23fd6288&quot;</span>,
+    <span class="s2">&quot;</span>\u2650<span class="s2">SLIM 3-DezMGw0g5W0.webm&quot;</span>: <span class="s2">&quot;40d9c00c16f99a6f589de6eba13bee0390cc1d35&quot;</span>,
+}
+
+
+<span class="c1"># ------------------------------------------------ Reading</span>
+
+
+<span class="k">def</span> <span class="nf">read_squares</span>():
+    <span class="sd">&quot;&quot;&quot;Returns the squares as rows of four corner numbers, in the order of the list.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.isfile(SURFACE):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{SURFACE}<span class="s2"> is not in this folder. It is on the same page as this program.&quot;</span>)
+    <span class="k">with</span> open(SURFACE) <span class="k">as</span> file:
+        <span class="k">return</span> np.array([line.split()[<span class="mi">1</span>:] <span class="k">for</span> line <span class="ow">in</span> file <span class="k">if</span> line.startswith(<span class="s2">&quot;f &quot;</span>)], int) - <span class="mi">1</span>
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;One colour for each frame, the average of the whole picture.&quot;&quot;&quot;</span>
+    pixels = subprocess.run(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    ).stdout
+    <span class="k">if</span> <span class="ow">not</span> pixels:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.frombuffer(pixels, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">read_the_list</span>(folder):
+    parts = []
+    <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">4</span>):
+        names = [
+            name
+            <span class="k">for</span> name <span class="ow">in</span> os.listdir(folder)
+            <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;SLIM </span>{number}<span class="s2">&quot;</span> <span class="ow">in</span> name <span class="ow">and</span> <span class="ow">not</span> name.endswith((<span class="s2">&quot;.part&quot;</span>, <span class="s2">&quot;.obj&quot;</span>, <span class="s2">&quot;.png&quot;</span>))
+        ]
+        <span class="k">if</span> <span class="ow">not</span> names:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;SLIM </span>{number}<span class="s2"> is not in the folder </span>{folder!r}<span class="s2">. All four videos are needed.&quot;</span>)
+        colours = frame_colours(os.path.join(folder, names[<span class="mi">0</span>]))
+        print(<span class="sa">f</span><span class="s2">&quot;read SLIM </span>{number}<span class="s2">, </span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames&quot;</span>, flush=<span class="kc">True</span>)
+        parts.append(colours[SURPLUS:])
+    <span class="k">return</span> np.concatenate(parts)
+
+
+<span class="c1"># ------------------------------------------------ Test 1: the surface closes</span>
+
+
+<span class="k">def</span> <span class="nf">open_sides</span>(squares):
+    <span class="sd">&quot;&quot;&quot;Counts the sides, passed in one direction, that no other square passes in the other</span>
+<span class="sd">    direction.&quot;&quot;&quot;</span>
+    start, end = squares.ravel(), np.roll(squares, -<span class="mi">1</span>, axis=<span class="mi">1</span>).ravel()
+    passed = collections.Counter(zip(start.tolist(), end.tolist()))
+    <span class="k">return</span> sum(max(<span class="mi">0</span>, times - passed[b, a]) <span class="k">for</span> (a, b), times <span class="ow">in</span> passed.items())
+
+
+<span class="k">def</span> <span class="nf">test_closing</span>(squares):
+    print(<span class="s2">&quot;</span>\n<span class="s2">1. DOES THE SURFACE CLOSE?&quot;</span>)
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   </span>{len(squares):<span class="s2">,</span>}<span class="s2"> squares with </span>{len(np.unique(squares)):<span class="s2">,</span>}<span class="s2"> corners; &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;sides without a partner: </span>{open_sides(squares)}<span class="s2"> of </span>{squares.size:<span class="s2">,</span>}<span class="s2">&quot;</span>
+    )
+    chance = np.random.default_rng(<span class="mi">0</span>)
+    damaged = squares.copy()
+    rows = chance.permutation(len(squares))[: len(squares) // <span class="mi">10</span>]
+    damaged[rows, <span class="mi">1</span>] = damaged[np.roll(rows, <span class="mi">1</span>), <span class="mi">1</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, a corner exchanged in every tenth square: </span>{open_sides(damaged):<span class="s2">,</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------ Tests 2 and 3: the frames agree</span>
+
+
+<span class="k">def</span> <span class="nf">pairs_of_one_corner</span>(corner_of_place):
+    <span class="sd">&quot;&quot;&quot;All pairs of places in the list that show the same corner, and which corner it is.&quot;&quot;&quot;</span>
+    places = collections.defaultdict(list)
+    <span class="k">for</span> place, corner <span class="ow">in</span> enumerate(corner_of_place.tolist()):
+        places[corner].append(place)
+    rows = [
+        (a, b, corner)
+        <span class="k">for</span> corner, all_of_it <span class="ow">in</span> places.items()
+        <span class="k">for</span> i, b <span class="ow">in</span> enumerate(all_of_it)
+        <span class="k">for</span> a <span class="ow">in</span> all_of_it[:i]
+    ]
+    <span class="k">return</span> np.array(rows).T
+
+
+<span class="k">def</span> <span class="nf">distances</span>(colours, one, other, first_frame):
+    <span class="sd">&quot;&quot;&quot;How far apart the colours of the pairs are in the round that begins at `first_frame`. The</span>
+<span class="sd">    last round is not complete: pairs after the end of the videos are left out (NaN).&quot;&quot;&quot;</span>
+    inside = (np.maximum(one, other) + first_frame) &lt; len(colours)
+    apart = np.full(len(one), np.nan)
+    apart[inside] = np.linalg.norm(
+        colours[one[inside] + first_frame] - colours[other[inside] + first_frame], axis=<span class="mi">1</span>
+    )
+    <span class="k">return</span> apart
+
+
+<span class="k">def</span> <span class="nf">test_the_rounds</span>(colours, one, other, length):
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">2. DO THE FRAMES OF ONE CORNER HAVE ONE COLOUR?   &quot;</span>
+        <span class="s2">&quot;typical distance, in steps of a colour&quot;</span>
+    )
+    print(<span class="s2">&quot;   round     list at its place     CONTROL, list moved by 401 frames&quot;</span>)
+    <span class="k">for</span> number <span class="ow">in</span> range(-(-len(colours) // length)):
+        right, moved = (distances(colours, one, other, number * length + by) <span class="k">for</span> by <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">401</span>))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{number + <span class="mi">1</span>:<span class="s2">3</span>}<span class="s2">  </span>{np.nanmedian(right):<span class="s2">16.1f</span>}<span class="s2">  </span>{np.nanmedian(moved):<span class="s2">22.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">spread_of_each_corner</span>(colours, one, other, corner, length, moved_by):
+    <span class="sd">&quot;&quot;&quot;For each corner: the median distance of its pairs over the first five rounds.&quot;&quot;&quot;</span>
+    apart = np.stack(
+        [distances(colours, one, other, number * length + moved_by) <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">5</span>)]
+    )
+    <span class="k">return</span> {c: np.median(apart[:, corner == c]) <span class="k">for</span> c <span class="ow">in</span> np.unique(corner)}
+
+
+<span class="k">def</span> <span class="nf">test_each_corner</span>(colours, one, other, corner, length):
+    <span class="sd">&quot;&quot;&quot;Only corners that are sent three times or more have enough pairs, three at least.&quot;&quot;&quot;</span>
+    names, count = np.unique(corner, return_counts=<span class="kc">True</span>)
+    often = np.isin(corner, names[count &gt;= <span class="mi">3</span>])
+    one, other, corner = one[often], other[often], corner[often]
+    moved = np.concatenate(
+        [
+            list(spread_of_each_corner(colours, one, other, corner, length, by).values())
+            <span class="k">for</span> by <span class="ow">in</span> (<span class="mi">401</span>, <span class="mi">1301</span>, <span class="mi">2801</span>)
+        ]
+    )
+    limit = np.percentile(moved, <span class="mi">1</span>)
+    spread = np.array(list(spread_of_each_corner(colours, one, other, corner, length, <span class="mi">0</span>).values()))
+    print(<span class="s2">&quot;</span>\n<span class="s2">3. HOW MANY CORNERS PASS, EACH BY ITSELF?&quot;</span>)
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   </span>{np.sum(spread &lt; limit):<span class="s2">,</span>}<span class="s2"> of </span>{len(spread):<span class="s2">,</span>}<span class="s2"> corners that are sent &quot;</span>
+        <span class="s2">&quot;three times or more. &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;The limit is </span>{limit:<span class="s2">.1f</span>}<span class="s2"> steps;</span>\n<span class="s2">   CONTROL: 1% of the corners pass with a moved list&quot;</span>
+    )
+
+
+<span class="c1"># ------------------------------------------------ Test 4: from round to round</span>
+
+
+<span class="k">def</span> <span class="nf">best_turn</span>(one, other):
+    <span class="sd">&quot;&quot;&quot;The turn that brings the points of `one` nearest to those of `other` (Procrustes method).&quot;&quot;&quot;</span>
+    u, _, vt = np.linalg.svd(one.T @ other)
+    handed = np.diag([<span class="mi">1</span>, <span class="mi">1</span>, np.sign(np.linalg.det(u @ vt))])  <span class="c1"># a turn, never a mirror image</span>
+    <span class="k">return</span> u @ handed @ vt
+
+
+<span class="k">def</span> <span class="nf">test_the_turn</span>(colours, corner_of_place, length):
+    print(<span class="s2">&quot;</span>\n<span class="s2">4. DO THE COLOURS OF ROUND 1 COME BACK?&quot;</span>)
+    print(<span class="s2">&quot;   round   likeness as sent   after the best turn   angle of the turn&quot;</span>)
+    half = corner_of_place % <span class="mi">2</span> == <span class="mi">0</span>  <span class="c1"># corners with even numbers measure the turn</span>
+    first = colours[:length]
+    <span class="k">for</span> number <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">6</span>):
+        later = colours[number * length : (number + <span class="mi">1</span>) * length]
+        a, b = first[: len(later)], later
+        fit, test = half[: len(later)], ~half[: len(later)]
+        a, b = a - a[fit].mean(axis=<span class="mi">0</span>), b - b[fit].mean(axis=<span class="mi">0</span>)
+        turn = best_turn(a[fit], b[fit])
+        as_sent = np.corrcoef(a[test].ravel(), b[test].ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+        turned = np.corrcoef((a[test] @ turn).ravel(), b[test].ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+        angle = np.degrees(np.arccos((np.trace(turn) - <span class="mi">1</span>) / <span class="mi">2</span>))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{number + <span class="mi">1</span>:<span class="s2">3</span>}<span class="s2"> </span>{as_sent:<span class="s2">15.2f</span>}<span class="s2"> </span>{turned:<span class="s2">20.2f</span>}<span class="s2"> </span>{angle:<span class="s2">17.0f</span>}<span class="s2"> degrees&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(folder):
+    squares = read_squares()
+    colours = read_the_list(folder)
+    corner_of_place = squares[:, SENT].ravel()  <span class="c1"># the corner that each frame of a round shows</span>
+    length = len(corner_of_place)
+    one, other, corner = pairs_of_one_corner(corner_of_place)
+    test_closing(squares)
+    test_the_rounds(colours, one, other, length)
+    test_each_corner(colours, one, other, corner, length)
+    test_the_turn(colours, corner_of_place, length)
+    print(
+        <span class="s2">&quot;</span>\n<span class="s2">If the frames of a corner are much more alike than with a moved list, &quot;</span>
+        <span class="s2">&quot;the videos send this surface.&quot;</span>
+        <span class="s2">&quot;</span>\n<span class="s2">The order of its squares is tested by box_order.py.&quot;</span>
+    )
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">for</span> name, sha1 <span class="ow">in</span> VIDEOS.items():
+        <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+            address = ADDRESS + urllib.parse.quote(name)
+            print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+            <span class="k">try</span>:
+                urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+            <span class="k">except</span> OSError <span class="k">as</span> error:
+                sys.exit(
+                    <span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>
+                )
+            os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+        <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+            <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != sha1:
+                sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> <span class="s2">&quot;.&quot;</span>
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> len(words) != <span class="mi">1</span> <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">if</span> words[<span class="mi">0</span>] != <span class="s2">&quot;download&quot;</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isdir(words[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no folder </span>{words[<span class="mi">0</span>]!r}<span class="s2">. Run the program without words for help.&quot;</span>)
+    main(download() <span class="k">if</span> words[<span class="mi">0</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> words[<span class="mi">0</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

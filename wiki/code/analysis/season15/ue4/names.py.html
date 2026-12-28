@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="names.py"><meta property="og:description" content="p = byte offset of length field; yields (nextp, name or None, score gain)."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/season15/ue4/names.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>names.py · Unfavorable Semicircle</title><meta name="description" content="p = byte offset of length field; yields (nextp, name or None, score gain).">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../../viewer.html">Player</a><a href="../../../../../viewer.html#composites">Composite maker</a><a href="../../../../../3d.html">3D viewer</a><a href="../../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../../wiki/files.html">All project files</a> › <a href="../../../../../wiki/files.html#analysis/season15/ue4/">analysis/season15/ue4/</a></p><h1>names.py</h1><p>p = byte offset of length field; yields (nextp, name or None, score gain).</p><p class="dim">128 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/season15/ue4/names.py">Open the plain file</a> · <button type="button" class="site-save" data-save="names.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../../wiki/season-15-files.html">Season 15: files played as sound</a></li><li><a href="../../../../../wiki/test-log-files.html">Test log: computer files, dates and archives</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../../wiki/test-log-files.html#five-more-unreal-files">Five more Unreal files</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="c1"># decode a clip&#39;s name table: dec.py clip maxbytes [sigma] [first] ; known names from vocab.pkl, alphabetical order enforced</span>
+<span class="kn">import</span> sys,os,pickle,numpy <span class="k">as</span> np,collections;sys.path.insert(<span class="mi">0</span>,os.path.dirname(os.path.abspath(__file__)))
+<span class="kn">import</span> clips <span class="k">as</span> C,os
+C.H=np.load(os.environ.get(<span class="s1">&#39;FIR&#39;</span>,<span class="s1">&#39;firbase.npy&#39;</span>))
+k,mx=sys.argv[<span class="mi">1</span>],int(sys.argv[<span class="mi">2</span>]);SGS=[tuple(map(float,q.split(<span class="s1">&#39;:&#39;</span>))) <span class="k">for</span> q <span class="ow">in</span> sys.argv[<span class="mi">3</span>].split(<span class="s1">&#39;,&#39;</span>)]
+<span class="k">def</span> <span class="nf">sig</span>(p):<span class="k">return</span> [v <span class="k">for</span> a,v <span class="ow">in</span> SGS <span class="k">if</span> p&gt;=a][-<span class="mi">1</span>]
+UP=float(sys.argv[<span class="mi">4</span>]) <span class="k">if</span> len(sys.argv)&gt;<span class="mi">4</span> <span class="k">else</span> <span class="mf">13.</span>
+C.CL[<span class="s1">&#39;0ab&#39;</span>]=(<span class="s1">&#39;u8&#39;</span>,<span class="mi">2</span>);enc,ch=C.CL[k];SC=<span class="mf">128.</span> <span class="k">if</span> enc!=<span class="s1">&#39;alaw&#39;</span> <span class="k">else</span> <span class="mf">128.</span>;S=((np.load(<span class="s1">&#39;0ab.npy&#39;</span>)-<span class="mi">128</span>)/<span class="mi">128</span> <span class="k">if</span> k==<span class="s1">&#39;0ab&#39;</span> <span class="k">else</span> C.load()[k])[:mx+<span class="mi">400</span>]*SC;bps=<span class="mi">2</span> <span class="k">if</span> enc==<span class="s1">&#39;s16&#39;</span> <span class="k">else</span> <span class="mi">1</span>
+nul_sd=max(<span class="mi">5</span>,S[:min(mx,len(S))].std());nul_m=S[:mx].mean()
+T,voc=pickle.load(open(<span class="s1">&#39;vocab.pkl&#39;</span>,<span class="s1">&#39;rb&#39;</span>))
+fr=collections.Counter(n <span class="k">for</span> t <span class="ow">in</span> T.values() <span class="k">if</span> <span class="mi">380</span>&lt;=t[<span class="mi">0</span>]&lt;=<span class="mi">490</span> <span class="ow">and</span> <span class="mi">60</span>&lt;t[<span class="mi">1</span>] <span class="k">for</span> n <span class="ow">in</span> t[<span class="mi">4</span>]);NF=sum(<span class="mi">1</span> <span class="k">for</span> t <span class="ow">in</span> T.values() <span class="k">if</span> <span class="mi">380</span>&lt;=t[<span class="mi">0</span>]&lt;=<span class="mi">490</span> <span class="ow">and</span> <span class="mi">60</span>&lt;t[<span class="mi">1</span>])
+<span class="kn">import</span> re
+<span class="k">for</span> n <span class="ow">in</span> list(voc):
+    <span class="k">if</span> re.match(<span class="sa">r</span><span class="s1">&#39;(CallFunc|Temp|K2Node|SwitchInteger|Array)_&#39;</span>,n) <span class="ow">and</span> voc[n]&gt;=<span class="mi">1</span>:
+        base=re.sub(<span class="sa">r</span><span class="s1">&#39;(?&lt;=[a-zA-Z])\d+$&#39;</span>,<span class="s1">&#39;&#39;</span>,n)
+        <span class="k">for</span> q <span class="ow">in</span> [<span class="s1">&#39;&#39;</span>]+list(range(<span class="mi">2</span>,<span class="mi">31</span>)):
+            m=base+str(q)
+            <span class="k">if</span> m <span class="ow">not</span> <span class="ow">in</span> voc:voc[m]=<span class="mi">2</span>
+            fr[m]=max(fr[m],<span class="mf">.35</span>*fr[n]/(<span class="mi">1</span> <span class="k">if</span> q==<span class="s1">&#39;&#39;</span> <span class="k">else</span> <span class="mi">1</span>+<span class="mf">.15</span>*q),<span class="mf">.3</span>)
+<span class="k">if</span> os.environ.get(<span class="s1">&#39;SCR&#39;</span>):
+    R_=np.random.default_rng(int(os.environ[<span class="s1">&#39;SCR&#39;</span>]));m_={}
+    <span class="k">for</span> n <span class="ow">in</span> list(voc):m_[n]=<span class="s1">&#39;&#39;</span>.join(R_.permutation(list(n))) <span class="k">if</span> n <span class="k">else</span> n
+    fr=collections.Counter({m_[n]:c <span class="k">for</span> n,c <span class="ow">in</span> fr.items() <span class="k">if</span> n <span class="ow">in</span> m_});voc={m_[n]:c <span class="k">for</span> n,c <span class="ow">in</span> voc.items()}
+V=[n <span class="k">for</span> n,c <span class="ow">in</span> voc.items() <span class="k">if</span> <span class="mi">1</span>&lt;=len(n)&lt;=<span class="mi">100</span> <span class="ow">and</span> all(<span class="mi">32</span>&lt;=ord(x)&lt;<span class="mi">127</span> <span class="k">for</span> x <span class="ow">in</span> n) <span class="ow">and</span> (c&gt;<span class="mi">1</span> <span class="ow">or</span> len(n)&gt;=<span class="mi">8</span>)]
+by=collections.defaultdict(list)
+<span class="k">for</span> n <span class="ow">in</span> V:by[len(n)].append(n)
+PRE=<span class="mi">8</span> <span class="c1"># left pad bytes</span>
+<span class="k">def</span> <span class="nf">syn</span>(M): <span class="c1"># rows of bytes -&gt; filtered</span>
+    <span class="k">if</span> enc==<span class="s1">&#39;s16&#39;</span>:
+        X=(M[:,<span class="mi">0</span>::<span class="mi">2</span>].astype(int)+<span class="mi">256</span>*M[:,<span class="mi">1</span>::<span class="mi">2</span>].astype(int));X=((X+<span class="mi">32768</span>)%<span class="mi">65536</span>-<span class="mi">32768</span>)/<span class="mf">32768.</span>
+    <span class="k">else</span>:X=C.TAB[enc][M]
+    X=X*SC;Y=np.zeros_like(X)
+    <span class="k">for</span> c <span class="ow">in</span> range(ch):
+        q=X[:,c::ch];z=np.zeros_like(q);n=q.shape[<span class="mi">1</span>]
+        <span class="k">for</span> j <span class="ow">in</span> range(-<span class="mi">12</span>,<span class="mi">13</span>):
+            <span class="k">if</span> abs(j)&gt;=n:<span class="k">continue</span>
+            <span class="k">if</span> j&gt;=<span class="mi">0</span>:z[:,j:]+=C.H[j+<span class="mi">12</span>]*q[:,:n-j]
+            <span class="k">else</span>:z[:,:j]+=C.H[j+<span class="mi">12</span>]*q[:,-j:]
+        Y[:,c::ch]=z
+    <span class="k">return</span> Y
+D={}
+succ={}
+<span class="k">for</span> n <span class="ow">in</span> V:
+    m=re.match(<span class="sa">r</span><span class="s1">&#39;((?:CallFunc|Temp|K2Node)_.*[a-zA-Z])(\d+)$&#39;</span>,n)
+    <span class="k">if</span> m:
+        q=int(m.group(<span class="mi">2</span>));succ[n.lower()]=(m.group(<span class="mi">1</span>)+(<span class="s1">&#39;&#39;</span> <span class="k">if</span> q==<span class="mi">2</span> <span class="k">else</span> str(q-<span class="mi">1</span>))).lower()
+<span class="k">for</span> L,ns <span class="ow">in</span> by.items():
+    <span class="k">for</span> par <span class="ow">in</span> range(bps):
+        a=np.array([list(<span class="sa">b</span><span class="s1">&#39;neProper&#39;</span>[-(PRE-<span class="mi">1</span>+par):]) +[<span class="mi">0</span>]+[L+<span class="mi">1</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>]+list(n.encode())+[<span class="mi">0</span>,<span class="mi">15</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">101</span>,<span class="mi">101</span>,<span class="mi">110</span>]<span class="k">for</span> n <span class="ow">in</span> ns],<span class="s1">&#39;u1&#39;</span>)
+        <span class="k">if</span> par: <span class="k">pass</span>
+        <span class="k">if</span> a.shape[<span class="mi">1</span>]%<span class="mi">2</span>:a=np.c_[a,np.full(len(ns),<span class="mi">105</span>,<span class="s1">&#39;u1&#39;</span>)]
+        lead=PRE+par <span class="k">if</span> <span class="kc">False</span> <span class="k">else</span> len(<span class="sa">b</span><span class="s1">&#39;neProper&#39;</span>[-(PRE-<span class="mi">1</span>+par):])+<span class="mi">1</span>
+        D[L,par]=(syn(a).astype(<span class="s1">&#39;f4&#39;</span>),lead)
+<span class="k">def</span> <span class="nf">pr</span>(n):
+    f=(fr[n]+<span class="mf">.3</span>)/NF
+    <span class="k">if</span> re.match(<span class="sa">r</span><span class="s1">&#39;(CallFunc|Temp|K2Node)_&#39;</span>,n) <span class="ow">and</span> voc[n]&gt;=<span class="mi">2</span> <span class="ow">and</span> fr[n]&gt;<span class="mi">2</span>:f=max(f,<span class="mf">.03</span>)
+    <span class="k">return</span> <span class="mf">.5</span>+<span class="mf">1.4</span>*np.log(f)
+pri={L:np.array([pr(n) <span class="k">for</span> n <span class="ow">in</span> ns]) <span class="k">for</span> L,ns <span class="ow">in</span> by.items()}
+low={L:[n.lower() <span class="k">for</span> n <span class="ow">in</span> ns] <span class="k">for</span> L,ns <span class="ow">in</span> by.items()}
+<span class="c1"># unknown word: mean letters 105 with sd 17</span>
+UN={}
+<span class="k">for</span> L <span class="ow">in</span> range(<span class="mi">1</span>,<span class="mi">101</span>):
+    <span class="k">for</span> par <span class="ow">in</span> range(bps):
+        lead=len(<span class="sa">b</span><span class="s1">&#39;neProper&#39;</span>[-(PRE-<span class="mi">1</span>+par):])+<span class="mi">1</span>
+        a=np.array([list(<span class="sa">b</span><span class="s1">&#39;neProper&#39;</span>[-(PRE-<span class="mi">1</span>+par):])+[<span class="mi">0</span>]+[L+<span class="mi">1</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>]+[<span class="mi">105</span>]*L+[<span class="mi">0</span>,<span class="mi">15</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">0</span>,<span class="mi">101</span>,<span class="mi">101</span>,<span class="mi">110</span>]],<span class="s1">&#39;u1&#39;</span>)
+        <span class="k">if</span> a.shape[<span class="mi">1</span>]%<span class="mi">2</span>:a=np.c_[a,[[<span class="mi">105</span>]]]
+        UN[L,par]=(syn(a)[<span class="mi">0</span>],lead)
+<span class="k">def</span> <span class="nf">nl</span>(x):<span class="k">return</span> -<span class="mf">.5</span>*((x-nul_m)/nul_sd)**<span class="mi">2</span>-np.log(nul_sd)
+usd=np.std([C.TAB[enc][ord(c)]*SC <span class="k">for</span> n <span class="ow">in</span> V[:<span class="mi">3000</span>] <span class="k">for</span> c <span class="ow">in</span> n]) <span class="k">if</span> enc!=<span class="s1">&#39;s16&#39;</span> <span class="k">else</span> <span class="mf">14.</span>
+
+NL=nl(S)
+<span class="k">def</span> <span class="nf">cands</span>(p):
+    <span class="sd">&quot;&quot;&quot;p = byte offset of length field; yields (nextp, name or None, score gain)&quot;&quot;&quot;</span>
+    out=[];sg=sig(p);us=np.hypot(sg,usd)
+    <span class="c1"># byte range scored: p .. p+4+L+1 ; sample idx</span>
+    <span class="k">for</span> L <span class="ow">in</span> by.keys()|set(range(<span class="mi">1</span>,<span class="mi">101</span>)):
+        e=p+<span class="mi">5</span>+L
+        <span class="k">if</span> e&gt;mx:<span class="k">continue</span>
+        par=p%<span class="mi">2</span> <span class="k">if</span> bps==<span class="mi">2</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="c1"># choose lead parity so that byte p sits at even/odd col</span>
+        <span class="k">for</span> q <span class="ow">in</span> range(bps):
+            <span class="k">if</span> (L,q) <span class="ow">in</span> D <span class="ow">and</span> (D[L,q][<span class="mi">1</span>]-p)%bps==<span class="mi">0</span>:<span class="k">break</span>
+        <span class="k">else</span>:
+            q=[q <span class="k">for</span> q <span class="ow">in</span> range(bps) <span class="k">if</span> (UN[<span class="mi">1</span>,q][<span class="mi">1</span>]-p)%bps==<span class="mi">0</span>][<span class="mi">0</span>]
+        lead=UN[L,q][<span class="mi">1</span>]
+        <span class="k">if</span> bps==<span class="mi">1</span>:i0,i1,c0=p,e,lead
+        <span class="k">else</span>:i0=(p+<span class="mi">1</span>)//<span class="mi">2</span>;i1=e//<span class="mi">2</span>;c0=(lead+(p%<span class="mi">2</span>))//<span class="mi">2</span>
+        x=S[i0:i1];n0=NL[i0:i1].sum()
+        u=UN[L,q][<span class="mi">0</span>][c0:c0+i1-i0]
+        sd=np.full(i1-i0,sg);a=(<span class="mi">4</span>+bps-<span class="mi">1</span>)//bps;sd[a:len(sd)-<span class="mi">1</span>]=us
+        out.append((e,<span class="kc">None</span>,(-<span class="mf">.5</span>*((x-u)/sd)**<span class="mi">2</span>-np.log(sd)).sum()-n0-UP))
+        <span class="k">if</span> (L,q) <span class="ow">in</span> D:
+            Y=D[L,q][<span class="mi">0</span>][:,c0:c0+i1-i0];r=(-<span class="mf">.5</span>*((Y-x)/sg)**<span class="mi">2</span>).sum(<span class="mi">1</span>)-len(x)*np.log(sg)-n0+pri[L]
+            <span class="k">for</span> i <span class="ow">in</span> np.argsort(-r)[:<span class="mi">25</span>]:
+                <span class="k">if</span> r[i]&gt;-<span class="mi">5</span>:out.append((e,(by[L][i],low[L][i],float(np.sqrt(((Y[i]-x)**<span class="mi">2</span>).mean()))),float(r[i])))
+    <span class="k">return</span> out
+st=collections.defaultdict(dict)
+<span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">0</span>,<span class="mi">90</span>):st[p][<span class="s1">&#39;&#39;</span>]=(<span class="mf">0.</span>-<span class="mi">3</span>,<span class="kc">None</span>)
+bestend=(-<span class="mf">1e9</span>,<span class="kc">None</span>);memo={}
+top=<span class="mi">0</span>
+<span class="k">for</span> p <span class="ow">in</span> range(mx):
+    <span class="k">if</span> p <span class="ow">not</span> <span class="ow">in</span> st:<span class="k">continue</span>
+    cur=sorted(st[p].items(),key=<span class="k">lambda</span> t:-t[<span class="mi">1</span>][<span class="mi">0</span>])[:<span class="mi">250</span>]
+    m=cur[<span class="mi">0</span>][<span class="mi">1</span>][<span class="mi">0</span>]
+    <span class="k">if</span> m&gt;bestend[<span class="mi">0</span>]:bestend=(m,(p,cur[<span class="mi">0</span>][<span class="mi">0</span>]))
+    <span class="k">if</span> m&lt;bestend[<span class="mi">0</span>]-<span class="mi">250</span>:<span class="k">continue</span>
+    cs=cands(p);cs.sort(key=<span class="k">lambda</span> t:-t[<span class="mi">2</span>])
+    <span class="k">for</span> e,w,g <span class="ow">in</span> cs[:<span class="mi">300</span>]:
+        <span class="k">for</span> key,(sc,_) <span class="ow">in</span> cur:
+            <span class="k">if</span> w <span class="ow">is</span> <span class="kc">None</span>:k2=key
+            <span class="k">elif</span> w[<span class="mi">1</span>]&lt;=key:<span class="k">continue</span>
+            <span class="k">else</span>:k2=w[<span class="mi">1</span>]
+            v=sc+g
+            <span class="k">if</span> w <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> w[<span class="mi">1</span>] <span class="ow">in</span> succ:
+                v+= <span class="mf">5.</span> <span class="k">if</span> key==succ[w[<span class="mi">1</span>]] <span class="k">else</span> (-<span class="mf">3.</span> <span class="k">if</span> <span class="ow">not</span> key.startswith(<span class="s1">&#39;callfunc&#39;</span>) <span class="ow">or</span> <span class="kc">True</span> <span class="k">else</span> <span class="mi">0</span>)
+            <span class="k">if</span> k2 <span class="ow">not</span> <span class="ow">in</span> st[e] <span class="ow">or</span> st[e][k2][<span class="mi">0</span>]&lt;v:st[e][k2]=(v,(p,key,w))
+p,key=bestend[<span class="mi">1</span>];out=[]
+<span class="k">while</span> <span class="kc">True</span>:
+    sc,b=st[p][key]
+    <span class="k">if</span> b <span class="ow">is</span> <span class="kc">None</span>:<span class="k">break</span>
+    out.append((b[<span class="mi">0</span>],p-b[<span class="mi">0</span>]-<span class="mi">5</span>,b[<span class="mi">2</span>]));p,key=b[<span class="mi">0</span>],b[<span class="mi">1</span>]
+out=out[::-<span class="mi">1</span>];print(k,<span class="s1">&#39;LLR </span>%.0f<span class="s1">&#39;</span>%bestend[<span class="mi">0</span>],<span class="s1">&#39;table ends at byte&#39;</span>,bestend[<span class="mi">1</span>][<span class="mi">0</span>],<span class="s1">&#39;names&#39;</span>,len(out),<span class="s1">&#39;known&#39;</span>,sum(w <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> *_,w <span class="ow">in</span> out))
+os.environ.get(<span class="s1">&#39;SCR&#39;</span>) <span class="ow">or</span> pickle.dump(out,open(<span class="s1">&#39;dec_</span>%s<span class="s1">.pkl&#39;</span>%k,<span class="s1">&#39;wb&#39;</span>))
+<span class="k">for</span> p,L,w <span class="ow">in</span> out:
+    <span class="k">if</span> w:print(<span class="s1">&#39;</span>%5d<span class="s1"> </span>%2d<span class="s1"> </span>%-45s<span class="s1"> </span>%.1f<span class="s1">&#39;</span>%(p,L,w[<span class="mi">0</span>],w[<span class="mi">2</span>]))
+    <span class="k">else</span>:
+        r=S[p+<span class="mi">4</span>:p+<span class="mi">4</span>+L]+(<span class="mi">128</span> <span class="k">if</span> enc==<span class="s1">&#39;u8&#39;</span> <span class="k">else</span> <span class="mi">0</span>) <span class="k">if</span> enc <span class="ow">in</span>(<span class="s1">&#39;u8&#39;</span>,<span class="s1">&#39;s8&#39;</span>) <span class="k">else</span> []
+        print(<span class="s1">&#39;</span>%5d<span class="s1"> </span>%2d<span class="s1"> </span>%s<span class="s1">&#39;</span>%(p,L,<span class="s1">&#39;?   &#39;</span>+<span class="s1">&#39;&#39;</span>.join(chr(int(v)&amp;<span class="mi">127</span>) <span class="k">if</span> <span class="mi">32</span>&lt;=int(v)&lt;<span class="mi">127</span> <span class="k">else</span> <span class="s1">&#39;.&#39;</span> <span class="k">for</span> v <span class="ow">in</span> r)))
+</pre></div>
+<footer><a href="../../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

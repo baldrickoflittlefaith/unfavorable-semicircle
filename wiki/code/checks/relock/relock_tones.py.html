@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="relock_tones.py"><meta property="og:description" content="Shows that the sound of RELOCK, once its silences are taken out, has level tones that fit tables in a computer file."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/relock/relock_tones.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>relock_tones.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of RELOCK, once its silences are taken out, has level tones that fit tables in a computer file.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/relock/">checks/relock/</a></p><h1>relock_tones.py</h1><p>Shows that the sound of RELOCK, once its silences are taken out, has level tones that fit tables in a computer file.</p><p class="dim">88 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/relock/relock_tones.py">Open the plain file</a> · <button type="button" class="site-save" data-save="relock_tones.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/relock.html">RELOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of RELOCK, once its silences are taken out, has level tones that fit tables in a</span>
+<span class="sd">computer file. Written to be read.</span>
+
+<span class="sd">    python3 relock_tones.py RELOCK-9pV9mwnaeVA.webm</span>
+
+<span class="sd">THE IDEA. If a file is played as sound at a fixed number of values a second, a table in it, a list whose</span>
+<span class="sd">entries all have the same number of values, makes a level tone, because every entry begins in the same</span>
+<span class="sd">way. Entries of 8 values make a tone of 1/8 of the rate and its multiples, 2/8 and 3/8; entries of 3</span>
+<span class="sd">values make one of 1/3. The rate is not known, but tables of both kinds must lead to the SAME rate.</span>
+
+<span class="sd">HOW. 1. The silences are cut out and the pieces joined (relock_breaks.py finds them). 2. The rest is</span>
+<span class="sd">divided into sections of 10 seconds. In each, on both sides, the program looks for the tone between 250</span>
+<span class="sd">and 1,100 hertz that stands highest above its surroundings, and lists it if it is 20 times as strong.</span>
+<span class="sd">3. For every rate from 2,000 to 4,000 values a second it counts how many of the listed tones lie within</span>
+<span class="sd">0.4% of 1/8, 2/8, 3/8 or 1/3 of the rate.</span>
+
+<span class="sd">CONTROLS. All other rates, and the listed tones replaced by random ones, 1,000 times.</span>
+
+<span class="sd">EXPECTED. 20.9 minutes of sound remain. 36 tones are listed. The best rate is 2,775 to 2,776 values</span>
+<span class="sd">a second, which 28 of the 36 fit; a rate more than 2% away fits 14 at most. The tones near 1/8,</span>
+<span class="sd">2/8, 3/8 and 1/3 of it, each by itself, give 2,774 to 2,776. Of random tones 4 fit in the middle</span>
+<span class="sd">case, and 8 at most.</span>
+<span class="sd">WHAT THIS DOES NOT SHOW. Which file it is, or that no other kind of sound has such tones. The wiki grades</span>
+<span class="sd">it as very likely.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py and relock_breaks.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> relock_breaks <span class="kn">import</span> RATE, sounding_rounds
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files
+
+SECTION, SIZE = <span class="mi">10</span> * RATE, <span class="mi">2</span> ** <span class="mi">15</span>
+PARTS = np.array([<span class="mi">1</span> / <span class="mi">8</span>, <span class="mi">2</span> / <span class="mi">8</span>, <span class="mi">3</span> / <span class="mi">8</span>, <span class="mi">1</span> / <span class="mi">3</span>])
+RATES = np.arange(<span class="mi">2000</span>, <span class="mi">4001</span>)
+
+
+<span class="k">def</span> <span class="nf">strongest_tone</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The tone that stands highest above its surroundings, and how many times.&quot;&quot;&quot;</span>
+    windows = np.lib.stride_tricks.sliding_window_view(wave, SIZE)[::SIZE // <span class="mi">4</span>] * np.hanning(SIZE)
+    power = (np.abs(np.fft.rfft(windows, <span class="mi">4</span> * SIZE, axis=<span class="mi">1</span>)) ** <span class="mi">2</span>).mean(axis=<span class="mi">0</span>)
+    hertz = np.fft.rfftfreq(<span class="mi">4</span> * SIZE, <span class="mi">1</span> / RATE)
+    use = (hertz &gt; <span class="mi">250</span>) &amp; (hertz &lt; <span class="mi">1100</span>)
+    power, hertz = power[use], hertz[use]
+    around = np.array([np.median(power[max(<span class="mi">0</span>, k - <span class="mi">240</span>):k + <span class="mi">240</span>]) <span class="k">for</span> k <span class="ow">in</span> range(len(power))])
+    best = int((power / around).argmax())
+    <span class="k">return</span> hertz[best], (power / around)[best]
+
+
+<span class="k">def</span> <span class="nf">fitting</span>(tones):
+    <span class="sd">&quot;&quot;&quot;For each rate, the number of tones that lie at one of the four parts of it.&quot;&quot;&quot;</span>
+    ideal = RATES[:, <span class="kc">None</span>] * PARTS
+    <span class="k">return</span> (np.abs(tones[<span class="kc">None</span>, :, <span class="kc">None</span>] / ideal[:, <span class="kc">None</span>] - <span class="mi">1</span>) &lt; <span class="mf">0.004</span>).any(axis=<span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    heights, begins, ends, silent = sounding_rounds(video)
+    whole = np.concatenate([heights[a:b] <span class="k">for</span> a, b, quiet <span class="ow">in</span> zip(begins, ends, silent) <span class="k">if</span> <span class="ow">not</span> quiet])
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(whole) / RATE / <span class="mi">60</span>:<span class="s2">.1f</span>}<span class="s2"> minutes of sound without the silences&quot;</span>)
+    tones = []
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(whole) - SECTION, SECTION):
+        <span class="k">for</span> side, name <span class="ow">in</span> ((<span class="mi">0</span>, <span class="s2">&quot;left&quot;</span>), (<span class="mi">1</span>, <span class="s2">&quot;right&quot;</span>)):
+            tone, times = strongest_tone(whole[start:start + SECTION, side].astype(float))
+            <span class="k">if</span> times &gt;= <span class="mi">20</span>:
+                tones.append(tone)
+                print(<span class="sa">f</span><span class="s2">&quot;   </span>{start // RATE // <span class="mi">60</span>:<span class="s2">2</span>}<span class="s2">:</span>{start // RATE % <span class="mi">60</span>:<span class="s2">02</span>}<span class="s2"> </span>{name:<span class="s2">5</span>}<span class="s2"> </span>{tone:<span class="s2">7.1f</span>}<span class="s2"> hertz, &quot;</span>
+                      <span class="sa">f</span><span class="s2">&quot;</span>{times:<span class="s2">.0f</span>}<span class="s2"> times its surroundings&quot;</span>)
+    tones = np.array(tones)
+    count = fitting(tones)
+    best = RATES[count == count.max()]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(tones)}<span class="s2"> tones. Best rate </span>{best.min():<span class="s2">,</span>}<span class="s2"> to </span>{best.max():<span class="s2">,</span>}<span class="s2"> values a second: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{count.max()}<span class="s2"> tones fit&quot;</span>)
+    far = np.abs(RATES / best.mean() - <span class="mi">1</span>) &gt; <span class="mf">0.02</span>
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, best rate more than 2% away: </span>{count[far].max()}<span class="s2">&quot;</span>)
+    <span class="k">for</span> part, name <span class="ow">in</span> zip(PARTS, (<span class="s2">&quot;1/8&quot;</span>, <span class="s2">&quot;2/8&quot;</span>, <span class="s2">&quot;3/8&quot;</span>, <span class="s2">&quot;1/3&quot;</span>)):
+        near = np.abs(tones / (best.mean() * part) - <span class="mi">1</span>) &lt; <span class="mf">0.01</span>
+        <span class="k">if</span> near.any():
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{near.sum()}<span class="s2"> tones, middle </span>{np.median(tones[near]):<span class="s2">.1f</span>}<span class="s2"> hertz, &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;so the rate is </span>{np.median(tones[near]) / part:<span class="s2">,.0f</span>}<span class="s2">&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">0</span>)
+    mixed = [fitting(chance.uniform(<span class="mi">250</span>, <span class="mi">1100</span>, len(tones))).max() <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, random tones: </span>{np.median(mixed):<span class="s2">.0f</span>}<span class="s2"> fit in the middle case, </span>{max(mixed)}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

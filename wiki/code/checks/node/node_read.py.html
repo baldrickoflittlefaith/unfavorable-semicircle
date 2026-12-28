@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="node_read.py"><meta property="og:description" content="Makes the picture of NODE from the video, reads the two words in its corner, and compares its first two sounds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/node/node_read.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>node_read.py · Unfavorable Semicircle</title><meta name="description" content="Makes the picture of NODE from the video, reads the two words in its corner, and compares its first two sounds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/node/">checks/node/</a></p><h1>node_read.py</h1><p>Makes the picture of NODE from the video, reads the two words in its corner, and compares its first two sounds.</p><p class="dim">93 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/node/node_read.py">Open the plain file</a> · <button type="button" class="site-save" data-save="node_read.py" hidden>Download</button> (4 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Makes the picture of NODE from the video, reads the two words in its corner, and compares its</span>
+<span class="sd">first two sounds. Written to be read.</span>
+
+<span class="sd">    python3 node_read.py ♐NODE.mp4</span>
+
+<span class="sd">WHAT IT SHOWS. 1. The colors of NODE are one picture of 699 x 299 pixels. 2. Its rows 1 and 4 begin</span>
+<span class="sd">with the words &quot;help&quot; and &quot;song&quot;. 3. The sounds at 8:04 and 20:40 are one recording.</span>
+
+<span class="sd">HOW. 1. Each frame becomes one color. One frame in six repeats the one before; the program counts</span>
+<span class="sd">at which place this happens and leaves these out. The row of colors is then compared with itself,</span>
+<span class="sd">moved by 12 to 2,100 places. 2. Eight black (0) or white (1) pixels are the number of one letter,</span>
+<span class="sd">and a gray one follows. 3. Three seconds of the first sound are laid on every place of four seconds</span>
+<span class="sd">around the second. The likeness (correlation) is 1 for the same picture or wave and 0 for unrelated</span>
+<span class="sd">ones.</span>
+
+<span class="sd">GIVEN. The rows of the words and the times of the sounds. The row length is not given.</span>
+
+<span class="sd">CONTROLS. All other row lengths. In the words every pixel must be clearly black or white; one that</span>
+<span class="sd">is not is printed as ?. The first sound played backward.</span>
+
+<span class="sd">EXPECTED. 209,001 pixels, 699 x 299 exactly, with 699 as the best row length (0.334) and 0.005 at</span>
+<span class="sd">the middle one. The words &quot;help&quot; and &quot;song&quot;. The sounds agree at 0.95, and backward at 0.06.</span>
+
+<span class="sd">WHAT IT DOES NOT SHOW. What the picture represents, which song is meant, or who made NODE.</span>
+
+<span class="sd">WRITES NODE.ppm, the picture. Needs Python 3, numpy and ffmpeg, and video_steps.py in the same</span>
+<span class="sd">folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode, sound
+
+COLUMNS = <span class="mi">699</span>
+RATE = <span class="mi">44100</span>
+
+
+<span class="k">def</span> <span class="nf">agreement</span>(one, other):
+    <span class="k">return</span> (one * other).sum() / np.sqrt((one ** <span class="mi">2</span>).sum() * (other ** <span class="mi">2</span>).sum())
+
+
+<span class="k">def</span> <span class="nf">read_pixels</span>(video):
+    data = decode(video, <span class="s2">&quot;-fps_mode&quot;</span>, <span class="s2">&quot;passthrough&quot;</span>, <span class="s2">&quot;-vf&quot;</span>,
+                  <span class="s2">&quot;scale=1:1:flags=area:in_color_matrix=bt601&quot;</span>, <span class="s2">&quot;-pix_fmt&quot;</span>, <span class="s2">&quot;rgb24&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;rawvideo&quot;</span>)
+    colours = np.frombuffer(data, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">3</span>).astype(int)
+    same = np.abs(np.diff(colours, axis=<span class="mi">0</span>)).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">6</span>
+    place = np.arange(<span class="mi">1</span>, len(colours)) % <span class="mi">6</span>
+    share = [same[place == p].mean() <span class="k">for</span> p <span class="ow">in</span> range(<span class="mi">6</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames. The same color as the frame before, at places 0 to 5 of six:&quot;</span>,
+          <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{each:<span class="s2">.1%</span>}<span class="s2">&quot;</span> <span class="k">for</span> each <span class="ow">in</span> share))
+    pixels = colours[np.arange(len(colours)) % <span class="mi">6</span> != np.argmax(share)]
+    print(<span class="sa">f</span><span class="s2">&quot;without the repeats </span>{len(pixels):<span class="s2">,</span>}<span class="s2"> = </span>{COLUMNS}<span class="s2"> x </span>{len(pixels) / COLUMNS}<span class="s2">&quot;</span>)
+    <span class="k">return</span> pixels
+
+
+<span class="k">def</span> <span class="nf">row_length</span>(pixels):
+    even = pixels - pixels.mean(axis=<span class="mi">0</span>)
+    score = {d: agreement(even[:-d], even[d:]) <span class="k">for</span> d <span class="ow">in</span> range(<span class="mi">12</span>, <span class="mi">2101</span>)}
+    best = sorted(score, key=score.get)[:-<span class="mi">4</span>:-<span class="mi">1</span>]
+    print(<span class="s2">&quot;best row lengths:&quot;</span>, <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{d}<span class="s2"> (</span>{score[d]:<span class="s2">.3f</span>}<span class="s2">)&quot;</span> <span class="k">for</span> d <span class="ow">in</span> best),
+          <span class="sa">f</span><span class="s2">&quot;| CONTROL, the middle one of </span>{len(score):<span class="s2">,</span>}<span class="s2">: </span>{np.median(list(score.values())):<span class="s2">.3f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">words</span>(picture):
+    <span class="k">for</span> row <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">4</span>):
+        signs = <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;1&quot;</span> <span class="k">if</span> p.min() &gt; <span class="mi">200</span> <span class="k">else</span> <span class="s2">&quot;0&quot;</span> <span class="k">if</span> p.max() &lt; <span class="mi">55</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span>
+                        <span class="k">for</span> p <span class="ow">in</span> picture[row - <span class="mi">1</span>, :<span class="mi">36</span>])
+        groups = [signs[k:k + <span class="mi">8</span>] <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">0</span>, <span class="mi">36</span>, <span class="mi">9</span>)]
+        text = <span class="s2">&quot;&quot;</span>.join(<span class="s2">&quot;?&quot;</span> <span class="k">if</span> <span class="s2">&quot;?&quot;</span> <span class="ow">in</span> group <span class="k">else</span> chr(int(group, <span class="mi">2</span>)) <span class="k">for</span> group <span class="ow">in</span> groups)
+        print(<span class="sa">f</span><span class="s2">&quot;row </span>{row}<span class="s2">: </span>{<span class="s1">&#39; &#39;</span>.join(groups)}<span class="s2"> = </span>{text}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">two_sounds</span>(video):
+    first = sound(video, RATE, start=<span class="mf">483.8</span>, seconds=<span class="mi">3</span>)
+    second = sound(video, RATE, start=<span class="mf">1239.9</span>, seconds=<span class="mi">4</span>)
+    size = <span class="mi">2</span> ** <span class="mi">19</span>
+    <span class="k">for</span> name, piece <span class="ow">in</span> ((<span class="s2">&quot;the sound of 8:04 on that of 20:40&quot;</span>, first),
+                        (<span class="s2">&quot;CONTROL, the first backward&quot;</span>, first[::-<span class="mi">1</span>])):
+        products = np.fft.irfft(np.fft.rfft(second, size) * np.conj(np.fft.rfft(piece, size)), size)
+        at = np.abs(products[:len(second) - len(piece) + <span class="mi">1</span>]).argmax()
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: likeness </span>{abs(agreement(piece, second[at:at + len(piece)])):<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    found = read_pixels(sys.argv[<span class="mi">1</span>])
+    row_length(found)
+    found = found[:len(found) // COLUMNS * COLUMNS].reshape(-<span class="mi">1</span>, COLUMNS, <span class="mi">3</span>)
+    <span class="k">with</span> open(<span class="s2">&quot;NODE.ppm&quot;</span>, <span class="s2">&quot;wb&quot;</span>) <span class="k">as</span> file:
+        file.write(<span class="sa">b</span><span class="s2">&quot;P6 </span>%d<span class="s2"> </span>%d<span class="s2"> 255</span>\n<span class="s2">&quot;</span> % (COLUMNS, len(found)) + found.astype(np.uint8).tobytes())
+    words(found)
+    two_sounds(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="same_streams.py"><meta property="og:description" content="Shows that two video files hold the same picture and sound, bit for bit."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/brine/same_streams.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>same_streams.py · Unfavorable Semicircle</title><meta name="description" content="Shows that two video files hold the same picture and sound, bit for bit.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/brine/">checks/brine/</a></p><h1>same_streams.py</h1><p>Shows that two video files hold the same picture and sound, bit for bit.</p><p class="dim">53 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/brine/same_streams.py">Open the plain file</a> · <button type="button" class="site-save" data-save="same_streams.py" hidden>Download</button> (2 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that two video files hold the same picture and sound, bit for bit. Written to be read.</span>
+
+<span class="sd">    python3 same_streams.py 260265-I_RvD32ZVKk.webm &quot;BRINE 0-cSHu0M0jJRI.webm&quot;</span>
+
+<span class="sd">WHAT IT SHOWS. Ten videos of July 2016 have numbers for titles. Each is a BRINE video posted again.</span>
+
+<span class="sd">HOW. A video file is a wrapping with two compressed streams in it, one of pictures and one of</span>
+<span class="sd">sound. The wrapping may name the date or program. ffmpeg takes each stream out as it is, without</span>
+<span class="sd">decoding it, and calculates its MD5, a number that differs if a single bit differs.</span>
+
+<span class="sd">CONTROL. The streams of a third video, if it is given, must differ:</span>
+<span class="sd">    python3 same_streams.py ONE.webm OTHER.webm THIRD.webm</span>
+
+<span class="sd">EXPECTED. &quot;same&quot; for both streams. YouTube compresses each upload by itself, but always in the same</span>
+<span class="sd">way, so that equal results mean that the same file was uploaded twice.</span>
+
+<span class="sd">THE TEN PAIRS. 260265 and BRINE 0, 673624 and 1, 160096 and 2, 629096 and 3, 544105 and 4, 537539</span>
+<span class="sd">and 6, 953125 and 7, 254167 and 8, 347862 and 9, 113450 and 10. The WebM copies of the archive of</span>
+<span class="sd">2019 are to be used. Needs Python 3 and ffmpeg.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+
+<span class="k">def</span> <span class="nf">fingerprint</span>(video, stream):
+    <span class="sd">&quot;&quot;&quot;The MD5 of one stream: &quot;v&quot; the pictures, &quot;a&quot; the sound.&quot;&quot;&quot;</span>
+    result = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>,
+                             <span class="sa">f</span><span class="s2">&quot;0:</span>{stream}<span class="s2">:0&quot;</span>, <span class="s2">&quot;-c&quot;</span>, <span class="s2">&quot;copy&quot;</span>, <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;md5&quot;</span>, <span class="s2">&quot;-&quot;</span>],
+                            stdout=subprocess.PIPE, text=<span class="kc">True</span>)
+    <span class="k">if</span> result.returncode:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> result.stdout.strip().removeprefix(<span class="s2">&quot;MD5=&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(videos):
+    first = [fingerprint(videos[<span class="mi">0</span>], stream) <span class="k">for</span> stream <span class="ow">in</span> <span class="s2">&quot;va&quot;</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{os.path.basename(videos[<span class="mi">0</span>])}\n<span class="s2">   pictures </span>{first[<span class="mi">0</span>]}\n<span class="s2">   sound    </span>{first[<span class="mi">1</span>]}<span class="s2">&quot;</span>)
+    <span class="k">for</span> video <span class="ow">in</span> videos[<span class="mi">1</span>:]:
+        print(os.path.basename(video))
+        <span class="k">for</span> name, stream, expected <span class="ow">in</span> zip((<span class="s2">&quot;pictures&quot;</span>, <span class="s2">&quot;sound   &quot;</span>), <span class="s2">&quot;va&quot;</span>, first):
+            found = fingerprint(video, stream)
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2"> </span>{found}<span class="s2">  </span>{<span class="s1">&#39;same&#39;</span> <span class="k">if</span> found == expected <span class="k">else</span> <span class="s1">&#39;DIFFERENT&#39;</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) &lt; <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> all(os.path.isfile(name) <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

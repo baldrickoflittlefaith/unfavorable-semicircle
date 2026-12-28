@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="lock_shares.py"><meta property="og:description" content="Shows how much of the programs of Hearthstone and Doom 3 the sound of LOCK holds."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/lock-sound/lock_shares.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>lock_shares.py · Unfavorable Semicircle</title><meta name="description" content="Shows how much of the programs of Hearthstone and Doom 3 the sound of LOCK holds.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/lock-sound/">checks/lock-sound/</a></p><h1>lock_shares.py</h1><p>Shows how much of the programs of Hearthstone and Doom 3 the sound of LOCK holds.</p><p class="dim">68 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/lock-sound/lock_shares.py">Open the plain file</a> · <button type="button" class="site-save" data-save="lock_shares.py" hidden>Download</button> (3 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows how much of the programs of Hearthstone and Doom 3 the sound of LOCK holds.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 lock_shares.py LOCK.mkv DOOM3.exe</span>
+
+<span class="sd">lock_doom3.py says where the file is lawfully found. It is only read as a list of numbers and never</span>
+<span class="sd">run. For Hearthstone the share follows from what lock_hearthstone.py finds: at a given second the</span>
+<span class="sd">byte 11,236,452 - 1,500 x seconds is played, of 11,631,664.</span>
+
+<span class="sd">HOW. The left side of the sound is read at the speed of the file, one height for each byte. Forty</span>
+<span class="sd">pieces of 4,096 heights, spread evenly from the beginning to the end, are each laid on every place of</span>
+<span class="sd">the file played backward, and the best place is noted. If the file is played at a constant speed,</span>
+<span class="sd">the places lie on one straight line. The line gives the first and the last byte that is played, and</span>
+<span class="sd">so the share of the file.</span>
+
+<span class="sd">GIVEN. One byte of Doom 3 lasts 32.697826 of LOCK&#39;s 48,000 samples a second. The line is not given.</span>
+<span class="sd">It is the one on which most of the pieces lie.</span>
+
+<span class="sd">CONTROL. The same forty pieces are sought in the file played forward.</span>
+
+<span class="sd">EXPECTED. 28 of 40 pieces on the line in Doom 3, and 41% of the file. Forward one or two, because</span>
+<span class="sd">every single piece is on some line. Pieces fail where Hearthstone, which is played at the same time,</span>
+<span class="sd">is louder, or where the file repeats itself. Hearthstone: 21%.</span>
+
+<span class="sd">Needs Python 3, numpy, Pillow and ffmpeg, and lock_letters.py and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> lock_letters <span class="kn">import</span> slide, without_slow_changes
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE, PIECE, PIECES = <span class="mi">48000</span>, <span class="mi">4096</span>, <span class="mi">40</span>
+LASTS = <span class="mf">32.697826</span>                                        <span class="c1"># samples for one byte of Doom 3</span>
+
+
+<span class="k">def</span> <span class="nf">on_one_line</span>(heard, file):
+    <span class="sd">&quot;&quot;&quot;For every piece the place in the file less the place in the sound. Equal numbers mean the</span>
+<span class="sd">    same line. Gives the most frequent number, and how many pieces have it to within two bytes.&quot;&quot;&quot;</span>
+    starts = np.linspace(<span class="mi">100</span>, len(heard) - PIECE - <span class="mi">100</span>, PIECES).astype(int)
+    leads = np.array([int(slide(heard[start:start + PIECE], file).argmax()) - start
+                      <span class="k">for</span> start <span class="ow">in</span> starts])
+    counts = (np.abs(leads[:, <span class="kc">None</span>] - leads) &lt;= <span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+    best = int(counts.argmax())
+    <span class="k">return</span> leads[best], counts[best]
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, program):
+    wave = np.convolve(sound(video, RATE, <span class="mi">0</span>), np.ones(<span class="mi">33</span>) / <span class="mi">33</span>, <span class="s2">&quot;same&quot;</span>)
+    data = np.fromfile(program, np.uint8)
+    middles = (np.arange(int(len(wave) / LASTS)) + <span class="mf">0.5</span>) * LASTS
+    heard = without_slow_changes(np.interp(middles, np.arange(len(wave)), wave))
+    lead, count = on_one_line(heard, without_slow_changes(data[::-<span class="mi">1</span>]))
+    first, last = max(lead, <span class="mi">0</span>), min(lead + len(heard), len(data))      <span class="c1"># counted from the end</span>
+    print(<span class="sa">f</span><span class="s2">&quot;Doom 3: </span>{count}<span class="s2"> of </span>{PIECES}<span class="s2"> pieces lie on one line. It begins </span>{first:<span class="s2">,</span>}<span class="s2"> bytes before the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;end of the file</span>\n<span class="s2">   and plays </span>{last - first:<span class="s2">,</span>}<span class="s2"> of </span>{len(data):<span class="s2">,</span>}<span class="s2"> bytes, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{(last - first) / len(data):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    _, count = on_one_line(heard, without_slow_changes(data))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, forward: </span>{count}<span class="s2"> of </span>{PIECES}<span class="s2">&quot;</span>)
+    seconds = len(wave) / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;Hearthstone, from the line of lock_hearthstone.py: </span>{seconds:<span class="s2">.1f</span>}<span class="s2"> seconds x 1,500 = &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{seconds * <span class="mi">1500</span>:<span class="s2">,.0f</span>}<span class="s2"> of 11,631,664 bytes, </span>{seconds * <span class="mi">1500</span> / <span class="mi">11631664</span>:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__, <span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

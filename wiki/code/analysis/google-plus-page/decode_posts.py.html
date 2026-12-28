@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="decode_posts.py"><meta property="og:description" content="Prints the four Google+ posts of Unfavorable Semicircle beside their decoded form."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/google-plus-page/decode_posts.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>decode_posts.py · Unfavorable Semicircle</title><meta name="description" content="Prints the four Google+ posts of Unfavorable Semicircle beside their decoded form.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/google-plus-page/">analysis/google-plus-page/</a></p><h1>decode_posts.py</h1><p>Prints the four Google+ posts of Unfavorable Semicircle beside their decoded form.</p><p class="dim">47 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/google-plus-page/decode_posts.py">Open the plain file</a> · <button type="button" class="site-save" data-save="decode_posts.py" hidden>Download</button> (3 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/google-plus.html">The Google+ posts</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Prints the four Google+ posts of Unfavorable Semicircle beside their decoded form.</span>
+<span class="sd">Run: python3 decode_posts.py      (Python 3 only, no other files needed)&quot;&quot;&quot;</span>
+<span class="kn">import</span> base64, datetime
+
+<span class="k">def</span> <span class="nf">back</span>(text):                       <span class="c1"># every sign moved three places back in the computer&#39;s table of signs</span>
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(chr(ord(c) - <span class="mi">3</span>) <span class="k">if</span> <span class="mi">35</span> &lt;= ord(c) &lt;= <span class="mi">129</span> <span class="k">else</span> <span class="s2">&quot;?&quot;</span> <span class="k">for</span> c <span class="ow">in</span> text)
+
+print(<span class="s2">&quot;1. MARCH 2016: signs moved by three. A sign that decodes to ? was put in as a disturbance.&quot;</span>)
+<span class="k">for</span> word <span class="ow">in</span> (<span class="s2">&quot;lwhpsurs&quot;</span>, <span class="s2">&quot;ghvfulswlrq&quot;</span>):
+    print(<span class="s2">&quot;  &quot;</span>, word, <span class="s2">&quot;-&gt;&quot;</span>, back(word))
+<span class="c1"># The only line known with its enciphered marks. piecat had already moved its letters back, but not the other</span>
+<span class="c1"># signs. The letters are therefore first moved forward again, within the alphabet, as they stood in the post.</span>
+half = <span class="s2">&quot;?link#itemprop@</span>%u<span class="s2">rl</span>%#hr<span class="s2">Ýf@%http=22www1|Çutube1com2channel2UCLEBJ|qL4KKsKK}yaBqfPaQ</span>%X<span class="s2">&quot;</span>
+post = <span class="s2">&quot;&quot;</span>.join(chr((ord(c) - <span class="mi">65</span> + <span class="mi">3</span>) % <span class="mi">26</span> + <span class="mi">65</span>) <span class="k">if</span> <span class="s2">&quot;A&quot;</span> &lt;= c &lt;= <span class="s2">&quot;Z&quot;</span> <span class="k">else</span>
+               chr((ord(c) - <span class="mi">97</span> + <span class="mi">3</span>) % <span class="mi">26</span> + <span class="mi">97</span>) <span class="k">if</span> <span class="s2">&quot;a&quot;</span> &lt;= c &lt;= <span class="s2">&quot;z&quot;</span> <span class="k">else</span> c <span class="k">for</span> c <span class="ow">in</span> half)
+print(<span class="s2">&quot;  &quot;</span>, post, <span class="s2">&quot;</span>\n<span class="s2">   -&gt;&quot;</span>, back(post))
+number = <span class="s2">&quot;etblVoPnOo6B-QWe-J64CA&quot;</span>      <span class="c1"># from the same post: YouTube&#39;s number for one visit to a page</span>
+seconds = int.from_bytes(base64.urlsafe_b64decode(number + <span class="s2">&quot;==&quot;</span>)[:<span class="mi">4</span>], <span class="s2">&quot;little&quot;</span>)
+print(<span class="s2">&quot;  &quot;</span>, number, <span class="s2">&quot;-&gt;&quot;</span>, datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc))
+
+print(<span class="s2">&quot;</span>\n<span class="s2">2. MARCH 2016: MAX_TEND -&gt; nothing to decode&quot;</span>)
+
+<span class="k">def</span> <span class="nf">dates</span>(digits):                    <span class="c1"># all ways to read the digits after the year</span>
+    found = []
+    <span class="k">for</span> cut <span class="ow">in</span> range(<span class="mi">1</span>, len(digits)):
+        a, b = int(digits[:cut]), int(digits[cut:])
+        <span class="k">for</span> name, day, month <span class="ow">in</span> ((<span class="s2">&quot;day, month&quot;</span>, a, b), (<span class="s2">&quot;month, day&quot;</span>, b, a)):
+            <span class="k">try</span>: found.append(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: </span>{datetime.date(<span class="mi">2016</span>, month, day)}<span class="s2">&quot;</span>)
+            <span class="k">except</span> ValueError: <span class="k">pass</span>
+    n = int(digits)
+    found.append(<span class="sa">f</span><span class="s2">&quot;day of the year: </span>{datetime.date(<span class="mi">2016</span>, <span class="mi">1</span>, <span class="mi">1</span>) + datetime.timedelta(n - <span class="mi">1</span>)}<span class="s2">&quot;</span>)
+    <span class="k">return</span> <span class="s2">&quot;; &quot;</span>.join(found)
+
+print(<span class="s2">&quot;</span>\n<span class="s2">3. SEPTEMBER 2016: MAX_TENDMALFORM / RETSPLIT&amp;#8853201639#98082016239&quot;</span>)
+<span class="k">for</span> part <span class="ow">in</span> <span class="s2">&quot;8853201639#98082016239&quot;</span>.split(<span class="s2">&quot;#&quot;</span>):
+    sign, year, rest = part[:<span class="mi">4</span>], part[<span class="mi">4</span>:<span class="mi">8</span>], part[<span class="mi">8</span>:]
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{part}<span class="s2"> -&gt; sign </span>{sign}<span class="s2"> = </span>{chr(int(sign))}<span class="s2"> | year </span>{year}<span class="s2"> | </span>{rest}<span class="s2"> = </span>{dates(rest)}<span class="s2">&quot;</span>)
+
+print(<span class="s2">&quot;</span>\n<span class="s2">4. MARCH 2019: two letters, _ and an account&quot;</span>)
+names = dict(OR=<span class="s2">&quot;first YouTube channel&quot;</span>, TW=<span class="s2">&quot;first Twitter account&quot;</span>, NE=<span class="s2">&quot;second YouTube channel&quot;</span>,
+             ST=<span class="s2">&quot;Stabilitory Newing, YouTube&quot;</span>, OT=<span class="s2">&quot;OT channel, YouTube&quot;</span>, GO=<span class="s2">&quot;this Google+ page&quot;</span>, LA=<span class="s2">&quot;new Twitter account&quot;</span>)
+<span class="k">for</span> line <span class="ow">in</span> <span class="s2">&quot;&quot;&quot;OR_UClZgZSNNQkhncRVj6lmNpWw TW_@unfavorablesemiUNTL91517 NE_UCLEBJyqL1KKsKKz_aBqfPaQ</span>
+<span class="s2">ST_UCEUj7apDhQq5hh87U8iP4-w OT_UCA2j2wFhXsQej79c9V4v_Lg GO_100522957117354193465 LA_@unfavorablesem&quot;&quot;&quot;</span>.split():
+    code, account = line.split(<span class="s2">&quot;_&quot;</span>, <span class="mi">1</span>)
+    <span class="k">if</span> <span class="s2">&quot;UNTL&quot;</span> <span class="ow">in</span> account: account = account.replace(<span class="s2">&quot;UNTL91517&quot;</span>, <span class="s2">&quot; until 9/15/17&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{line}<span class="s2"> -&gt; </span>{names[code]}<span class="s2">: </span>{account}<span class="s2">&quot;</span>)
+print(<span class="s2">&quot;   HOMESICKDELOCK -&gt; HOMESICK (a song) + DELOCK (the video that plays it)</span>\n<span class="s2">   STATICINDEF -&gt; not explained&quot;</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="solve_holdout.py"><meta property="og:description" content="Reads HOLDOUT without being given a word of the poem."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/holdout/solve_holdout.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>solve_holdout.py · Unfavorable Semicircle</title><meta name="description" content="Reads HOLDOUT without being given a word of the poem.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/holdout/">checks/holdout/</a></p><h1>solve_holdout.py</h1><p>Reads HOLDOUT without being given a word of the poem.</p><p class="dim">224 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/holdout/solve_holdout.py">Open the plain file</a> · <button type="button" class="site-save" data-save="solve_holdout.py" hidden>Download</button> (10 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/holdout.html">HOLDOUT</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads HOLDOUT without being given a word of the poem. Written to be read.</span>
+
+<span class="sd">    python3 solve_holdout.py HOLDOUT.webm              reads pieces 3,001 to 4,560</span>
+<span class="sd">    python3 solve_holdout.py HOLDOUT.webm text.txt     also compares with the reading of read_holdout.py</span>
+<span class="sd">    python3 solve_holdout.py --first 901 HOLDOUT.webm text.txt      another stretch of 1,560 pieces</span>
+
+<span class="sd">THE QUESTION. read_holdout.py takes its key from the opening of the poem, which was known from</span>
+<span class="sd">other videos. Would the sound give the same text to somebody who does not know the poem?</span>
+
+<span class="sd">HOW. 1. The sound is cut into pieces of 1.000139 seconds, and equal pieces get the same number. No</span>
+<span class="sd">text is used. 2. The numbers are treated as a secret writing in which every number stands for one</span>
+<span class="sd">character. The program begins with a guess, the commonest noise for the commonest character, and</span>
+<span class="sd">changes it 60,000 times. A change stays if the result is more like English, and now and then also</span>
+<span class="sd">if it is not, so that the search does not get stuck. It does this 12 times and keeps the best.</span>
+
+<span class="sd">LIKE ENGLISH means: made of groups of four characters that are frequent in three books, azo-1.txt,</span>
+<span class="sd">azo-4.txt and neo.txt, which other videos hold. None of them has &quot;murkiness&quot;, &quot;yesteryear&quot;,</span>
+<span class="sd">&quot;penmanship&quot;, &quot;tommorow&quot; or &quot;bureaucracy&quot;.</span>
+
+<span class="sd">GIVEN. The length of a piece; that the noises stand for letters and the space. Capitals have noises</span>
+<span class="sd">of their own, so several noises may stand for one letter; the program prints small letters only.</span>
+
+<span class="sd">CONTROLS. (a) The same pieces in random order. (b) Ten passages from three other books, azo-0.txt,</span>
+<span class="sd">azo-2.txt and azo-3.txt, disguised in the same way and as long. They show how often the method works.</span>
+
+<span class="sd">EXPECTED. See the box on the wiki&#39;s page HOLDOUT. Rare capitals are often wrong, because a sign</span>
+<span class="sd">that occurs once or twice in the stretch hardly changes the score. Which start wins can depend on</span>
+<span class="sd">the version of Python and numpy.</span>
+
+<span class="sd">HISTORY. This is the third solver. The first did not meet its criterion, and the second, which used</span>
+<span class="sd">groups of three, read 73.4%. The settings were fixed on pieces 901 to 2,460.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, the six books, and about two minutes.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> math
+<span class="kn">import</span> os
+<span class="kn">import</span> random
+<span class="kn">import</span> re
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+LEARN = [<span class="s2">&quot;azo-1.txt&quot;</span>, <span class="s2">&quot;azo-4.txt&quot;</span>, <span class="s2">&quot;neo.txt&quot;</span>]
+KNOWN = [(<span class="s2">&quot;azo-0.txt&quot;</span>, (<span class="mf">0.2</span>, <span class="mf">0.4</span>, <span class="mf">0.6</span>, <span class="mf">0.8</span>)), (<span class="s2">&quot;azo-2.txt&quot;</span>, (<span class="mf">0.25</span>, <span class="mf">0.5</span>, <span class="mf">0.75</span>)),
+         (<span class="s2">&quot;azo-3.txt&quot;</span>, (<span class="mf">0.25</span>, <span class="mf">0.5</span>, <span class="mf">0.75</span>))]
+SIGNS = <span class="s2">&quot;abcdefghijklmnopqrstuvwxyz &quot;</span>
+FIRST, LENGTH, TURN = <span class="mi">3001</span>, <span class="mi">1560</span>, <span class="mi">708</span>    <span class="c1"># the stretch, and the length of the text before it returns</span>
+STARTS, STEPS = <span class="mi">12</span>, <span class="mi">60000</span>
+RATE = <span class="mi">11025</span>
+PIECE = <span class="mf">1.000139</span> * RATE
+MOST_KINDS = <span class="mi">100</span>                         <span class="c1"># more different noises than this cannot be a text</span>
+
+
+<span class="c1"># ------------------------------------------------------------------ From the sound to numbers</span>
+
+<span class="k">def</span> <span class="nf">noises</span>(video):
+    <span class="sd">&quot;&quot;&quot;The number of the noise in every piece. Equal noises get one number, in the order in which</span>
+<span class="sd">    they first appear.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>,
+               <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    sound = np.frombuffer(subprocess.run(command, stdout=subprocess.PIPE).stdout, <span class="s2">&quot;&lt;f4&quot;</span>)
+    loud = np.flatnonzero(np.abs(sound) &gt; <span class="mf">0.2</span>)
+    <span class="k">if</span> len(loud) &lt; PIECE:
+        sys.exit(<span class="s2">&quot;This sound is too short or too quiet to be HOLDOUT.&quot;</span>)
+    start, count = loud[<span class="mi">0</span>], round((loud[-<span class="mi">1</span>] - loud[<span class="mi">0</span>]) / PIECE)
+    size, middle = <span class="mi">16384</span>, int(<span class="mf">0.9</span> * RATE)
+    examples, kinds = [], []
+    <span class="k">for</span> k <span class="ow">in</span> range(count):
+        a = start + round(k * PIECE + <span class="mf">0.05</span> * RATE)
+        piece = sound[a:a + middle].astype(float)
+        piece = piece - piece.mean()
+        spectrum = np.fft.rfft(piece / max(np.linalg.norm(piece), <span class="mf">1e-9</span>), size)
+        best = -<span class="mf">1.0</span>
+        <span class="k">if</span> examples:
+            products = np.fft.irfft(np.conj(examples) * spectrum, size)
+            <span class="c1"># up to 20 samples either way</span>
+            alike = np.maximum(products[:, :<span class="mi">21</span>].max(axis=<span class="mi">1</span>), products[:, -<span class="mi">20</span>:].max(axis=<span class="mi">1</span>))
+            best = alike.max()
+        <span class="k">if</span> best &gt;= <span class="mf">0.8</span>:
+            kinds.append(int(alike.argmax()))
+        <span class="k">else</span>:
+            examples.append(spectrum)
+            kinds.append(len(examples) - <span class="mi">1</span>)
+            <span class="k">if</span> len(examples) &gt; MOST_KINDS:
+                sys.exit(<span class="sa">f</span><span class="s2">&quot;More than </span>{MOST_KINDS}<span class="s2"> different noises in </span>{k + <span class="mi">1</span>}<span class="s2"> pieces. This is not &quot;</span>
+                         <span class="s2">&quot;HOLDOUT or RESET STRANGE YD.&quot;</span>)
+    <span class="k">return</span> kinds
+
+
+<span class="c1"># ------------------------------------------------------------------ What English looks like</span>
+
+<span class="k">def</span> <span class="nf">plain</span>(name):
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;latin-1&quot;</span>) <span class="k">as</span> file:
+        <span class="k">return</span> file.read()
+
+
+<span class="k">def</span> <span class="nf">statistics</span>():
+    <span class="sd">&quot;&quot;&quot;The frequency of every group of four characters in the books, and of single characters.&quot;&quot;&quot;</span>
+    text = <span class="s2">&quot; &quot;</span>.join(plain(name) <span class="k">for</span> name <span class="ow">in</span> LEARN).lower()
+    text = re.sub(<span class="s2">&quot;[^a-z]+&quot;</span>, <span class="s2">&quot; &quot;</span>, text)
+    number = np.array([SIGNS.index(character) <span class="k">for</span> character <span class="ow">in</span> text])
+    four = number[:-<span class="mi">3</span>] * <span class="mi">27</span> ** <span class="mi">3</span> + number[<span class="mi">1</span>:-<span class="mi">2</span>] * <span class="mi">27</span> ** <span class="mi">2</span> + number[<span class="mi">2</span>:-<span class="mi">1</span>] * <span class="mi">27</span> + number[<span class="mi">3</span>:]
+    counts = np.bincount(four, minlength=<span class="mi">27</span> ** <span class="mi">4</span>) + <span class="mf">0.02</span>
+    <span class="k">return</span> np.log(counts / counts.sum()), np.argsort(-np.bincount(number, minlength=<span class="mi">27</span>))
+
+
+<span class="c1"># ------------------------------------------------------------------ The search</span>
+
+<span class="k">def</span> <span class="nf">solve</span>(row, table, common):
+    <span class="sd">&quot;&quot;&quot;The most English-like text for a row of numbers.&quot;&quot;&quot;</span>
+    order = {}
+    <span class="k">for</span> sign <span class="ow">in</span> row:
+        order[sign] = order.get(sign, <span class="mi">0</span>) + <span class="mi">1</span>
+    order = sorted(order, key=<span class="k">lambda</span> sign: -order[sign])         <span class="c1"># the commonest first</span>
+    row = np.array([order.index(sign) <span class="k">for</span> sign <span class="ow">in</span> row])
+    groups = np.stack([row[:-<span class="mi">3</span>], row[<span class="mi">1</span>:-<span class="mi">2</span>], row[<span class="mi">2</span>:-<span class="mi">1</span>], row[<span class="mi">3</span>:]], axis=<span class="mi">1</span>)
+    groups, times = np.unique(groups, axis=<span class="mi">0</span>, return_counts=<span class="kc">True</span>)
+    a, b, c, d = groups.T
+
+    <span class="k">def</span> <span class="nf">score</span>(key):
+        four = key[a] * <span class="mi">27</span> ** <span class="mi">3</span> + key[b] * <span class="mi">27</span> ** <span class="mi">2</span> + key[c] * <span class="mi">27</span> + key[d]
+        <span class="k">return</span> (times * table[four]).sum()
+
+    chance = random.Random(<span class="mi">1</span>)
+    best_score, best_key = -<span class="mf">1e18</span>, <span class="kc">None</span>
+    signs = max(len(order), <span class="mi">27</span>)              <span class="c1"># characters without a sign wait at the end</span>
+    <span class="k">for</span> _ <span class="ow">in</span> range(STARTS):
+        key = np.zeros(signs, int)
+        key[:<span class="mi">27</span>] = common
+        key[<span class="mi">27</span>:] = [chance.randrange(<span class="mi">26</span>) <span class="k">for</span> _ <span class="ow">in</span> range(signs - <span class="mi">27</span>)]
+        now = score(key)
+        <span class="k">for</span> step <span class="ow">in</span> range(STEPS):
+            new = key.copy()
+            one = chance.randrange(signs)
+            <span class="k">if</span> one &lt; <span class="mi">27</span>:                     <span class="c1"># exchange two characters</span>
+                other = chance.randrange(<span class="mi">27</span>)
+                new[one], new[other] = new[other], new[one]
+            <span class="k">else</span>:                            <span class="c1"># a rare sign gets another letter</span>
+                new[one] = chance.randrange(<span class="mi">26</span>)
+            then = score(new)
+            heat = <span class="mi">30</span> * (<span class="mi">1</span> - step / STEPS) ** <span class="mi">2</span> + <span class="mf">0.05</span>
+            <span class="k">if</span> then &gt; now <span class="ow">or</span> chance.random() &lt; math.exp((then - now) / heat):
+                key, now = new, then
+        <span class="k">if</span> now &gt; best_score:
+            best_score, best_key = now, key.copy()
+    <span class="k">return</span> <span class="s2">&quot;&quot;</span>.join(SIGNS[best_key[sign]] <span class="k">for</span> sign <span class="ow">in</span> row)
+
+
+<span class="k">def</span> <span class="nf">agreement</span>(one, other):
+    <span class="k">return</span> np.mean([x == y <span class="k">for</span> x, y <span class="ow">in</span> zip(one, other.lower())])
+
+
+<span class="c1"># ------------------------------------------------------------------ Results and controls</span>
+
+<span class="k">def</span> <span class="nf">disguised</span>(name, place):
+    <span class="sd">&quot;&quot;&quot;A passage as HOLDOUT would spell it: no punctuation, digits or line ends, capitals kept,</span>
+<span class="sd">    and repeated until the row is as long.&quot;&quot;&quot;</span>
+    text = plain(name)
+    text = re.sub(<span class="sa">r</span><span class="s2">&quot;\s*\n\s*&quot;</span>, <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, text)
+    text = re.sub(<span class="s2">&quot;[^A-Za-z </span>\n<span class="s2">]&quot;</span>, <span class="s2">&quot;&quot;</span>, text)
+    text = re.sub(<span class="s2">&quot; +&quot;</span>, <span class="s2">&quot; &quot;</span>, text).replace(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>, <span class="s2">&quot;&quot;</span>)
+    start = int(len(text) * place)
+    passage = text[start:start + TURN]
+    <span class="k">return</span> (passage * <span class="mi">3</span>)[:LENGTH]
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, first, text_name):
+    kinds = noises(video)
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{len(kinds):<span class="s2">,</span>}<span class="s2"> pieces, </span>{len(set(kinds))}<span class="s2"> different noises&quot;</span>)
+    row = kinds[first - <span class="mi">1</span>:first - <span class="mi">1</span> + LENGTH]
+    <span class="k">if</span> len(row) &lt; LENGTH:
+        sys.exit(<span class="s2">&quot;The stretch goes beyond the end of the sound.&quot;</span>)
+    table, common = statistics()
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">PIECES </span>{first:<span class="s2">,</span>}<span class="s2"> to </span>{first + LENGTH - <span class="mi">1</span>:<span class="s2">,</span>}<span class="s2">, </span>{len(set(row))}<span class="s2"> noises, read without the poem:&quot;</span>)
+    text = solve(row, table, common)
+    <span class="k">for</span> i <span class="ow">in</span> range(<span class="mi">0</span>, LENGTH, <span class="mi">100</span>):
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{first + i:<span class="s2">7,</span>}<span class="s2">  </span>{text[i:i + <span class="mi">100</span>]}<span class="s2">&quot;</span>)
+    shuffled = list(range(LENGTH))
+    random.Random(<span class="mi">2</span>).shuffle(shuffled)
+    wrong = solve([row[i] <span class="k">for</span> i <span class="ow">in</span> shuffled], table, common)
+
+    <span class="k">if</span> text_name:
+        right = plain(text_name)[first - <span class="mi">1</span>:first - <span class="mi">1</span> + LENGTH]
+        print(<span class="sa">f</span><span class="s2">&quot;</span>\n<span class="s2">COMPARED with the reading of read_holdout.py: </span>{agreement(text, right):<span class="s2">.1%</span>}<span class="s2"> of the &quot;</span>
+              <span class="s2">&quot;characters agree&quot;</span>)
+        seen = {}
+        <span class="k">for</span> mine, true <span class="ow">in</span> zip(text, right):
+            <span class="k">if</span> mine != true.lower():
+                seen[(true, mine)] = seen.get((true, mine), <span class="mi">0</span>) + <span class="mi">1</span>
+        <span class="k">for</span> (true, mine), count <span class="ow">in</span> seen.items():
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{true}<span class="s2"> is read as </span>{mine!r}<span class="s2">, </span>{count}<span class="s2"> times&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;CONTROL (a), the same pieces in random order: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{agreement(wrong, <span class="s1">&#39;&#39;</span>.join(right[i] <span class="k">for</span> i <span class="ow">in</span> shuffled)):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    <span class="k">else</span>:
+        print(<span class="s2">&quot;</span>\n<span class="s2">CONTROL (a), the same pieces in random order:&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{wrong[:<span class="mi">90</span>]}<span class="s2">&quot;</span>)
+
+    print(<span class="s2">&quot;CONTROL (b), passages of other books, disguised in the same way:&quot;</span>)
+    results = []
+    <span class="k">for</span> name, places <span class="ow">in</span> KNOWN:
+        <span class="k">for</span> place <span class="ow">in</span> places:
+            true = disguised(name, place)
+            found = solve(list(true), table, common)
+            results.append(agreement(found, true))
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2"> at </span>{place:<span class="s2">.0%</span>}<span class="s2">: </span>{results[-<span class="mi">1</span>]:<span class="s2">6.1%</span>}<span class="s2">  </span>{found[:<span class="mi">60</span>]}<span class="s2">&quot;</span>, flush=<span class="kc">True</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{sum(r &gt;= <span class="mf">0.95</span> <span class="k">for</span> r <span class="ow">in</span> results)}<span class="s2"> of </span>{len(results)}<span class="s2"> reach 95%&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    arguments, first = sys.argv[<span class="mi">1</span>:], FIRST
+    <span class="k">if</span> <span class="s2">&quot;--first&quot;</span> <span class="ow">in</span> arguments:
+        i = arguments.index(<span class="s2">&quot;--first&quot;</span>)
+        first = int(arguments[i + <span class="mi">1</span>])
+        <span class="k">del</span> arguments[i:i + <span class="mi">2</span>]
+    <span class="k">if</span> len(arguments) <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>) <span class="ow">or</span> arguments[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(__doc__)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>)
+    <span class="k">for</span> name <span class="ow">in</span> arguments + LEARN + [name <span class="k">for</span> name, _ <span class="ow">in</span> KNOWN]:
+        <span class="k">if</span> <span class="ow">not</span> os.path.isfile(name):
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{name!r}<span class="s2"> in this folder. Run the program with -h for help.&quot;</span>)
+    main(arguments[<span class="mi">0</span>], first, arguments[<span class="mi">1</span>] <span class="k">if</span> len(arguments) == <span class="mi">2</span> <span class="k">else</span> <span class="kc">None</span>)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

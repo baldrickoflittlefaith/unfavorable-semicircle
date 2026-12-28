@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="piece_joins.py"><meta property="og:description" content="Finds how often a new piece begins in a sound that was made longer by repeating short pieces."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/neo/piece_joins.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>piece_joins.py · Unfavorable Semicircle</title><meta name="description" content="Finds how often a new piece begins in a sound that was made longer by repeating short pieces.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/neo/">checks/neo/</a></p><h1>piece_joins.py</h1><p>Finds how often a new piece begins in a sound that was made longer by repeating short pieces.</p><p class="dim">99 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/neo/piece_joins.py">Open the plain file</a> · <button type="button" class="site-save" data-save="piece_joins.py" hidden>Download</button> (5 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Finds how often a new piece begins in a sound that was made longer by repeating short pieces.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 piece_joins.py ♐NEO.mp4</span>
+<span class="sd">    python3 piece_joins.py &quot;♐FORM 0.mp4&quot;</span>
+
+<span class="sd">WHY. A program that plays a sound more slowly without lowering its pitch cuts it into short pieces</span>
+<span class="sd">and lays them down again, further apart and overlapping. A strongly stretched sound therefore</span>
+<span class="sd">repeats itself, and at each join the distance of the repeat changes. SoundTouch 1.4 to 1.9.2, the</span>
+<span class="sd">method in Audacity 2.0.6 to 3.2.0, uses pieces of 125 milliseconds that overlap by 8. In whole</span>
+<span class="sd">samples this gives one join in</span>
+<span class="sd">    6,000 - 384 = 5,616 samples at 48,000 samples a second: 8.547009 joins a second</span>
+<span class="sd">    5,512 - 352 = 5,160 samples at 44,100 samples a second: 8.546512 joins a second</span>
+
+<span class="sd">HOW. 1. For every 20 milliseconds the program finds the distance, 63 to 134 milliseconds back, at</span>
+<span class="sd">which the sound repeats what came before. 2. It notes the moments at which this distance changes.</span>
+<span class="sd">3. It looks for a steady beat in these moments, from 8.5440 to 8.5500 a second. The strength is 1</span>
+<span class="sd">if all moments lie on the beat and near 0 if they are spread evenly.</span>
+
+<span class="sd">GIVEN. The range in which the beat is looked for. The two rules above are not used in the search.</span>
+<span class="sd">Only the first 20 minutes of the sound are read.</span>
+
+<span class="sd">CONTROL. The same number of moments scattered at random.</span>
+
+<span class="sd">EXPECTED. NEO: 8.54701 a second, strength 0.67, the rule at 48,000. FORM 0: 8.54649, strength 0.70,</span>
+<span class="sd">the rule at 44,100. Scattered moments: 0.02 at most.</span>
+
+<span class="sd">NOT SHOWN. Any program that contains this version of SoundTouch gives the same lengths, so that the</span>
+<span class="sd">method is shown and not the program. GOLDEN, whose pitch was raised, needs another program</span>
+<span class="sd">(analysis/piece-lengths/golden_rate.py).</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">11025</span>                                       <span class="c1"># samples a second</span>
+WINDOW, FORWARD = <span class="mi">220</span>, <span class="mi">55</span>                          <span class="c1"># 20 and 5 milliseconds</span>
+NEAREST, FURTHEST = <span class="mi">700</span>, <span class="mi">1480</span>                      <span class="c1"># samples back</span>
+RULES = {<span class="s2">&quot;SoundTouch at 48,000&quot;</span>: <span class="mi">48000</span> / <span class="mi">5616</span>, <span class="s2">&quot;SoundTouch at 44,100&quot;</span>: <span class="mi">44100</span> / <span class="mi">5160</span>}
+SECONDS = <span class="mi">1200</span>                                     <span class="c1"># NEO lasts eight hours; a part is enough</span>
+BEATS = np.arange(<span class="mf">8.5440</span>, <span class="mf">8.5500</span>, <span class="mf">0.00001</span>)
+
+
+<span class="k">def</span> <span class="nf">distances_of_repeats</span>(wave):
+    <span class="sd">&quot;&quot;&quot;For each window: how far back the sound was most alike, and how alike it was.&quot;&quot;&quot;</span>
+    size = <span class="mi">2048</span>                                    <span class="c1"># holds the window and all distances</span>
+    starts = np.arange(FURTHEST, len(wave) - WINDOW, FORWARD)
+    ones = np.conj(np.fft.rfft(np.ones(WINDOW), size))
+    lags, likes = [], []
+    <span class="k">for</span> part <span class="ow">in</span> np.array_split(starts, len(starts) // <span class="mi">4000</span> + <span class="mi">1</span>):
+        own = wave[part[:, <span class="kc">None</span>] + np.arange(WINDOW)]
+        own = own - own.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+        past = wave[part[:, <span class="kc">None</span>] - FURTHEST + np.arange(FURTHEST - NEAREST + WINDOW)]
+        count = FURTHEST - NEAREST + <span class="mi">1</span>
+        <span class="c1"># All distances at once, by the Fourier transform; then each is divided by its loudness</span>
+        spectrum = np.fft.rfft(past, size)
+        product = np.fft.irfft(spectrum * np.conj(np.fft.rfft(own, size)), size)[:, :count]
+        total = np.fft.irfft(spectrum * ones, size)[:, :count]
+        square = np.fft.irfft(np.fft.rfft(past ** <span class="mi">2</span>, size) * ones, size)[:, :count]
+        spread = np.maximum(square - total ** <span class="mi">2</span> / WINDOW, <span class="mf">1e-9</span>)
+        power = np.maximum((own ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>), <span class="mf">1e-9</span>)
+        alike = product / np.sqrt(spread * power)
+        best = alike.argmax(axis=<span class="mi">1</span>)
+        lags.append(FURTHEST - best)
+        likes.append(alike[np.arange(len(part)), best])
+    <span class="k">return</span> starts, np.concatenate(lags), np.concatenate(likes)
+
+
+<span class="k">def</span> <span class="nf">strength_of_beats</span>(moments):
+    <span class="sd">&quot;&quot;&quot;Each moment is the hand of a clock that goes around once a beat; the hands are averaged.&quot;&quot;&quot;</span>
+    <span class="k">return</span> np.array([abs(np.exp(-<span class="mi">2</span>j * np.pi * beat * moments).mean()) <span class="k">for</span> beat <span class="ow">in</span> BEATS])
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    wave = sound(video, RATE, seconds=SECONDS)
+    starts, lags, likes = distances_of_repeats(wave)
+    clear = likes &gt; <span class="mf">0.8</span>
+    changes = np.flatnonzero(clear[<span class="mi">1</span>:] &amp; clear[:-<span class="mi">1</span>] &amp; (np.abs(np.diff(lags)) &gt; <span class="mi">3</span>))
+    moments = (starts[changes] + FORWARD + WINDOW / <span class="mi">2</span>) / RATE
+    print(<span class="sa">f</span><span class="s2">&quot;</span>{video}<span class="s2">: </span>{clear.mean():<span class="s2">.0%</span>}<span class="s2"> of the windows repeat what came before. The distance &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;changes </span>{len(moments):<span class="s2">,</span>}<span class="s2"> times&quot;</span>)
+    strength = strength_of_beats(moments)
+    best = strength.argmax()
+    print(<span class="sa">f</span><span class="s2">&quot;   strongest beat: </span>{BEATS[best]:<span class="s2">.5f</span>}<span class="s2"> a second, strength </span>{strength[best]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    <span class="k">for</span> name, beat <span class="ow">in</span> RULES.items():
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{beat:<span class="s2">.5f</span>}<span class="s2"> a second, strength &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{strength[np.abs(BEATS - beat).argmin()]:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    random = np.random.default_rng(<span class="mi">3</span>).uniform(<span class="mi">0</span>, len(wave) / RATE, len(moments))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, moments scattered at random: </span>{strength_of_beats(random).max():<span class="s2">.2f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:], __doc__)
+    <span class="k">for</span> name <span class="ow">in</span> sys.argv[<span class="mi">1</span>:]:
+        main(name)
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

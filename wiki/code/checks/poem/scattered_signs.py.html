@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="scattered_signs.py"><meta property="og:description" content="Shows that the signs scattered around the poem are in the same cipher as a Google+ post and a tweet of March 2016, and come from the same list."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/poem/scattered_signs.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>scattered_signs.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the signs scattered around the poem are in the same cipher as a Google+ post and a tweet of March 2016, and come from the same list.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/poem/">checks/poem/</a></p><h1>scattered_signs.py</h1><p>Shows that the signs scattered around the poem are in the same cipher as a Google+ post and a tweet of March 2016, and come from the same list.</p><p class="dim">124 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/poem/scattered_signs.py">Open the plain file</a> · <button type="button" class="site-save" data-save="scattered_signs.py" hidden>Download</button> (6 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/google-plus.html">The Google+ posts</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the signs scattered around the poem are in the same cipher as a Google+ post and a tweet</span>
+<span class="sd">of March 2016, and come from the same list. Written to be read.</span>
+
+<span class="sd">    python3 scattered_signs.py table.tsv</span>
+
+<span class="sd">BACKGROUND. The sound of FEND 12 and two other videos holds a page of text: the poem, which</span>
+<span class="sd">read_poem.py reads, and among it 1,147 scattered characters. 675 of these take two or three bytes.</span>
+<span class="sd">Computers write signs beyond the English keyboard in this way (UTF-8). table.tsv lists the bytes as</span>
+<span class="sd">they were measured in the three videos, with fractions, because they are heights of a wave</span>
+<span class="sd">(analysis/poem-scatter/read_page.py). The page is stored three below the true bytes.</span>
+
+<span class="sd">The Google+ post of March 14, 2016, and the tweet of March 19, 2016, were enciphered: every sign</span>
+<span class="sd">was replaced by the one three places further on in the computer&#39;s table of signs. The unusual signs</span>
+<span class="sd">in both stand below, as Reddit and the Internet Archive kept them.</span>
+
+<span class="sd">THE LIST. Windows-1252 is a table of 256 signs that Windows used for western languages. It has 123</span>
+<span class="sd">signs beyond the keyboard. Some of them, such as the euro sign, stand at quite different places of the</span>
+<span class="sd">large table that computers use now.</span>
+
+<span class="sd">TEST 1, for the post and the tweet. How many of their unusual signs are in the list, once moved back</span>
+<span class="sd">three places?</span>
+<span class="sd">TEST 2, for the poem&#39;s page. The list is moved up by 0 to 8 places. For each measured sign the</span>
+<span class="sd">program looks whether its bytes, less three, agree with a sign of the moved list to within 0.75.</span>
+<span class="sd">Only the right move should fit all signs.</span>
+<span class="sd">TEST 3. How many of the signs in the post and in the tweet does the page have as well?</span>
+
+<span class="sd">GIVEN. That the page is stored three below the true bytes. The shift of the cipher is not given in</span>
+<span class="sd">test 2.</span>
+
+<span class="sd">CONTROLS. In test 2 the other moves, and 200 lists of the same length drawn at random from the</span>
+<span class="sd">neighborhood of the signs. In test 3 the number to be expected if the signs were drawn from the</span>
+<span class="sd">list without any connection.</span>
+
+<span class="sd">EXPECTED. 1: 43 of 45 and 15 of 15. Of the two others one becomes }, a sign of the keyboard, and one</span>
+<span class="sd">the invisible mark with which some text files begin (U+FEFF). 2: a move of three places fits 99% of the signs,</span>
+<span class="sd">any other 92% at most, random lists 68%. 3: all signs of the post that can be compared, and all 15 of the tweet.</span>
+
+<span class="sd">Needs Python 3 and numpy.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> math
+<span class="kn">import</span> os
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="c1"># https://web.archive.org/web/20230606130817/https://www.reddit.com/r/UnfavorableSemicircle/</span>
+<span class="c1">#     comments/4ae3kh/strange_garbled_text_on_ufsc_g/</span>
+POST = (<span class="s2">&quot;</span>\x80\xa7\xa8\xa9\xac\xaf\xb4\xb5\xb9\xc1\xc3\xc7\xc8\xca\xcb\xcd\xcf\xd2\xd3\xd7\xd9\xda<span class="s2">&quot;</span>
+        <span class="s2">&quot;</span>\xdd\xe0\xe2\xe3\xe4\xea\xec\xed\xee\xf3\xf5\xf8\xfd\xfe\xff\u0100\u0155\u0164\u2016<span class="s2">&quot;</span>
+        <span class="s2">&quot;</span>\u201b\u20af\u2125\uff02<span class="s2">&quot;</span>)
+<span class="c1"># https://web.archive.org/web/20160622013702/https://twitter.com/unfavorablesemi/status/</span>
+<span class="c1">#     711024340754669568</span>
+TWEET = <span class="s2">&quot;</span>\xa9\xb4\xb9\xc8\xcb\xcd\xe4\xed\xf5\xf8\xfe\u2016\u2029\u20af\u2125<span class="s2">&quot;</span>
+SHIFT, STORED = <span class="mi">3</span>, <span class="mi">3</span>
+UNUSED = (0x81, 0x8D, 0x8F, 0x90, 0x9D)                 <span class="c1"># places of the list that hold no sign</span>
+LIST = [bytes([place]).decode(<span class="s2">&quot;cp1252&quot;</span>) <span class="k">for</span> place <span class="ow">in</span> range(<span class="mi">128</span>, <span class="mi">256</span>) <span class="k">if</span> place <span class="ow">not</span> <span class="ow">in</span> UNUSED]
+KEYBOARD = list(<span class="s2">&quot;{|}~</span>\x7f<span class="s2">&quot;</span>)                             <span class="c1"># they pass 127 when they are moved</span>
+
+
+<span class="k">def</span> <span class="nf">moved</span>(sign, places):
+    <span class="k">return</span> chr(ord(sign) + places)
+
+
+<span class="k">def</span> <span class="nf">nearest</span>(signs, measured):
+    <span class="sd">&quot;&quot;&quot;For each measured sign the nearest of the signs, and how far its worst byte is away.&quot;&quot;&quot;</span>
+    by_length = {}
+    <span class="k">for</span> sign <span class="ow">in</span> signs:
+        by_length.setdefault(len(sign.encode()), []).append(sign)
+    result = []
+    <span class="k">for</span> values <span class="ow">in</span> measured:
+        same = by_length.get(len(values), [])
+        <span class="k">if</span> <span class="ow">not</span> same:
+            result.append((<span class="s2">&quot;&quot;</span>, <span class="mi">99</span>))
+            <span class="k">continue</span>
+        true = np.array([list(sign.encode()) <span class="k">for</span> sign <span class="ow">in</span> same], float)
+        away = np.abs(true - STORED - values).max(axis=<span class="mi">1</span>)
+        result.append((same[int(away.argmin())], away.min()))
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">fits</span>(signs, measured):
+    <span class="k">return</span> np.mean([away &lt; <span class="mf">0.75</span> <span class="k">for</span> _, away <span class="ow">in</span> nearest(signs, measured)])
+
+
+<span class="k">def</span> <span class="nf">main</span>(table):
+    print(<span class="s2">&quot;1. signs that are in the list, once moved back three places&quot;</span>)
+    <span class="k">for</span> name, signs <span class="ow">in</span> ((<span class="s2">&quot;post&quot;</span>, POST), (<span class="s2">&quot;tweet&quot;</span>, TWEET)):
+        known = [moved(sign, -SHIFT) <span class="k">for</span> sign <span class="ow">in</span> signs <span class="k">if</span> moved(sign, -SHIFT) <span class="ow">in</span> LIST]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{len(known)}<span class="s2"> of </span>{len(signs)}<span class="s2">: </span>{<span class="s1">&#39;&#39;</span>.join(known)}<span class="s2">&quot;</span>)
+
+    <span class="k">with</span> open(table, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = list(csv.DictReader(file, delimiter=<span class="s2">&quot;</span>\t<span class="s2">&quot;</span>, quoting=csv.QUOTE_NONE))
+    measured = [np.array(row[<span class="s2">&quot;measured&quot;</span>].split(), float) <span class="k">for</span> row <span class="ow">in</span> rows <span class="k">if</span> row[<span class="s2">&quot;bytes&quot;</span>] <span class="ow">in</span> <span class="s2">&quot;23&quot;</span>]
+    print(<span class="sa">f</span><span class="s2">&quot;2. </span>{len(measured)}<span class="s2"> signs of two or three bytes on the page. Share that fits the list, &quot;</span>
+          <span class="s2">&quot;moved up by&quot;</span>)
+    <span class="k">for</span> places <span class="ow">in</span> range(<span class="mi">9</span>):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{places}<span class="s2"> places: </span>{fits([moved(s, places) <span class="k">for</span> s <span class="ow">in</span> LIST + KEYBOARD], measured):<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+    random = np.random.default_rng(<span class="mi">1</span>)
+    near = [moved(sign, places) <span class="k">for</span> sign <span class="ow">in</span> LIST <span class="k">for</span> places <span class="ow">in</span> range(-<span class="mi">40</span>, <span class="mi">41</span>)
+            <span class="k">if</span> ord(sign) + places &gt; <span class="mi">127</span>]
+    chance = max(fits(random.choice(near, len(LIST), replace=<span class="kc">False</span>), measured)
+                 <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">200</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the best of 200 random lists: </span>{chance:<span class="s2">.1%</span>}<span class="s2">&quot;</span>)
+
+    page = {moved(sign, -SHIFT)
+            <span class="k">for</span> sign, away <span class="ow">in</span> nearest([moved(s, SHIFT) <span class="k">for</span> s <span class="ow">in</span> LIST + KEYBOARD], measured)
+            <span class="k">if</span> away &lt; <span class="mf">0.75</span>} &amp; set(LIST)
+    print(<span class="sa">f</span><span class="s2">&quot;3. the page has </span>{len(page)}<span class="s2"> different signs of the </span>{len(LIST)}<span class="s2"> in the list&quot;</span>)
+    <span class="k">for</span> name, signs <span class="ow">in</span> ((<span class="s2">&quot;post&quot;</span>, POST), (<span class="s2">&quot;tweet&quot;</span>, TWEET)):
+        own = {moved(sign, -SHIFT) <span class="k">for</span> sign <span class="ow">in</span> signs} &amp; set(LIST)
+        both = len(own &amp; page)
+        <span class="c1"># The chance to meet so many when as many signs are drawn from the list blindly</span>
+        chance = sum(math.comb(len(page), k) * math.comb(len(LIST) - len(page), len(own) - k)
+                     <span class="k">for</span> k <span class="ow">in</span> range(both, len(own) + <span class="mi">1</span>)) / math.comb(len(LIST), len(own))
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: </span>{both}<span class="s2"> of its </span>{len(own)}<span class="s2"> signs are on the page as well; missing: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{<span class="s1">&#39;&#39;</span>.join(sorted(own - page)) <span class="ow">or</span> <span class="s1">&#39;none&#39;</span>}<span class="s2">. CONTROL, by luck &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{len(own) * len(page) / len(LIST):<span class="s2">.0f</span>}<span class="s2"> of </span>{len(own)}<span class="s2">; chance </span>{chance:<span class="s2">.0e</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    <span class="k">if</span> len(sys.argv) != <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> os.path.isfile(sys.argv[<span class="mi">1</span>]):
+        sys.exit(__doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

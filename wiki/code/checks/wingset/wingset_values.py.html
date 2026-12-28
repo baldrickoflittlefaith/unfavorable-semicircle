@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="wingset_values.py"><meta property="og:description" content="Shows that the tone of WINGSET was once stored at 2,400 values a second."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/wingset/wingset_values.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>wingset_values.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the tone of WINGSET was once stored at 2,400 values a second.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/wingset/">checks/wingset/</a></p><h1>wingset_values.py</h1><p>Shows that the tone of WINGSET was once stored at 2,400 values a second.</p><p class="dim">86 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/wingset/wingset_values.py">Open the plain file</a> · <button type="button" class="site-save" data-save="wingset_values.py" hidden>Download</button> (4 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/wingset.html">WINGSET</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the tone of WINGSET was once stored at 2,400 values a second. Written to be read.</span>
+
+<span class="sd">    python3 wingset_values.py WINGSET-AFsdkATR-Jk.webm</span>
+
+<span class="sd">BACKGROUND. A sound is stored as a row of values. If a tone of 215 hertz is stored with few values a</span>
+<span class="sd">second and a program later draws straight lines between them, faint further tones appear: one 215</span>
+<span class="sd">hertz below and one 215 hertz above every multiple of the number of values a second. They show at</span>
+<span class="sd">what rate the tone had been stored.</span>
+
+<span class="sd">HOW. 1. In seven pauses of the noise the tone stands nearly alone. The strength of every pitch is</span>
+<span class="sd">measured there, and averaged. 2. For every rate from 1,000 to 4,000 values a second, in steps of</span>
+<span class="sd">one, the ten pitches are looked up that belong to its first five multiples. The score is how many</span>
+<span class="sd">decibels they lie above the usual strength of the pitches around them, on average.</span>
+
+<span class="sd">GIVEN. The pauses, and the tone, 215 hertz, which is measured again. The rate is not given.</span>
+
+<span class="sd">CONTROLS. All other rates. The same steps for a tone made by this program at 2,400 values a second,</span>
+<span class="sd">which shows what is expected.</span>
+
+<span class="sd">EXPECTED. The best rate lies within 3 of 2,400, which is as exact as the short pauses allow, and</span>
+<span class="sd">scores 28 against 16 for the best rate elsewhere. Each of the ten pitches stands out by itself.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">44100</span>
+SIZE = <span class="mi">2</span> ** <span class="mi">18</span>                                            <span class="c1"># of the Fourier transform</span>
+PAUSES = [(<span class="mf">47.87</span>, <span class="mf">47.98</span>), (<span class="mf">49.76</span>, <span class="mf">49.90</span>), (<span class="mf">50.34</span>, <span class="mf">50.49</span>), (<span class="mf">51.63</span>, <span class="mf">51.78</span>), (<span class="mf">52.18</span>, <span class="mf">52.35</span>),
+          (<span class="mf">53.57</span>, <span class="mf">53.68</span>), (<span class="mf">54.12</span>, <span class="mf">54.27</span>)]                 <span class="c1"># seconds</span>
+A_HERTZ = SIZE / RATE                                     <span class="c1"># rows of the result for one hertz</span>
+
+
+<span class="k">def</span> <span class="nf">strengths</span>(wave):
+    <span class="sd">&quot;&quot;&quot;The strength of every pitch in the pauses, in decibels.&quot;&quot;&quot;</span>
+    power = <span class="mi">0</span>
+    <span class="k">for</span> start, end <span class="ow">in</span> PAUSES:
+        piece = wave[round(start * RATE):round(end * RATE)]
+        window = np.blackman(len(piece))
+        power = power + np.abs(np.fft.rfft(piece * window, SIZE) / window.sum()) ** <span class="mi">2</span>
+    <span class="k">return</span> <span class="mi">10</span> * np.log10(power / len(PAUSES) + <span class="mf">1e-20</span>)
+
+
+<span class="k">def</span> <span class="nf">stands_out</span>(level):
+    <span class="sd">&quot;&quot;&quot;For every whole hertz: the highest strength within 12 hertz, above the middle strength of</span>
+<span class="sd">    the 600 hertz around.&quot;&quot;&quot;</span>
+    result = np.zeros(int(len(level) / A_HERTZ))
+    <span class="k">for</span> hertz <span class="ow">in</span> range(<span class="mi">300</span>, len(result) - <span class="mi">300</span>):
+        near = level[int((hertz - <span class="mi">12</span>) * A_HERTZ):int((hertz + <span class="mi">12</span>) * A_HERTZ)]
+        around = level[int((hertz - <span class="mi">300</span>) * A_HERTZ):int((hertz + <span class="mi">300</span>) * A_HERTZ):<span class="mi">7</span>]
+        result[hertz] = near.max() - np.median(around)
+    <span class="k">return</span> result
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    seconds = np.arange(<span class="mi">60</span> * RATE) / RATE
+    values = np.arange(<span class="mi">60</span> * <span class="mi">2400</span> + <span class="mi">2</span>) / <span class="mi">2400</span>
+    made = np.interp(seconds, values, np.sin(<span class="mi">2</span> * np.pi * <span class="mf">215.2</span> * values))
+    made += np.random.default_rng(<span class="mi">1</span>).normal(<span class="mi">0</span>, <span class="mf">0.001</span>, len(made))        <span class="c1"># a little noise</span>
+    <span class="k">for</span> name, wave <span class="ow">in</span> ((<span class="s2">&quot;WINGSET&quot;</span>, sound(video, RATE, <span class="mi">0</span>).astype(float)),
+                       (<span class="s2">&quot;CONTROL, a tone made at 2,400 values a second&quot;</span>, made)):
+        level = strengths(wave)
+        low, high = int(<span class="mi">150</span> * A_HERTZ), int(<span class="mi">300</span> * A_HERTZ)
+        tone = (low + level[low:high].argmax()) / A_HERTZ
+        above = stands_out(level)
+        rates = np.arange(<span class="mi">1000</span>, <span class="mi">4001</span>)
+        signs = np.array([[k * rate + side * tone <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">6</span>) <span class="k">for</span> side <span class="ow">in</span> (-<span class="mi">1</span>, <span class="mi">1</span>)]
+                          <span class="k">for</span> rate <span class="ow">in</span> rates]).round().astype(int)
+        scores = above[signs].mean(axis=<span class="mi">1</span>)
+        best = rates[scores.argmax()]
+        far = np.abs(rates - best) &gt; <span class="mi">20</span>
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2">: the tone is </span>{tone:<span class="s2">.0f</span>}<span class="s2"> Hz&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   best rate </span>{best:<span class="s2">,</span>}<span class="s2"> values a second, score </span>{scores.max():<span class="s2">.1f</span>}<span class="s2"> decibels. &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;CONTROL, the other rates: middle </span>{np.median(scores):<span class="s2">.1f</span>}<span class="s2">, highest &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{scores[far].max():<span class="s2">.1f</span>}<span class="s2"> at </span>{rates[far][scores[far].argmax()]:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+        print(<span class="sa">f</span><span class="s2">&quot;   at 2,400: score </span>{scores[<span class="mi">1400</span>]:<span class="s2">.1f</span>}<span class="s2">. Its ten pitches: &quot;</span>
+              + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{hertz:<span class="s2">,</span>}<span class="s2"> Hz +</span>{above[hertz]:<span class="s2">.0f</span>}<span class="s2">&quot;</span> <span class="k">for</span> hertz <span class="ow">in</span> signs[<span class="mi">1400</span>]))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

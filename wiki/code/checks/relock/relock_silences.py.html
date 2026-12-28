@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="relock_silences.py"><meta property="og:description" content="Shows that the sound of RELOCK is switched off 61 times a second, and that the silences were put between pieces of the sound and not over it."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/relock/relock_silences.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>relock_silences.py · Unfavorable Semicircle</title><meta name="description" content="Shows that the sound of RELOCK is switched off 61 times a second, and that the silences were put between pieces of the sound and not over it.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/relock/">checks/relock/</a></p><h1>relock_silences.py</h1><p>Shows that the sound of RELOCK is switched off 61 times a second, and that the silences were put between pieces of the sound and not over it.</p><p class="dim">121 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/relock/relock_silences.py">Open the plain file</a> · <button type="button" class="site-save" data-save="relock_silences.py" hidden>Download</button> (7 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/relock.html">RELOCK</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that the sound of RELOCK is switched off 61 times a second, and that the silences were put</span>
+<span class="sd">between pieces of the sound and not over it. Written to be read.</span>
+
+<span class="sd">    python3 relock_silences.py RELOCK-9pV9mwnaeVA.webm</span>
+
+<span class="sd">HOW. 1. THE BEAT. The loudness is averaged for each part of a round of 1/61 second (723 places at</span>
+<span class="sd">44,100 a second), over the whole video. If the switch keeps its beat, the averages show one quiet</span>
+<span class="sd">part. A beat that is wrong by a tenth smears it out. 2. INSERTED OR LAID OVER? A wave moves</span>
+<span class="sd">further the longer one waits. Inside the sounding pieces the program measures how far the wave</span>
+<span class="sd">moves over known gaps of 0 to 240 places. Then it measures how far it moves from the end of one</span>
+<span class="sd">piece to the beginning of the next, and looks up which gap this equals. Four places on each side</span>
+<span class="sd">of a silence are left out, because compression blurs them. So if the sound was stopped and went</span>
+<span class="sd">on, the step equals a gap of 8 places. If silence was laid over a sound that ran on, it equals a</span>
+<span class="sd">gap of 128. Each stretch of 150 seconds is read by itself, on both sides.</span>
+
+<span class="sd">GIVEN. That there are about 61 silences a second and that they last about 120 places.</span>
+
+<span class="sd">CONTROLS. 1. Beats of 60.9 and 61.1 a second. 2. A stretch counts only if gaps of 8 and of 128</span>
+<span class="sd">places give clearly different steps in it, by a third or more. The others are marked &quot;cannot</span>
+<span class="sd">tell&quot;.</span>
+
+<span class="sd">EXPECTED. At 61 a second 8 of the 48 parts of the round, one sixth, are quiet: 0.11 of the usual</span>
+<span class="sd">loudness. At 60.9 and 61.1 none is. Of the 20 stretches that can tell, 17 equal a gap of 8 places</span>
+<span class="sd">and one of 16. The two from 15:00 on give 48, so there the exact place is not settled. None comes</span>
+<span class="sd">near 128.</span>
+
+<span class="sd">Needs Python 3, numpy and ffmpeg, and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files
+
+RATE = <span class="mi">44100</span>
+ROUND = RATE / <span class="mi">61</span>
+BEATS = (<span class="mf">61.0</span>, <span class="mf">60.9</span>, <span class="mf">61.1</span>)
+HALF = <span class="mf">60.2</span>                                        <span class="c1"># half the length of a silence, in places</span>
+BLUR = <span class="mi">4</span>                                           <span class="c1"># places left out beside a silence</span>
+SHORT = <span class="mi">12</span>                                         <span class="c1"># places that are averaged for a height</span>
+GAPS = np.arange(<span class="mi">0</span>, <span class="mi">241</span>, <span class="mi">8</span>)
+STRETCH = <span class="mi">150</span>                                      <span class="c1"># seconds</span>
+
+
+<span class="k">def</span> <span class="nf">in_stretches</span>(video, side):
+    <span class="sd">&quot;&quot;&quot;The sound, 150 seconds at a time with a second more at each end, so that it does not fill</span>
+<span class="sd">    the memory. It is decoded in one run, because a jump into the video can miss the exact place.</span>
+<span class="sd">    With each stretch come its first second and the place where the reading begins.&quot;&quot;&quot;</span>
+    command = [<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;fatal&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-af&quot;</span>,
+               <span class="sa">f</span><span class="s2">&quot;pan=mono|c0=c</span>{side}<span class="s2">&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>]
+    begin, origin, heights = <span class="mi">0</span>, <span class="mi">0</span>, np.zeros(<span class="mi">0</span>, np.float32)
+    <span class="k">with</span> subprocess.Popen(command, stdout=subprocess.PIPE) <span class="k">as</span> process:
+        <span class="k">while</span> <span class="kc">True</span>:
+            wanted = (begin + STRETCH + <span class="mi">1</span>) * RATE - origin
+            data = process.stdout.read(<span class="mi">4</span> * (wanted - len(heights)))
+            heights = np.concatenate([heights, np.frombuffer(data, <span class="s2">&quot;&lt;f4&quot;</span>)])
+            <span class="k">if</span> len(heights) &lt;= begin * RATE - origin:
+                <span class="k">return</span>
+            <span class="k">yield</span> begin, origin, heights
+            <span class="k">if</span> len(heights) &lt; wanted:
+                <span class="k">return</span>
+            begin += STRETCH
+            origin, heights = (begin - <span class="mi">1</span>) * RATE, heights[(begin - <span class="mi">1</span>) * RATE - origin:]
+
+
+<span class="k">def</span> <span class="nf">quiet_parts</span>(video, side):
+    <span class="sd">&quot;&quot;&quot;For each beat the loudness at each of 48 parts of the round, as a share of the middle one.&quot;&quot;&quot;</span>
+    sums, counts = np.zeros((len(BEATS), <span class="mi">48</span>)), np.zeros((len(BEATS), <span class="mi">48</span>))
+    <span class="k">for</span> begin, origin, heights <span class="ow">in</span> in_stretches(video, side):
+        own = heights[begin * RATE - origin:][:STRETCH * RATE]
+        places = np.arange(len(own)) + begin * RATE
+        <span class="k">for</span> k, a_second <span class="ow">in</span> enumerate(BEATS):
+            part = (places * (a_second / RATE) % <span class="mi">1</span> * <span class="mi">48</span>).astype(np.int8)
+            sums[k] += np.bincount(part, np.abs(own), <span class="mi">48</span>)
+            counts[k] += np.bincount(part, minlength=<span class="mi">48</span>)
+    loud = sums / counts
+    <span class="k">return</span> loud / np.median(loud, axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    <span class="k">for</span> side, name <span class="ow">in</span> ((<span class="mi">0</span>, <span class="s2">&quot;LEFT&quot;</span>), (<span class="mi">1</span>, <span class="s2">&quot;RIGHT&quot;</span>)):
+        print(<span class="sa">f</span><span class="s2">&quot;</span>{name}\n<span class="s2">1. quietest and loudest of 48 parts of the round, 1 is the middle one&quot;</span>)
+        beats = quiet_parts(video, side)
+        <span class="k">for</span> a_second, loud <span class="ow">in</span> zip(BEATS, beats):
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{<span class="s1">&#39;&#39;</span> <span class="k">if</span> a_second == <span class="mi">61</span> <span class="k">else</span> <span class="s1">&#39;CONTROL, &#39;</span>}{a_second}<span class="s2"> a second: </span>{loud.min():<span class="s2">.2f</span>}<span class="s2"> &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;and </span>{loud.max():<span class="s2">.2f</span>}<span class="s2">; </span>{np.sum(loud &lt; <span class="mf">0.5</span>)}<span class="s2"> parts of 48 under one half&quot;</span>)
+        five = sum(np.roll(beats[<span class="mi">0</span>], k) <span class="k">for</span> k <span class="ow">in</span> range(-<span class="mi">2</span>, <span class="mi">3</span>))
+        middle = (int(five.argmin()) + <span class="mf">0.5</span>) / <span class="mi">48</span> * ROUND
+
+        print(<span class="s2">&quot;2. which gap inside the sound equals the step across the silences?&quot;</span>)
+        chance = np.random.default_rng(<span class="mi">1</span>)
+        <span class="k">for</span> begin, origin, heights <span class="ow">in</span> in_stretches(video, side):
+            total = np.r_[<span class="mi">0</span>, np.cumsum(heights.astype(float))]
+            volume = np.r_[<span class="mi">0</span>, np.cumsum(np.abs(heights).astype(float))]
+            height = <span class="k">lambda</span> place: (total[place + SHORT] - total[place]) / SHORT
+            <span class="c1"># The middles of all silences of this stretch, counted from the start of the video</span>
+            centre = np.arange(<span class="mi">2</span>, int((begin + STRETCH + <span class="mi">1</span>) * RATE / ROUND)) * ROUND + middle
+            centre = centre[(centre &gt;= begin * RATE) &amp; (centre &lt; (begin + STRETCH) * RATE)]
+            stops = np.round(centre - HALF).astype(int) - BLUR - origin
+            starts = np.round(centre + HALF).astype(int) + BLUR - origin
+            inner = (stops &gt;= <span class="mi">400</span>) &amp; (starts &lt; len(heights) - <span class="mi">1000</span>)
+            stops, starts = stops[inner], starts[inner]
+            sounding = ((volume[stops] - volume[stops - <span class="mi">400</span>] &gt; <span class="mf">0.03</span> * <span class="mi">400</span>)
+                        &amp; (volume[starts + <span class="mi">400</span>] - volume[starts] &gt; <span class="mf">0.03</span> * <span class="mi">400</span>))
+            stops, starts = stops[sounding], starts[sounding]
+            <span class="k">if</span> len(stops) &lt; <span class="mi">500</span>:
+                <span class="k">continue</span>
+            inside = starts + chance.integers(<span class="mi">0</span>, <span class="mi">290</span>, len(starts))
+            curve = np.array([np.median((height(inside + SHORT + gap) - height(inside)) ** <span class="mi">2</span>)
+                              <span class="k">for</span> gap <span class="ow">in</span> GAPS])
+            step = np.median((height(starts) - height(stops - SHORT + <span class="mi">1</span>)) ** <span class="mi">2</span>)
+            nearest = GAPS[np.abs(curve[:<span class="mi">17</span>] - step).argmin()]
+            can_tell = <span class="ow">not</span> <span class="mf">0.75</span> &lt; curve[<span class="mi">16</span>] / curve[<span class="mi">1</span>] &lt; <span class="mf">1.333</span>
+            print(<span class="sa">f</span><span class="s2">&quot;   </span>{begin // <span class="mi">60</span>:<span class="s2">2</span>}<span class="s2">:</span>{begin % <span class="mi">60</span>:<span class="s2">02</span>}<span class="s2"> on, </span>{len(stops):<span class="s2">5,</span>}<span class="s2"> silences: a gap of &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;</span>{nearest:<span class="s2">3</span>}<span class="s2"> places</span>{<span class="s1">&#39;&#39;</span> <span class="k">if</span> can_tell <span class="k">else</span> <span class="s1">&#39;   (cannot tell)&#39;</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">2</span>], __doc__)
+    main(sys.argv[<span class="mi">1</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

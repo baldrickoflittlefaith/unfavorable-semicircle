@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="season_20.py"><meta property="og:description" content="Shows that season 20 of the original series is the sound of DELOCK, cut into slices."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/delock/season_20.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>season_20.py · Unfavorable Semicircle</title><meta name="description" content="Shows that season 20 of the original series is the sound of DELOCK, cut into slices.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/delock/">checks/delock/</a></p><h1>season_20.py</h1><p>Shows that season 20 of the original series is the sound of DELOCK, cut into slices.</p><p class="dim">187 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/delock/season_20.py">Open the plain file</a> · <button type="button" class="site-save" data-save="season_20.py" hidden>Download</button> (9 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that season 20 of the original series is the sound of DELOCK, cut into slices.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 season_20.py                downloads DELOCK and the 27 different clips (5 MB)</span>
+<span class="sd">    python3 season_20.py videos.csv     counts as well how often each slice was posted, and in</span>
+<span class="sd">                                        which order</span>
+
+<span class="sd">WHAT IT SHOWS. On December 26, 2015, the channel posted 173 short videos with odd music. Two days</span>
+<span class="sd">later it posted the video DELOCK. The clips are slices of four seconds from the sound of DELOCK,</span>
+<span class="sd">taken every five seconds, and posted in an order that looks random. McSweepyPants noticed this in</span>
+<span class="sd">February 2016.</span>
+
+<span class="sd">HOW. Among the 173 videos only 27 different sounds occur; one video of each is used. Each is slid</span>
+<span class="sd">along the sound of DELOCK. The likeness (correlation) of the two waves is 1 where they are</span>
+<span class="sd">identical.</span>
+
+<span class="sd">CONTROLS. The best place more than half a second away from the one found, and the clip played</span>
+<span class="sd">backward. Music repeats itself, so these are not zero.</span>
+
+<span class="sd">INPUT. The videos. videos.csv, from this wiki, is needed only for the count. Python 3, numpy and</span>
+<span class="sd">ffmpeg.</span>
+
+<span class="sd">EXPECTED. 26 clips fit inside DELOCK, at 0.9 or more (controls under 0.6), 3.8 seconds from its</span>
+<span class="sd">beginning, then 8.8, 13.9 and so on. One clip begins about a second before DELOCK does, and is</span>
+<span class="sd">compared from there on.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> csv
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+<span class="kn">import</span> zlib
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+ARCHIVE = (<span class="s2">&quot;https://archive.org/download/unfavorable-semicircle-archive/&quot;</span>
+           <span class="s2">&quot;Unfavorable%20Semicircle%20Archive.rar/&quot;</span>)
+FIRST_CHANNEL = <span class="s2">&quot;Unfavorable Semicircle Archive/First Youtube/&quot;</span>
+DELOCK = (<span class="s2">&quot;&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">DELOCK.mp4&quot;</span>, <span class="s2">&quot;6b5d8634&quot;</span>)
+<span class="c1"># The folder in the archive, the name without the sign, and the checksum (CRC-32)</span>
+CLIPS = [
+    (<span class="s2">&quot;900000&quot;</span>, <span class="s2">&quot;977844-WezeBY0Lvao.mp4&quot;</span>, <span class="s2">&quot;2677e8ac&quot;</span>),
+    (<span class="s2">&quot;600000&quot;</span>, <span class="s2">&quot;692874-RffSgLiPTZs.mp4&quot;</span>, <span class="s2">&quot;259b5f9b&quot;</span>),
+    (<span class="s2">&quot;900000&quot;</span>, <span class="s2">&quot;911058--VvT7M5KPIY.mp4&quot;</span>, <span class="s2">&quot;f353f916&quot;</span>),
+    (<span class="s2">&quot;800000&quot;</span>, <span class="s2">&quot;888152-bRGggrmgIiI.mp4&quot;</span>, <span class="s2">&quot;209f12e2&quot;</span>),
+    (<span class="s2">&quot;500000&quot;</span>, <span class="s2">&quot;568142-W43LBpy8OJM.mp4&quot;</span>, <span class="s2">&quot;cac7feb2&quot;</span>),
+    (<span class="s2">&quot;700000&quot;</span>, <span class="s2">&quot;798014--vldi_PsUJM.mp4&quot;</span>, <span class="s2">&quot;120689c6&quot;</span>),
+    (<span class="s2">&quot;000000&quot;</span>, <span class="s2">&quot;91796-T_F7mCqNyEM.mp4&quot;</span>, <span class="s2">&quot;03b051d2&quot;</span>),
+    (<span class="s2">&quot;500000&quot;</span>, <span class="s2">&quot;569495-h3-pGMzpn6s.mp4&quot;</span>, <span class="s2">&quot;bf722bbb&quot;</span>),
+    (<span class="s2">&quot;600000&quot;</span>, <span class="s2">&quot;675743-pkdr79zTGl0.mp4&quot;</span>, <span class="s2">&quot;97015583&quot;</span>),
+    (<span class="s2">&quot;300000&quot;</span>, <span class="s2">&quot;347141-NIHtKkSIKyw.mp4&quot;</span>, <span class="s2">&quot;05e64761&quot;</span>),
+    (<span class="s2">&quot;000000&quot;</span>, <span class="s2">&quot;81786-wknHe03Vepw.mp4&quot;</span>, <span class="s2">&quot;c6399ffd&quot;</span>),
+    (<span class="s2">&quot;900000&quot;</span>, <span class="s2">&quot;995311-OdYx2Iy3Yac.mp4&quot;</span>, <span class="s2">&quot;60ff1708&quot;</span>),
+    (<span class="s2">&quot;800000&quot;</span>, <span class="s2">&quot;804513-B_z1yozGt3E.mp4&quot;</span>, <span class="s2">&quot;9feb19ce&quot;</span>),
+    (<span class="s2">&quot;300000&quot;</span>, <span class="s2">&quot;309230-f8x3RJZFTRw.mp4&quot;</span>, <span class="s2">&quot;56fbfced&quot;</span>),
+    (<span class="s2">&quot;300000&quot;</span>, <span class="s2">&quot;347370-oFYPIpB4xE0.mp4&quot;</span>, <span class="s2">&quot;1a78440a&quot;</span>),
+    (<span class="s2">&quot;700000&quot;</span>, <span class="s2">&quot;747766-5kBgh4UmTjc.mp4&quot;</span>, <span class="s2">&quot;471de3d4&quot;</span>),
+    (<span class="s2">&quot;900000&quot;</span>, <span class="s2">&quot;947172-B8iZktxXalI.mp4&quot;</span>, <span class="s2">&quot;9d186fd1&quot;</span>),
+    (<span class="s2">&quot;800000&quot;</span>, <span class="s2">&quot;857333-iliWRk6axyo.mp4&quot;</span>, <span class="s2">&quot;6eaabca2&quot;</span>),
+    (<span class="s2">&quot;100000&quot;</span>, <span class="s2">&quot;165226-HQjvXILc4bA.mp4&quot;</span>, <span class="s2">&quot;380d56d8&quot;</span>),
+    (<span class="s2">&quot;900000&quot;</span>, <span class="s2">&quot;991079-nMCJovtdvwY.mp4&quot;</span>, <span class="s2">&quot;bb181ebb&quot;</span>),
+    (<span class="s2">&quot;700000&quot;</span>, <span class="s2">&quot;735206-rMhIwCFUDJ4.mp4&quot;</span>, <span class="s2">&quot;05f866e2&quot;</span>),
+    (<span class="s2">&quot;000000&quot;</span>, <span class="s2">&quot;12316-rqffYK9G8DA.mp4&quot;</span>, <span class="s2">&quot;0a8bf87f&quot;</span>),
+    (<span class="s2">&quot;100000&quot;</span>, <span class="s2">&quot;125516-ZQYf1mfvr_c.mp4&quot;</span>, <span class="s2">&quot;2c5cb1cf&quot;</span>),
+    (<span class="s2">&quot;700000&quot;</span>, <span class="s2">&quot;776227-n3ACah-rH4Q.mp4&quot;</span>, <span class="s2">&quot;c9ac909b&quot;</span>),
+    (<span class="s2">&quot;000000&quot;</span>, <span class="s2">&quot;91520-3y1HjrIVwtQ.mp4&quot;</span>, <span class="s2">&quot;3b75f230&quot;</span>),
+    (<span class="s2">&quot;200000&quot;</span>, <span class="s2">&quot;228624-hKiQWa-uZFw.mp4&quot;</span>, <span class="s2">&quot;0081afe7&quot;</span>),
+    (<span class="s2">&quot;600000&quot;</span>, <span class="s2">&quot;692045-OxVqxhw337g.mp4&quot;</span>, <span class="s2">&quot;5431403e&quot;</span>),
+]
+RATE = <span class="mi">8000</span>
+
+
+<span class="k">def</span> <span class="nf">fetch</span>(folder, name, checksum):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Download one video, unless it is here already, and compare its checksum with the archive&#39;s.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(name):
+        address = ARCHIVE + urllib.parse.quote(FIRST_CHANNEL + folder + name, safe=<span class="s2">&quot;&quot;</span>)
+        print(<span class="s2">&quot;downloading&quot;</span>, name, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, name + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The video is at </span>{address}\n<span class="s2">&quot;</span>
+                     <span class="sa">f</span><span class="s2">&quot;It can also be saved in this folder under the name </span>{name}<span class="s2">&quot;</span>)
+        os.rename(name + <span class="s2">&quot;.part&quot;</span>, name)
+    <span class="k">with</span> open(name, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">&quot;</span>{zlib.crc32(file.read()):<span class="s2">08x</span>}<span class="s2">&quot;</span> != checksum:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{name}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> name
+
+
+<span class="k">def</span> <span class="nf">load_sound</span>(video):
+    raw = subprocess.run([<span class="s2">&quot;ffmpeg&quot;</span>, <span class="s2">&quot;-nostdin&quot;</span>, <span class="s2">&quot;-v&quot;</span>, <span class="s2">&quot;error&quot;</span>, <span class="s2">&quot;-i&quot;</span>, video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>,
+                          <span class="s2">&quot;1&quot;</span>,
+                          <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;f32le&quot;</span>, <span class="s2">&quot;-&quot;</span>], stdout=subprocess.PIPE).stdout
+    <span class="k">return</span> np.frombuffer(raw, <span class="s2">&quot;&lt;f4&quot;</span>).astype(float)
+
+
+<span class="k">def</span> <span class="nf">slide</span>(piece, sound):
+    <span class="sd">&quot;&quot;&quot;The likeness of a piece with the sound, at every place.&quot;&quot;&quot;</span>
+    length = len(piece)
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(sound) + length)))
+    products = np.fft.irfft(np.fft.rfft(sound, size) * np.conj(np.fft.rfft(piece, size)), size)
+    products = products[:len(sound) - length + <span class="mi">1</span>]
+    squares = np.r_[<span class="mi">0</span>, np.cumsum(sound ** <span class="mi">2</span>)]
+    strength = np.maximum(squares[length:] - squares[:-length], squares[-<span class="mi">1</span>] * <span class="mf">1e-6</span>)
+    <span class="k">return</span> products / np.sqrt(strength * (piece @ piece))
+
+
+<span class="k">def</span> <span class="nf">locate</span>(clip, song):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Where the clip begins in the song, in seconds, the likeness there, and the best likeness</span>
+<span class="sd">    elsewhere. The song gets three seconds of silence in front, so that a clip may begin before it.</span>
+<span class="sd">    The parts of the clip before the beginning are then left out, and the likeness is calculated</span>
+<span class="sd">    again from the rest.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    loud = np.flatnonzero(np.abs(clip) &gt; <span class="mf">0.001</span>)
+    clip = clip[:loud[-<span class="mi">1</span>] + <span class="mi">1</span>]                       <span class="c1"># clips are filled up with silence at the end</span>
+    room = <span class="mi">3</span> * RATE
+    longer = np.r_[np.zeros(room), song]
+    alike = slide(clip, longer)
+    place = int(np.argmax(alike))
+    elsewhere = alike.copy()
+    elsewhere[max(<span class="mi">0</span>, place - RATE // <span class="mi">2</span>):place + RATE // <span class="mi">2</span>] = <span class="mi">0</span>
+    before = max(<span class="mi">0</span>, room - place)
+    seen = clip[before:]
+    there = longer[place + before:place + before + len(seen)]
+    backwards = slide(clip[::-<span class="mi">1</span>], longer).max()
+    <span class="k">return</span> (place - room) / RATE, np.corrcoef(seen, there)[<span class="mi">0</span>, <span class="mi">1</span>], elsewhere.max(), backwards
+
+
+<span class="k">def</span> <span class="nf">count_slices</span>(name, slices):
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    `slices` gives the number of the slice for the YouTube address of one video of each sound.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> open(name, encoding=<span class="s2">&quot;utf-8&quot;</span>, newline=<span class="s2">&quot;&quot;</span>) <span class="k">as</span> file:
+        rows = [row <span class="k">for</span> row <span class="ow">in</span> csv.DictReader(file) <span class="k">if</span> row[<span class="s2">&quot;series&quot;</span>] == <span class="s2">&quot;unnamed&quot;</span>
+                <span class="ow">and</span> row[<span class="s2">&quot;season&quot;</span>] == <span class="s2">&quot;20&quot;</span>]
+    rows.sort(key=<span class="k">lambda</span> row: int(row[<span class="s2">&quot;order&quot;</span>]))
+    <span class="c1"># The table holds a fingerprint of each sound, so that all videos with the same sound are known</span>
+    number = {row[<span class="s2">&quot;audio_md5&quot;</span>]: slices[row[<span class="s2">&quot;youtube_id&quot;</span>]] <span class="k">for</span> row <span class="ow">in</span> rows
+              <span class="k">if</span> row[<span class="s2">&quot;youtube_id&quot;</span>] <span class="ow">in</span> slices}
+    order = [number[row[<span class="s2">&quot;audio_md5&quot;</span>]] <span class="k">for</span> row <span class="ow">in</span> rows]
+    twice = sum(one == other <span class="k">for</span> one, other <span class="ow">in</span> zip(order, order[<span class="mi">1</span>:]))
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    random = [sum(np.diff(chance.permutation(order)) == <span class="mi">0</span>) <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">5000</span>)]
+    print(<span class="sa">f</span><span class="s2">&quot;</span>\n{len(order)}<span class="s2"> videos. The slices in the order of posting, 0 for the earliest:&quot;</span>)
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, len(order), <span class="mi">30</span>):
+        print(<span class="s2">&quot;   &quot;</span> + <span class="s2">&quot; &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{value:<span class="s2">2</span>}<span class="s2">&quot;</span> <span class="k">for</span> value <span class="ow">in</span> order[start:start + <span class="mi">30</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;the same slice twice in a row: </span>{twice}<span class="s2"> times. In random order </span>{np.mean(random):<span class="s2">.1f</span>}<span class="s2"> &quot;</span>
+          <span class="s2">&quot;on average, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;mostly </span>{np.percentile(random, <span class="mf">2.5</span>):<span class="s2">.0f</span>}<span class="s2"> to </span>{np.percentile(random, <span class="mf">97.5</span>):<span class="s2">.0f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(arguments):
+    <span class="k">if</span> len(arguments) &gt; <span class="mi">1</span> <span class="ow">or</span> <span class="s2">&quot;-h&quot;</span> <span class="ow">in</span> arguments <span class="ow">or</span> <span class="s2">&quot;--help&quot;</span> <span class="ow">in</span> arguments:
+        sys.exit(print(__doc__))
+    <span class="k">if</span> arguments <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(arguments[<span class="mi">0</span>]):
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;There is no file </span>{arguments[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program with -h for help.&quot;</span>)
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(<span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: &quot;</span>
+                 <span class="s2">&quot;https://ffmpeg.org&quot;</span>)
+    song = load_sound(fetch(*DELOCK))
+    results = []
+    <span class="k">for</span> folder, name, checksum <span class="ow">in</span> CLIPS:
+        clip = load_sound(fetch(<span class="sa">f</span><span class="s2">&quot;original unnamed series/</span>{folder}<span class="s2">/&quot;</span>, <span class="s2">&quot;</span>\u2650<span class="s2">&quot;</span> + name, checksum))
+        results.append((*locate(clip, song), name))
+    results.sort()
+    print(<span class="sa">f</span><span class="s2">&quot;DELOCK lasts </span>{len(song) / RATE:<span class="s2">.1f</span>}<span class="s2"> s. Each clip at its best place:&quot;</span>)
+    <span class="k">for</span> place, alike, elsewhere, backwards, name <span class="ow">in</span> results:
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name.split(<span class="s1">&#39;-&#39;</span>)[<span class="mi">0</span>]:<span class="s2">&gt;6</span>}<span class="s2">: from </span>{place:<span class="s2">6.2f</span>}<span class="s2"> s, likeness </span>{alike:<span class="s2">.2f</span>}<span class="s2">. CONTROLS: &quot;</span>
+              <span class="s2">&quot;elsewhere &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{elsewhere:<span class="s2">.2f</span>}<span class="s2">, backward </span>{backwards:<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    places = np.array([result[<span class="mi">0</span>] <span class="k">for</span> result <span class="ow">in</span> results])
+    first = np.median(places - <span class="mi">5</span> * np.round((places - places[<span class="mi">1</span>]) / <span class="mi">5</span>))
+    off = places - first - <span class="mi">5</span> * np.round((places - first) / <span class="mi">5</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;steps of five seconds from </span>{first:<span class="s2">.2f</span>}<span class="s2"> s: the clips are </span>{np.abs(off).max():<span class="s2">.2f</span>}<span class="s2"> s &quot;</span>
+          <span class="s2">&quot;off at most, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;half of them under </span>{np.median(np.abs(off)):<span class="s2">.2f</span>}<span class="s2"> s&quot;</span>)
+    <span class="k">if</span> arguments:
+        count_slices(arguments[<span class="mi">0</span>], {name[:-<span class="mi">4</span>][-<span class="mi">11</span>:]: number <span class="k">for</span> number,
+                                    (*_, name) <span class="ow">in</span> enumerate(results)})
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    main(sys.argv[<span class="mi">1</span>:])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

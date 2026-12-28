@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="run.sh"><meta property="og:description" content="Repeats every test in this folder, from the project folder: sh analysis/ramps/run.sh (about 10 minutes, one core) Printed results go to analysis/ramps/results/NAME.txt; arrays passed between scripts go to analysis/ramps/work (safe to …"><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/ramps/run.sh.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>run.sh · Unfavorable Semicircle</title><meta name="description" content="Repeats every test in this folder, from the project folder: sh analysis/ramps/run.sh (about 10 minutes, one core) Printed results go to analysis/ramps/results/NAME.txt; arrays passed between scripts go to analysis/ramps/work (safe to …">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/ramps/">analysis/ramps/</a></p><h1>run.sh</h1><p>Repeats every test in this folder, from the project folder: sh analysis/ramps/run.sh (about 10 minutes, one core) Printed results go to analysis/ramps/results/NAME.txt; arrays passed between scripts go to analysis/ramps/work (safe to …</p><p class="dim">30 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/ramps/run.sh">Open the plain file</a> · <button type="button" class="site-save" data-save="run.sh" hidden>Download</button> (2 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/test-log-colours.html">Test log: text and shapes in the colors</a></li></ul><h2>Tests that name it</h2><ul><li><a href="../../../../wiki/test-log-colours.html#what-are-the-colors-in-moth-fend-dual-locus-breadth-and-golden">What are the colors in MOTH, FEND, DUAL, LOCUS, BREADTH and GOLDEN?</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre>#!/bin/sh
+<span class="c1"># Repeats every test in this folder, from the project folder:  sh analysis/ramps/run.sh        (about 10 minutes, one core)</span>
+<span class="c1"># Printed results go to analysis/ramps/results/NAME.txt; arrays passed between scripts go to analysis/ramps/work (safe to delete).</span>
+cd <span class="s2">&quot;</span><span class="k">$(</span>dirname <span class="s2">&quot;</span>$0<span class="s2">&quot;</span><span class="k">)</span><span class="s2">&quot;</span> || exit 1
+export OMP_NUM_THREADS=2; mkdir -p results work; C=../../viewer/composites; S=$C/series; O=$C/one-offs
+go() { n=$1; shift; echo <span class="s2">&quot;</span>$n<span class="s2">&quot;</span>; nice -n 19 python3 -I <span class="s2">&quot;</span>$@<span class="s2">&quot;</span> &gt; results/$n.txt 2&gt;&amp;1 || echo <span class="s2">&quot;FAILED </span>$n<span class="s2">&quot;</span>; }
+D=<span class="k">$(for</span> i <span class="k">in</span> 0 1 2 3 4 5 6 7 8 9; <span class="k">do</span> echo $S/dual-$i.rgb; <span class="k">done)</span>; L=<span class="k">$(for</span> i <span class="k">in</span> 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; <span class="k">do</span> echo data/locus-$i.s2.rgb; <span class="k">done)</span>
+go moth-model model.py
+go moth-residual residual.py 0 20 41 47 55
+go moth-gap moth48.py
+go moth-path path.py
+go moth-round path_picture.py
+go fend-charts fend.py
+go fend-silhouette fend_silhouette.py
+go fend-solid solid.py fend-solid.png 1 600 <span class="s2">&quot;0,-90;20,-40;200,-40;20,40&quot;</span> work/fendrest.rgb
+go tree-orders box.py
+go dual-solid solid.py dual-solid-six-sides.png 2 700 <span class="s2">&quot;0,90;0,-90;0,0;90,0;30,35;210,-35&quot;</span> $D
+go dual-tail dualtail.py
+go histmatch histmatch.py
+go locus-pieces locus_pieces.py
+go locus-solid solid.py locus-whole-six-sides.png 1 560 <span class="s2">&quot;0,90;0,-90;0,0;90,0;30,35;210,-35&quot;</span> $L
+go places-1 colourplace.py colours-as-places-dual-locus-golden-harvest.png 1 $D + $S/locus-0.rgb + $O/golden.rgb + $O/harvest.rgb
+go places-2 colourplace.py colours-as-places-fond-broad-clean-stem-slim.png 1 $S/fond-?.rgb + $S/broad-?.rgb + $S/clean-?.rgb + $O/stem.rgb + $S/slim-?.rgb
+go places-3 colourplace.py colours-as-places-n-brill-holdout-jalvinsach-loyal-rapid.png 1 $O/n-brill.rgb + $O/holdout.rgb + $O/jalvinsach.rgb + $O/loyal.rgb + $O/rapid.rgb
+go breadth-signals breadth.py
+go breadth-rings breadth_rings.py
+go golden-band golden_band.py
+go golden-phrases golden_text.py
+go golden-drawn golden_drawn.py
+[ <span class="s2">&quot;</span>$1<span class="s2">&quot;</span> = quick ] || go golden-words golden_words.py 1000000
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

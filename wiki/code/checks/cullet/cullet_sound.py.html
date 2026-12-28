@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="cullet_sound.py"><meta property="og:description" content="Reads the sound of CULLET as a text and compares the text with the picture."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/cullet/cullet_sound.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>cullet_sound.py · Unfavorable Semicircle</title><meta name="description" content="Reads the sound of CULLET as a text and compares the text with the picture.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/cullet/">checks/cullet/</a></p><h1>cullet_sound.py</h1><p>Reads the sound of CULLET as a text and compares the text with the picture.</p><p class="dim">272 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/cullet/cullet_sound.py">Open the plain file</a> · <button type="button" class="site-save" data-save="cullet_sound.py" hidden>Download</button> (11 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/cullet.html">CULLET</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Reads the sound of CULLET as a text and compares the text with the picture. Written to be read.</span>
+
+<span class="sd">    python3 cullet_sound.py VIDEO        the video CULLET, if it is in the folder</span>
+<span class="sd">    python3 cullet_sound.py download     fetches it (236 MB) from the Internet Archive first</span>
+
+<span class="sd">WHAT IT SHOWS. The picture of CULLET is one plain colour for each frame. The sound is a hum. The</span>
+<span class="sd">hum is a text: a computer stores every character as a number (the digit 1 is 49, the comma is 44),</span>
+<span class="sd">and here these numbers are the heights of the sound wave, 300 a second. Each line of the text is</span>
+<span class="sd">three numbers, and they are the red, green and blue of one frame: line 1 is frame 1, line 2 is</span>
+<span class="sd">frame 2, and so on through the whole video.</span>
+
+<span class="sd">HOW IT IS READ</span>
+<span class="sd">  1. A character lasts 147 samples of the sound. One height is taken for each, at the same moment</span>
+<span class="sd">     of every character. The best moment is the one at which the heights lie nearest to numbers</span>
+<span class="sd">     that may occur.</span>
+<span class="sd">  2. A line ends with the two characters 13 and 10. They lie far below all others, so no line is</span>
+<span class="sd">     missed.</span>
+<span class="sd">  3. Between two line ends stand digits (48 to 57) and two commas (44). All places for the commas</span>
+<span class="sd">     are tried, and the one that fits the heights best is taken. Then each digit is the nearest</span>
+<span class="sd">     number.</span>
+
+<span class="sd">THE TESTS</span>
+<span class="sd">  A. Line n is compared with frame n: are all three numbers within 3 of each other?</span>
+<span class="sd">     EXPECTED: 51% of the lines. CONTROL, the lines in random order: 0.4%.</span>
+<span class="sd">  B. Is line n as long as the text of the colour of frame n would be? Lengths are read almost</span>
+<span class="sd">     without error, because the line ends are so clear.</span>
+<span class="sd">     EXPECTED: 99%. CONTROL, the lines in random order: 44%.</span>
+<span class="sd">  C. Six frames draw one four-cornered face: corners 1, 2, 3, 3, 4, 1. So in every six lines the</span>
+<span class="sd">     4th must repeat the 3rd exactly, and the 6th the 1st.</span>
+<span class="sd">     EXPECTED: 37% and 29%. CONTROL, other neighbours: 9 to 10%.</span>
+
+<span class="sd">WHY NOT 100%. YouTube compressed the sound. That blurs the wave, and neighbouring digits differ by</span>
+<span class="sd">only 1 of 256, so a good half of the lines have one digit wrong. A longer program of this project,</span>
+<span class="sd">which takes the blur back, reaches 96% in test A and 87% in test C. Here the simple reading is</span>
+<span class="sd">enough: chance gives almost nothing.</span>
+<span class="sd">Needs Python 3, numpy and ffmpeg, and 1 GB of memory.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> hashlib
+<span class="kn">import</span> os
+<span class="kn">import</span> shutil
+<span class="kn">import</span> subprocess
+<span class="kn">import</span> sys
+<span class="kn">import</span> urllib.parse
+<span class="kn">import</span> urllib.request
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+SAMPLES = <span class="mi">147</span>  <span class="c1"># 44,100 samples a second, 300 characters a second</span>
+MAY_OCCUR = np.array([<span class="mi">10</span>, <span class="mi">13</span>, <span class="mi">44</span>] + list(range(<span class="mi">48</span>, <span class="mi">58</span>)))  <span class="c1"># line end, comma, digits</span>
+ADDRESS = <span class="s2">&quot;https://archive.org/download/unfavorablesemicircle_201912/other/&quot;</span>
+CULLET = <span class="s2">&quot;</span>\u2650\u2650<span class="s2">CULLET.mp4&quot;</span>
+SHA1 = <span class="s2">&quot;b249089549110e02c22bde0154951cce45cacd2f&quot;</span>  <span class="c1"># the checksum that the Internet Archive states</span>
+
+
+<span class="c1"># ------------------------------------------------ The two halves of the video</span>
+
+
+<span class="k">def</span> <span class="nf">frame_colours</span>(video):
+    <span class="sd">&quot;&quot;&quot;The picture: one colour for each frame, the average of the whole picture, rounded.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-map&quot;</span>,
+            <span class="s2">&quot;0:v:0&quot;</span>,
+            <span class="s2">&quot;-fps_mode&quot;</span>,
+            <span class="s2">&quot;passthrough&quot;</span>,
+            <span class="s2">&quot;-vf&quot;</span>,
+            <span class="s2">&quot;scale=8:8:flags=area+accurate_rnd+full_chroma_int&quot;</span>,
+            <span class="s2">&quot;-pix_fmt&quot;</span>,
+            <span class="s2">&quot;rgb24&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;rawvideo&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    colours = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">8</span> * <span class="mi">8</span> * <span class="mi">3</span> * <span class="mi">4000</span>):  <span class="c1"># 4,000 frames at a time</span>
+        colours.append(
+            np.frombuffer(block, np.uint8).reshape(-<span class="mi">1</span>, <span class="mi">64</span>, <span class="mi">3</span>).mean(axis=<span class="mi">1</span>, dtype=np.float32)
+        )
+    <span class="k">if</span> ffmpeg.wait() <span class="ow">or</span> <span class="ow">not</span> colours:
+        sys.exit(<span class="sa">f</span><span class="s2">&quot;ffmpeg could not read </span>{video!r}<span class="s2">.&quot;</span>)
+    <span class="k">return</span> np.concatenate(colours).round().astype(int)
+
+
+<span class="k">def</span> <span class="nf">heights_of_the_wave</span>(video):
+    <span class="sd">&quot;&quot;&quot;The sound: for each character 21 heights, taken at 21 moments. A sound program shows</span>
+<span class="sd">    heights from -1 to +1; here they are counted from 0 to 255, as the bytes of a file.&quot;&quot;&quot;</span>
+    ffmpeg = subprocess.Popen(
+        [
+            <span class="s2">&quot;ffmpeg&quot;</span>,
+            <span class="s2">&quot;-nostdin&quot;</span>,
+            <span class="s2">&quot;-v&quot;</span>,
+            <span class="s2">&quot;error&quot;</span>,
+            <span class="s2">&quot;-i&quot;</span>,
+            video,
+            <span class="s2">&quot;-vn&quot;</span>,
+            <span class="s2">&quot;-ac&quot;</span>,
+            <span class="s2">&quot;1&quot;</span>,
+            <span class="s2">&quot;-ar&quot;</span>,
+            <span class="s2">&quot;44100&quot;</span>,
+            <span class="s2">&quot;-f&quot;</span>,
+            <span class="s2">&quot;s16le&quot;</span>,
+            <span class="s2">&quot;-&quot;</span>,
+        ],
+        stdout=subprocess.PIPE,
+    )
+    parts = []
+    <span class="k">while</span> block := ffmpeg.stdout.read(<span class="mi">2</span> * SAMPLES * <span class="mi">20000</span>):
+        wave = np.frombuffer(block, <span class="s2">&quot;&lt;i2&quot;</span>)
+        wave = wave[: len(wave) // SAMPLES * SAMPLES].reshape(-<span class="mi">1</span>, SAMPLES)
+        parts.append(wave[:, ::<span class="mi">7</span>].astype(np.float32) / <span class="mi">256</span> + <span class="mi">128</span>)
+    <span class="k">return</span> np.concatenate(parts)
+
+
+<span class="c1"># ------------------------------------------------ From the wave to the text</span>
+
+
+<span class="k">def</span> <span class="nf">best_moment</span>(heights):
+    <span class="sd">&quot;&quot;&quot;At which of the 21 moments do the heights lie nearest to numbers that may occur?&quot;&quot;&quot;</span>
+    trial = heights[<span class="mi">100000</span>:<span class="mi">120000</span>]
+    nearest = np.abs(trial[:, :, <span class="kc">None</span>] - MAY_OCCUR).min(axis=<span class="mi">2</span>)
+    errors = np.sqrt((nearest**<span class="mi">2</span>).mean(axis=<span class="mi">0</span>))
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   best moment: sample </span>{<span class="mi">7</span> * errors.argmin()}<span class="s2"> of </span>{SAMPLES}<span class="s2">; &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;heights lie </span>{errors.min():<span class="s2">.2f</span>}<span class="s2"> from a &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;number that may occur, at the worst moment </span>{errors.max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>
+    )
+    <span class="k">return</span> heights[:, errors.argmin()]
+
+
+<span class="k">def</span> <span class="nf">find_lines</span>(heights):
+    <span class="sd">&quot;&quot;&quot;Returns where each line begins and how many characters it has. The silence before and after</span>
+<span class="sd">    the text has the height 128. Two low characters in a row, 13 and 10, end a line.&quot;&quot;&quot;</span>
+    first = np.flatnonzero(heights &lt; <span class="mi">100</span>)[<span class="mi">0</span>]
+    low = heights &lt; <span class="mi">30</span>
+    ends = np.flatnonzero(low[:-<span class="mi">1</span>] &amp; low[<span class="mi">1</span>:])
+    begins = np.concatenate([[first], ends[:-<span class="mi">1</span>] + <span class="mi">2</span>])
+    <span class="k">return</span> begins, ends - begins
+
+
+<span class="k">def</span> <span class="nf">read_lines</span>(heights, begins, lengths):
+    <span class="sd">&quot;&quot;&quot;Returns three numbers for each line, or -999 where no layout is possible.&quot;&quot;&quot;</span>
+    numbers = np.full((len(begins), <span class="mi">3</span>), -<span class="mi">999</span>)
+    <span class="k">for</span> length <span class="ow">in</span> np.unique(lengths):
+        rows = np.flatnonzero(lengths == length)
+        wave = heights[begins[rows][:, <span class="kc">None</span>] + np.arange(length)]
+        least = np.full(len(rows), np.inf)
+        <span class="k">for</span> red <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>):  <span class="c1"># how many digits each number has</span>
+            <span class="k">for</span> green <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>):
+                blue = length - <span class="mi">2</span> - red - green
+                <span class="k">if</span> blue <span class="ow">not</span> <span class="ow">in</span> (<span class="mi">1</span>, <span class="mi">2</span>, <span class="mi">3</span>):
+                    <span class="k">continue</span>
+                commas = [red, red + <span class="mi">1</span> + green]
+                places = [k <span class="k">for</span> k <span class="ow">in</span> range(length) <span class="k">if</span> k <span class="ow">not</span> <span class="ow">in</span> commas]
+                digits = np.clip(np.round(wave[:, places]), <span class="mi">48</span>, <span class="mi">57</span>)
+                error = ((wave[:, places] - digits) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+                error += ((wave[:, commas] - <span class="mi">44</span>) ** <span class="mi">2</span>).sum(axis=<span class="mi">1</span>)
+                values = as_numbers(digits.astype(int) - <span class="mi">48</span>, (red, green, blue))
+                better = (error &lt; least) &amp; (values.max(axis=<span class="mi">1</span>) &lt;= <span class="mi">255</span>)
+                least[better] = error[better]
+                numbers[rows[better]] = values[better]
+    <span class="k">return</span> numbers
+
+
+<span class="k">def</span> <span class="nf">as_numbers</span>(digits, how_many):
+    <span class="sd">&quot;&quot;&quot;The digits 1 8 1 1 1 4 6 with how_many = (3, 2, 2) are the numbers 181, 11 and 46.&quot;&quot;&quot;</span>
+    values, at = [], <span class="mi">0</span>
+    <span class="k">for</span> count <span class="ow">in</span> how_many:
+        value = np.zeros(len(digits), int)
+        <span class="k">for</span> place <span class="ow">in</span> range(at, at + count):
+            value = <span class="mi">10</span> * value + digits[:, place]
+        values.append(value)
+        at += count
+    <span class="k">return</span> np.stack(values, axis=<span class="mi">1</span>)
+
+
+<span class="c1"># ------------------------------------------------ The tests</span>
+
+
+<span class="k">def</span> <span class="nf">compare</span>(lines, lengths, colours):
+    colours = colours[: len(lines)]
+    lengths_of_colours = np.array([len(<span class="s2">&quot;</span>%d<span class="s2">,</span>%d<span class="s2">,</span>%d<span class="s2">&quot;</span> % tuple(colour)) <span class="k">for</span> colour <span class="ow">in</span> colours.tolist()])
+    shuffled = np.random.default_rng(<span class="mi">0</span>).permutation(len(lines))
+
+    <span class="k">def</span> <span class="nf">near</span>(order):
+        <span class="k">return</span> np.mean(np.abs(lines[order] - colours).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">3</span>)
+
+    <span class="k">def</span> <span class="nf">same_length</span>(order):
+        <span class="k">return</span> np.mean(lengths[order] == lengths_of_colours)
+
+    in_order = np.arange(len(lines))
+    print(
+        <span class="sa">f</span><span class="s2">&quot;A. line n within 3 of frame n:              </span>{near(in_order):<span class="s2">6.1%</span>}<span class="s2">   &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;CONTROL, lines in random order </span>{near(shuffled):<span class="s2">.1%</span>}<span class="s2">&quot;</span>
+    )
+    print(
+        <span class="s2">&quot;   the same in ten parts of the video:     &quot;</span>,
+        *[
+            <span class="sa">f</span><span class="s2">&quot;</span>{np.mean(np.abs(part - other).max(axis=<span class="mi">1</span>) &lt;= <span class="mi">3</span>):<span class="s2">.0%</span>}<span class="s2">&quot;</span>
+            <span class="k">for</span> part, other <span class="ow">in</span> zip(np.array_split(lines, <span class="mi">10</span>), np.array_split(colours, <span class="mi">10</span>))
+        ],
+    )
+    print(
+        <span class="sa">f</span><span class="s2">&quot;B. line n as long as the text of frame n:   </span>{same_length(in_order):<span class="s2">6.1%</span>}<span class="s2">   &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;CONTROL, lines in random order </span>{same_length(shuffled):<span class="s2">.1%</span>}<span class="s2">&quot;</span>
+    )
+
+    six = lines[: len(lines) // <span class="mi">6</span> * <span class="mi">6</span>].reshape(-<span class="mi">1</span>, <span class="mi">6</span>, <span class="mi">3</span>)
+    equal = [np.mean((six[:, k] == six[:, (k + <span class="mi">1</span>) % <span class="mi">6</span>]).all(axis=<span class="mi">1</span>)) <span class="k">for</span> k <span class="ow">in</span> range(<span class="mi">6</span>)]
+    print(<span class="s2">&quot;C. exactly equal lines in a group of six:&quot;</span>)
+    print(
+        <span class="sa">f</span><span class="s2">&quot;   lines 3 and 4 </span>{equal[<span class="mi">2</span>]:<span class="s2">.1%</span>}<span class="s2">, lines 6 and 1 </span>{equal[<span class="mi">5</span>]:<span class="s2">.1%</span>}<span class="s2">   &quot;</span>
+        <span class="s2">&quot;CONTROL, other neighbours &quot;</span>
+        + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{equal[k]:<span class="s2">.1%</span>}<span class="s2">&quot;</span> <span class="k">for</span> k <span class="ow">in</span> (<span class="mi">0</span>, <span class="mi">1</span>, <span class="mi">3</span>, <span class="mi">4</span>))
+    )
+
+
+<span class="k">def</span> <span class="nf">main</span>(video):
+    print(<span class="s2">&quot;reading the sound&quot;</span>, flush=<span class="kc">True</span>)
+    heights = best_moment(heights_of_the_wave(video))
+    begins, lengths = find_lines(heights)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(lengths):<span class="s2">,</span>}<span class="s2"> lines, </span>{lengths.min()}<span class="s2"> to </span>{lengths.max()}<span class="s2"> characters long&quot;</span>)
+    lines = read_lines(heights, begins, lengths)
+    print(<span class="s2">&quot;reading the picture&quot;</span>, flush=<span class="kc">True</span>)
+    colours = frame_colours(video)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{len(colours):<span class="s2">,</span>}<span class="s2"> frames</span>\n<span class="s2">&quot;</span>)
+    print(<span class="s2">&quot;lines 1 to 6 of the text:  &quot;</span>, <span class="s2">&quot;  &quot;</span>.join(<span class="s2">&quot;</span>%d<span class="s2">,</span>%d<span class="s2">,</span>%d<span class="s2">&quot;</span> % tuple(line) <span class="k">for</span> line <span class="ow">in</span> lines[:<span class="mi">6</span>]))
+    print(
+        <span class="s2">&quot;frames 1 to 6 of the video:&quot;</span>,
+        <span class="s2">&quot;  &quot;</span>.join(<span class="s2">&quot;</span>%d<span class="s2">,</span>%d<span class="s2">,</span>%d<span class="s2">&quot;</span> % tuple(line) <span class="k">for</span> line <span class="ow">in</span> colours[:<span class="mi">6</span>]),
+        <span class="s2">&quot;</span>\n<span class="s2">&quot;</span>,
+    )
+    compare(lines, lengths, colours)
+    print(<span class="s2">&quot;</span>\n<span class="s2">If the sound were not this list, A would be as low in order as in random order.&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">download</span>():
+    <span class="k">if</span> <span class="ow">not</span> os.path.exists(CULLET):
+        address = ADDRESS + urllib.parse.quote(CULLET)
+        print(<span class="s2">&quot;downloading&quot;</span>, address, flush=<span class="kc">True</span>)
+        <span class="k">try</span>:
+            urllib.request.urlretrieve(address, CULLET + <span class="s2">&quot;.part&quot;</span>)
+        <span class="k">except</span> OSError <span class="k">as</span> error:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;The download failed: </span>{error}\n<span class="s2">The file can be saved by hand from there.&quot;</span>)
+        os.rename(CULLET + <span class="s2">&quot;.part&quot;</span>, CULLET)
+    <span class="k">with</span> open(CULLET, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        <span class="k">if</span> hashlib.file_digest(file, <span class="s2">&quot;sha1&quot;</span>).hexdigest() != SHA1:
+            sys.exit(<span class="sa">f</span><span class="s2">&quot;</span>{CULLET}<span class="s2"> is not the file expected. Delete it and try again.&quot;</span>)
+    <span class="k">return</span> CULLET
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    words = sys.argv[<span class="mi">1</span>:]
+    <span class="k">if</span> len(words) != <span class="mi">1</span> <span class="ow">or</span> words[<span class="mi">0</span>] <span class="ow">in</span> (<span class="s2">&quot;-h&quot;</span>, <span class="s2">&quot;--help&quot;</span>):
+        sys.exit(print(__doc__))
+    <span class="k">if</span> <span class="ow">not</span> shutil.which(<span class="s2">&quot;ffmpeg&quot;</span>):
+        sys.exit(
+            <span class="s2">&quot;This program needs ffmpeg, a free program that decodes videos: https://ffmpeg.org&quot;</span>
+        )
+    <span class="k">if</span> words[<span class="mi">0</span>] != <span class="s2">&quot;download&quot;</span> <span class="ow">and</span> <span class="ow">not</span> os.path.isfile(words[<span class="mi">0</span>]):
+        sys.exit(
+            <span class="sa">f</span><span class="s2">&quot;There is no file </span>{words[<span class="mi">0</span>]!r}<span class="s2"> here. Run the program without words for help.&quot;</span>
+        )
+    main(download() <span class="k">if</span> words[<span class="mi">0</span>] == <span class="s2">&quot;download&quot;</span> <span class="k">else</span> words[<span class="mi">0</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

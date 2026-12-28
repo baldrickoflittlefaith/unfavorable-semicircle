@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="holdout_unreal.py"><meta property="og:description" content="Shows two things about HOLDOUT."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/holdout/holdout_unreal.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>holdout_unreal.py · Unfavorable Semicircle</title><meta name="description" content="Shows two things about HOLDOUT.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/holdout/">checks/holdout/</a></p><h1>holdout_unreal.py</h1><p>Shows two things about HOLDOUT.</p><p class="dim">200 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/holdout/holdout_unreal.py">Open the plain file</a> · <button type="button" class="site-save" data-save="holdout_unreal.py" hidden>Download</button> (11 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows two things about HOLDOUT. Its 34 noises are slices of ONE long sound, cut in the order of the</span>
+<span class="sd">letters. And this long sound is a computer file: the search index of an Unreal Engine Blueprint.</span>
+<span class="sd">Written to be read.</span>
+
+<span class="sd">    python3 read_holdout.py HOLDOUT.webm text.txt      reads the sound and saves the bare text</span>
+<span class="sd">    python3 holdout_unreal.py HOLDOUT.webm text.txt BP_BrickSkySphere.uasset</span>
+
+<span class="sd">BP_BrickSkySphere.uasset is a file of a public example game by another author. It is not the file of</span>
+<span class="sd">HOLDOUT, only one of the same kind. The program only reads its bytes. It is at</span>
+<span class="sd">https://raw.githubusercontent.com/AndrewScheidecker/BrickGame/HEAD/Content/Sky/BP_BrickSkySphere.uasset</span>
+
+<span class="sd">STEP 1, the averages. HOLDOUT says a text with one noise a letter, 5,495 noises in all. text.txt</span>
+<span class="sd">names the letter of each. All copies of a noise are laid over one another where they agree best,</span>
+<span class="sd">and their mean is taken. The program also notes where each noise begins, against a steady clock, to</span>
+<span class="sd">a fraction of a height of the wave.</span>
+
+<span class="sd">STEP 2, the order. The square of the wave has a steady beat of 5,000 a second: the sound was made</span>
+<span class="sd">from 5,000 values a second. If each noise began its own sound, the beat would stand anywhere in it.</span>
+<span class="sd">If all are cut from one sound, letter number k begins k times 44,106.16 heights after a, and the</span>
+<span class="sd">beat goes on through all of them. The program notes the place of the beat in each noise, takes away</span>
+<span class="sd">what the number of the letter foretells, and prints how well the rest agree: 1 is perfect, 0 is</span>
+<span class="sd">chance. The letters are numbered a to z, A to Z, space. Expected: 0.96. CONTROL: 1,000 random</span>
+<span class="sd">orders of the same noises, which should reach 0.6 at most. The length of a slice is searched from</span>
+<span class="sd">44,100 to 44,112, for the random orders as well.</span>
+
+<span class="sd">STEP 3, the values. Of every four values the third is taken; the others belong to a silent channel</span>
+<span class="sd">and to the small half of a number of two bytes. What remains is a smooth wave with 1,250 numbers a</span>
+<span class="sd">second. It holds bytes, one to every 3.692 numbers. The program reads the wave of l, m and n at</span>
+<span class="sd">these steps, as one row of about a thousand, and lays it on every place of the Unreal file.</span>
+<span class="sd">CONTROLS: the row backward, and the noises in the order m, n, l. Expected: 0.67, against 0.53 and</span>
+<span class="sd">0.21.</span>
+
+<span class="sd">STEP 4, a test on what was not used. HOLDOUT&#39;s sound went through a filter. Its effect is measured</span>
+<span class="sd">on l alone, at the place from step 3, as one mix of 17 neighboring numbers. With this mix m and n</span>
+<span class="sd">are compared with the bytes that follow in the Unreal file, at the same distance. Expected: 0.73</span>
+<span class="sd">and 0.80. CONTROLS: the same with every other place of the file, of which fewer than one in 10,000</span>
+<span class="sd">do as well (the same list stands in the file several times), and the row backward, 0.67 and 0.69.</span>
+
+<span class="sd">STEP 5. The program prints the letters that stand at this place in the public file. Each is stored</span>
+<span class="sd">one higher and with a zero. Expected: FindInBlueprintManager, ClassName, NodeGuid, SchemaName.</span>
+
+<span class="sd">GIVEN. The lengths of a noise and of a slice, 5,000 values a second and 3.692 numbers a byte, which</span>
+<span class="sd">other programs measured, and which of the four values is taken.</span>
+
+<span class="sd">NOT SHOWN. The name of the function AddMovementInput. It was read by a longer method that solves</span>
+<span class="sd">for each byte (analysis/holdout-source). Nor which Blueprint it is.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder. Memory: 2.3 GB.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, decode
+
+RATE = <span class="mi">44100</span>
+NOISE = <span class="mf">1.000139</span> * RATE                            <span class="c1"># heights in one noise of the video</span>
+SLICE = <span class="mf">44106.16</span>                                   <span class="c1"># heights in one slice of the long sound</span>
+VALUE = RATE / <span class="mi">5000</span>                                <span class="c1"># heights for one value</span>
+A_BYTE = <span class="mf">0.2708476</span>                                 <span class="c1"># bytes for each number of the wave</span>
+LETTERS = <span class="s2">&quot;abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ &quot;</span>
+EDGE = <span class="mi">100</span>                                         <span class="c1"># heights kept before and after a noise</span>
+MIX = <span class="mi">8</span>                                            <span class="c1"># neighbouring numbers on each side in step 4</span>
+
+
+<span class="k">def</span> <span class="nf">averages</span>(video, text):
+    <span class="sd">&quot;&quot;&quot;For each letter the mean of its copies, and by how much it begins late.&quot;&quot;&quot;</span>
+    data = decode(video, <span class="s2">&quot;-map&quot;</span>, <span class="s2">&quot;0:a:0&quot;</span>, <span class="s2">&quot;-ac&quot;</span>, <span class="s2">&quot;1&quot;</span>, <span class="s2">&quot;-ar&quot;</span>, str(RATE), <span class="s2">&quot;-c:a&quot;</span>, <span class="s2">&quot;pcm_s16le&quot;</span>,
+                  <span class="s2">&quot;-f&quot;</span>, <span class="s2">&quot;s16le&quot;</span>)
+    wave = np.frombuffer(data, <span class="s2">&quot;&lt;i2&quot;</span>)
+    begin = np.flatnonzero(np.abs(wave) &gt; <span class="mi">6554</span>)[<span class="mi">0</span>]
+    long, size = int(NOISE) + <span class="mi">2</span> * EDGE, <span class="mi">2</span> ** <span class="mi">17</span>
+    example, total, copies, late, place_of = {}, {}, {}, [], []
+    <span class="k">for</span> k, letter <span class="ow">in</span> enumerate(text):
+        place = begin + round(k * NOISE) - EDGE
+        <span class="k">if</span> place &lt; <span class="mi">60</span> <span class="ow">or</span> place + long + <span class="mi">60</span> &gt; len(wave):
+            <span class="k">continue</span>
+        shift = <span class="mi">0</span>
+        <span class="k">if</span> letter <span class="ow">in</span> example:
+            other = np.fft.rfft(wave[place:place + long].astype(float), size)
+            fits = np.fft.irfft(np.conj(example[letter]) * other, size)
+            shift = int(fits[<span class="mi">2000</span> - <span class="mi">60</span>:<span class="mi">2000</span> + <span class="mi">61</span>].argmax()) - <span class="mi">60</span>
+        <span class="k">else</span>:
+            example[letter] = np.fft.rfft(wave[place + <span class="mi">2000</span>:place + long - <span class="mi">2000</span>], size)
+            total[letter], copies[letter] = np.zeros(long), <span class="mi">0</span>
+        total[letter] += wave[place + shift:place + shift + long]
+        copies[letter] += <span class="mi">1</span>
+        place_of.append(letter)
+        late.append(place + EDGE + shift - begin - k * NOISE)
+    late, place_of = np.array(late), np.array(place_of)
+    own = {letter: <span class="mf">0.0</span> <span class="k">for</span> letter <span class="ow">in</span> total}
+    <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">30</span>):                            <span class="c1"># the slow drift of all, and the part of each</span>
+        rest = late - np.array([own[letter] <span class="k">for</span> letter <span class="ow">in</span> place_of])
+        drift = np.array([np.median(rest[max(<span class="mi">0</span>, k - <span class="mi">20</span>):k + <span class="mi">21</span>]) <span class="k">for</span> k <span class="ow">in</span> range(len(rest))])
+        own = {letter: np.median((late - drift)[place_of == letter]) <span class="k">for</span> letter <span class="ow">in</span> total}
+    <span class="k">return</span> {letter: total[letter] / copies[letter] / <span class="mi">32768</span> <span class="k">for</span> letter <span class="ow">in</span> total}, own
+
+
+<span class="k">def</span> <span class="nf">beats</span>(means, late):
+    <span class="sd">&quot;&quot;&quot;The place of the beat in each noise, as a part of one value, and the letters&#39; numbers.&quot;&quot;&quot;</span>
+    places, numbers = [], []
+    <span class="k">for</span> letter, mean <span class="ow">in</span> means.items():
+        square = mean[<span class="mi">2000</span>:<span class="mi">42000</span>] ** <span class="mi">2</span>
+        times = np.arange(<span class="mi">2000</span>, <span class="mi">42000</span>) - EDGE + late[letter]
+        turn = np.sum((square - square.mean()) * np.exp(-<span class="mi">2</span>j * np.pi * times / VALUE))
+        places.append(turn / abs(turn))
+        numbers.append(LETTERS.index(letter))
+    <span class="k">return</span> np.array(places), np.array(numbers)
+
+
+<span class="k">def</span> <span class="nf">order</span>(places, numbers):
+    lengths = np.arange(<span class="mi">44100</span>, <span class="mi">44112</span>, <span class="mf">0.02</span>)
+
+    <span class="k">def</span> <span class="nf">agreement</span>(some):
+        turned = places * np.exp(-<span class="mi">2</span>j * np.pi * lengths[:, <span class="kc">None</span>] * some / VALUE)
+        fits = np.abs(turned.mean(axis=<span class="mi">1</span>))
+        <span class="k">return</span> fits.max(), lengths[fits.argmax()]
+    best, length = agreement(numbers)
+    print(<span class="sa">f</span><span class="s2">&quot;2. The beat of 5,000 a second goes on through </span>{len(numbers)}<span class="s2"> noises in the order of the &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;letters: </span>{best:<span class="s2">.3f</span>}<span class="s2">, for slices of </span>{length:<span class="s2">,.2f</span>}<span class="s2"> heights&quot;</span>)
+    chance = np.random.default_rng(<span class="mi">1</span>)
+    random = max(agreement(chance.permutation(numbers))[<span class="mi">0</span>] <span class="k">for</span> _ <span class="ow">in</span> range(<span class="mi">1000</span>))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, 1,000 random orders: </span>{random:<span class="s2">.3f</span>}<span class="s2"> at most&quot;</span>)
+
+
+<span class="k">def</span> <span class="nf">numbers_of</span>(letter, slot, means, late, first):
+    <span class="sd">&quot;&quot;&quot;The smooth wave of one noise as if it stood in the slice of the letter `slot`.&quot;&quot;&quot;</span>
+    start = LETTERS.index(slot) * SLICE
+    count = np.arange(int((start + <span class="mi">450</span>) / VALUE / <span class="mi">4</span>) + <span class="mi">1</span>, int((start + <span class="mi">43700</span>) / VALUE / <span class="mi">4</span>))
+    places = count * <span class="mi">4</span> * VALUE + first + <span class="mi">2</span> * VALUE
+    mean = means[letter]
+    <span class="k">return</span> count, np.interp(places - start - late[letter] + EDGE, np.arange(len(mean)), mean)
+
+
+<span class="k">def</span> <span class="nf">at_bytes</span>(count, wave, spread=<span class="mi">0</span>):
+    <span class="sd">&quot;&quot;&quot;The wave read once for each byte, with `spread` neighboring numbers on both sides.&quot;&quot;&quot;</span>
+    which = np.arange(int((count[<span class="mi">0</span>] + spread) * A_BYTE) + <span class="mi">2</span>, int((count[-<span class="mi">1</span>] - spread) * A_BYTE) - <span class="mi">1</span>)
+    <span class="k">return</span> which, np.array([np.interp((which + <span class="mf">0.5</span>) / A_BYTE + step, count, wave)
+                            <span class="k">for</span> step <span class="ow">in</span> range(-spread, spread + <span class="mi">1</span>)]).T
+
+
+<span class="k">def</span> <span class="nf">everywhere</span>(row, data):
+    <span class="sd">&quot;&quot;&quot;The likeness of a row with every place of the file. Places with hardly any change are 0.&quot;&quot;&quot;</span>
+    row = row - row.mean()
+    long, size = len(row), <span class="mi">2</span> ** int(np.ceil(np.log2(len(data) + len(row))))
+    products = np.fft.irfft(np.fft.rfft(data, size) * np.conj(np.fft.rfft(row, size)), size)
+    sums, squares = np.r_[<span class="mi">0</span>, np.cumsum(data)], np.r_[<span class="mi">0</span>, np.cumsum(data ** <span class="mi">2</span>)]
+    spread = squares[long:] - squares[:-long] - (sums[long:] - sums[:-long]) ** <span class="mi">2</span> / long
+    fits = products[:len(spread)] / np.sqrt(np.maximum(spread, <span class="mi">1</span>) * (row @ row))
+    <span class="k">return</span> np.where(spread &gt; <span class="mi">64</span> * long, fits, <span class="mi">0</span>)
+
+
+<span class="k">def</span> <span class="nf">main</span>(video, text_name, package):
+    <span class="k">with</span> open(text_name, encoding=<span class="s2">&quot;utf-8&quot;</span>) <span class="k">as</span> file:
+        text = file.read().strip(<span class="s2">&quot;</span>\n<span class="s2">&quot;</span>)
+    <span class="k">with</span> open(package, <span class="s2">&quot;rb&quot;</span>) <span class="k">as</span> file:
+        raw = file.read()
+    data = np.frombuffer(raw, np.int8).astype(float)
+    means, late = averages(video, text)
+    print(<span class="sa">f</span><span class="s2">&quot;1. </span>{len(text):<span class="s2">,</span>}<span class="s2"> noises, </span>{len(means)}<span class="s2"> letters&quot;</span>)
+    places, numbers = beats(means, late)
+    order(places, numbers)
+    middle = (places * np.exp(-<span class="mi">2</span>j * np.pi * numbers * SLICE / VALUE)).mean()
+    first = -np.angle(middle) / <span class="mi">2</span> / np.pi * VALUE  <span class="c1"># where the values of the long sound stand</span>
+
+    <span class="k">def</span> <span class="nf">joined</span>(letters, slots=<span class="s2">&quot;lmn&quot;</span>):
+        parts = [numbers_of(letter, slot, means, late, first)
+                 <span class="k">for</span> letter, slot <span class="ow">in</span> zip(letters, slots)]
+        which, rows = at_bytes(np.concatenate([part[<span class="mi">0</span>] <span class="k">for</span> part <span class="ow">in</span> parts]),
+                               np.concatenate([part[<span class="mi">1</span>] <span class="k">for</span> part <span class="ow">in</span> parts]))
+        <span class="k">return</span> which, rows[:, <span class="mi">0</span>]
+    which, row = joined(<span class="s2">&quot;lmn&quot;</span>)
+    fits = everywhere(row, data)
+    place = int(fits.argmax())
+    print(<span class="sa">f</span><span class="s2">&quot;3. l, m and n on the Unreal file: likeness </span>{fits.max():<span class="s2">.2f</span>}<span class="s2"> at byte </span>{place:<span class="s2">,</span>}<span class="s2">&quot;</span>)
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, backward: </span>{everywhere(row[::-<span class="mi">1</span>], data).max():<span class="s2">.2f</span>}<span class="s2">; in the order m, n, l: &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;</span>{everywhere(joined(<span class="s1">&#39;mnl&#39;</span>)[<span class="mi">1</span>], data).max():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    distance = place - which[<span class="mi">0</span>]
+    which, rows = at_bytes(*numbers_of(<span class="s2">&quot;l&quot;</span>, <span class="s2">&quot;l&quot;</span>, means, late, first), MIX)
+    rows, wanted = rows - rows.mean(axis=<span class="mi">0</span>), data[which + distance]
+    square = rows.T @ rows
+    mix = np.linalg.solve(square + <span class="mf">0.05</span> * np.trace(square) / len(square) * np.eye(len(square)),
+                          rows.T @ (wanted - wanted.mean()))
+    print(<span class="s2">&quot;4. With the filter measured on l alone, at the same distance:&quot;</span>)
+    <span class="k">for</span> letter <span class="ow">in</span> <span class="s2">&quot;mn&quot;</span>:
+        which, rows = at_bytes(*numbers_of(letter, letter, means, late, first), MIX)
+        fits = everywhere(rows @ mix, data)
+        here = fits[which[<span class="mi">0</span>] + distance]
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{letter}<span class="s2">: likeness </span>{here:<span class="s2">.2f</span>}<span class="s2">; CONTROL, </span>{(fits &gt;= here).mean():<span class="s2">.4%</span>}<span class="s2"> of all places &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;of the file do as well; backward </span>{everywhere((rows @ mix)[::-<span class="mi">1</span>], data).max():<span class="s2">.2f</span>}<span class="s2">&quot;</span>)
+    begin = distance + int(LETTERS.index(<span class="s2">&quot;l&quot;</span>) * SLICE / VALUE / <span class="mi">4</span> * A_BYTE)
+    stored = raw[begin:begin + int(<span class="mi">3</span> * SLICE / VALUE / <span class="mi">4</span> * A_BYTE)]
+    letters = <span class="s2">&quot;&quot;</span>.join(chr(byte - <span class="mi">1</span>) <span class="k">if</span> <span class="mi">48</span> &lt; byte &lt; <span class="mi">124</span> <span class="k">else</span> <span class="s2">&quot; &quot;</span> <span class="k">for</span> byte <span class="ow">in</span> stored <span class="k">if</span> byte)
+    names = [name <span class="k">for</span> name <span class="ow">in</span> letters.split() <span class="k">if</span> len(name) &gt; <span class="mi">7</span>]
+    print(<span class="s2">&quot;5. The public file says there: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(dict.fromkeys(names)))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">4</span>], __doc__, least=<span class="mi">3</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">4</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

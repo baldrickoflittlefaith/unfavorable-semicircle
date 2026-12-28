@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="retio_record.py"><meta property="og:description" content="Shows that RETIO plays a record of 1922 at its own speed and pitch, that a weaker copy of it lies 0.80 as high beneath it, and that other notes fall from 1:38 to the end."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/checks/retio/retio_record.py.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>retio_record.py · Unfavorable Semicircle</title><meta name="description" content="Shows that RETIO plays a record of 1922 at its own speed and pitch, that a weaker copy of it lies 0.80 as high beneath it, and that other notes fall from 1:38 to the end.">
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#checks/retio/">checks/retio/</a></p><h1>retio_record.py</h1><p>Shows that RETIO plays a record of 1922 at its own speed and pitch, that a weaker copy of it lies 0.80 as high beneath it, and that other notes fall from 1:38 to the end.</p><p class="dim">202 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/checks/retio/retio_record.py">Open the plain file</a> · <button type="button" class="site-save" data-save="retio_record.py" hidden>Download</button> (10 KB)</p><label class="wrap"><input type="checkbox" id="wrap"> Break long lines</label><div class="code"><pre><span class="sd">&quot;&quot;&quot;Shows that RETIO plays a record of 1922 at its own speed and pitch, that a weaker copy of it lies</span>
+<span class="sd">0.80 as high beneath it, and that other notes fall from 1:38 to the end. Written to be read.</span>
+
+<span class="sd">    python3 retio_record.py RETIO-80pIrtSdFsU.webm RETIO-record.m4a</span>
+
+<span class="sd">RETIO-record.m4a is the sound of the public video https://www.youtube.com/watch?v=Zx_GpFDoYp4,</span>
+<span class="sd">&quot;Away Down East in Maine&quot; by Miss Patricola, 1922, which KomischerKauz named in 2017. It is not</span>
+<span class="sd">offered here. Any program that saves the sound of a public video will do; the format does not</span>
+<span class="sd">matter, but the sound must be whole.</span>
+
+<span class="sd">STEP 1, the record. Pieces of one second of RETIO, one every half second, are laid on the whole</span>
+<span class="sd">record as waves, between 150 and 650 hertz. If RETIO plays the record at its own speed, most pieces</span>
+<span class="sd">fit best at one constant distance. Expected: about 300 of 399, at 0.04 to 0.09 seconds; formats of</span>
+<span class="sd">sound differ in the silence that they put before the beginning. CONTROL: the record played backward.</span>
+
+<span class="sd">STEP 2, the lowered copy. Both sounds become pictures of pitch and time: 48 steps of pitch to an</span>
+<span class="sd">octave, 50 columns a second, with everything steady taken off. The record&#39;s picture is moved by</span>
+<span class="sd">every step of pitch, down two octaves and up one, and by up to 0.4 seconds in time. The likeness is</span>
+<span class="sd">given in spreads: the usual variation of the same sums at times that are wrong by 2 to 12 seconds.</span>
+<span class="sd">Expected: the highest value at the record&#39;s own pitch and another peak at 0.79 to 0.81 of it.</span>
+<span class="sd">Peaks an octave lower or higher, or at a third of the pitch, are the overtones of the same notes.</span>
+<span class="sd">CONTROL 1: the record made far too loud by this program, as RETIO was. If overloading made the</span>
+<span class="sd">copy, it would appear here too. CONTROL 2: the record backward.</span>
+
+<span class="sd">STEP 3, the falling notes. In stretches of 20 seconds the picture of RETIO is compared with</span>
+<span class="sd">itself one to eight seconds later, moved by a steady fall or rise of up to 0.6 semitones a second.</span>
+<span class="sd">Notes that fall together agree best with themselves at the speed of their fall. The record&#39;s own</span>
+<span class="sd">notes, which are level, are weakened by taking off the mean of every pitch. Expected: in all nine</span>
+<span class="sd">stretches from 1:40 on a fall, which grows from 0.20 to 0.26 semitones a second and makes about 24</span>
+<span class="sd">semitones, or two octaves, in 104 seconds. CONTROLS: RETIO before 1:40, where the program cannot</span>
+<span class="sd">tell, and the record alone, where the speeds are without order and the likeness is 0.06 at most.</span>
+
+<span class="sd">NOT SHOWN. That the fall begins at 0:32 or before, how the copy was made, and where the falling</span>
+<span class="sd">notes come from.</span>
+
+<span class="sd">Needs Python 3, numpy, ffmpeg and video_steps.py in the same folder.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> sys
+
+<span class="kn">import</span> numpy <span class="k">as</span> np
+
+<span class="kn">from</span> video_steps <span class="kn">import</span> check_files, sound
+
+RATE = <span class="mi">4000</span>
+SHORT, LONG = <span class="mi">1024</span>, <span class="mi">2048</span>                           <span class="c1"># heights in one column of a picture</span>
+STEP = <span class="mi">80</span>                                          <span class="c1"># heights from one column to the next</span>
+OCTAVE = <span class="mi">48</span>                                        <span class="c1"># steps of pitch</span>
+COLUMNS = RATE // STEP                             <span class="c1"># a second</span>
+ROWS = <span class="mi">132</span>                                         <span class="c1"># steps of pitch that are compared</span>
+
+
+<span class="k">def</span> <span class="nf">only</span>(heights, low, high):
+    <span class="sd">&quot;&quot;&quot;The sound with nothing but the pitches from low to high hertz.&quot;&quot;&quot;</span>
+    parts = np.fft.rfft(heights)
+    hertz = np.fft.rfftfreq(len(heights), <span class="mi">1</span> / RATE)
+    parts[(hertz &lt; low) | (hertz &gt; high)] = <span class="mi">0</span>
+    <span class="k">return</span> np.fft.irfft(parts, len(heights))
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 1</span>
+
+<span class="k">def</span> <span class="nf">distances</span>(video, record):
+    <span class="sd">&quot;&quot;&quot;For each second of the video: how much later it stands there than in the record.&quot;&quot;&quot;</span>
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(len(record) + RATE)))
+    whole = np.fft.rfft(record, size)
+    energy = np.r_[<span class="mi">0</span>, np.cumsum(record ** <span class="mi">2</span>)]
+    energy = energy[RATE:] - energy[:-RATE]
+    found = []
+    <span class="k">for</span> start <span class="ow">in</span> range(RATE, len(video) - <span class="mi">3</span> * RATE, RATE // <span class="mi">2</span>):
+        piece = video[start:start + RATE]
+        fits = np.fft.irfft(whole * np.conj(np.fft.rfft(piece, size)), size)[:len(energy)]
+        fits = np.abs(fits) / np.sqrt(energy + <span class="mf">1e-3</span> * energy.max())
+        found.append(start - int(fits.argmax()))
+    <span class="k">return</span> np.array(found) / RATE
+
+
+<span class="k">def</span> <span class="nf">on_one_line</span>(found):
+    counts = [(np.abs(found - d) &lt;= <span class="mf">0.001</span>).sum() <span class="k">for</span> d <span class="ow">in</span> found]
+    best = int(np.argmax(counts))
+    <span class="k">return</span> counts[best], found[best]
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 2</span>
+
+<span class="k">def</span> <span class="nf">loudness</span>(heights, low, rows_wanted, width):
+    <span class="sd">&quot;&quot;&quot;Logarithm of the loudness of each pitch, from low hertz up, in each fiftieth of a second.&quot;&quot;&quot;</span>
+    starts = np.arange(<span class="mi">0</span>, len(heights) - width, STEP)
+    places = low * <span class="mi">2</span> ** (np.arange(rows_wanted) / OCTAVE) * <span class="mi">4</span> * width / RATE
+    whole, part = places.astype(int), places % <span class="mi">1</span>
+    rows = []
+    <span class="k">for</span> some <span class="ow">in</span> np.array_split(starts, <span class="mi">50</span>):
+        pieces = heights[some[:, <span class="kc">None</span>] + np.arange(width)] * np.hanning(width)
+        size = np.abs(np.fft.rfft(pieces, <span class="mi">4</span> * width))
+        rows.append(np.log(size[:, whole] * (<span class="mi">1</span> - part) + size[:, whole + <span class="mi">1</span>] * part + <span class="mf">1e-2</span>))
+    <span class="k">return</span> np.concatenate(rows).T
+
+
+<span class="k">def</span> <span class="nf">picture</span>(heights, low, rows_wanted):
+    <span class="sd">&quot;&quot;&quot;The same without long notes and without the usual loudness of the pitches around, so that</span>
+<span class="sd">    only what changes is left.&quot;&quot;&quot;</span>
+    rows = loudness(heights, low, rows_wanted, SHORT)
+    rows = rows - smooth(rows, <span class="mi">2</span> * COLUMNS + <span class="mi">1</span>)
+    rows = rows - smooth(rows.T, OCTAVE + <span class="mi">1</span>).T
+    <span class="k">return</span> rows / rows.std()
+
+
+<span class="k">def</span> <span class="nf">smooth</span>(rows, width):
+    <span class="sd">&quot;&quot;&quot;The mean over `width` neighbors along the second direction.&quot;&quot;&quot;</span>
+    half = width // <span class="mi">2</span>
+    sums = np.cumsum(np.pad(rows, ((<span class="mi">0</span>, <span class="mi">0</span>), (half + <span class="mi">1</span>, half)), mode=<span class="s2">&quot;edge&quot;</span>), axis=<span class="mi">1</span>)
+    <span class="k">return</span> (sums[:, width:] - sums[:, :-width]) / width
+
+
+<span class="k">def</span> <span class="nf">copies</span>(video, record):
+    <span class="sd">&quot;&quot;&quot;For each step of pitch the best score within 0.4 seconds, and its delay in seconds.&quot;&quot;&quot;</span>
+    ours = picture(video, <span class="mi">100</span>, ROWS)                           <span class="c1"># 100 to 670 hertz</span>
+    theirs = picture(record, <span class="mi">50</span>, ROWS + <span class="mi">2</span> * OCTAVE)            <span class="c1"># 50 to 1,350 hertz</span>
+    width = min(ours.shape[<span class="mi">1</span>], theirs.shape[<span class="mi">1</span>])
+    size = <span class="mi">2</span> ** int(np.ceil(np.log2(<span class="mi">2</span> * width)))
+    a = np.fft.rfft(ours[:, :width], size)
+    b = np.conj(np.fft.rfft(theirs[:, :width], size))
+    result = []
+    <span class="k">for</span> lowered <span class="ow">in</span> range(-OCTAVE, OCTAVE + <span class="mi">1</span>):
+        first = OCTAVE + lowered                   <span class="c1"># the row of the record for our lowest row</span>
+        sums = np.fft.irfft((a * b[first:first + ROWS]).sum(axis=<span class="mi">0</span>), size)
+        far = np.r_[sums[<span class="mi">2</span> * COLUMNS:<span class="mi">12</span> * COLUMNS], sums[-<span class="mi">12</span> * COLUMNS:-<span class="mi">2</span> * COLUMNS]]
+        near = np.r_[sums[-<span class="mi">5</span>:], sums[:<span class="mi">21</span>]]
+        result.append(((near.max() - far.mean()) / far.std(), (int(near.argmax()) - <span class="mi">5</span>) / COLUMNS))
+    <span class="k">return</span> np.array(result)
+
+
+<span class="k">def</span> <span class="nf">tell_copies</span>(name, result):
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">:&quot;</span>)
+    order, shown = np.argsort(-result[:, <span class="mi">0</span>]), []
+    <span class="k">for</span> k <span class="ow">in</span> order:
+        <span class="k">if</span> all(abs(k - other) &gt; OCTAVE / <span class="mi">16</span> <span class="k">for</span> other <span class="ow">in</span> shown):
+            shown.append(k)
+        <span class="k">if</span> len(shown) == <span class="mi">4</span>:
+            <span class="k">break</span>
+    <span class="k">for</span> k <span class="ow">in</span> shown:
+        lowered = k - OCTAVE
+        print(<span class="sa">f</span><span class="s2">&quot;      at </span>{<span class="mi">2</span> ** (-lowered / OCTAVE):<span class="s2">.3f</span>}<span class="s2"> of the pitch: </span>{result[k, <span class="mi">0</span>]:<span class="s2">5.1f</span>}<span class="s2"> spreads, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span>{result[k, <span class="mi">1</span>]:<span class="s2">+.2f</span>}<span class="s2"> s&quot;</span>)
+    here = result[OCTAVE + <span class="mi">14</span>:OCTAVE + <span class="mi">18</span>]         <span class="c1"># 0.82 to 0.78</span>
+    print(<span class="sa">f</span><span class="s2">&quot;      best from 0.78 to 0.82: </span>{here[:, <span class="mi">0</span>].max():<span class="s2">.1f</span>}<span class="s2">&quot;</span>)
+
+
+<span class="c1"># ------------------------------------------------------------------ Step 3</span>
+
+<span class="k">def</span> <span class="nf">falls</span>(heights):
+    <span class="sd">&quot;&quot;&quot;For stretches of 20 seconds: the steady movement that makes later moments most alike to</span>
+<span class="sd">    earlier ones, in semitones a second (minus: falling), and the likeness there.&quot;&quot;&quot;</span>
+    rows = loudness(heights, <span class="mi">100</span>, ROWS, LONG)
+    rows = np.clip(rows - smooth(rows.T, OCTAVE // <span class="mi">2</span> + <span class="mi">1</span>).T, <span class="mi">0</span>, <span class="kc">None</span>)
+    speeds = np.arange(-<span class="mf">0.6</span>, <span class="mf">0.601</span>, <span class="mf">0.02</span>)
+    found = []
+    <span class="k">for</span> start <span class="ow">in</span> range(<span class="mi">0</span>, rows.shape[<span class="mi">1</span>] - <span class="mi">28</span> * COLUMNS, <span class="mi">10</span> * COLUMNS):
+        part = rows[:, start:start + <span class="mi">28</span> * COLUMNS]
+        part = part - part.mean(axis=<span class="mi">1</span>, keepdims=<span class="kc">True</span>)
+        first = part[:, :<span class="mi">20</span> * COLUMNS]
+        scores = []
+        <span class="k">for</span> speed <span class="ow">in</span> speeds:
+            total = <span class="mf">0.0</span>
+            <span class="k">for</span> later <span class="ow">in</span> range(<span class="mi">1</span>, <span class="mi">9</span>):
+                moved = int(round(speed * later * OCTAVE / <span class="mi">12</span>))
+                second = part[:, later * COLUMNS:(later + <span class="mi">20</span>) * COLUMNS]
+                low, high = max(<span class="mi">0</span>, -moved), ROWS - max(<span class="mi">0</span>, moved)
+                total += np.corrcoef(first[low:high].ravel(),
+                                     second[low + moved:high + moved].ravel())[<span class="mi">0</span>, <span class="mi">1</span>]
+            scores.append(total / <span class="mi">8</span>)
+        best = int(np.argmax(scores))
+        found.append((start / COLUMNS + <span class="mi">10</span>, speeds[best], scores[best]))
+    <span class="k">return</span> found
+
+
+<span class="k">def</span> <span class="nf">main</span>(video_name, record_name):
+    video, record = sound(video_name, RATE), sound(record_name, RATE)
+    ours, theirs = only(video, <span class="mi">150</span>, <span class="mi">650</span>), only(record, <span class="mi">150</span>, <span class="mi">650</span>)
+    print(<span class="s2">&quot;1. Seconds of RETIO that lie at one distance (within 0.001 s) from their place in the &quot;</span>
+          <span class="s2">&quot;record:&quot;</span>)
+    found = distances(ours, theirs)
+    count, distance = on_one_line(found)
+    print(<span class="sa">f</span><span class="s2">&quot;   </span>{count}<span class="s2"> of </span>{len(found)}<span class="s2">, at </span>{distance:<span class="s2">.4f</span>}<span class="s2"> s&quot;</span>)
+    count, _ = on_one_line(distances(ours, theirs[::-<span class="mi">1</span>]))
+    print(<span class="sa">f</span><span class="s2">&quot;   CONTROL, the record backward: </span>{count}<span class="s2">&quot;</span>)
+    later = int(round(distance * RATE))
+    laid = np.r_[np.zeros(later), record]
+    print(<span class="s2">&quot;2. The record in RETIO at other pitches, highest scores:&quot;</span>)
+    tell_copies(<span class="s2">&quot;RETIO&quot;</span>, copies(video, laid))
+    band = only(laid, <span class="mi">100</span>, <span class="mi">700</span>)
+    tell_copies(<span class="s2">&quot;CONTROL 1, the record alone, made 12 times too loud and cut off&quot;</span>,
+                copies(np.clip(<span class="mi">12</span> * band / np.abs(band).max(), -<span class="mi">1</span>, <span class="mi">1</span>), laid))
+    tell_copies(<span class="s2">&quot;CONTROL 2, the record backward&quot;</span>, copies(video, laid[::-<span class="mi">1</span>]))
+    print(<span class="s2">&quot;3. Best steady movement in 20 seconds, semitones a second (likeness):&quot;</span>)
+    <span class="k">for</span> name, heights <span class="ow">in</span> ((<span class="s2">&quot;RETIO&quot;</span>, video), (<span class="s2">&quot;CONTROL, the record&quot;</span>, record)):
+        print(<span class="sa">f</span><span class="s2">&quot;   </span>{name}<span class="s2">: &quot;</span> + <span class="s2">&quot;, &quot;</span>.join(<span class="sa">f</span><span class="s2">&quot;</span>{int(t) // <span class="mi">60</span>}<span class="s2">:</span>{int(t) % <span class="mi">60</span>:<span class="s2">02</span>}<span class="s2"> </span>{speed:<span class="s2">+.2f</span>}<span class="s2"> (</span>{score:<span class="s2">.2f</span>}<span class="s2">)&quot;</span>
+                                         <span class="k">for</span> t, speed, score <span class="ow">in</span> falls(only(heights, <span class="mi">100</span>, <span class="mi">700</span>))))
+
+
+<span class="k">if</span> __name__ == <span class="s2">&quot;__main__&quot;</span>:
+    check_files(sys.argv[<span class="mi">1</span>:<span class="mi">3</span>], __doc__, <span class="mi">2</span>)
+    main(*sys.argv[<span class="mi">1</span>:<span class="mi">3</span>])
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>

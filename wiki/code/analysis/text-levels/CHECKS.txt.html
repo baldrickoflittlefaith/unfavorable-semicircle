@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="same-origin"><link rel="stylesheet" href="../../../../static/site.css?v=c754ec115ab90349"><link rel="stylesheet" href="../../../../wiki/assets/wiki.css?v=bab1ee041c9d7c4e"><script src="../../../../static/site.js?v=7f9b04fe74288659"></script><meta property="og:type" content="article"><meta property="og:site_name" content="Unfavorable Semicircle"><meta property="og:title" content="CHECKS.txt"><meta property="og:description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta property="og:url" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/wiki/code/analysis/text-levels/CHECKS.txt.html"><meta property="og:image" content="https://baldrickoflittlefaith.github.io/unfavorable-semicircle/static/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="A record of the videos of Unfavorable Semicircle and of what has been found in them."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHECKS.txt · Unfavorable Semicircle</title>
+<link rel="icon" type="image/png" sizes="16x16" href="../../../../wiki/assets/icon-16.png?v=858cfbd174db9363"><link rel="icon" type="image/png" sizes="32x32" href="../../../../wiki/assets/icon-32.png?v=3937cfedfc1e9b03"><link rel="icon" type="image/png" sizes="48x48" href="../../../../wiki/assets/icon-48.png?v=ad30a625310d3b40"><link rel="apple-touch-icon" href="../../../../wiki/assets/icon-180.png?v=e2f5d3f143321d4e"><script src="../../../../wiki/assets/wiki.js?v=0a60cbfa42e29001" defer></script></head>
+<body data-index="/wiki/search.json?v=1ac79ced65587e5b" data-texts="/wiki/search-text.json?v=81404419f0d4fac5" data-numbers="/wiki/search-numbers.json?v=90d55299aa8aed6a" data-search="/wiki/assets/search.js?v=35d7a073baace8dc" data-engine="/3d/cloud.js?v=b7184cb830e3adbd">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="home" href="../../../../">Unfavorable Semicircle</a>
+<form role="search"><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></form>
+<button id="menu" aria-expanded="false" aria-controls="tools side">Menu</button>
+<nav id="tools" aria-label="Site"><a href="../../../../viewer.html">Player</a><a href="../../../../viewer.html#composites">Composite maker</a><a href="../../../../3d.html">3D viewer</a><a href="../../../../wiki/sound-viewer.html">Sound viewer</a></nav></header>
+<div class="shell"><nav id="side" aria-label="Wiki pages"></nav><script src="../../../../static/menu.js?v=418e9a26b2fc99cc"></script>
+<main id="main" class="wide"><p class="crumb"><a href="../../../../wiki/files.html">All project files</a> › <a href="../../../../wiki/files.html#analysis/text-levels/">analysis/text-levels/</a></p><h1>CHECKS.txt</h1><p class="dim">59 lines. <a rel="noreferrer" href="https://github.com/baldrickoflittlefaith/unfavorable-semicircle/blob/86c64e1f88bb7b8109e4a47cdff14b31cf98e581/analysis/text-levels/CHECKS.txt">Open the plain file</a> · <button type="button" class="site-save" data-save="CHECKS.txt" hidden>Download</button> (8 KB)</p><h2>Pages that use it</h2><ul><li><a href="../../../../wiki/sound-searches.html">Searches of the soundtracks</a></li><li><a href="../../../../wiki/text-in-sound.html">Text played as sound</a></li></ul><h2>The file</h2><label class="wrap"><input type="checkbox" id="wrap" checked> Break long lines</label><div class="code"><pre>TEXT IN LEVELS AND SHORT LOOPS. Marks written 25 December 2026, before the first run.
+
+Question: does any other soundtrack hold short text of the kinds found in DUAL, CLEAN and CRIMP?
+Inputs: every distinct soundtrack in analysis/sound-files/items.tsv (387 rows), whole length, each channel by itself. Silent ones drop out.
+A computer character is a whole number c; its height is gain * (c - 128) / 128. The gain is 1 if the sound was not made quieter.
+
+SEARCH A, HELD LEVELS. The wave is averaged in blocks of 5, 25, 125 and 625 ms. A hold is 4 or more blocks (20 ms, 0.1, 0.5, 2.5 s) whose means
+  lie within 0.0015 of each other (fine) or 0.005 (coarse), at least 0.02 from zero. A run counts as a candidate if 5 or more holds with 4 or more different
+  levels stand with gaps no longer than 6 times the middle hold. Mark: all levels on whole multiples of one unit counted from silence (= 128), unit
+  1/128 * gain with gain 0.2 to 1.05, root mean square miss under 0.12 of a unit, every number from 9 to 126, and at most 1 in 10,000 lists of as many random
+  levels over the same range does as well through the same search (1 in 1,000: &quot;look again by hand&quot;).
+SEARCH B, LOOPS. In windows of 0.12, 1, 4 and 14 s the likeness of the wave with itself one round later must be 0.95, for at least 5 rounds (3 for rounds over 0.4 s).
+  One round is averaged. Number of characters N: 2 to 60, from the overtones: smooth text stops at overtone N/2; stepped text is N flat steps.
+  Mark for a find: (1) N is forced: the model with N values leaves under a tenth of the power that is left by the neighbours N-1 and N+1 (not multiples);
+  (2) at that N all values lie on whole numbers, miss under 0.12 of a unit, all from 9 to 126, and at most 1 in 10,000 random lists do as well with the same
+  freedom of gain, zero and start; (3) for words, the number of other strings that fit as well is stated. If only (1) and (2) with gain 1 and zero 128 hold for
+  fewer than 8 characters, the reading is at most &quot;possible&quot;.
+SEARCH C, ONE SIDE. Characters below 128 all lie below zero (above zero in signed formats), at any speed. Windows of 0.05, 0.4 and 3 s: highest value under 0.02
+  (or lowest over -0.02), middle at least 0.05 from zero, spread over 0.01, at least 8 crossings of the middle. Every stretch is listed and looked at.
+KNOWN CASES that must be found: DUAL&#39;s held letters (A), DUAL&#39;s fast sentence as a loop of 21 (B), CLEAN&#39;s GREET as a loop of 5 (B) and on one side (C), CRIMP&#39;s LIST (A, C).
+  If one is missed, the search counts as failed for that kind.
+PLANTED CASES: held words and looped words, at three gains, through AAC 128k and Opus, with and without a high-pass filter of 3 Hz (B: also at 20 Hz).
+
+CHANGES
+25 December 2026, search A, after the run on the four known cases only: DUAL was found without help (the 2019 WebM copy, all of its letters, p 1e-4 in 80 groups),
+  CRIMP was MISSED: its pulses of 20 ms hold only three whole blocks of 5 ms, and the resting level (11.5, two characters by turns) is no whole number.
+  Added: blocks of 2 ms (hold 8 ms) with tolerances 0.005 and 0.012; every group is tested with and without its commonest level; and a second list, &quot;few levels&quot;:
+  groups in which at least 15 holds use at most 40 levels, each at least 3 times on average, whatever their fit. That list is looked at by hand.
+25 December 2026, search B, after runs on planted words and on the four known cases only: the phase rule for the start was corrected; N is now accepted as &quot;stepped&quot;
+  only at R &gt; 0.93 with 4 or more pairs of overtones; the test against random values uses the number of DIFFERENT values in the round, at least 4; for smooth text of
+  12 or more characters the last overtone may be raised by 1 to 3.3. Random lists: 2,000 (stepped), 500 (smooth), 100 (smooth, zero free); anything under 1 in 100
+  is to be run again with 10,000. The planted &quot;stabilitory...hold...&quot; is read blind as steps and as smooth text; strongly blurred steps give N but not the letters.
+  CLEAN&#39;s own loop of 21 is found as a loop with a last overtone of 10, but its letters miss whole numbers by more than 0.2 in the WebM copy, so the blind test does not pass it.
+25 December 2026, search B: the length of a round was first fixed too coarsely (steps of a sixtieth of a round over the stretch), which weakens high overtones. Two finer passes
+  were added and the whole search begun again. DUAL&#39;s three files are left out of the long run of A and B (their hits are the known sentence and cost hours).
+
+DUAL, AN OBSERVATION THAT WAS NOT PLANNED (25 December 2026). dual_two.py: under 8.4 Hz DUAL&#39;s noise returns after 1190.55 ms (the sentence); from 17.6 to 1,000 Hz, where it can
+  be heard and is louder, after 1193.4 to 1193.8 ms. Its lines stand at multiples of 42.7265 Hz plus and minus multiples of 0.83995 Hz (1 / 1190.55 ms). 51 / 42.7265 Hz = 1193.64 ms.
+  Idea: a sentence at a higher speed was slowed by a program that lays short pieces (one every 23.405 ms, each played at its original speed). Mark, set before the model was run:
+  the sentence, laid in pieces with ONE original speed, ONE length of the cross-fade and an even blur, must agree with the real noise from 10 to 130 Hz by 0.90 or more; the same
+  sentence with its 21 characters in 300 other orders must stay under it by 0.1; and without pieces (plain slowing) the agreement must be near 0 in that band.
+Result: agreement 0.984 (mark 0.90), best of 300 other orders 0.638 (mark: 0.1 lower), no pieces 0.005. Passed. The speed and the blur were fitted; any speed from 5 to 7 times gives
+  0.978 or more. Added after the result: the same numbers 20 s earlier and later, and bands above 130 Hz, where the model fails (0.02 to 0.2).
+25 December 2026, search B, for time: smooth text of under 12 characters is judged at gain 1 only, and a free zero is tried from 20 characters on. With so few values something always fits.
+  At most the 50 longest repeating stretches of each side are analysed.
+25 December 2026, after the planted loops: the blind reading of smooth loops works only at about 1,000 characters a second; slower ones lose 1 to 30% of single overtones in the compression,
+  so that whole numbers are missed by more than 0.12. Loops of smooth text would thus be found but not read. Added: &quot;cut.py&quot;, a search that needs no reading: the overtones of smooth
+  text stop suddenly. Mark: the strongest of the last three clear overtones stands 25 dB or more over all of the next five. CLEAN&#39;s three loops and CULLET must pass.
+
+RESULTS, 25 December 2026
+A: 387 soundtracks (384 without DUAL&#39;s three), 230 hours, 22,749 tests on groups of held levels (each group with, and if possible without, its commonest level). Outside the known cases no group of 5 or more different levels passes
+   1 in 10,000. DUAL read blind in the WebM copy; CRIMP&#39;s four levels appear in the list &quot;few levels&quot;, not in the test: its mark was missed (4 values are too few, and the
+   WebM levels miss whole numbers by up to 0.34). Planted: held letters found at gains 1 and 0.34 through AAC; with a 3 Hz filter only at gain 1 and holds of 0.03 s; at gain 0.1 never.
+B: 4,079 repeating stretches in 261 soundtracks. Read blind without a word: CLEAN 1&#39;s main loop (gain 1.0026, p 0.003 in 300 lists) and CULLET&#39;s lines. GREET and DUAL&#39;s loop were found as
+   stretches with the right length and overtones, but not read: missed marks. Other stretches at p 0.01 or less: rising ramps in BROTHER 1 and 13 of Stabilitory Newing (any N fits a ramp),
+   one place of 0.1 s in LOCUS 2 (a computer file) and one in MAX TEND (4 values). None is text by the marks.
+   Planted loops of 12: all 108 found; N named in 84; text read in 8, all through AAC, unfiltered, gain 1 or 0.34. Smooth text under 1,000 characters a second was never read.
+   cut.py: 1,664 stretches pass, mostly plain tones; of those on one side of zero, all outside known text files are known files, samples or overloaded sound.
+C: 288 rows in oneside_sum.txt; 864 stretches near a start or an end (edges.tsv). Outside known texts and files none looks like text.
+</pre></div>
+<footer><a href="../../../../wiki/report.html">Report an error or a missing credit</a></footer></main></div></body></html>
