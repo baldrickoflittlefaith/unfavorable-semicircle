@@ -26,10 +26,6 @@ Some of the videos flash: their whole picture changes color up to 30 times a sec
 
 <p class="dim">The poem was [[poem#publication-by-mnat|first published by mnat]], a member of the community, on December 24, 2026. By its own record, this project had read it in another video, [[fend|FEND]], on December 23, but had not published it.</p>
 
-## Five videos to begin with <span id="five-videos"></span>
-
-::part what-is-this#five-videos
-
 ## Summary of the main points <span id="main-questions"></span><span id="solved"></span>
 
 <div class="asked" markdown="1">
